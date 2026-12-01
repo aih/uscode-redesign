@@ -1,0 +1,16 @@
+name: Probe reader errors
+on:
+  push:
+    branches: [claude/probe-reader-errors]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Query Loki
+        env:
+          GRAFANA_URL: ${{ secrets.GRAFANA_URL }}
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+        run: python3 probe/loki.py
