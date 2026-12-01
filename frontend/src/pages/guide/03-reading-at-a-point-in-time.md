@@ -179,7 +179,10 @@ under the site's name: *Current through 07/12/2026 · 119-102not101*. Below 480 
 *Through 07/12/2026 · 119-102not101*, and below 360 pixels *07/12/2026 · 119-102not101*. A release
 point label longer than 13 characters may not fit on that line, and is then left off it. The footer of every page states the same release
 point and date, the day the site last checked uscode.house.gov, and a link to the release point
-list, and starts with the warning when there is one. The front page shows the same facts above the
+list, and starts with the warning when there is one. On a page pinned to a release point, which a
+browser may keep for a year, the header and footer read the release point, its date and the day of
+the last check from `/api/v1/status` once the page loads, so a copy reopened from the browser's cache
+states the site's currency as it is now. The front page shows the same facts above the
 example citation, with the caveat of a `not` release point.
 
 ```scenario

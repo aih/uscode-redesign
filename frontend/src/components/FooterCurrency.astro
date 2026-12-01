@@ -17,8 +17,12 @@ const { currency } = Astro.props;
 <p class="doc-meta sitecurrency" data-site-currency>
   {currency.warning && <strong class="sitecurrency__warning">{currency.warning}</strong>}
   {currency.warning && " "}
-  Newest release point loaded: <span class="doc-meta__rp">{currency.label}</span>, current through{" "}
-  {currency.date}.
-  {currency.checkedOn && ` Checked uscode.house.gov for new release points on ${currency.checkedOn}.`}
+  Newest release point loaded: <span class="doc-meta__rp" data-currency-label>{currency.label}</span>, current through{" "}
+  <span data-currency-date>{currency.date}</span>.
+  {currency.checkedOn && (
+    <>
+      {" "}Checked uscode.house.gov for new release points on <span data-currency-checked>{currency.checkedOn}</span>.
+    </>
+  )}
   {" "}<a href={`${APP}/releases`}>All release points</a>.
 </p>

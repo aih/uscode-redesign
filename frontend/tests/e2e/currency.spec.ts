@@ -118,3 +118,37 @@ test("the design page's own chrome states no currency", async ({ page }) => {
   await expect(page.locator("footer [data-site-currency]")).toHaveCount(0);
   await expect(page.locator("main .dateline")).toHaveCount(1);
 });
+
+test("a page cached for a year takes the site's currency from the status route", async ({
+  page,
+  request,
+}) => {
+  const status = await (await request.get("/api/v1/status")).json();
+  status.corpus.latest_release = "999-1";
+  status.corpus.latest_currency_date = "2099-01-02";
+  status.source.ok = true;
+  status.source.last_checked_at = "2099-01-03T15:00:00Z";
+  await page.route("**/api/v1/status", (route) => route.fulfill({ json: status }));
+
+  const response = await page.goto("/app/us/usc/t16/s45f?release=119-99");
+  expect(response!.headers()["cache-control"]).toContain("immutable");
+
+  await expect(page.locator("header .dateline [data-currency-label]").first()).toHaveText("999-1");
+  await expect(page.locator("header .dateline [data-currency-date]").first()).toHaveText(
+    "01/02/2099",
+  );
+  const footer = page.locator("footer [data-site-currency]");
+  await expect(footer).toContainText("Newest release point loaded: 999-1, current through 01/02/2099.");
+  // The CI corpus has no source check, so its footer carries no check date to rewrite.
+  const checked = page.locator("footer [data-currency-checked]");
+  if ((await checked.count()) > 0) await expect(checked).toHaveText("01/03/2099");
+});
+
+test("a page that revalidates states the currency it was rendered with", async ({ page, request }) => {
+  const { label } = await newest(request);
+  await page.route("**/api/v1/status", (route) => route.abort());
+
+  const response = await page.goto("/app/us/usc/t16/s45f");
+  expect(response!.headers()["cache-control"]).not.toContain("immutable");
+  await expect(page.locator("header .dateline [data-currency-label]").first()).toHaveText(label);
+});
