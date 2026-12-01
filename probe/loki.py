@@ -2,7 +2,7 @@ import json, sys, time, urllib.parse
 sys.path.insert(0, "deploy/grafana")
 from apply import Grafana, require_env
 
-g = Grafana(require_env("GRAFANA_URL"), require_env("GRAFANA_TOKEN"))
+g = Grafana(*require_env())
 _, payload = g.call("GET", "/api/datasources")
 logs = [s for s in payload if s["type"] == "loki"]
 print("loki sources:", [s["name"] for s in logs])
