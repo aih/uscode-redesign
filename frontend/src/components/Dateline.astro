@@ -18,10 +18,10 @@ const { dateline, as: Tag = "p" } = Astro.props as Props;
 <Tag class="dateline"
   ><span class="dateline__through"
     ><span class="dateline__current">Current </span><span class="dateline__word">through</span>
-    {dateline.date}</span
+    <span data-currency-date>{dateline.date}</span></span
   ><span class="dateline__rp"
-    ><span aria-hidden="true"> · </span><span class="dateline__rpword">release point </span>{
-      dateline.label
-    }</span
+    ><span aria-hidden="true"> · </span><span class="dateline__rpword">release point </span><span data-currency-label
+      >{dateline.label}</span
+    ></span
   ></Tag
 >
