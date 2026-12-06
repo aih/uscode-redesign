@@ -107,7 +107,7 @@ describe("the page's text", () => {
   });
 
   it("holds a footnote's marker and note where the source has them, and not the list after the text", () => {
-    // ADR-0111: the marker is a button, the note a popover beside it, and the
+    // ADR-0113: the marker is a button, the note a popover beside it, and the
     // notes are listed again in a third disclosure.
     const ns = 'xmlns="http://xml.house.gov/schemas/uslm/1.0"';
     const noted = parseFragment(

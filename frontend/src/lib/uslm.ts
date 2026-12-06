@@ -205,7 +205,7 @@ function childText(el: UslmElement, tag: string): string {
 
 /** `inlineText` without the footnotes set in the element: neither a reference
  * mark nor a note's own text, which the source writes beside its first mark
- * (ADR-0111). What a contents row prints for a designator or a heading; the
+ * (ADR-0113). What a contents row prints for a designator or a heading; the
  * parser layer's `_label` reads the same text for the API's `heading`. */
 function labelText(el: UslmElement): string {
   let out = "";
@@ -373,7 +373,7 @@ export interface RenderOptions {
    * this were unconditional, all three would carry `id="section-notes"` and the
    * link would go to whichever the browser met first.
    *
-   * A footnote's marker opens its note by `id` (ADR-0111), so the same option
+   * A footnote's marker opens its note by `id` (ADR-0113), so the same option
    * decides whether the markers are buttons. Without it a marker is the number
    * alone and the notes are read in the list under the text.
    */
@@ -576,7 +576,7 @@ function wrapDetails(
  * The note follows the first marker that names it, in the middle of the
  * sentence; a later marker of the same note stands alone.
  *
- * On the page (ADR-0111) the marker is a superscript button and the note,
+ * On the page (ADR-0113) the marker is a superscript button and the note,
  * still where the source has it, is a `popover` the button opens. The notes of
  * the text are listed again after the text, in a disclosure. The text stream
  * (ADR-0101) is unchanged: the marker and the note keep their text nodes in

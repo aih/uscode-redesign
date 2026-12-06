@@ -1,5 +1,5 @@
 """A designator and a heading are stored without the footnotes set in them
-(ADR-0111): what the parser reads, and `python -m ingest headings`, which reads
+(ADR-0113): what the parser reads, and `python -m ingest headings`, which reads
 the stored rows again.
 
 The source writes a footnote beside its first reference mark, inside whatever

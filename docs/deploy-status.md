@@ -709,7 +709,7 @@ ADR-0082 is deployed, that load of title 42 is the same kill again and the same 
 
 ## Still owed
 
-**The stored headings without their footnotes (ADR-0111).** The deploy that carries ADR-0111 runs
+**The stored headings without their footnotes (ADR-0113).** The deploy that carries ADR-0113 runs
 `python -m ingest headings` once, after the search index step: it reads every stored section
 version's designator and heading again from its XML, and each title's chapters and other levels
 from the title's newest file under `$DATA_ROOT/releases`, and writes the ones that held a footnote.

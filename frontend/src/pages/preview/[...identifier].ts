@@ -87,7 +87,7 @@ export const GET: APIRoute = async ({ params, url }) => {
       // throw into a note *instead of* the provision, so without this a failed
       // label lookup would replace the text the card exists to show.
       const fragment = parseFragment(section.xml);
-      // The heading without a footnote the source set in it (ADR-0111).
+      // The heading without a footnote the source set in it (ADR-0113).
       const words = sectionHeading(fragment)?.text ?? section.heading ?? "";
       const heading = `${trimNum(section.num)} ${words}`.trim();
       const labels = await fetchLabels(

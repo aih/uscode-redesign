@@ -126,7 +126,7 @@ let copyTargets: string[] = [];
 /** The section's own contents — its top-level provisions, then its source
  *  credit and notes. Same fragment, a third pass over it. */
 let contents: OutlineEntry[] = [];
-/** The section's heading where it carries a footnote (ADR-0111): its words
+/** The section's heading where it carries a footnote (ADR-0113): its words
  *  for the chrome, and the markup the `<h1>` prints. Null for any other
  *  section, which prints the API's `heading`. */
 let noted: SectionHeading | null = null;
@@ -312,7 +312,7 @@ const rail =
   section && parentToc && parentToc.sections.length > 0
     ? {
         parent: parentToc.node,
-        // The page's own entry, with the heading the page prints (ADR-0111).
+        // The page's own entry, with the heading the page prints (ADR-0113).
         entries: parentToc.sections.map((entry) =>
           noted && entry.identifier === section.identifier
             ? { ...entry, heading: noted.text }
@@ -525,7 +525,7 @@ const releaseContext = served
 
         <CitePreview />
 
-        {/* A footnote's note on hover (ADR-0111). */}
+        {/* A footnote's note on hover (ADR-0113). */}
         <FootnoteHover />
 
         <p class="formats">

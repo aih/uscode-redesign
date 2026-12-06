@@ -1,5 +1,5 @@
 /**
- * Footnotes on a section page (ADR-0111).
+ * Footnotes on a section page (ADR-0113).
  *
  * What a browser has to answer: that a footnote is a raised number and its note
  * takes no room in the sentence, that the number opens the note for a pointer

@@ -323,7 +323,7 @@ def main(argv: list[str] | None = None) -> int:
     headings_parser = subparsers.add_parser(
         "headings",
         help="Read each stored designator and heading again, without the "
-        "footnotes set in it, and write the ones that differ (ADR-0111)",
+        "footnotes set in it, and write the ones that differ (ADR-0113)",
     )
     headings_parser.add_argument(
         "--dry-run",

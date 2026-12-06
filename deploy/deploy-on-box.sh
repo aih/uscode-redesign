@@ -154,7 +154,7 @@ docker compose -f docker-compose.prod.yml run --rm --no-deps api \
     || echo "(search index rebuild failed; the previous index is still live)"
 
 # The stored designators and headings, read again without the footnotes set in
-# them (ADR-0111). A section version's heading is written when its text first
+# them (ADR-0113). A section version's heading is written when its text first
 # arrives (ADR-0007), so the parser reads a heading differently from this
 # release on and no stored row moves until this runs.
 #

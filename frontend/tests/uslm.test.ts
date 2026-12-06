@@ -597,7 +597,7 @@ describe("elements that occur in running prose render inline", () => {
   });
 });
 
-describe("footnotes (ADR-0111)", () => {
+describe("footnotes (ADR-0113)", () => {
   const OPTS = { target: null, release: null, labels: {} };
   /** The two forms the source writes: USLM 1.x, then 2.x. */
   const V1 =

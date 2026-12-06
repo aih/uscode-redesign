@@ -414,7 +414,7 @@ class StreamingSectionParser:
 
     def labels(self, fragment: str | etree._Element) -> tuple[str | None, str | None]:
         """The designator and the heading of a stored section fragment, as
-        `iter_sections` reports them in `num` and `heading` (ADR-0111)."""
+        `iter_sections` reports them in `num` and `heading` (ADR-0113)."""
         root = etree.fromstring(fragment) if isinstance(fragment, str) else fragment
         return (
             self._label(root.find(self._q(self.elements.num))),
@@ -801,7 +801,7 @@ class StreamingSectionParser:
     def _label(self, element: etree._Element | None) -> str | None:
         """Text of a designator or a heading, whitespace-collapsed, without the
         footnotes set in it: neither a reference mark nor a note's own text
-        (ADR-0111). None when absent or empty.
+        (ADR-0113). None when absent or empty.
 
         The source writes a footnote beside its first mark, inside whatever
         element the mark is in, so the full text of a footnoted heading is

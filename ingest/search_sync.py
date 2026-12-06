@@ -480,7 +480,7 @@ def retire_versions(keys: Iterable[tuple[str, int]]):
 
 
 def update_section_labels(versions: Iterable[dict[str, Any]]):
-    """Write a new `num` and `heading` on documents that exist (ADR-0111).
+    """Write a new `num` and `heading` on documents that exist (ADR-0113).
 
     Each dict needs `identifier`, `first_release_id`, `num` and `heading`. A
     partial update, as `retire_versions` is, so the indexed text is not resent;
@@ -498,7 +498,7 @@ def update_section_labels(versions: Iterable[dict[str, Any]]):
 
 
 def update_structure_labels(nodes: Iterable[dict[str, Any]]):
-    """Write a new `heading` on structure documents that exist (ADR-0111).
+    """Write a new `heading` on structure documents that exist (ADR-0113).
     Each dict needs `identifier` and `heading`."""
     _update_labels(
         {

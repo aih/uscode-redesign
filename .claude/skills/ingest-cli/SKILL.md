@@ -138,7 +138,7 @@ The `make` targets stay in `CLAUDE.md`; this file covers the module CLI beneath 
   invisible here; the next `classification` run fetches and hash-gates it.
 
 ## python -m ingest headings [--dry-run] [--no-structure] [--quiet]
-  Reads each stored designator and heading again without the footnotes set in it (ADR-0111)
+  Reads each stored designator and heading again without the footnotes set in it (ADR-0113)
   and writes the ones that differ. A section version's `num` and `heading` are written when its
   text first arrives, so a change to how the parser reads them reaches the stored rows only
   through this. Sections come from the stored XML: only a version with the word `footnote`

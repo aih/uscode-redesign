@@ -41,7 +41,7 @@ every guide chapter on disk), three viewports, both themes, one `forced-colors: 
 seventeen interactive states — among them the compact reading density (ADR-0054), the open shortcut dialog
 (ADR-0055), the open release switcher (ADR-0056) and both site menus open at a phone width
 (ADR-0058), both navbar dropdowns (ADR-0061), the command palette (ADR-0062), the open
-classification lookup (ADR-0067), the Sources view's card and keys (ADR-0103) and an open footnote (ADR-0111) — **374 scans**,
+classification lookup (ADR-0067), the Sources view's card and keys (ADR-0103) and an open footnote (ADR-0113) — **374 scans**,
 against `wcag2a`/`wcag2aa`/`wcag21a`/`wcag21aa`. A
 violation whose (route, rule) pair is not in `docs/a11y/known-violations.json` fails the build, and a
 serious or critical one fails **even when listed** unless its entry names that exact impact in
@@ -765,7 +765,7 @@ kind `law`, the credit's citation as its label, title `Revised Statutes`, enacte
 shows that source unlinked under the key `1874`.
 
 **A footnote of the Code is a raised marker, a note the marker opens, and a list after the text**
-(ADR-0111). The source writes the note beside its first marker (`<ref class="footnoteRef">` then
+(ADR-0113). The source writes the note beside its first marker (`<ref class="footnoteRef">` then
 `<note type="footnote">` in USLM 1.x, `<footnote>` in 2.x); 885 notes in 719 of Title 16's 5,095
 sections. `render()` writes the marker as `<sup class="fnref"><button popovertarget>`, labelled
 "Footnote 1" and described by the note (`aria-describedby`, and the note's text as its `title`),
@@ -788,7 +788,7 @@ the `<h1>`'s markup, in which the footnote is the same button with its popover b
 control leaves out markers, notes and the list. With the Sources view on, the marks inside a
 marker and its note are drawn as plain text and take no pointer.
 
-**A stored `num` and `heading` leave out the footnotes set in them** (ADR-0111, decision 11).
+**A stored `num` and `heading` leave out the footnotes set in them** (ADR-0113, decision 11).
 `_label` in `ingest/base.py` reads a `<num>` or a `<heading>` without a footnote's reference mark
 or its body, for a section record and for the structure pass; `labels(fragment)` is the same pair
 from a stored fragment, and `outline()` in `uslm.ts` reads a provision's the same way. `python -m

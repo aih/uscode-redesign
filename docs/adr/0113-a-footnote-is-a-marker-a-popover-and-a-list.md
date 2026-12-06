@@ -1,4 +1,4 @@
-# ADR-0111 — A footnote is a raised marker, a note the marker opens, and a list after the text
+# ADR-0113 — A footnote is a raised marker, a note the marker opens, and a list after the text
 
 **Status:** accepted (2026-12-06).
 

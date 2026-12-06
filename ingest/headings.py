@@ -1,4 +1,4 @@
-"""Stored designators and headings without the footnotes set in them (ADR-0111).
+"""Stored designators and headings without the footnotes set in them (ADR-0113).
 
 A section version's `num` and `heading` are written when its text first arrives
 and never again (ADR-0007), so a change to how the parser reads them reaches no
