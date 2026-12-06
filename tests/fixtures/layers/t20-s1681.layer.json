@@ -1,0 +1,590 @@
+{
+ "format": "usc-layer/1",
+ "layer": "sources",
+ "identifier": "/us/usc/t20/s1681",
+ "citation": "20 U.S.C. 1681",
+ "content_hash": "c89cfff4912f8a90c039c46e62bef549aaaa8f937c13ffef1c03f1e828b2e8a9",
+ "release": "119-121",
+ "text_length": 6068,
+ "text_sha256": "87d5bf84265f9949058e232612362e9e65c082b48992b5c3d16d3191b596b425",
+ "sources": [
+  {
+   "id": "pl-92-318",
+   "kind": "law",
+   "label": "Pub. L. 92–318",
+   "text": "ocr",
+   "href": "/us/pl/92/318",
+   "in_credit": true,
+   "cited": [
+    "Pub. L. 92–318, title IX, § 901"
+   ],
+   "enacted": "1972-06-23",
+   "title": "Education Amendments of 1972",
+   "stat": "86 Stat. 235"
+  },
+  {
+   "id": "pl-93-568",
+   "kind": "law",
+   "label": "Pub. L. 93–568",
+   "text": "ocr",
+   "href": "/us/pl/93/568",
+   "in_credit": true,
+   "cited": [
+    "Pub. L. 93–568, § 3(a)",
+    "Pub. L. 93–568"
+   ],
+   "enacted": "1974-12-31",
+   "stat": "88 Stat. 1855"
+  },
+  {
+   "id": "pl-94-482",
+   "kind": "law",
+   "label": "Pub. L. 94–482",
+   "text": "ocr",
+   "href": "/us/pl/94/482",
+   "in_credit": true,
+   "cited": [
+    "Pub. L. 94–482, title IV, § 412(a)",
+    "Pub. L. 94–482"
+   ],
+   "enacted": "1976-10-12",
+   "title": "Education Amendments of 1976",
+   "stat": "90 Stat. 2081"
+  },
+  {
+   "id": "pl-96-88",
+   "kind": "law",
+   "label": "Pub. L. 96–88",
+   "text": "ocr",
+   "href": "/us/pl/96/88",
+   "in_credit": true,
+   "cited": [
+    "Pub. L. 96–88, title III, § 301(a)(1)"
+   ],
+   "enacted": "1979-10-17",
+   "title": "Department of Education Organization Act",
+   "stat": "93 Stat. 668"
+  },
+  {
+   "id": "pl-99-514",
+   "kind": "law",
+   "label": "Pub. L. 99–514",
+   "text": "ocr",
+   "href": "/us/pl/99/514",
+   "in_credit": true,
+   "cited": [
+    "Pub. L. 99–514, § 2",
+    "Pub. L. 99–514"
+   ],
+   "enacted": "1986-10-22",
+   "title": "Tax Reform Act of 1986",
+   "stat": "100 Stat. 2085"
+  },
+  {
+   "id": "ed",
+   "kind": "editors",
+   "label": "Code editors"
+  }
+ ],
+ "refs": {
+  "N2.1": {
+   "kind": "note",
+   "note": 2,
+   "p": 1,
+   "topic": "referencesInText",
+   "heading": "References in Text",
+   "text": "This chapter, referred to in subsecs. (b) and (c), was in the original “this title”, meaning title IX of Pub. L. 92–318 which enacted this chapter and amended sections 203 and 213 of Title 29, Labor, and sections 2000c, 2000c–6, 2000c–9, and 2000h–2 of Title 42, The Public Health and Welfare. For complete classification of title IX to the Code, see Short Title note below and Tables.",
+   "sha256": "9324f392fc0ccccc437e17a2e4cb8ef82aa3b5b5b59f556dbc79453eb80675c7"
+  },
+  "N3.1": {
+   "kind": "note",
+   "note": 3,
+   "p": 1,
+   "topic": "amendments",
+   "heading": "Amendments",
+   "text": "1986—Subsec. (a)(6)(A). Pub. L. 99–514 substituted “Internal Revenue Code of 1986” for “Internal Revenue Code of 1954”, which for purposes of codification was translated as “title 26” thus requiring no change in text.",
+   "sha256": "451d9f86a71ff0f4b6b9b9d0541de582e3432065c6e0b1a272264fbfa06ada70"
+  },
+  "N3.2": {
+   "kind": "note",
+   "note": 3,
+   "p": 2,
+   "topic": "amendments",
+   "heading": "Amendments",
+   "text": "1976—Subsec. (a)(6) to (9). Pub. L. 94–482 substituted “this” for “This” in par. (6) and added pars. (7) to (9).",
+   "sha256": "205b2d6f35cc8aa7d39cfd1619b4e7828b87aa4f07d150cc820c1a860db00b61"
+  },
+  "N3.3": {
+   "kind": "note",
+   "note": 3,
+   "p": 3,
+   "topic": "amendments",
+   "heading": "Amendments",
+   "text": "1974—Subsec. (a)(6). Pub. L. 93–568 added par. (6).",
+   "sha256": "f40cb595bdf7ecdaf6bd8be8fced2b9e6bf306e702a2c74c5b7092ea599ffdac"
+  },
+  "N9.1": {
+   "kind": "note",
+   "note": 9,
+   "p": 1,
+   "topic": "transferOfFunctions",
+   "heading": "Transfer of Functions",
+   "text": "“Secretary” substituted for “Commissioner” in subsec. (a)(2) pursuant to sections 301(a)(1) and 507 of Pub. L. 96–88, which are classified to sections 3441(a)(1) and 3507 of this title and which transferred functions of Commissioner of Education to Secretary of Education.",
+   "sha256": "60b581f16d3b6aca8c978ee72f13f838bb43d925ad18c370fec51692d36306eb"
+  }
+ },
+ "blocks": [
+  {
+   "id": "/us/usc/t20/s1681",
+   "o": 0,
+   "n": 6068
+  },
+  {
+   "id": "/us/usc/t20/s1681/a",
+   "o": 11,
+   "n": 4626
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/1",
+   "o": 308,
+   "n": 304
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/2",
+   "o": 613,
+   "n": 892
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/3",
+   "o": 1506,
+   "n": 304
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/4",
+   "o": 1811,
+   "n": 275
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/5",
+   "o": 2087,
+   "n": 337
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/6",
+   "o": 2425,
+   "n": 687
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/6/A",
+   "o": 2554,
+   "n": 228
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/6/B",
+   "o": 2783,
+   "n": 328
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/7",
+   "o": 3113,
+   "n": 568
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/7/A",
+   "o": 3172,
+   "n": 220
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/7/B",
+   "o": 3393,
+   "n": 287
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/7/B/i",
+   "o": 3489,
+   "n": 127
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/7/B/ii",
+   "o": 3617,
+   "n": 62
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/8",
+   "o": 3682,
+   "n": 342
+  },
+  {
+   "id": "/us/usc/t20/s1681/a/9",
+   "o": 4025,
+   "n": 611
+  },
+  {
+   "id": "/us/usc/t20/s1681/b",
+   "o": 4638,
+   "n": 979
+  },
+  {
+   "id": "/us/usc/t20/s1681/c",
+   "o": 5618,
+   "n": 447
+  }
+ ],
+ "spans": [
+  {
+   "t": "§ 1681.",
+   "s": "ed",
+   "k": "editorial",
+   "b": "form"
+  },
+  {
+   "t": " Sex",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "(a)",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": " Prohibition against discrimination; exceptions",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "No person in the United States shall, on the basis of sex, be excluded from participation in, be denied the benefits of, or be subjected to discrimination under any education program or activity receiving Federal financial assistance, except that:(1)",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": " Classes of educational institutions subject to prohibition",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "in regard to admissions to educational institutions, this section shall apply only to institutions of vocational education, professional education, and graduate higher education, and to public institutions of undergraduate higher education;\n\n\n(2)",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": " Educational institutions commencing planned change in admissions",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "in regard to admissions to educational institutions, this section shall not apply (A) for one year from ",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "June 23, 1972",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute",
+   "orig": "the date of enactment of this Act"
+  },
+  {
+   "t": ", nor for six years after ",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "June 23, 1972",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute",
+   "orig": "the date of enactment of this Act"
+  },
+  {
+   "t": ", in the case of an educational institution which has begun the process of changing from being an institution which admits only students of one sex to being an institution which admits students of both sexes, but only if it is carrying out a plan for such a change which is approved by the ",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "Secretary",
+   "s": "pl-96-88",
+   "k": "editorial-under-law",
+   "b": "note",
+   "ref": "N9.1",
+   "orig": "Commissioner"
+  },
+  {
+   "t": " of Education or (B) for seven years from the date an educational institution begins the process of changing from being an institution which admits only students of only one sex to being an institution which admits students of both sexes, but only if it is carrying out a plan for such a change which is approved by the ",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "Secretary",
+   "s": "pl-96-88",
+   "k": "editorial-under-law",
+   "b": "note",
+   "ref": "N9.1",
+   "orig": "Commissioner"
+  },
+  {
+   "t": " of Education, whichever is the later;\n\n\n(3)",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": " Educational institutions of religious organizations with contrary religious tenets",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "this section shall not apply to an educational institution which is controlled by a religious organization if the application of this subsection would not be consistent with the religious tenets of such organization;\n\n\n(4)",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": " Educational institutions training individuals for military services or merchant marine",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "this section shall not apply to an educational institution whose primary purpose is the training of individuals for the military services of the United States, or the merchant marine;\n\n\n(5)",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": " Public educational institutions with traditional and continuing admissions policy",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "in regard to admissions this section shall not apply to any public institution of undergraduate higher education which is an institution that traditionally and continually from its establishment has had a policy of admitting only students of one sex",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": ";",
+   "s": "pl-93-568",
+   "k": "amendment",
+   "b": "statute",
+   "orig": "."
+  },
+  {
+   "t": "\n\n\n",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "(6)",
+   "s": "pl-93-568",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N3.3"
+  },
+  {
+   "t": " Social fraternities or sororities; voluntary youth service organizations",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "t",
+   "s": "pl-94-482",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N3.2",
+   "orig": "T"
+  },
+  {
+   "t": "his section shall not apply to membership practices—(A) of a social fraternity or social sorority which is exempt from taxation under section 501(a) of ",
+   "s": "pl-93-568",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N3.3"
+  },
+  {
+   "t": "title 26",
+   "s": "ed",
+   "k": "editorial",
+   "b": "note",
+   "ref": "N3.1",
+   "orig": "the Internal Revenue Code of 1954"
+  },
+  {
+   "t": ", the active membership of which consists primarily of students in attendance at an institution of higher education, or\n\n(B) of the Young Men’s Christian Association, Young Women’s Christian Association, Girl Scouts, Boy Scouts, Camp Fire Girls, and voluntary youth service organizations which are so exempt, the membership of which has traditionally been limited to persons of one sex and principally to persons of less than nineteen years of age",
+   "s": "pl-93-568",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N3.3"
+  },
+  {
+   "t": ";",
+   "s": "pl-94-482",
+   "k": "amendment",
+   "b": "statute",
+   "orig": "."
+  },
+  {
+   "t": "\n\n",
+   "s": "pl-93-568",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N3.3"
+  },
+  {
+   "t": "\n",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "(7)",
+   "s": "pl-94-482",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N3.2"
+  },
+  {
+   "t": " Boy or Girl conferences",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "this section shall not apply to—(A) any program or activity of the American Legion undertaken in connection with the organization or operation of any Boys State conference, Boys Nation conference, Girls State conference, or Girls Nation conference; or\n\n(B) any program or activity of any secondary school or educational institution specifically for—(i) the promotion of any Boys State conference, Boys Nation conference, Girls State conference, or Girls Nation conference; or\n\n(ii) the selection of students to attend any such conference;\n\n\n",
+   "s": "pl-94-482",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N3.2"
+  },
+  {
+   "t": "\n",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "(8)",
+   "s": "pl-94-482",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N3.2"
+  },
+  {
+   "t": " Father-son or mother-daughter activities at educational institutions",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "this section shall not preclude father-son or mother-daughter activities at an educational institution, but if such activities are provided for students of one sex, opportunities for reasonably comparable activities shall be provided for students of the other sex; and\n\n",
+   "s": "pl-94-482",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N3.2"
+  },
+  {
+   "t": "\n",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "(9)",
+   "s": "pl-94-482",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N3.2"
+  },
+  {
+   "t": " Institution of higher education scholarship awards in “beauty” pageants",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "this section shall not apply with respect to any scholarship or other financial assistance awarded by an institution of higher education to any individual because such individual has received such award in any pageant in which the attainment of such award is based upon a combination of factors related to the personal appearance, poise, and talent of such individual and in which participation is limited to individuals of one sex only, so long as such pageant is in compliance with other nondiscrimination provisions of Federal law.\n\n",
+   "s": "pl-94-482",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N3.2"
+  },
+  {
+   "t": "\n\n(b)",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": " Preferential or disparate treatment because of imbalance in participation or receipt of Federal benefits; statistical evidence of imbalance",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "Nothing contained in subsection (a) of this section shall be interpreted to require any educational institution to grant preferential or disparate treatment to the members of one sex on account of an imbalance which may exist with respect to the total number or percentage of persons of that sex participating in or receiving the benefits of any federally supported program or activity, in comparison with the total number or percentage of persons of that sex in any community, State, section, or other area: Provided, That this subsection shall not be construed to prevent the consideration in any hearing or proceeding under this ",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "chapter",
+   "s": "ed",
+   "k": "editorial",
+   "b": "note",
+   "ref": "N2.1",
+   "orig": "title"
+  },
+  {
+   "t": " of statistical evidence tending to show that such an imbalance exists with respect to the participation in, or receipt of the benefits of, any such program or activity by the members of one sex.\n\n\n(c)",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": " “Educational institution” defined",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "For purposes of this ",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "chapter",
+   "s": "ed",
+   "k": "editorial",
+   "b": "note",
+   "ref": "N2.1",
+   "orig": "title"
+  },
+  {
+   "t": " an educational institution means any public or private preschool, elementary, or secondary school, or any institution of vocational, professional, or higher education, except that in the case of an educational institution composed of more than one school, college, or department which are administratively separate units, such term means each such school, college, or department.\n\n\n\n\n",
+   "s": "pl-92-318",
+   "k": "enacted",
+   "b": "credit"
+  }
+ ],
+ "built": {
+  "pipeline": "layers-1",
+  "prompt": "hand",
+  "model": "none"
+ }
+}

@@ -191,3 +191,51 @@ def test_the_citation_parser_stays_pure():
         if any(name == bad or name.startswith(f"{bad}.") for bad in forbidden)
     )
     assert offenders == []
+
+
+PROVENANCE = REPO_ROOT / "provenance"
+
+
+def _named(imports: set[str], packages: tuple[str, ...]) -> list[str]:
+    return sorted(
+        name
+        for name in imports
+        if any(name == package or name.startswith(f"{package}.") for package in packages)
+    )
+
+
+def test_the_layer_pipeline_reads_the_site_over_http_only():
+    """ADR-0101: `provenance/` builds layer files from what the two sites serve.
+
+    It takes the parsers from `ingest/` (the text stream is theirs) and nothing
+    from the database, the repository or the API, so it runs on a machine that
+    has none of them.
+    """
+    forbidden = ("api", "storage", "db", "main", "params", "citation", "fastapi", "sqlalchemy")
+    offenders = {
+        str(path.relative_to(REPO_ROOT)): _named(_imports(path), forbidden)
+        for path in _modules(PROVENANCE)
+    }
+    assert {k: v for k, v in offenders.items() if v} == {}
+
+
+def test_the_site_does_not_import_the_layer_pipeline():
+    """ADR-0101: deleting `provenance/` leaves the site as it was."""
+    offenders = [
+        str(path.relative_to(REPO_ROOT))
+        for path in _modules(API, STORAGE, REPO_ROOT / "ingest", REPO_ROOT / "db", *SHARED)
+        if _named(_imports(path), ("provenance",))
+    ]
+    assert offenders == []
+
+
+def test_the_layer_pipeline_leaves_section_markup_to_the_parsers():
+    """Architecture rule 2 reaches `provenance/` too: what is text, what is a
+    note and what is a footnote in a section come from `text_stream` and
+    `apparatus`, never from an element name written here."""
+    names = ("quotedContent", "sourceCredit", "footnoteRef", "subsection", "paragraph")
+    offenders = {
+        str(path.relative_to(REPO_ROOT)): [name for name in names if f'"{name}"' in path.read_text()]
+        for path in _modules(PROVENANCE)
+    }
+    assert {k: v for k, v in offenders.items() if v} == {}

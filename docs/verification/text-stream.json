@@ -1,0 +1,1204 @@
+{
+ "generated_by": "scripts/text_stream.py",
+ "unit": "UTF-16 code units",
+ "files": [
+  {
+   "path": "tests/fixtures/usc16_slice.xml",
+   "schema": "uslm1",
+   "sections": 158,
+   "code_units": 68481,
+   "streams": [
+    {
+     "identifier": "/us/usc/t16/s1",
+     "length": 67,
+     "sha256": "71799e47ab4833310e28014504dfa0de3ef8947d1befc8f6bc1ad13c890522c6",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a",
+     "length": 79,
+     "sha256": "27c7160926454e7cfe2e6ea434e783890a75dd86272890a29e4ac24ff7752578",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–1",
+     "length": 70,
+     "sha256": "b9028e0969d096614f5d90e8b614d26e0ed3ea0e1b28176566b25061b6348bfd",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–2",
+     "length": 70,
+     "sha256": "31252055f999e3aad1b798de7dc939a7c758208b69f76ff7fbfe8189c6ae14ef",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–3",
+     "length": 70,
+     "sha256": "62058aa9b0e5dc3a1c02f480067de20c077491b10ec4cb38efbf15dd7fb7e35e",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–4",
+     "length": 70,
+     "sha256": "e22bf9b4ab8aa292c3f10a2490e66452676a72908571ce75ed8e05f03c415a96",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–5",
+     "length": 70,
+     "sha256": "e7e7a05a765f88de01651719ba6d85c11f7b3c6b4c82e67f5dbf4366d749bf3a",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–6",
+     "length": 70,
+     "sha256": "0505cd385d26e17f7e581d9b224f949ded51fc6c2b3462dd29e0205fc7dee62b",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–7",
+     "length": 70,
+     "sha256": "703bff5ccffbeb75ef2ff567952a383acd2e273af45c1775e41a3108fcee80d8",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–7a",
+     "length": 71,
+     "sha256": "89d7b6dac92eac0b5dcf7cb20abd8a038846e684f750982bdd64f4b17cb55c3e",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–7b",
+     "length": 2459,
+     "sha256": "3018e732a75ab88983b515a6416016c9456bbab22b681e4f40e4c975e97a568c",
+     "blocks": 16
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–8",
+     "length": 70,
+     "sha256": "f1f5767ef414a892750355533e7216757f9652a74bea53eca4b22f58cb19cab6",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–9",
+     "length": 70,
+     "sha256": "620ebac5cce97fe31c91ce2b068da9a1c73750839f593a28833c4597ac561b7c",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–10",
+     "length": 71,
+     "sha256": "6cf22a0b7ed0affbd7c94458183d8d56e540f67a6132f5539e2b0b135f9500fb",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–11",
+     "length": 71,
+     "sha256": "de1d72bb0143f7841043242446286489bb712de934fdf60f7843283c0ab8c96e",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–12",
+     "length": 71,
+     "sha256": "00044f6cf5d0facfe3c92fe8ec515f6fd110b1f8c25f6c4bf8c3c6731c8c46ca",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–13",
+     "length": 71,
+     "sha256": "9eea3c88c67bccc1c11c851611cb55d7259f4322d7f0147b6c871f38981505d2",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–14",
+     "length": 71,
+     "sha256": "bed499c69a34baaf2f1da17be794056314e3b935105d5babb9775488a3ffa390",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1b",
+     "length": 30,
+     "sha256": "e90865860dc328d2ef2f0c76114e3eb5afc92ed4e4d1a40ee267c23a5cd1caea",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1c",
+     "length": 68,
+     "sha256": "3e4d7e235e506fb83fad12753c8d816c0d73c7d46c77df7ca613401ff2f60448",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1d",
+     "length": 68,
+     "sha256": "4d8b54eec9edc3d593157575dbf9949ee00e98cc9578f6e11a4d9f1abbe708c8",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1e",
+     "length": 68,
+     "sha256": "c35e082aeabe6e5189bd38140d76f147dde14c1b87ba0a3f6c83248eebc4859a",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1f",
+     "length": 68,
+     "sha256": "e103bca21048628804b9685dc59a708ef2344e35e5e7ce889b2245553f0ce349",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1g",
+     "length": 68,
+     "sha256": "9cdaa49e8ed02d49e87f13fa9ae53c9227d7979ee53d3be7d7d244124b77b4a6",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1h",
+     "length": 68,
+     "sha256": "77705593e0a7e0a0a4118605d3a1ca741fb9e74466c68027da53cbdd00d560de",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1i",
+     "length": 68,
+     "sha256": "0022c79527199ff953df0482e53b33b7386ead650a39e48011460246f3a4ad64",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s1j",
+     "length": 68,
+     "sha256": "a2f41793ac7b42d12c74f91793ad3fbc587596a55c19cc9e965107a49977b30f",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s2",
+     "length": 67,
+     "sha256": "ad788dd834fbfc051a4605b44bdb8957136386f489e60fc702b34bacc9496a32",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s3",
+     "length": 67,
+     "sha256": "01bd43174502fcfea145d5922256623d72d44aace61068c0e0de209b1cc528ce",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s3a",
+     "length": 68,
+     "sha256": "734f4c4a429ab026cf70c9d76eeafa63554e78ba2a8aca1958f414d01700274e",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s3b",
+     "length": 68,
+     "sha256": "ab65180b0cd281e1bb3dfd693096c6fb694914ca3cbc8eb6e94d93259d1040ae",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s4",
+     "length": 67,
+     "sha256": "1179b14238d58a6f0cbb0fe8ae262eace3c2a13d852b2f5156b1f1246ab7fb29",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s5",
+     "length": 13,
+     "sha256": "de63e72b34505851abe447e9a045445fde7555ac7b83521554d32e5fde5d3720",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s6",
+     "length": 67,
+     "sha256": "c56a90ef3c5ecb5b5d09daaae26e988802f360ea0da943ed0adb9e2445b8a0f8",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s6a",
+     "length": 65,
+     "sha256": "6e36a53b15e1339a6d060ff1f35e8e3ea0f654bba11b7b4d742e468fb56fd0ef",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s7",
+     "length": 61,
+     "sha256": "d0b694c1eca7240e477940dfbb800d3315be81ae235d8cf5a5c1197576229a2b",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s7a",
+     "length": 68,
+     "sha256": "6b7c8b76e62d710e778d07d34600e241c3ecaa08076bab02c6c5d3eb5fd75f73",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s7b",
+     "length": 68,
+     "sha256": "d8cf97e54bd797fb5b1962e1b2bdf9072a59650f58b23257719d5e3822023343",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s7c",
+     "length": 68,
+     "sha256": "f137328bae72e472e1a0285c6fbad03e30edafe576de347c3f1ceeae84fff119",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s7d",
+     "length": 68,
+     "sha256": "acc8d7de67cf9be89bf263ad2d9d58311e62d84902410ce439e074dac07e0b55",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s7e",
+     "length": 68,
+     "sha256": "8cbdfd63bfd4572988de51dd5ea9bc875539fd94e68447316b308398b616964c",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s8",
+     "length": 67,
+     "sha256": "5f89a52c20134b4b7773490e379c641318c1beb4c94e8806b9f11a5db6a0ddcb",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s8–1",
+     "length": 71,
+     "sha256": "6ec4e5ff34d80767edee53970b1392645473f883547626bb1e893ddf506f5453",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s8a",
+     "length": 68,
+     "sha256": "0aa36d1aa34af18d88be0e00ff7048bac09bd2661b2d48f62c75131807a0a8a1",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s8b",
+     "length": 68,
+     "sha256": "57ef2e4e62191653f092b562b6b4304dbf820915362f9ab645e911f82f3fe72a",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s8c",
+     "length": 68,
+     "sha256": "7d11077c2bd303b0ad0dd9af7f965c3dd3386aee4566a2a3bbd81a457f210abc",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s8d",
+     "length": 68,
+     "sha256": "130fae7b542266f66f307a2b151300e31e6748834b83831cb613c6a02e0f0c59",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s8e",
+     "length": 68,
+     "sha256": "9dc08c3e7d4d1fb1ba653eac43eeea18afcb4975034e63cadbf14d4c14e114f5",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s8f",
+     "length": 68,
+     "sha256": "d36a5aa466af1337c8dfcd3ba672ebef7d9c67e787231717d713ed4084e88eba",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s9",
+     "length": 157,
+     "sha256": "b649edefa9f0fc745e085f04568e71cb7d19fc5e8c345d3bed06c408fbcdf2f5",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s9a",
+     "length": 68,
+     "sha256": "0a0b7d981461dbb387f2aad3981018793f55eda190d9a3c5754b5e9205f8bdc1",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s10 /us/usc/t16/s10a",
+     "length": 113,
+     "sha256": "3f83388327c5246d558f76a00951130cee3309c033f9179d16eb161c9ea6295e",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s11",
+     "length": 68,
+     "sha256": "bc54c990bb6c45fc9af337730a184b9192465ff6549c5632129398b6a54939c1",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s12",
+     "length": 68,
+     "sha256": "db1d1b2165b20b8588cdcd637725f35d51b30b196171c989505a4ca022752d38",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s13",
+     "length": 68,
+     "sha256": "3448a5091f2c7b62d7f06f4f09afca51f0cf6f3ba1bfda4610d594ff65439f70",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s14",
+     "length": 68,
+     "sha256": "02ea3c0d96fef439a6b7e09b871d0efd9812e1bb9a37beb3dc2d4f32549d6cca",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s14a",
+     "length": 69,
+     "sha256": "f90c949323d09c49de1e72817a278147f54c6588892ff459b5b53be1dfb9e3c7",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s14b",
+     "length": 69,
+     "sha256": "9bc0767615ecacebe074a26f62d51273295a551f18d190b5b31e7c4a337eba53",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s14c",
+     "length": 69,
+     "sha256": "684ecc45b131088b95d282d6cf2958746f3fa83a746aa20cdd80886c89c707b6",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s14d",
+     "length": 69,
+     "sha256": "8443cdba3aca30b91bf84815ad5c5623dbb2cfdac35838b50406ad1246839446",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s14e",
+     "length": 69,
+     "sha256": "d6d6007c5f30e0794bc9fc1e1cd9420a47b02b3adbdf7d61644eb1f18ace7170",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s15",
+     "length": 68,
+     "sha256": "19e8fe5149ffb59bcd982caf60ed99b16cae690702f12203da35a8bd22cb8902",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s16",
+     "length": 68,
+     "sha256": "66d0b1afaa5abcd15e300e87807ff9b7acd8bf0d9eae16d56888e7dd3f08037e",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17",
+     "length": 68,
+     "sha256": "aa54372016fb22328ba0d7686d63fd2b44b462953dbcda2aca9670dc7497dd89",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17a",
+     "length": 69,
+     "sha256": "b7a449a0283d97928d4409b7c15dcf9fa8b2945c7c22b1c1d77fa8e62aee0266",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17b",
+     "length": 69,
+     "sha256": "883b242eb2af378010e76afac9c7ddb0ebab0ccbeba16fada92828510fbb9c44",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17b–1",
+     "length": 89,
+     "sha256": "136ae3ffc086b2ad50870b5d4bded6a1878171d70d4d29b6ed70169b44012829",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17c",
+     "length": 69,
+     "sha256": "77fe81195e1b9e6630d64a3f9f58e27d30bf8763ea64a875a69adec8d5c27251",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17d",
+     "length": 69,
+     "sha256": "c666ecae76f07e5e73bb715c13b89ea12ac378798a2725db9d383ce8afe99249",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17e",
+     "length": 69,
+     "sha256": "7141dbe489ea3b2cf21631375d87195c330d382c669d6dc612dd707d6ecc6977",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17f",
+     "length": 69,
+     "sha256": "0ccaed4e266137e1cc184d8542aeb8fe59d4a0188874514d9200252e1a2871c9",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17g",
+     "length": 69,
+     "sha256": "be014fbea87a2f27e2885ad53da2980ea466af719402f446aab0592dd90d9324",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17h",
+     "length": 69,
+     "sha256": "4ce293aace0b6b29b8a89d0a0e07290b1d9b388861c4edb6ed5956cdd547a719",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17i",
+     "length": 69,
+     "sha256": "3298730607e9dad80c15e7c3b7921cdc09f4a9ff84fa62438ef741268fc9be8a",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17j",
+     "length": 69,
+     "sha256": "51e2b8d42e74c5c26c01687676f2af9098663c7f44b12ef88a9a40a0d3b263fd",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17j–1",
+     "length": 71,
+     "sha256": "ad09d469bbd1e95002922bb7bf640b5c0d2f357b8f229e6e24f694ab0a5b4e3a",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17j–2",
+     "length": 2289,
+     "sha256": "5f1b02994338dbea7ef9a1f5756bdcecb860f399a26407ba440362ce75c8d807",
+     "blocks": 4
+    },
+    {
+     "identifier": "/us/usc/t16/s17k",
+     "length": 69,
+     "sha256": "1ac6aa7353b20cba18b78a58013471cb071a179bef3b6dc40021b2195f3a3ee8",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17l",
+     "length": 69,
+     "sha256": "f9d2ef8aaac011915408888a827a10580eb68d35ce23f3d9a59513cf855a554e",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17m",
+     "length": 69,
+     "sha256": "74de9f14e4cd7d280cfcb3424ef5003781cc3154998f38278dc684aac11955d4",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17n",
+     "length": 69,
+     "sha256": "ddc401a8613fd6fbdceb14d060a45f18a697104d0da711680729afca0b11fd43",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s17o",
+     "length": 27,
+     "sha256": "554bfc11e322c072e52a37a9b2cd4eab4ae15e3f629a8bd72bea402c616d5255",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18",
+     "length": 18,
+     "sha256": "e0d07853fd15deef008e5d6fd4878185d6aa920f033b245472018af043e7f1d2",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18a",
+     "length": 19,
+     "sha256": "58a5eca02bf461627123efc0646032400fb6b3d36d24684de884183f65dac421",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18b",
+     "length": 19,
+     "sha256": "58c76d18f342d70ae5fd75611d04ab7b7dfeeee26479e0acebb452e1909f12d6",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18c",
+     "length": 19,
+     "sha256": "9691db34b2397385fe917e09437185b82f0641b29f9eb3b6725f8a14116a5296",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18d",
+     "length": 19,
+     "sha256": "288c143ce536f333d2d6b986fe5f0480c60d1cfc8e0e3b9dae0063f639581184",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18e",
+     "length": 74,
+     "sha256": "0fbee6ed9e5756611684ef515e609c55d4672509a28db4c59537f562ceccfc63",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18f",
+     "length": 69,
+     "sha256": "b656b7de1d0e3945cb5758ccc68d54477a1bfe3508cc22a55a5b8cc128cb73e9",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18f–1",
+     "length": 21,
+     "sha256": "6500570c4eff49219978ab4910467b0ee294c2d43d81a3944e467d255b328649",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18f–2",
+     "length": 71,
+     "sha256": "ae172ba286ceddfd3a8f2a193acf81db0cdf02ef257d600574e6fed043bebe31",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18f–3",
+     "length": 71,
+     "sha256": "48df1e39e19ed7c810183a48e328cc47d840402e5a57ef246851d2a078505e64",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18g",
+     "length": 69,
+     "sha256": "ef0ad0989c08128885e127171a0ea50ff44b1aa5d5ac8585e08107eeb500a28f",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18h",
+     "length": 69,
+     "sha256": "6e46cefcd4ad03ad36b3757e84b1094cd18df055f20ff0d0445e8fd5f2877d03",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18i",
+     "length": 69,
+     "sha256": "ef59601e495aa55e8e2e9ad36ef0b168260ed1a90f965cb0152c08cad946fce7",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s18j",
+     "length": 69,
+     "sha256": "c7e28608386de839973a38fc79162f1ff169a5e69ded7da6dd9a8e5ca636ff84",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19...19c",
+     "length": 73,
+     "sha256": "e7addca969472172692e517366b4b14e1687824ce7152e05ee4775b893a96c3a",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19d",
+     "length": 64,
+     "sha256": "dd8c329a3496909d6431567619ed5baaaa769dbed2b986ba72db8e5d8848e908",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19e",
+     "length": 69,
+     "sha256": "76d5349acb3d027374c4a2df3d358d2d2ec18dc86847b76b0a0769b92e8f3f65",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19f",
+     "length": 69,
+     "sha256": "1dd5cd01b502d4975a14e8653c978e47144e294949b05464faeaa24f98506151",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19g",
+     "length": 69,
+     "sha256": "cf1e2d9c13a7e5cca1513b85d74d8b816d93377f0a30579af69fc98da03e12fc",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19h",
+     "length": 69,
+     "sha256": "5dbd22bb8cc30d46bbb8850d805e8ca24b8573335833f5b1c42623b268cdc00a",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19i",
+     "length": 69,
+     "sha256": "2043ed923246843f9a0ea8b9735fb170fb6a7c6ddaf12c562e6ca5eb1effcd7c",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19j",
+     "length": 69,
+     "sha256": "e64af43204cc66f483639d4ffe89eb798f0076f5e50cc4459e76bcd4d6f08593",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19k",
+     "length": 69,
+     "sha256": "b32cdb26e101947483b27713843289302f0419981be4d65f458ac861bce3ccbe",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19l",
+     "length": 69,
+     "sha256": "724f7c87b6bda5d856ae3c30c54d12fa79821cc967847b523101576593ba6a60",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19m",
+     "length": 69,
+     "sha256": "70cac2844bd1b7379efd2f7f8a1bccad850722a40eb69c5172be2227b7295ffd",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19n",
+     "length": 69,
+     "sha256": "383087e74a46daec2f5eeadc7b5e7001a1f3c547cd358be4d83c6ecdf54d3f54",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19o",
+     "length": 69,
+     "sha256": "ce9b249bd4b7fa707df83b9acedf3fc87551dc97324970d4cc9705607786649a",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19aa...19gg",
+     "length": 25,
+     "sha256": "9bbb7e108723d12db6cced278479339107bd97bd59d806caa96bbee01557bc0b",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19jj",
+     "length": 70,
+     "sha256": "e823808f097b2aa03f940c469a7c0d485a50cc6a06f60097fea7c0531c795457",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19jj–1",
+     "length": 72,
+     "sha256": "47e875ea9e4076d5596799bb34a28b7ddac525c5a0a334a57f354b59239bd229",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19jj–2",
+     "length": 72,
+     "sha256": "6faa6f50b079b28d28175d6901808c3472a75600ccd7a415a155301ef65c1951",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19jj–3",
+     "length": 72,
+     "sha256": "9171992af9c9d5ec8c9086cc41a218c17a56a7c9693f755cee96b8d3e1c2dac7",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s19jj–4",
+     "length": 72,
+     "sha256": "81b932ce3e63c4a6d7868ffa397c89959f8b2b3f3cfb2fc104455bc27cb81c4f",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s20...20g",
+     "length": 91,
+     "sha256": "467a85afdb019b7558b9ab1b418e6e16212ca49bf5b3d72a49d369411319abac",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s21",
+     "length": 1196,
+     "sha256": "ca30020f3e56825dbc2682e85e373b0940f2f5ccbd33a27a6848b98da33d0a3b",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s21a",
+     "length": 3482,
+     "sha256": "1b2fe14f1ade9ba88fcce485b489fc6391058b633555ce4c52cdb527e1c22092",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s21b",
+     "length": 766,
+     "sha256": "94ab0a76d7b36c3f4fc75adbdc8dd99a3227070c0fe8421e7d3779c0a7ff1e63",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s21c",
+     "length": 376,
+     "sha256": "97b3fcebb6d8da9c77ca20d7984619327a25aa5e20437a4c1477c62af64b8ca7",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s21d",
+     "length": 399,
+     "sha256": "9141e1891936edd51367eabe5084402ea1a3e532cf5b268646118452e0a01447",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s22",
+     "length": 1435,
+     "sha256": "1abab74a6b09ff707902e9d32a063bbb2f96db3b74f4546bbd4cc5a63b9c82f1",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s23",
+     "length": 427,
+     "sha256": "10f42c98607dcfdb20c3c920a22cc8e031ee6ae44f5cb82cb62d21d3117e9f30",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s24",
+     "length": 712,
+     "sha256": "8ebe119b97f1e0082f6d13dbdbd8f07d3e123519143e3e7f6f9af4b9177e3826",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s25",
+     "length": 79,
+     "sha256": "db773852d534aeb010cd0aeb5b888ca97b7c21aa9fd78121b62f89882e502138",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s26",
+     "length": 3231,
+     "sha256": "b47e88666305900816656d78d1fe8f35a7db700f405a6b5e179b53364c0fbe67",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s27...29",
+     "length": 86,
+     "sha256": "e252d2ab7964049545678a66b77a902da4487475ad86ccf4382bc5b70f941d70",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s30",
+     "length": 271,
+     "sha256": "a611d369a36fcd925cedaba65bc27b574c6224e85965d069ae9530e68f5ae47a",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s30a",
+     "length": 280,
+     "sha256": "45500eb45b359938639a481a1be46cfb5ab679ada1d7f8928bb22c1ac8f0d327",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s31",
+     "length": 79,
+     "sha256": "6f22b3d8c6e674b37b2fbb652eda09fa2d766a32b678a14cad851d2551da2c0d",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s32",
+     "length": 1912,
+     "sha256": "80739c0920a5ae1811319726145c596ce6940e27b354281e3605bf0c67234845",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s33",
+     "length": 969,
+     "sha256": "5548567806edc2dbf16ef0f7bc1f26d1796d02fc3074294de51a4b918f70c494",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s34",
+     "length": 221,
+     "sha256": "90445d5f10709def6ada49e1b2e6630574e59966b4c409b47aec4694b4ebb851",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s35",
+     "length": 553,
+     "sha256": "f3dc491f06f86c6a096329da2bc03182a1d135a330399e7af28f0b7a9584d55d",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s36",
+     "length": 642,
+     "sha256": "6b805fbc172a5b4d39f0cbce11a5ab555bb8098851922bb76e6be4743192c738",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s36a",
+     "length": 379,
+     "sha256": "c6996bb4290765d5af9c0d5a8a3a25b9e7a82c9bf63168388d37cdfe181eb4b8",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s37",
+     "length": 985,
+     "sha256": "360718f2c3f3f6a110e1a202bd7c8e75ad7191103ee14afda39c89dcc0b97e81",
+     "blocks": 3
+    },
+    {
+     "identifier": "/us/usc/t16/s38",
+     "length": 1326,
+     "sha256": "9a5c34c79f2e24c5d2232ff0ff8bf32d5a06d1e553c3b3d884f9d5b82c2e92a5",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s39",
+     "length": 962,
+     "sha256": "4306f8ec52cf56ef3536e0cf9df3ab131d4d679c3430f194d7539697ae5828e6",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s40",
+     "length": 2153,
+     "sha256": "5c43c81b30102966d59164b5afd4e31df9f62c722b351839f69539f39208eb78",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s40a",
+     "length": 1240,
+     "sha256": "d3af7378dad0a04d5b624d0b48dac3f6dd34e8dbff8fca6ae0ce91e8e0bd28b7",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s40b",
+     "length": 800,
+     "sha256": "cf6e64007b394902f311c07dcfe3e01d634efc79844c66f646263b83666dd711",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s40c",
+     "length": 376,
+     "sha256": "32a086d045b600e43798b67e032067f92fe67f5a36c261158e8ccc1ec700b8e9",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s41",
+     "length": 734,
+     "sha256": "d01782b13f3a224938888ba81a60764dde440ed4ba0596819a65f7b68a1cf352",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s42",
+     "length": 58,
+     "sha256": "76a8cc515e7dc0e538f92de77fe495434b5b1879923e6158bd3164db76773063",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s43",
+     "length": 1549,
+     "sha256": "99fb92065e6cd55803caafb9e9b58ada16ac9f7861f61af58bcb48d1a1d456bf",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s44 /us/usc/t16/s45",
+     "length": 23,
+     "sha256": "f7cb8fc272c592d03631d3ee52bf704f8e62742db3d97ec41134cc99561b1fc0",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s45a",
+     "length": 4823,
+     "sha256": "b80727f9976fe2710fb0571320abadb88f54568baa7caeb39ae25c5253bc1a31",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s45a–1",
+     "length": 1250,
+     "sha256": "80b5a73240bed7fe559961288fa4e6ec2a7da4b496e20cccd7b8e1cf196798ce",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s45a–2",
+     "length": 1577,
+     "sha256": "32b67f6ecd5f8f4ccb8a00100bc2e1b305a1e60c07059d1b333ff7f5ff4be5c8",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s45a–3",
+     "length": 85,
+     "sha256": "5fdc02bba6082cd1f91f2416c770b73b4a3f0225cb827dab231d7ed08f8130ff",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s45b",
+     "length": 1924,
+     "sha256": "d215902a3198bd264197e3a4ee511d80df69153adb229771ad4a922cda4e5b87",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s45c",
+     "length": 1464,
+     "sha256": "1bb3beb0f35df8d5e037391bd589a3e9215062082f9952c860c9809272cfafbf",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s45d",
+     "length": 228,
+     "sha256": "9f4695184ab28ea61693e49363b6fb0118565f72fea99cef43fe8640b0b234e4",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s45e",
+     "length": 633,
+     "sha256": "0bd5c85940e2ecec9080e508de69329f5d82ae4d934bb4b78b7be63555dba6f4",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s45f",
+     "length": 12687,
+     "sha256": "906aefbc033b5cffcad76ce0868157b692c4684fb0838a85e8409ba568313ddb",
+     "blocks": 34
+    },
+    {
+     "identifier": "/us/usc/t16/s119",
+     "length": 2423,
+     "sha256": "15d75c3c4d881b8018e3e7067953456d37372f9f87bd0edf4aec0d3841eddb1a",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t16/s119a",
+     "length": 1375,
+     "sha256": "7699ab85fe54c2f6627f0c611afcc13bd443e6469a2c7dad146e59d7f1700dc8",
+     "blocks": 1
+    }
+   ]
+  },
+  {
+   "path": "samples/uslm2/USLM2/usc01.xml",
+   "schema": "uslm2",
+   "sections": 39,
+   "code_units": 31138,
+   "streams": [
+    {
+     "identifier": "/us/usc/t1/s1",
+     "length": 1081,
+     "sha256": "178fe9663f8b9adac7fcbfb33a8089d2cd5298c38e18e57d39b18c0bcbd8deaa",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s2",
+     "length": 168,
+     "sha256": "b6967d31296bdc1f337d846277e0abd8e28f64c844c7efaf0bd368e330a76f73",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s3",
+     "length": 222,
+     "sha256": "6d1670039f20c98a9ee6a5f6037285eb430c4647c2fe7c1a33a2acefb8c90100",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s4",
+     "length": 220,
+     "sha256": "285883caaab799c6189a3035bf9535b062f0849f4c344bf62e3773094ecfdec2",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s5",
+     "length": 328,
+     "sha256": "0e997f5ff20bee835a9fda291426c31b18dfc16d35d1414d5a54b938d8bdd9fd",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s6",
+     "length": 654,
+     "sha256": "ed2f8bc77b1d00cccf211674cbfd0cc3549b87c56aac2e9b6e7b370a7c9c992b",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s7",
+     "length": 899,
+     "sha256": "b757abdf1c58adcbd25ba5ffba796becd4fe4314d9397fbce9f4f709eb18eff2",
+     "blocks": 4
+    },
+    {
+     "identifier": "/us/usc/t1/s8",
+     "length": 1230,
+     "sha256": "d511dd48db57706a61e5d97af770e90c10dfd045f6629d36ac0e6860f1821239",
+     "blocks": 4
+    },
+    {
+     "identifier": "/us/usc/t1/s101",
+     "length": 212,
+     "sha256": "666ba8179a545c43c1ffa715aa8ea355d2e40a31500127dbf23a8eb981c6d3c6",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s102",
+     "length": 210,
+     "sha256": "bec37a821970c809aa4c80ffdaa6f39a22ff4601a8d938a0efb64c69a6d6e0e4",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s103",
+     "length": 171,
+     "sha256": "0f8da6ddfb13970cf48174b7cdb427beb5d95133427896337d8fd9d19bf8f05a",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s104",
+     "length": 155,
+     "sha256": "d537e574fe140c38605c1a5bf4cb2b3d68336d77967c811c7f047d1d116e77a9",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s105",
+     "length": 262,
+     "sha256": "9bebd3b8cb4062a764a9e946f46a9cb74357722e21947770f5cf2fec862fd049",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s106",
+     "length": 1017,
+     "sha256": "787f8b6a337770db1f3e241dcdb8949d9a0ebc7a225a1c0e3e9dfde5eaa6ce21",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s106a",
+     "length": 824,
+     "sha256": "83171261bbb6adfedd728969158ff138f1645190bb055da30454bf0360055998",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s106b",
+     "length": 550,
+     "sha256": "b65a3c8fbb07e1faf74cd1962adf02385bc59e279d9f29dd4648ab7d5bd16aa8",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s107",
+     "length": 245,
+     "sha256": "2ed4d5d8b3c014045b6e72de4a81d4aa7a7c24735f514987a37db0fa10785596",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s108",
+     "length": 176,
+     "sha256": "a6c27e4cbecc90708bf5c51a30c96d1ba083db94f7bf3cc01fd758c7e33a1dc3",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s109",
+     "length": 845,
+     "sha256": "df64b49048dcdf225ced141cc800894b4bfd5f0bf71bcb80a5b64120cfa55cdf",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s110",
+     "length": 539,
+     "sha256": "da3bfcd03c2697719011db6b7c90bde8eae5a4cb77dcf2026df5d86b7932f2b3",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s111",
+     "length": 395,
+     "sha256": "fc235a327d22fa800f201de16c57e09708f5bc442820a2bc4ec6ad57d2a1d12f",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s112",
+     "length": 1413,
+     "sha256": "ed46aa28585bf032ad35c5205523169ce1aa85fe341eaabe8743ccf87163503d",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s112a",
+     "length": 2831,
+     "sha256": "78e563fb45081681ac8291ca3d9fe1dca3f8b985c63f5b50ad909e7eaa101e63",
+     "blocks": 8
+    },
+    {
+     "identifier": "/us/usc/t1/s112b",
+     "length": 4117,
+     "sha256": "1b7816c70ba2c47cfbab24dac2b568715a0c064ac526a2f46e188e4adfebbf09",
+     "blocks": 18
+    },
+    {
+     "identifier": "/us/usc/t1/s113",
+     "length": 982,
+     "sha256": "682e0503f3bed038e1095193a99dcafb67c293b2437d628fda56dbad2b575c23",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s114",
+     "length": 365,
+     "sha256": "9e13db3f80e88cad77fb5455d17a67bf55a81942a883e8ca155578930c3b2193",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s201",
+     "length": 1368,
+     "sha256": "1051e674003eeebaac546b920b4c63acd5739e55a4bcc32cd7f0e68641a32cc6",
+     "blocks": 4
+    },
+    {
+     "identifier": "/us/usc/t1/s202",
+     "length": 1423,
+     "sha256": "03852fe0b3873cda73f5107acf4c125a12d645b0bd24257e3a2f9c4df7756dbc",
+     "blocks": 4
+    },
+    {
+     "identifier": "/us/usc/t1/s203",
+     "length": 514,
+     "sha256": "bb6538ca1b6a0e7d5e80b8598135c397c3b6cd4aac1817ba0bbfd693eedb5999",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s204",
+     "length": 2264,
+     "sha256": "3442eed5a3d473cae5cc80fddc7e049972cbaad20baefd70a4e8063d0d8f047c",
+     "blocks": 6
+    },
+    {
+     "identifier": "/us/usc/t1/s205",
+     "length": 764,
+     "sha256": "37699a973fefef8ef731685b4fbd34336e9737f38135dc81a6780cbdf65d1845",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s206",
+     "length": 652,
+     "sha256": "2d95a76580c4ca436cbb20e7b6d4073ccb877c62ae1d4cf1be82586eaf2163a3",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s207",
+     "length": 465,
+     "sha256": "e3a06264c6209f876356438da85526db0dfb04229211471437d28cfdeb94516c",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s208",
+     "length": 590,
+     "sha256": "77e0d3dddcd9c1236c38b7ee6d90ee0cabec9d41c44c7399a2a54bcc14e9b214",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s209",
+     "length": 489,
+     "sha256": "77ff2e65dc671ffb899f26a26a1a5a6e89d1a0ef8712fce5e5e48222b2ea77e6",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s210",
+     "length": 600,
+     "sha256": "4c34394294c162857c6fe8948e746812dcfdc644bfd02bb5272c09de794363a1",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s211",
+     "length": 939,
+     "sha256": "c12f878ef0d2fae6892cd1baf3232567a4f5ca6d3d6004689b1c0e177b309ba3",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s212",
+     "length": 760,
+     "sha256": "74077319c2f81044cbc559a2caf42a84044affd4a952cdfe930e57858c9f8229",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t1/s213",
+     "length": 199,
+     "sha256": "c231f941924c5c54b0d3cbd97f5060b03faea6bc4af7f526485935cae5d9b7eb",
+     "blocks": 1
+    }
+   ]
+  }
+ ]
+}

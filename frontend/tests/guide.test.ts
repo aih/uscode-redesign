@@ -93,6 +93,7 @@ const INFRASTRUCTURE_ADRS = new Set([
   92, // a deploy holds requests through the backend recreate — host operations
   97, // the edge's access log in Grafana — operations, no reader change
   100, // Cloudflare in front of the reader, alerts on the edge log — operations; the reader's pages are unchanged
+  101, // the source layer's text stream, file format and method — no reader surface until the overlay, whose chapter claims it then
 ]);
 
 const chapters = readChapters();

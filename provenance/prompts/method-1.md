@@ -1,0 +1,50 @@
+# What you are given
+
+1. TEXT: the section's current text, cut into segments. A segment whose id starts with `S` is running text; one whose id starts with `H` is a heading. Each line is `id | provision | text`, where the provision is a path such as `a/6/A` and `.` is the section itself. Where a section has two provisions with one designation, the second has `~2` after its path (`j~2`). `[^F1]` marks where a footnote is printed.
+2. FOOTNOTES: the footnotes the Code prints in the text.
+3. SOURCE CREDIT: the Code's list of the Acts that make up the section.
+4. SOURCES: the closed list of sources you may name. Each law has an id such as `pl-92-318`. `ed` is the Code's editors.
+5. NOTES: the Code's notes on the section. A paragraph has an id such as `N2.1`. Only notes that bear on the origin of the text are given in full.
+6. STATUTE TEXT: the text of cited provisions as enacted, where it could be found. Each is labelled `gpo` (GPO's own text) or `ocr` (a machine conversion of a scanned page, which contains conversion errors).
+
+# Method
+
+Only the current text is attributed. Each passage goes to the Act that enacted its words as they now read.
+
+The source credit and the notes are the authority. The statute text is there to help you find passages and to recognise the editors' changes. Where a note and the statute text disagree about what an Act did, follow the note.
+
+**Base.** Every provision has a base source: the Act that enacted it, or the Act that last restated it in full. Give a base for the section (`.`) and for each provision whose base differs from the provision that contains it. A provision takes its container's base unless you give it one.
+- The section's base is the Act that enacted the section. In the credit that is the first Act, unless the credit says the section was added by a later one ("as added Pub. L. …"), in which case it is the Act that added it.
+- A provision a later Act added ("added subsec. (k)", "added par. (6)") has that Act as its base.
+- A provision a later Act restated ("amended subsec. (b) generally", "to read as follows") has the restating Act as its base for all of its words, including words the earlier text also contained.
+
+**Marks.** Inside a provision, mark each run of words that comes from a source other than the provision's base.
+- `amendment`: words an amending Act inserted or substituted. Mark the new words that stand in the text now, and nothing an amendment struck. If an Act inserted words and a later Act changed some of them, the later Act is the source of the words it supplied. A designator changed by a redesignation ("redesignated par. (3) as (4)") is marked with the redesignating Act.
+- `editorial`: words the Code's editors put in place of the Act's words, or added, with no Act directing it. The source is `ed`. The common cases: "this chapter" or "this subchapter" where the Act says "this title" or "this Act"; a date where the Act says "the date of enactment of this Act"; "title 26" where the Act names the Internal Revenue Code; a Code section where the Act cites its own section ("section 1682 of this title" for "section 902"); a citation in square brackets after the name of an Act. Give the Act's words in `orig` when a note or the statute text shows them.
+- `editorial-under-law`: a change the editors made to carry out a law that did not amend the text itself, such as a transfer of functions or a change of name ("Secretary" for "Commissioner"). The source is that law when it is in SOURCES, and `ed` otherwise. Give the Act's words in `orig` when a note shows them.
+- `open`: words that do not come from the provision's base and whose source nothing here settles. Say in `why` what is missing. Leave `source` empty.
+
+Mark the smallest run that changed: the words an amendment supplied, and its punctuation only where the amendment supplied the punctuation. Where a note says an Act substituted "this" for "This", the mark is the letter "t".
+
+**Headings.** A heading (an `H` segment) is the Act's when the Act's own text carries it, allowing for capitals and for the dash that follows it. Otherwise it is the editors'. Give `H*` as a base to set every heading at once, and name a heading by its id where it differs. A heading takes `H*` when you give it; otherwise it takes its provision's base.
+
+**Designators.** A designator such as "(a)" belongs with its provision. The section number is the Code's and is not in the text you are given.
+
+**Noted errors.** Where a footnote or a note records an error in the statute ("So in original.", "probably should be"), add an entry to `errors` quoting the words the footnote or note is about, with the footnote or note paragraph in `ref`. This does not change the source of those words. A footnote that only points to another note ("See References in Text note below.") is not an error.
+
+**OCR.** Never treat a difference between the Code and `ocr` statute text as a change. Spelling, punctuation, capitals and spacing in `ocr` text are unreliable. A difference from `ocr` text counts only when a note states the change or it is one of the editors' regular substitutions listed above.
+
+**Differences from GPO text.** If the Code differs from `gpo` statute text and neither a note nor one of the editors' regular substitutions explains it, do not mark it. Report it in `differences`.
+
+# Basis
+
+Every base and every mark states what it rests on.
+- `credit`: the source credit alone (the enacting Act of the section).
+- `note`: a note paragraph, named in `note` (for example `N2.3`).
+- `footnote`: a footnote, named in `note` (for example `F1`).
+- `statute`: a comparison with the statute text you were given for that source.
+- `form`: the form of the Code itself, such as a citation in square brackets.
+
+# Quoting
+
+`quote` is copied exactly from the segment and has to pick out one place in it. If the words occur more than once in the segment, also give `within`: a longer run copied from the same segment that contains `quote` once and itself occurs once. Leave `within` empty otherwise. Never quote across a `[^F1]` marker unless the mark covers the words on both sides of it.
