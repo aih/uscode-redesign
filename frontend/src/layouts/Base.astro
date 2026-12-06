@@ -44,6 +44,11 @@ interface Props {
   /** The node being read, rendered as the trail's last, unlinked item. */
   current?: Entry | null;
   release?: string | null;
+  /** The release point the chrome's links carry: the breadcrumb, the section
+   *  bar's steps and the keyboard map's. Null on a page whose address named
+   *  neither a release point nor a date (ADR-0109); `release` is what the page
+   *  states. */
+  linkRelease?: string | null;
   /** The four facts about the text on screen, stated once for every page that
    *  shows a provision rather than assembled per page (ADR-0044). */
   releaseContext?: {
@@ -92,6 +97,7 @@ const {
   crumbs = [],
   current = null,
   release = null,
+  linkRelease = null,
   releaseContext = null,
   picker = null,
   bar = null,
@@ -328,7 +334,7 @@ const printSource = `${Astro.request.headers.get("host") ?? ""}${Astro.url.pathn
         hasContext && (
           <div class="contextbar">
             <div class="contextbar__inner">
-              <Breadcrumbs crumbs={crumbs} current={current} release={release} />
+              <Breadcrumbs crumbs={crumbs} current={current} release={linkRelease} />
               {/* "As of when", stated and changed in one place. The switcher is
                   a `<details>` whose closed summary carries the same words the
                   plain `<p>` below it carries, so the sticky stack costs the
@@ -355,7 +361,7 @@ const printSource = `${Astro.request.headers.get("host") ?? ""}${Astro.url.pathn
         )
       }
 
-      {bar && <SectionBar {...bar} release={release} />}
+      {bar && <SectionBar {...bar} release={linkRelease} />}
     </div>
 
     {/* A page supplying the `rail` slot gets two columns from 64em and the wider
@@ -408,7 +414,7 @@ const printSource = `${Astro.request.headers.get("host") ?? ""}${Astro.url.pathn
       previous={bar?.previous}
       next={bar?.next}
       up={bar?.up}
-      release={release}
+      release={linkRelease}
     />
   </body>
 </html>

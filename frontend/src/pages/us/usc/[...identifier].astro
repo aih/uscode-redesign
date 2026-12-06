@@ -36,6 +36,7 @@ import { usDate } from "../../../lib/currency";
 import { ACCOUNTS_ENABLED } from "../../../lib/features";
 import { layerOffers, stagedSet } from "../../../lib/layers";
 import { sectionCommands } from "../../../lib/palette";
+import { linkRelease } from "../../../lib/pinned";
 import { cachedReleases } from "../../../lib/releasecache";
 import { citedIdentifiers } from "../../../lib/refs";
 import { comparableReleases, previousChangedRelease } from "../../../lib/compare";
@@ -92,6 +93,10 @@ let title = "Not found · U.S. Code";
 let crumbs: Entry[] = [];
 let releases: Release[] = [];
 let selected = "";
+/** The release point this page's links carry (ADR-0109): the one that
+ *  answered, when the address named a release point or a date; none otherwise.
+ *  The API calls below and everything the page states use `selected`. */
+let linked: string | null = null;
 let neighbors: NeighborsBody | null = null;
 /** The parent subdivision's table of contents, which feeds the `ChapterRail`.
  *  Null when the section has no parent, or when the call failed. */
@@ -117,6 +122,7 @@ let contents: OutlineEntry[] = [];
 if (body && isToc(body)) {
   toc = body;
   selected = toc.served_from.label;
+  linked = linkRelease(params, selected);
   titleNum = toc.node.identifier.match(/^\/us\/usc\/t([0-9]+[a-zA-Z]?)/u)?.[1] ?? null;
   crumbs = toc.ancestors;
   // A table of contents is structural, and `structure_nodes` holds one row per
@@ -128,6 +134,7 @@ if (body && isToc(body)) {
 } else if (body) {
   section = body;
   selected = section.served_from.label;
+  linked = linkRelease(params, selected);
   titleNum = section.title_num;
 
   // The fragment is parsed once and used twice: to collect the citations it
@@ -197,7 +204,10 @@ if (body && isToc(body)) {
   setPublicCache(Astro.response.headers, params.release, section.is_exact);
   const renderOptions = {
     target: identifier === section.identifier ? null : identifier,
-    release: selected,
+    release: linked,
+    // A printed reference keeps the release point of the page it was printed
+    // from, whatever the links on screen carry (ADR-0054).
+    printRelease: selected,
     labels,
   };
   // `anchors` names the source credit and the notes so `SectionContents` has
@@ -319,6 +329,7 @@ const releaseContext = served
   crumbs={crumbs}
   current={currentCrumb}
   release={selected}
+  linkRelease={linked}
   releaseContext={releaseContext}
   picker={picker}
   bar={bar}
@@ -333,6 +344,7 @@ const releaseContext = served
         entries={rail.entries}
         current={section!.identifier}
         release={selected}
+        linkRelease={linked}
         isNewest={isNewest}
       />
     )
@@ -475,7 +487,7 @@ const releaseContext = served
           </>
         ))}
 
-        <Neighbors previous={neighbors?.previous} next={neighbors?.next} release={selected} />
+        <Neighbors previous={neighbors?.previous} next={neighbors?.next} release={linked} />
 
         {/* `KeyboardNav` used to sit here, bound to these same three
             neighbours. It is in `Base.astro` now and takes them from the `bar`
@@ -493,10 +505,10 @@ const releaseContext = served
         <CitePreview />
 
         <p class="formats">
-          <a href={apiHref(section.identifier, { release: selected, format: "xml" })}>
+          <a href={apiHref(section.identifier, { release: linked, format: "xml" })}>
             Source XML
           </a>
-          <a href={apiHref(section.identifier, { release: selected, format: "json" })}>JSON</a>
+          <a href={apiHref(section.identifier, { release: linked, format: "json" })}>JSON</a>
           <a href={`/api/v1/sections${section.identifier}/versions`}>Version history</a>
         </p>
 
@@ -511,7 +523,7 @@ const releaseContext = served
 
         <p class="formats">
           Citation URL:
-          <span class="cite">{citationHref(identifier, selected)}</span>
+          <span class="cite">{citationHref(identifier, linked)}</span>
         </p>
       </>
     )
@@ -536,7 +548,7 @@ const releaseContext = served
             <ul class="toc">
               {toc.children.map((child) => (
                 <li>
-                  <a href={appHref(child.identifier, selected)}>
+                  <a href={appHref(child.identifier, linked)}>
                     <span class="toc__num">{trimNum(child.num)}</span>
                     <span class="toc__heading">{child.heading}</span>
                     <StatusBadge status={child.status} />
@@ -553,7 +565,7 @@ const releaseContext = served
             <ul class="toc">
               {toc.sections.map((entry) => (
                 <li>
-                  <a href={appHref(entry.identifier, selected)}>
+                  <a href={appHref(entry.identifier, linked)}>
                     <span class="toc__num">{trimNum(entry.num)}</span>
                     <span class="toc__heading">{entry.heading}</span>
                     <StatusBadge status={entry.status} />
