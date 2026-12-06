@@ -21,6 +21,8 @@ from storage import (
     ClassificationPage,
     EcctEntryRef,
     GuidResolution,
+    LayerRef,
+    LayerSet,
     Neighbors,
     ReleaseRef,
     ResolvedRelease,
@@ -114,6 +116,47 @@ class TocEntryOut(BaseModel):
         )
 
 
+class LayerRefOut(BaseModel):
+    """A layer that exists for the text of a section answer (ADR-0102)."""
+
+    name: str = Field(description="The kind of layer.", examples=["sources"])
+    version: str = Field(
+        description="The first 16 hexadecimal digits of the layer file's SHA-256. "
+        "A rebuilt layer for the same text has another version."
+    )
+    href: str = Field(description="Where the layer file is served.")
+
+    @classmethod
+    def of(cls, ref: LayerRef, content_hash: str) -> "LayerRefOut":
+        return cls(
+            name=ref.name,
+            version=ref.version,
+            href=f"/api/v1/layers/{ref.name}/version/{content_hash}?v={ref.version}",
+        )
+
+
+class LayerSetOut(BaseModel):
+    id: str = Field(examples=["t20-ch38"])
+    title: str
+    layer: str = Field(examples=["sources"])
+    sections: int = Field(description="The section versions the set holds a layer for.")
+    live: bool = Field(
+        description="A live set's layers are named on section answers. A staged "
+        "set's are served only to a request that names the set."
+    )
+
+    @classmethod
+    def of(cls, info: LayerSet) -> "LayerSetOut":
+        return cls(
+            id=info.id, title=info.title, layer=info.layer, sections=info.sections, live=info.live
+        )
+
+
+class LayersOut(BaseModel):
+    kinds: list[str] = Field(description="The kinds of layer the sets on this site hold.")
+    sets: list[LayerSetOut]
+
+
 class SectionOut(BaseModel):
     identifier: str
     title_num: str
@@ -179,14 +222,26 @@ class SectionOut(BaseModel):
     )
     content_hash: str = Field(
         description="Hex sha256 of the guid-stripped content (ADR-0007), the "
-        "same value the `ETag` carries: two answers with one hash are one "
-        "text, whatever release points they were read at."
+        "value the `ETag` carries or begins with: two answers with one hash are "
+        "one text, whatever release points they were read at."
+    )
+    layers: list[LayerRefOut] = Field(
+        default_factory=list,
+        description="The layers published for this text, such as `sources`, "
+        "which says which Act each passage comes from. Empty for most sections. "
+        "The `ETag` of an answer that names a layer ends with the layer's "
+        "version (ADR-0102).",
     )
     is_exact: bool
     note: str | None = None
 
     @classmethod
-    def of(cls, section: SectionResult, note: str | None = None) -> "SectionOut":
+    def of(
+        cls,
+        section: SectionResult,
+        note: str | None = None,
+        layers: tuple[LayerRef, ...] = (),
+    ) -> "SectionOut":
         return cls(
             identifier=section.identifier,
             title_num=section.title_num,
@@ -232,6 +287,7 @@ class SectionOut(BaseModel):
             ),
             fetched_for=list(section.fetched_for),
             content_hash=section.content_hash,
+            layers=[LayerRefOut.of(ref, section.content_hash) for ref in layers],
             is_exact=section.is_exact,
             note=note,
         )

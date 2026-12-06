@@ -1,0 +1,105 @@
+"""A set of layers in the layout it is published and served in (ADR-0102).
+
+    objects/{layer}/{aa}/{content_hash}.{version}.json.gz   one layer file
+    sets/{set-id}/manifest.json.gz                          the set's members
+
+`{version}` is the first 16 hexadecimal digits of the file's SHA-256.
+
+`write_set` writes both under a directory. The same tree is what sits under
+the S3 prefix and what `deploy/layers-sync.sh` copies to the site's box, where
+the API reads it. The manifest names each member's object and the SHA-256 of
+its bytes; the set's descriptor in Git names the manifest and the SHA-256 of
+its bytes, so a commit fixes every byte of the sets it publishes.
+"""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import re
+from collections.abc import Iterable
+from pathlib import Path
+from typing import Any
+
+from provenance import layer as layer_format
+
+SET_FORMAT = "usc-layer-set/1"
+
+_SET_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
+
+
+def object_key(name: str, content_hash: str, sha256: str) -> str:
+    return f"objects/{name}/{content_hash[:2]}/{content_hash}.{sha256[:16]}.json.gz"
+
+
+def manifest_key(set_id: str) -> str:
+    return f"sets/{set_id}/manifest.json.gz"
+
+
+def write_set(root: Path, set_id: str, title: str, layers: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    """Write the layers and the manifest of one set under `root`, and return
+    what the set's descriptor records as `published`.
+
+    Every layer is validated first, and nothing is written when one fails. Two
+    layers for one section version are refused."""
+    if not _SET_ID.fullmatch(set_id):
+        raise ValueError(f"{set_id!r} is not a set id")
+    members: list[dict[str, Any]] = []
+    files: list[tuple[str, bytes]] = []
+    seen: set[tuple[str, str]] = set()
+    built: set[tuple[str, str, str]] = set()
+    for layer in layers:
+        problems = layer_format.validate(layer)
+        if problems:
+            raise ValueError(f"{layer.get('identifier')}: {'; '.join(problems)}")
+        name, content_hash = layer["layer"], layer["content_hash"]
+        if (name, content_hash) in seen:
+            raise ValueError(f"two {name!r} layers for {layer['identifier']}")
+        seen.add((name, content_hash))
+        data = layer_format.gzip_bytes(layer_format.canonical(layer))
+        sha256 = hashlib.sha256(data).hexdigest()
+        key = object_key(name, content_hash, sha256)
+        files.append((key, data))
+        members.append(
+            {
+                "layer": name,
+                "identifier": layer["identifier"],
+                "citation": layer["citation"],
+                "content_hash": content_hash,
+                "release": layer["release"],
+                "key": key,
+                "sha256": sha256,
+                "bytes": len(data),
+            }
+        )
+        made = layer["built"]
+        built.add((made["pipeline"], made["prompt"], made["model"]))
+    members.sort(key=lambda member: (member["layer"], member["identifier"], member["content_hash"]))
+    kinds = sorted({member["layer"] for member in members})
+    manifest = {
+        "format": SET_FORMAT,
+        "id": set_id,
+        "title": title,
+        "layer": kinds[0] if len(kinds) == 1 else "",
+        "members": members,
+    }
+    packed = layer_format.gzip_bytes(layer_format.canonical(manifest))
+    for key, data in [*files, (manifest_key(set_id), packed)]:
+        path = root / key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    return {
+        "manifest": manifest_key(set_id),
+        "sha256": hashlib.sha256(packed).hexdigest(),
+        "sections": len(members),
+        "bytes": sum(len(data) for _, data in files),
+        "built": [
+            {"pipeline": pipeline, "prompt": prompt, "model": model}
+            for pipeline, prompt, model in sorted(built)
+        ],
+    }
+
+
+def read_manifest(root: Path, set_id: str) -> dict[str, Any]:
+    return json.loads(gzip.decompress((root / manifest_key(set_id)).read_bytes()))

@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,187** Python tests; `make test-web` = **540** frontend tests; `make test-e2e` = **706**
+`make test` = **1,238** Python tests; `make test-web` = **540** frontend tests; `make test-e2e` = **717**
 Playwright tests, 358 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(100 ADRs, numbered to 0104 — there is no ADR-0048, and 0077, 0102 and 0103 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(101 ADRs, numbered to 0104 — there is no ADR-0048, and 0077 and 0103 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -624,9 +624,29 @@ builds layers from what this site and the statutes site serve over HTTPS: collec
 `claude-opus-5-5` request per section through Message Batches, a check and build with no model, a
 second request that reviews it. It imports the parsers and nothing from `api/`, `storage/` or `db/`.
 The golden layer is `tests/fixtures/layers/t20-s1681.layer.json`, rebuilt by
-`scripts/layer_fixture.py`. **Nothing in the reader or the API uses a layer yet**: the store, the
-route and the overlay are later changes. 7 of Title 16's 5,095 sections hold two provisions under
+`scripts/layer_fixture.py`. 7 of Title 16's 5,095 sections hold two provisions under
 one identifier; a request names the second `j~2` and a layer repeats the block id.
+
+**Layer files are published in sets and served from a directory** (ADR-0102). Under
+`s3://uscode-mirror-dreamproit/usc/layers/v1/`: `objects/{layer}/{aa}/{content_hash}.{version}.json.gz`
+(`version` is the first 16 hex digits of the file's SHA-256, so no object is written over) and
+`sets/{set-id}/manifest.json.gz` (`usc-layer-set/1`). `python -m provenance publish --set ID`
+writes that layout under `data/layers/publish` (`provenance/publish.py`). A set is published by a
+`published` member in its descriptor, `provenance/sets/{id}.json`, which names the manifest's
+digest. `deploy/layers-sync.sh` (`deploy/layers_sync.py`, standard library only) runs in
+`deploy-on-box.sh`: it checks every file of every published set under `$DATA_ROOT/layers` against
+its digest, fetches what is missing, and writes `live.json` with the sets that are whole;
+`--stage ID` fetches a set no descriptor publishes. `storage/layers.py` (`LayersRepository`,
+`DirectoryLayers`, `NoLayers` when `LAYERS_DIR` is unset) reads that directory with no database:
+an index of the live sets in memory, re-read when `live.json` changes, checked at most every five
+seconds, and each file's digest compared on every read. `api/layers.py` serves
+`GET /api/v1/layers`, `/api/v1/layers/{name}/version/{content_hash}` and
+`/api/v1/layers/{name}/us/usc/{identifier}`, with `?set=` for a staged set and `?v=` for the
+version; the published gzip bytes are the body. A section answer has `layers`
+(`{name, version, href}`), and the JSON answer's `ETag` is the content hash followed by each
+layer's version. The object key rule is written in the publisher, the sync script and the store,
+held equal by `tests/test_layers.py`. **No reader page uses a layer yet**:
+`SOURCES_ENABLED = false` in `frontend/src/lib/features.ts`, and the overlay is a later change.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.
@@ -970,6 +990,12 @@ uv run --group layers python -m provenance collect|sizes|run [CITATION…] [--se
                 # the source-layer pipeline (ADR-0101): a section's packet; the size of
                 # each request; attribute, check, review and a report of tokens and cost.
                 # sizes and run read LAYERS_ANTHROPIC_API_KEY. Writes under data/layers/.
+uv run python -m provenance publish --set ID [--layers DIR] [--to DIR] [--write]
+                # the layers a run passed, as objects and a manifest under
+                # data/layers/publish (ADR-0102); --write records the set in its descriptor.
+python3 deploy/layers_sync.py --root DIR --from s3://…|DIR [--stage ID]
+                # the published sets into the directory LAYERS_DIR names, and live.json.
+                # On the box: bash deploy/layers-sync.sh
 uv run python scripts/inline_elements.py
                 # recount which USLM elements occur in running prose across the committed
                 # samples → docs/verification/inline-elements.json, which tests/uslm.test.ts

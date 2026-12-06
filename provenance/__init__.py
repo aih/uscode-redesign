@@ -16,10 +16,12 @@ nothing from it: `tests/test_architecture.py` holds both.
     python -m provenance collect "20 U.S.C. 1681"   one section's packet, as the model reads it
     python -m provenance sizes --set pilot           the size of every request in a set
     python -m provenance run --set pilot             steps 1 to 4, with a report of tokens and cost
+    python -m provenance publish --set pilot         the passed layers in the layout they are stored in
 
 The two sites' answers are cached under `data/layers/cache`, stored model
-answers under `data/layers/model`, and a run's layers and `report.json`
-under `data/layers/sets/{set}`. `sizes` and `run` read the API key from
+answers under `data/layers/model`, a run's layers and `report.json` under
+`data/layers/sets/{set}`, and a published set's objects and manifest under
+`data/layers/publish` (`provenance/publish.py`, ADR-0102). `sizes` and `run` read the API key from
 `LAYERS_ANTHROPIC_API_KEY` and need the `layers` dependency group
 (`uv run --group layers python -m provenance …`).
 """

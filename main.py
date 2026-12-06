@@ -45,6 +45,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api.auth import auth
 from api.classification import router as classification_router
+from api.layers import router as layers_router
 from api.routes import api
 from api.settings import settings
 from api.watchlists import default_watchlist, watchlists
@@ -166,6 +167,7 @@ app.include_router(watchlists)  # /api/v1/watchlists CRUD
 app.include_router(default_watchlist)  # /api/v1/watchlist: the reader's default list
 app.include_router(settings)  # /api/v1/settings: per-user preferences
 app.include_router(classification_router)  # /api/v1/classifications: OLRC's tables
+app.include_router(layers_router)  # /api/v1/layers: data laid over a section's text (ADR-0102)
 app.include_router(citation_router)  # the citation URL, redirecting to a surface
 from api.search import router as search_router
 app.include_router(search_router)

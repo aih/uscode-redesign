@@ -168,6 +168,8 @@ services:
       # that makes the Secure cookie independent of proxy configuration.
       USC_COOKIE_SECURE: "true"
       USC_MIRROR_BUCKET: ${USC_MIRROR_BUCKET:-}
+      # Where the API reads layer files (ADR-0102), the mount below.
+      LAYERS_DIR: /app/data/layers
       # Named API tokens, digests only (ADR-0096). Empty: no tokens.
       USC_API_TOKENS: ${USC_API_TOKENS:-}
       SEARCH_URL: https://opensearch:9200
@@ -215,6 +217,8 @@ services:
       # written to degrade to a "download it instead" message rather than a
       # broken player, so an unpublished video costs a page nothing.
       - ${DATA_ROOT:-/var/lib/uscode}/demo:/app/static/demo:ro
+      # Layer files (ADR-0102), copied from S3 by deploy/layers-sync.sh.
+      - ${DATA_ROOT:-/var/lib/uscode}/layers:/app/data/layers:ro
     restart: unless-stopped
     # No --reload: the image is what runs.
     #

@@ -38,6 +38,11 @@ class Settings(BaseSettings):
     redis_url: str | None = None
     redis_max_connections: int = 20
 
+    # Layer files (ADR-0102): the directory `deploy/layers-sync.sh` fills from
+    # the S3 prefix. Unset means the site has no layers: no section answer
+    # carries one and `/api/v1/layers` lists none.
+    layers_dir: str | None = None
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

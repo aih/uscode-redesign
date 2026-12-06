@@ -405,6 +405,50 @@ def test_a_run_from_stored_answers_makes_no_call_and_writes_the_layer(packet, an
     assert {**written, "built": golden["built"]} == golden
 
 
+def test_publish_writes_the_sections_a_run_passed_and_records_the_set(golden, tmp_path, monkeypatch, capsys):
+    """`publish` reads a run's layers, leaves out a held section, writes the
+    set where the site's store reads it, and records it in the descriptor."""
+    import provenance.__main__ as cli
+    from provenance import publish
+    from storage.layers import DirectoryLayers
+
+    monkeypatch.setattr(cli, "ROOT", tmp_path / "package")
+    monkeypatch.setattr(cli, "DATA", tmp_path / "data")
+    sets = tmp_path / "package" / "sets"
+    sets.mkdir(parents=True)
+    (sets / "two.json").write_text(
+        json.dumps({"id": "two", "title": "Two sections", "sections": ["20 U.S.C. 1681", "20 U.S.C. 1682"]}),
+        encoding="utf-8",
+    )
+    run = tmp_path / "data" / "sets" / "two"
+    run.mkdir(parents=True)
+    held = copy.deepcopy(golden)
+    held["content_hash"] = "ab" * 32
+    (run / "t20-s1681.layer.json").write_bytes(layer_format.canonical(golden))
+    (run / "t20-s1682.layer.json").write_bytes(layer_format.canonical(held))
+    (run / "report.json").write_text(
+        json.dumps({"by_section": {"t20-s1681": {"status": "passed"}, "t20-s1682": {"status": "held"}}}),
+        encoding="utf-8",
+    )
+
+    args = type("Args", (), dict(set="two", layers=None, to=None, write=True))()
+    cli.command_publish(args)
+
+    out = tmp_path / "data" / "publish"
+    record = json.loads(capsys.readouterr().out)
+    assert record["sections"] == 1 and record["manifest"] == "sets/two/manifest.json.gz"
+    assert [member["identifier"] for member in publish.read_manifest(out, "two")["members"]] == ["/us/usc/t20/s1681"]
+    assert json.loads((sets / "two.json").read_text(encoding="utf-8")) == {
+        "id": "two",
+        "title": "Two sections",
+        "sections": ["20 U.S.C. 1681", "20 U.S.C. 1682"],
+        "published": record,
+    }
+    staged = DirectoryLayers(out).get("sources", golden["content_hash"], set_id="two")
+    assert staged is not None and staged.data == layer_format.gzip_bytes(layer_format.canonical(golden))
+    assert DirectoryLayers(out).get("sources", "ab" * 32, set_id="two") is None
+
+
 TWICE = (
     '<section xmlns="http://xml.house.gov/schemas/uslm/1.0" identifier="/us/usc/t0/s2">'
     "<num>§ 2.</num><heading> Two of one letter</heading>"

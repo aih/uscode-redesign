@@ -3,6 +3,7 @@
     python -m provenance collect "20 U.S.C. 1681"   one section's packet, as the model reads it
     python -m provenance sizes --set pilot           the size of every request in a set
     python -m provenance run --set pilot             steps 1 to 4, with a report of tokens and cost
+    python -m provenance publish --set pilot         the passed layers in the layout they are stored in
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from provenance import attribute, batches, check, review
+from provenance import attribute, batches, check, publish, review
 from provenance import layer as layer_format
 from provenance.collect import Packet, collect
 from provenance.cost import Usage
@@ -236,6 +237,38 @@ def command_run(args: argparse.Namespace) -> None:
         print(f"  {entry['section']:22s} {entry['status']:7s} {'; '.join(map(str, entry['held_for']))[:140]}")
 
 
+def command_publish(args: argparse.Namespace) -> None:
+    """Write a set's layers and manifest under `--to`, and print what the set's
+    descriptor records as `published`.
+
+    The layers are the `*.layer.json` files a run wrote. Where the run's
+    report is beside them, only the sections it passed are published."""
+    path = ROOT / "sets" / f"{args.set}.json"
+    descriptor = json.loads(path.read_text(encoding="utf-8"))
+    source = Path(args.layers) if args.layers else DATA / "sets" / args.set
+    names = sorted(found.name.removesuffix(".layer.json") for found in source.glob("*.layer.json"))
+    held: list[str] = []
+    report = source / "report.json"
+    if report.exists():
+        by_section = json.loads(report.read_text(encoding="utf-8"))["by_section"]
+        held = [name for name in names if by_section.get(name, {}).get("status") != "passed"]
+        names = [name for name in names if name not in held]
+    if not names:
+        raise SystemExit(f"{source}: no layer to publish")
+    layers = [json.loads((source / f"{name}.layer.json").read_text(encoding="utf-8")) for name in names]
+    target = Path(args.to) if args.to else DATA / "publish"
+    record = publish.write_set(target, descriptor["id"], descriptor["title"], layers)
+    print(json.dumps(record, indent=1))
+    print(
+        f"{record['sections']} of the set's {len(descriptor['sections'])} sections under {target}"
+        + (f"; held: {', '.join(held)}" if held else ""),
+        file=sys.stderr,
+    )
+    if args.write:
+        descriptor["published"] = record
+        path.write_text(json.dumps(descriptor, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m provenance", description=__doc__.split("\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -261,6 +294,13 @@ def main() -> None:
     sub.add_argument("--direct", action="store_true", help="one request at a time instead of a batch")
     sub.add_argument("--count-stored", action="store_true", help="count the usage of stored answers too")
     sub.set_defaults(run=command_run)
+
+    sub = commands.add_parser("publish", help="write a set's passed layers in the layout they are stored in")
+    sub.add_argument("--set", required=True, help="a set descriptor in provenance/sets")
+    sub.add_argument("--layers", help="the directory of *.layer.json files (default: the set's last run)")
+    sub.add_argument("--to", help="the directory to write under (default: data/layers/publish)")
+    sub.add_argument("--write", action="store_true", help="record what was published in the descriptor")
+    sub.set_defaults(run=command_publish)
 
     args = parser.parse_args()
     args.run(args)

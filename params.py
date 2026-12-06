@@ -32,10 +32,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from storage import (
     AmbiguousReleaseError,
+    LayersRepository,
     ReleaseNotFoundError,
     Repository,
     ResolvedRelease,
     SectionResult,
+    get_layers,
     get_repository,
 )
 
@@ -45,6 +47,7 @@ _US_DATE = re.compile(r"^(?P<month>\d{1,2})/(?P<day>\d{1,2})/(?P<year>\d{4})$")
 
 
 RepositoryDep = Annotated[Repository, Depends(get_repository)]
+LayersDep = Annotated[LayersRepository, Depends(get_layers)]
 
 
 def parse_date_param(value: str | None) -> datetime.date | None:

@@ -5,7 +5,7 @@ order: 8
 summary: The same answers as JSON or as the source XML, at the same addresses, for anyone who would rather ask a program than a browser.
 covers:
   routes: ["/app/docs"]
-  adrs: [29, 32, 57, 73, 84, 88, 96]
+  adrs: [29, 32, 57, 73, 84, 88, 96, 102]
 ---
 
 Everything the reader shows comes from a public API at `/api/v1`. The reader calls the same routes
@@ -34,6 +34,9 @@ steps:
 | `/api/v1/citation?q=` | a citation in any accepted written form, resolved to an identifier |
 | `/api/v1/labels?identifier=&identifier=` | the num and heading of up to 100 identifiers at once |
 | `/api/v1/releases`, `/api/v1/titles` | the release points, and the titles held |
+| `/api/v1/layers` | the sets of layers this site holds |
+| `/api/v1/layers/{name}/us/usc/{identifier}` | a layer over a section's text, by the section's identifier |
+| `/api/v1/layers/{name}/version/{content_hash}` | the same layer, by the hash of the text it lies over |
 | `/api/v1/status` | how current this mirror is, and when it last checked |
 
 `?release=` and `?date=` work exactly as they do in the reader, and `?format=xml` returns the
@@ -67,6 +70,37 @@ steps:
   - expect: { selector: "body", contains: "\"changed\":true" }
 ```
 
+## Layers
+
+A layer is a JSON document of data laid over one section's text. The `sources` layer divides the
+text into spans and gives, for each span, the Act the words come from and the note or footnote of
+the Code that says so. Its `spans` carry the text in order: every span's `t`, joined, is the
+section's text outside the source credit and the notes. The format is `usc-layer/1`; its JSON
+Schema is `provenance/schema/usc-layer-1.schema.json` in the site's repository.
+
+A section answer has a `layers` member: one entry for each layer published for that text, with
+its `name`, its `version` and the `href` to fetch it from. The member is an empty list for a
+section with no layer. A layer belongs to one text, identified by the section answer's
+`content_hash`. When a section's text changes, the layer for the earlier text stays at its own
+address and the new text has no layer until one is built for it.
+
+`/api/v1/layers/{name}/us/usc/{identifier}` takes `?release=` and `?date=` as the section route
+does, and answers `404` when the text the identifier names there has no layer of that name. The
+`href` in a section answer is the second form, which names the text by its hash and carries the
+layer's version as `?v=`.
+
+Layers are published in sets. `/api/v1/layers` lists the sets on the site and says which are
+live. A live set's layers appear in section answers. A set that is not live is served only to a
+request that names it with `?set=` and the set's `id`.
+
+```scenario
+id: api-layers
+title: The layers route lists the layer sets
+steps:
+  - goto: /api/v1/layers
+  - expect: { selector: "body", contains: "\"sets\"" }
+```
+
 There are also routes for accounts, watchlists and per-account settings —
 `/api/v1/auth/*`, `/api/v1/watchlists*`, `/api/v1/settings`. Accounts are switched off in the
 reader, which is a decision about the reader: these routes still work for a caller that addresses
@@ -96,9 +130,11 @@ for your client, which for a browser is the reader.
 
 **Caching.** A response to a request that pinned a release point is immutable and safe to cache
 forever. A response without one, or one resolved by `?date=`, carries a short revalidation window
-instead.
+instead. A layer is immutable at an address that names both its text and its version: the `href`
+in a section answer, or the identifier form with a pinned release point and `?v=`. The `ETag` of
+a section answer that lists layers is the content hash followed by each layer's version.
 
-**Rate limits.** Six routes are throttled per caller. Each is a token bucket — a burst up to the
+**Rate limits.** These routes are throttled per caller. Each is a token bucket — a burst up to the
 capacity, refilled at a sustained rate:
 
 | Route | Burst | Sustained |
@@ -106,6 +142,7 @@ capacity, refilled at a sustained rate:
 | `/api/v1/search` | 120 | 10 a second |
 | `/api/v1/citation` | 120 | 10 a second |
 | `/api/v1/labels` | 300 | 30 a second |
+| `/api/v1/layers/{name}/…` | 60 | 2 a second |
 | `/api/v1/sections/{identifier}/diff` | 5 | 1 every 5 seconds |
 | `/api/v1/sections/{identifier}/versions?from=` | 5 | 1 every 5 seconds — the diff's bucket; the plain timeline is not limited |
 | `POST /api/v1/auth/signup` | 10 | 30 an hour |
