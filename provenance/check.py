@@ -180,6 +180,7 @@ def build(packet: Packet, answer: dict[str, Any], *, built: dict[str, str] | Non
         claim = Claim(source, kind, basis, pointer(mark.get("note", ""), where, basis), (mark.get("orig") or "").strip())
         entry = {
             "id": where, "type": "mark", "seg": mark.get("seg"), "quote": mark.get("quote"),
+            "within": (mark.get("within") or "").strip(),
             "source": source, "kind": kind, "basis": basis, "ref": claim.ref, "orig": claim.orig,
             "why": (mark.get("why") or "").strip(),
         }  # fmt: skip
@@ -202,7 +203,10 @@ def build(packet: Packet, answer: dict[str, Any], *, built: dict[str, str] | Non
     for number, error in enumerate(answer.get("errors", []), 1):
         where = f"E{number}"
         ref = pointer(error.get("ref", ""), where, "note")
-        entry = {"id": where, "type": "error", "seg": error.get("seg"), "quote": error.get("quote"), "ref": ref}
+        entry = {
+            "id": where, "type": "error", "seg": error.get("seg"), "quote": error.get("quote"),
+            "within": (error.get("within") or "").strip(), "ref": ref,
+        }  # fmt: skip
         entries.append(entry)
         placed = place(error, where)
         if placed is None or not ref:

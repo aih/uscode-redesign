@@ -82,10 +82,10 @@ def _record(message: Any, *, via: str) -> dict[str, Any]:
 
 
 def count_tokens(params: dict[str, Any]) -> int:
-    """The input tokens of one request, counted by the API for its model."""
-    answer = client().messages.count_tokens(
-        model=params["model"], system=params["system"], messages=params["messages"]
-    )
+    """The input tokens of one request, counted by the API for its model. The
+    answer's schema is counted with it: the API bills it as input."""
+    counted = {key: params[key] for key in ("model", "system", "messages", "output_config") if key in params}
+    answer = client().messages.count_tokens(**counted)
     return int(answer.input_tokens)
 
 

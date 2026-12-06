@@ -389,6 +389,39 @@ def test_the_review_reads_the_packet_and_the_entries(packet, answer):
     assert not review.outcome(built.entries, {**confirmed, "missed": [{"seg": "S1"}]}).passed
 
 
+def test_the_review_is_shown_which_occurrence_a_mark_is_about(packet, answer):
+    """"June 23, 1972" is in its segment twice. The answer says which with
+    `within`, and the reviewer is given the same."""
+    built = check.build(packet, answer)
+    content = review.render_entries(built.entries)
+    assert (
+        "M1 | mark | S3 | 'June 23, 1972' (the occurrence within 'for one year from June 23, 1972') | "
+        "ed | editorial | statute | orig 'the date of enactment of this Act'\n"
+    ) in content
+    assert (
+        "M2 | mark | S3 | 'June 23, 1972' (the occurrence within 'nor for six years after June 23, 1972') | "
+        "ed | editorial | statute | orig 'such date'\n"
+    ) in content
+    # A mark whose words occur once has no such note.
+    assert "M7 | mark | S8 | 'title 26' | ed |" in content
+    assert "the occurrence within" in attribute.prompt(review.PROMPT)
+
+
+def test_the_token_counter_is_given_the_schema_of_the_answer(monkeypatch, packet):
+    seen = {}
+
+    class Messages:
+        def count_tokens(self, **given):
+            seen.update(given)
+            return type("Count", (), {"input_tokens": 4321})()
+
+    monkeypatch.setattr(batches, "client", lambda: type("Client", (), {"messages": Messages()})())
+    params = attribute.params(packet)
+    assert batches.count_tokens(params) == 4321
+    assert set(seen) == {"model", "system", "messages", "output_config"}
+    assert seen["output_config"] == params["output_config"]
+
+
 # ---------------------------------------------------------------------- run
 
 
@@ -431,7 +464,7 @@ def test_a_run_from_stored_answers_makes_no_call_and_writes_the_layer(packet, an
     assert report["total"]["input_tokens"] == 10_000 and report["total"]["output_tokens"] == 4_000
     assert report["total"]["dollars"] == pytest.approx((10_000 * 2 + 4_000 * 10) / 1_000_000)
     written = json.loads((tmp_path / "sets" / "adhoc" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
-    assert written["built"] == {"pipeline": "layers-1", "prompt": "attribute-1+review-1", "model": "claude-opus-5-5"}
+    assert written["built"] == {"pipeline": "layers-1", "prompt": "attribute-1+review-2", "model": "claude-opus-5-5"}
     assert {**written, "built": golden["built"]} == golden
 
 

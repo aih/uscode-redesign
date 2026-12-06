@@ -123,8 +123,10 @@ A layer has one byte form: keys sorted, no optional whitespace, UTF-8, one trail
 
 Requests go through the Message Batches API. An answer is stored under the SHA-256 of its request,
 so a run repeats no request it has an answer to. The key is read from `LAYERS_ANTHROPIC_API_KEY`.
-The prompts are `provenance/prompts/method-1.md`, `attribute-1.md` and `review-1.md`; a changed
+The prompts are `provenance/prompts/method-1.md`, `attribute-1.md` and `review-2.md`; a changed
 prompt gets a new number, and a layer names the prompt and the model it was built with.
+`review-1.md` is the review prompt the cost run of 2026-12-06 used: its entry lines did not carry a
+mark's `within`.
 
 A section that holds two provisions under one identifier (16 U.S.C. 460cc–2 has two subsections
 (j)) names the second `j~2` in a request. The layer's `blocks` repeat the identifier.
