@@ -226,7 +226,10 @@ test.describe("the legend", () => {
     await expect(items.nth(1)).toContainText("Pub. L. 95–625");
     await expect(items.nth(2)).toContainText("Pub. L. 98–11");
     await expect(items.nth(3)).toContainText("Code editors");
-    await expect(items.nth(1).locator(".srcs__sample")).toHaveText("’78");
+    await expect(items.nth(1).locator(".srcs__sample")).toHaveText("1978");
+    await expect(items.nth(1).locator(".srcs__meta")).toHaveText(
+      "National Parks and Recreation Act of 1978 · Nov. 10, 1978 · 92 Stat. 3467",
+    );
     await expect(items.nth(1).locator("a.srcs__act")).toHaveAttribute(
       "href",
       "https://statutes.linkedlegislation.org/us/pl/95/625",
@@ -267,8 +270,8 @@ test.describe("the legend", () => {
 
     await expect(page.locator(ARTICLE).first()).toHaveClass(/lyr-keys/u);
     const first = page.locator(`${MARKS}.lyr--t1`).first();
-    await expect(first).toHaveAttribute("data-key", "’78");
-    expect(await first.evaluate((el) => getComputedStyle(el, "::before").content)).toBe('"’78"');
+    await expect(first).toHaveAttribute("data-key", "1978");
+    expect(await first.evaluate((el) => getComputedStyle(el, "::before").content)).toBe('"1978"');
     expect((await article(page)).text, "a key is not in the text").toBe(before.text);
 
     await page.reload();
@@ -286,6 +289,16 @@ test.describe("the legend", () => {
     await expect(card).toBeFocused();
     await expect(card).toContainText("Pub. L. 95–625");
     await expect(card).toContainText("1 of 4");
+    // The Act's name at the top of the card is the link to the Act, and the
+    // card has no other link to it and no sentence on the passage's kind.
+    await expect(card.locator(".lyrcard__label a")).toHaveText("Pub. L. 95–625");
+    await expect(card.locator(".lyrcard__label a")).toHaveAttribute(
+      "href",
+      "https://statutes.linkedlegislation.org/us/pl/95/625",
+    );
+    await expect(card.locator(".lyrcard__key")).toHaveText("1978");
+    await expect(card.locator('a[href^="https://statutes.linkedlegislation.org"]')).toHaveCount(1);
+    await expect(card.locator(".lyrcard__kind")).toHaveCount(0);
     await expect(page.locator(`${MARKS}.lyr--at`).first()).toBeInViewport();
 
     await card.locator(".lyrcard__go").last().click();

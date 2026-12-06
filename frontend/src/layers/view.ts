@@ -18,7 +18,6 @@ import {
   kindWord,
   markRanges,
   model,
-  percent,
   refOf,
   sampleClass,
   stepRun,
@@ -195,11 +194,17 @@ export function start(mount: Mount, layer: Layer): Controller {
         "div",
         { class: "lyrcard__head" },
         entry ? h("mark", { class: `${sampleClass(entry)} lyrcard__key`, "aria-hidden": "true" }, facts.key) : null,
-        h("strong", { class: "lyrcard__label" }, facts.label),
+        h(
+          "strong",
+          { class: "lyrcard__label" },
+          facts.href
+            ? h("a", { href: facts.href, target: "_blank", rel: "noopener", class: "usa-link usa-link--external" }, facts.label)
+            : facts.label,
+        ),
         close,
       ),
       act ? h("p", { class: "lyrcard__act" }, act) : null,
-      h("p", { class: "lyrcard__kind" }, facts.kind),
+      facts.kind ? h("p", { class: "lyrcard__kind" }, facts.kind) : null,
       facts.original
         ? h("p", { class: "lyrcard__orig" }, "In place of ", h("q", {}, facts.original), ".")
         : null,
@@ -222,13 +227,6 @@ export function start(mount: Mount, layer: Layer): Controller {
             { class: "lyrcard__ref lyrcard__ref--error" },
             h("p", { class: "lyrcard__refhead" }, "The Code records an error in the statute at these words:"),
             h("blockquote", { class: "lyrcard__quote" }, facts.error.text),
-          )
-        : null,
-      facts.href
-        ? h(
-            "p",
-            { class: "lyrcard__links" },
-            h("a", { href: facts.href, target: "_blank", rel: "noopener", class: "usa-link usa-link--external" }, "The Act"),
           )
         : null,
       facts.of > 1
@@ -432,10 +430,7 @@ export function start(mount: Mount, layer: Layer): Controller {
     } else {
       name = h("span", { class: "srcs__name srcs__name--plain" }, entry.label);
     }
-    const meta = join(
-      [entry.title, entry.date, entry.stat, entry.runs.length > 0 ? `${percent(entry.share)} of the text` : null],
-      " · ",
-    );
+    const meta = join([entry.title, entry.date, entry.stat], " · ");
     const summary = h("p", { class: "srcs__summary" }, summaryOf(entry) ?? "");
     summaries.set(entry.id, summary);
     // A passage's note is on its card. A source with no passage has no card,

@@ -26,7 +26,6 @@ import {
   excerpt,
   markRanges,
   model,
-  percent,
   provisionLabel,
   sampleClass,
   stepRun,
@@ -137,7 +136,7 @@ describe("the page's text", () => {
     const document = root.ownerDocument!;
     const added = document.createElement("span");
     added.setAttribute("data-layer-ui", "");
-    added.appendChild(document.createTextNode("’74"));
+    added.appendChild(document.createTextNode("1974"));
     root.insertBefore(added, root.firstChild);
     expect(matches(pageText(root), golden)).toBe(true);
   });
@@ -175,8 +174,8 @@ describe("marks", () => {
     const document = new DOMParser().parseFromString("<article><p>one two three</p></article>", "text/html");
     const root = document.documentElement!;
     const text = pageText(root);
-    const applied = applyMarks(text, [{ start: 4, end: 7, attributes: { class: "lyr", "data-key": "’74" } }]);
-    expect(serialize(root)).toContain('<p>one <mark class="lyr" data-key="’74">two</mark> three</p>');
+    const applied = applyMarks(text, [{ start: 4, end: 7, attributes: { class: "lyr", "data-key": "1974" } }]);
+    expect(serialize(root)).toContain('<p>one <mark class="lyr" data-key="1974">two</mark> three</p>');
     applied.remove();
     expect(serialize(root)).toContain("<p>one two three</p>");
   });
@@ -218,22 +217,19 @@ describe("the sources of 20 U.S.C. 1681", () => {
 
   it("lists the base Act, the amending Acts by date, the editors, then an Act with no words", () => {
     expect(view.entries.map((item) => [item.id, item.role, item.key, item.slot])).toEqual([
-      ["pl-92-318", "base", "’72", null],
-      ["pl-93-568", "amending", "’74", 1],
-      ["pl-94-482", "amending", "’76", 2],
-      ["pl-96-88", "amending", "’79", 3],
+      ["pl-92-318", "base", "1972", null],
+      ["pl-93-568", "amending", "1974", 1],
+      ["pl-94-482", "amending", "1976", 2],
+      ["pl-96-88", "amending", "1979", 3],
       ["ed", "editors", "Ed.", null],
-      ["pl-99-514", "unused", "’86", null],
+      ["pl-99-514", "unused", "1986", null],
     ]);
   });
 
   it("gives every character that is not white space to one entry", () => {
     const counted = view.entries.reduce((sum, item) => sum + item.characters, 0);
     expect(counted).toBe(golden.spans.map((span) => span.t).join("").replace(/\s+/gu, "").length);
-    expect(view.entries.reduce((sum, item) => sum + item.share, 0)).toBeCloseTo(1, 10);
-    expect(percent(entry("pl-92-318").share)).toBe("52%");
-    expect(percent(entry("pl-96-88").share)).toBe("under 1%");
-    expect(percent(entry("pl-99-514").share)).toBe("0%");
+    expect(entry("pl-99-514").characters).toBe(0);
   });
 
   it("names each Act as the Code does, and links it on the statutes site", () => {
@@ -334,7 +330,7 @@ describe("the sources of 20 U.S.C. 1681", () => {
     const secretary = card(view, 13);
     expect(secretary).toMatchObject({
       source: "pl-96-88",
-      key: "’79",
+      key: "1979",
       label: "Pub. L. 96–88",
       title: "Department of Education Organization Act",
       date: "Oct. 17, 1979",
@@ -350,9 +346,17 @@ describe("the sources of 20 U.S.C. 1681", () => {
     expect(secretary.ref?.text).toBe(golden.refs["N9.1"].text);
 
     const enacted = card(view, 4);
-    expect(enacted).toMatchObject({ key: "’72", basis: "Rests on the section’s source credit.", ref: null, original: null });
-    expect(card(view, 30)).toMatchObject({ source: "pl-93-568", position: 3, of: 3 });
-    expect(card(view, 0)).toMatchObject({ source: "ed", label: "Code editors", href: null });
+    expect(enacted).toMatchObject({ key: "1972", basis: "Rests on the section’s source credit.", ref: null, original: null });
+    expect(enacted.kind).toBe("Words of the Act that enacted this section.");
+    // An amending Act's card and the editors' card name their source and say no more of the kind.
+    expect(card(view, 30)).toMatchObject({
+      source: "pl-93-568",
+      kind: null,
+      href: "https://statutes.linkedlegislation.org/us/pl/93/568",
+      position: 3,
+      of: 3,
+    });
+    expect(card(view, 0)).toMatchObject({ source: "ed", label: "Code editors", kind: null, href: null });
   });
 
   it("steps through a source's passages and goes round at the ends", () => {
@@ -372,15 +376,15 @@ describe("the sources of 20 U.S.C. 1681", () => {
     expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length);
     const row = (label: string) => rows.find((candidate) => candidate.label === label)!;
     expect(row("(a)(2)").sources.map((item) => [item.key, item.kind, item.refs])).toEqual([
-      ["’72", "enacted", []],
+      ["1972", "enacted", []],
       ["Ed.", "editorial", []],
-      ["’79", "editorial-under-law", ["N9.1"]],
+      ["1979", "editorial-under-law", ["N9.1"]],
     ]);
     expect(row("(a)(6)(A)").sources.map((item) => [item.key, item.kind, item.refs])).toEqual([
-      ["’74", "amendment", ["N3.3"]],
+      ["1974", "amendment", ["N3.3"]],
       ["Ed.", "editorial", ["N3.1"]],
     ]);
-    expect(row("(a)(7)(B)(ii)").sources.map((item) => item.key)).toEqual(["’76"]);
+    expect(row("(a)(7)(B)(ii)").sources.map((item) => item.key)).toEqual(["1976"]);
     expect(provisionLabel(golden, "/us/usc/t20/s1681/a/7/B/ii")).toBe("(a)(7)(B)(ii)");
     // Every row is a block of the layer, and so an element of the page.
     const ids = new Set(golden.blocks.map((block) => block.id));
@@ -415,9 +419,9 @@ describe("keys for Acts of one year", () => {
     };
     const view = model(layer);
     expect(view.entries.map((item) => [item.id, item.key, item.slot, item.role])).toEqual([
-      ["pl-3", "’70", null, "base"],
-      ["pl-1", "’76a", 1, "amending"],
-      ["pl-2", "’76b", 2, "amending"],
+      ["pl-3", "1970", null, "base"],
+      ["pl-1", "1976a", 1, "amending"],
+      ["pl-2", "1976b", 2, "amending"],
       ["pl-4", "94–9", 3, "amending"],
       ["open", "?", null, "open"],
     ]);
@@ -469,9 +473,9 @@ describe("16 U.S.C. 1241, the fixture corpus's section", () => {
   it("has the 1968 Act as its base, two amending Acts and the editors", () => {
     const view = model(layer);
     expect(view.entries.map((item) => [item.id, item.key, item.role, item.slot])).toEqual([
-      ["pl-90-543", "’68", "base", null],
-      ["pl-95-625", "’78", "amending", 1],
-      ["pl-98-11", "’83", "amending", 2],
+      ["pl-90-543", "1968", "base", null],
+      ["pl-95-625", "1978", "amending", 1],
+      ["pl-98-11", "1983", "amending", 2],
       ["ed", "Ed.", "editors", null],
     ]);
   });

@@ -26,7 +26,7 @@ export type Role = "base" | "amending" | "editors" | "open" | "unused";
 export interface SourceEntry {
   id: string;
   role: Role;
-  /** The short key printed beside a mark: `’74`, `’76a`, `Ed.`, `?`. */
+  /** The short key printed beside a mark: `1974`, `1976a`, `Ed.`, `?`. */
   key: string;
   /** 1 to `SLOTS` for an amending Act, null otherwise. */
   slot: number | null;
@@ -39,8 +39,6 @@ export interface SourceEntry {
   href: string | null;
   /** Characters of the section's text attributed to it, white space left out. */
   characters: number;
-  /** Its part of the section's text, 0 to 1. */
-  share: number;
   /** Its passages, in the order of the text. */
   runs: Run[];
   /** The note paragraphs and footnotes that say what it did: those its spans
@@ -103,10 +101,9 @@ export function dateLabel(enacted: string | null | undefined): string | null {
   return month ? `${month} ${Number(parts[3])}, ${parts[1]}` : null;
 }
 
-/** `1974-12-31` as `’74`. */
+/** `1974-12-31` as `1974`. */
 function yearKey(enacted: string | undefined): string | null {
-  const year = enacted?.match(/^(\d{4})-/u)?.[1];
-  return year ? `’${year.slice(2)}` : null;
+  return enacted?.match(/^(\d{4})-/u)?.[1] ?? null;
 }
 
 export function model(layer: Layer): SourcesModel {
@@ -117,7 +114,6 @@ export function model(layer: Layer): SourcesModel {
   const runs: Run[] = [];
   const runOf: number[] = [];
   let at = 0;
-  let total = 0;
   layer.spans.forEach((span, index) => {
     starts.push(at);
     at += span.t.length;
@@ -128,7 +124,6 @@ export function model(layer: Layer): SourcesModel {
       runOf.push(-1);
       return;
     }
-    total += count;
     characters.set(source, (characters.get(source) ?? 0) + count);
     if (span.k === "enacted") enactedCharacters.set(source, (enactedCharacters.get(source) ?? 0) + count);
     for (const key of [span.ref, span.sic]) {
@@ -206,7 +201,6 @@ export function model(layer: Layer): SourcesModel {
       date: dateLabel(source?.enacted),
       href: source?.href ? `${STATUTES_SITE}${source.href}` : null,
       characters: count,
-      share: total > 0 ? count / total : 0,
       runs: own,
       notes: cited.length > 0 ? cited : naming,
       under: own.length > 0 && own.every((run) => run.kind === "editorial-under-law"),
@@ -290,12 +284,11 @@ export function markRanges(view: SourcesModel, options: ViewOptions = DEFAULT_OP
 
 // ------------------------------------------------------------------ wording
 
-const KIND: Record<SpanKind, string> = {
+/** What a card says of a passage's kind, where the name of its source does
+ *  not already say it. */
+const KIND: Partial<Record<SpanKind, string>> = {
   enacted: "Words of the Act that enacted this section.",
-  amendment: "Words a later Act supplied.",
-  editorial: "Supplied by the Code’s editors.",
   "editorial-under-law": "Changed by the Code’s editors to carry out a law that did not amend the text.",
-  open: "The source of these words is not determined.",
 };
 
 /** The same, as the table of sources by provision says it. */
@@ -315,8 +308,8 @@ const BASIS: Record<SpanBasis, string> = {
   form: "the form of the Code: a section number, or a citation in brackets",
 };
 
-export function kindSentence(kind: SpanKind): string {
-  return KIND[kind];
+export function kindSentence(kind: SpanKind): string | null {
+  return KIND[kind] ?? null;
 }
 
 export function kindWord(kind: SpanKind): string {
@@ -358,7 +351,8 @@ export interface Card {
   stat: string | null;
   date: string | null;
   href: string | null;
-  kind: string;
+  /** A sentence on the passage's kind, for the kinds that have one. */
+  kind: string | null;
   basis: string;
   /** The note paragraph or footnote that states the attribution. */
   ref: CardRef | null;
@@ -385,7 +379,7 @@ export function card(view: SourcesModel, index: number): Card {
     stat: entry?.stat ?? null,
     date: entry?.date ?? null,
     href: entry?.href ?? null,
-    kind: KIND[span.k],
+    kind: kindSentence(span.k),
     basis: basisSentence(span.b),
     ref: refOf(view.layer, span.ref),
     original: span.orig ?? null,
@@ -484,12 +478,6 @@ export function byProvision(view: SourcesModel): ProvisionRow[] {
     }
   });
   return rows.filter((row) => row.sources.length > 0);
-}
-
-/** `0.1234` as `12%`, and a part under one percent as `under 1%`. */
-export function percent(share: number): string {
-  if (share > 0 && share < 0.01) return "under 1%";
-  return `${Math.round(share * 100)}%`;
 }
 
 /** A passage's words for a label, cut to a length. */
