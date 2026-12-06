@@ -7,7 +7,12 @@ read from `LAYERS_ANTHROPIC_API_KEY` and from nowhere else: a variable named
 machine that runs it.
 
 Every answer is stored under a digest of exactly what was sent, so a rebuild
-that sends the same request makes no call. A batch that has been submitted is
+that sends the same request makes no call.
+
+`Session` is a second way to have requests answered, with no key and no call:
+each request is written to a directory as files, and whoever runs the command
+(a Claude Code session, with its own model) writes each answer beside it. The
+next run reads the answers into the same store. A batch that has been submitted is
 written down beside the answers until its results are in, so a run that stops
 waiting is continued by the next run of the same command: it sends nothing a
 second time and reads the results of what the earlier run sent.
@@ -97,6 +102,98 @@ class Store:
         (self.root / "open" / f"{batch_id}.json").unlink(missing_ok=True)
 
 
+class Session:
+    """Requests answered by the session that runs the command.
+
+        instructions/{digest}.md   a request's instructions (its system prompt)
+        schemas/{digest}.json      the JSON Schema of its answer
+        requests/{id}.md           what the request says (its user message)
+        answers/{id}.json          the answer, written by the session
+        pending.json               the requests that have no answer yet
+
+    `{id}` is the caller's name for the request and the first twelve digits of
+    the request's digest, so a section's attribution, its return and its
+    review are three ids."""
+
+    def __init__(self, root: Path, *, step: str = "") -> None:
+        self.root = root
+        self.step = step
+
+    @staticmethod
+    def name(name: str, key: str) -> str:
+        return f"{name}.{key[:12]}"
+
+    def answer_path(self, name: str, key: str) -> Path:
+        return self.root / "answers" / f"{self.name(name, key)}.json"
+
+    def read(self, name: str, params: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
+        """(the record of the answer the session wrote, why it was refused)."""
+        path = self.answer_path(name, digest(params))
+        if not path.exists():
+            return None, None
+        text = path.read_text(encoding="utf-8").strip()
+        problem = unfit(text, params.get("output_config", {}).get("format", {}).get("schema"))
+        if problem:
+            return None, f"{path.name}: {problem}"
+        return {"via": "session", "model": params["model"], "stop_reason": "end_turn", "text": text, "usage": None}, None
+
+    def write(self, pending: dict[str, dict[str, Any]], refused: dict[str, str]) -> None:
+        """The requests that wait for an answer, as files, and their index."""
+        index = []
+        for name, params in pending.items():
+            key = digest(params)
+            system = "\n".join(block["text"] for block in params["system"])
+            schema = params.get("output_config", {}).get("format", {}).get("schema", {})
+            instructions = self._shared("instructions", system, "md")
+            answer_schema = self._shared("schemas", json.dumps(schema, ensure_ascii=False, indent=1), "json")
+            request = self.root / "requests" / f"{self.name(name, key)}.md"
+            request.parent.mkdir(parents=True, exist_ok=True)
+            request.write_text("\n\n".join(message["content"] for message in params["messages"]), encoding="utf-8")
+            entry = {
+                "id": self.name(name, key),
+                "step": self.step,
+                "name": name,
+                "instructions": str(instructions),
+                "schema": str(answer_schema),
+                "request": str(request),
+                "answer": str(self.answer_path(name, key)),
+                "words": len(request.read_text(encoding="utf-8").split()),
+            }
+            if name in refused:
+                entry["refused"] = refused[name]
+            index.append(entry)
+        (self.root / "answers").mkdir(parents=True, exist_ok=True)
+        (self.root / "pending.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    def _shared(self, kind: str, text: str, suffix: str) -> Path:
+        path = self.root / kind / f"{hashlib.sha256(text.encode('utf-8')).hexdigest()[:12]}.{suffix}"
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        return path
+
+
+def unfit(text: str, schema: dict[str, Any] | None) -> str | None:
+    """Why `text` is not an answer in the form the request asks for."""
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError as error:
+        return f"not JSON ({error})"
+    if not isinstance(parsed, dict):
+        return "not a JSON object"
+    if schema:
+        try:
+            import jsonschema
+        except ImportError:
+            return None
+        errors = sorted(jsonschema.Draft202012Validator(schema).iter_errors(parsed), key=lambda e: list(e.path))
+        if errors:
+            first = errors[0]
+            where = "/".join(str(part) for part in first.path) or "the answer"
+            return f"{where}: {first.message}"[:300]
+    return None
+
+
 def _record(message: Any, *, via: str) -> dict[str, Any]:
     usage = message.usage
     return {
@@ -160,13 +257,17 @@ def run(
     poll: float = 30.0,
     wait: float | None = None,
     say: Callable[[str], None] = print,
+    session: Session | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Answer every request, from the store where it holds one and from the
     model otherwise. `requests` maps an id of the caller's to the parameters.
 
     A batch is waited for up to `wait` seconds, without limit when `wait` is
     `None`. When the time runs out with requests unanswered, `Pending` is
-    raised and the batch stays open: the next call collects it."""
+    raised and the batch stays open: the next call collects it.
+
+    With a `session`, nothing is sent: an answer the session has written is
+    read into the store, and `Pending` is raised while a request has none."""
     answers: dict[str, dict[str, Any]] = {}
     pending: dict[str, dict[str, Any]] = {}
     for name, params in requests.items():
@@ -176,6 +277,22 @@ def run(
         else:
             pending[name] = params
     if not pending:
+        return answers
+
+    if session is not None:
+        refused: dict[str, str] = {}
+        for name in list(pending):
+            record, problem = session.read(name, pending[name])
+            if record is not None:
+                store.put(pending[name], record)
+                answers[name] = record
+                del pending[name]
+            elif problem:
+                refused[name] = problem
+                say(f"  {problem}")
+        session.write(pending, refused)
+        if pending:
+            raise Pending([f"the session, {session.root / 'pending.json'}"], len(pending))
         return answers
 
     api = client()
