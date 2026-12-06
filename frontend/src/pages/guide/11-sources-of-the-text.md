@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103]
+  adrs: [101, 103, 106, 107]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -29,9 +29,20 @@ steps:
 ```
 
 The control is on a section page when the page shows the newest release point of its title and
-sources have been published for that text. The first sections that have them are
-[16 U.S.C. 1241](/app/us/usc/t16/s1241?view=sources) and
-[20 U.S.C. 1681](/app/us/usc/t20/s1681?view=sources).
+sources have been published for that text. Sections that have them:
+
+- [16 U.S.C. 1241](/app/us/usc/t16/s1241?view=sources);
+- 20 U.S.C. chapter 38, sections [1681](/app/us/usc/t20/s1681?view=sources) to 1689;
+- 42 U.S.C. [2000d](/app/us/usc/t42/s2000d?view=sources) to 2000d–7, and
+  [2000e–2](/app/us/usc/t42/s2000e%E2%80%932?view=sources);
+- 15 U.S.C. [1](/app/us/usc/t15/s1?view=sources) to 7;
+- [47 U.S.C. 230](/app/us/usc/t47/s230?view=sources),
+  [52 U.S.C. 10301](/app/us/usc/t52/s10301?view=sources) and
+  [29 U.S.C. 206](/app/us/usc/t29/s206?view=sources);
+- Title 27, the sections in force other than 203 and 207, from
+  [27 U.S.C. 121](/app/us/usc/t27/s121?view=sources) to 219a.
+
+[`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
 The sources are fetched when the control is first opened. The panel says _Loading sources…_ until
 they arrive. If they do not arrive it says so and offers **Try again**.
@@ -67,8 +78,9 @@ available for this version of the text._
 A section amended by more than six Acts repeats the six pairs of tint and line, and each Act keeps
 a key of its own. The marks keep their lines in a forced-colours mode and on paper.
 
-**Print each source's key in the text** puts a short key before each passage: `’78` for an Act of
-1978, `Ed.` for the editors. The browser keeps that choice.
+**Print each source's key in the text** puts a short key before each passage: `1978` for an Act of
+1978, `1976a` and `1976b` for two Acts of one year, `Ed.` for the editors. The browser keeps that
+choice.
 
 ```scenario
 id: sources-keys
@@ -82,8 +94,8 @@ steps:
 ## The list of sources
 
 The panel lists the Act that enacted the section, each Act that amended it in order of date, and
-the editors. A row gives the source's key and mark, its name, its date and Statutes at Large
-citation, and its part of the section's present text. **The Act** opens that Act on the
+the editors. A row gives the source's key and mark, its name, its title, its date and its Statutes
+at Large citation. **The Act** opens that Act on the
 [Statutes at Large site](https://statutes.linkedlegislation.org).
 
 An Act named in the source credit that none of the present words come from is listed last, with the
@@ -123,8 +135,10 @@ card open until it is closed. On a narrow screen the card is a sheet at the foot
 
 The card gives:
 
-- the source, and for an Act its title, date and Statutes at Large citation;
-- what the words are: the enacting Act's, a later Act's, or the editors';
+- the source, and for an Act its title, date and Statutes at Large citation. The Act's name is a
+  link to the Act on the Statutes at Large site;
+- for words of the Act that enacted the section, and for a change the editors made under a law, a
+  sentence saying so;
 - for the editors' words, the Act's words they stand in place of, where the editors replaced some;
 - the paragraph of the section's notes that the attribution rests on, quoted, with a link to the
   notes;

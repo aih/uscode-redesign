@@ -9,7 +9,9 @@
 
 `run --session` sends nothing: it writes each request under
 `session/{set}/` in the work directory and exits 75, and reads the answers
-written there on its next run.
+written there on its next run. A set's descriptor may hold `findings`, what a
+reader of a section found in it: the run returns that section once more with
+them after the review's own return, and reviews what comes back (ADR-0106).
 
 `run --wait SECONDS` stops waiting for a batch after that long and exits with
 status 75. The same command, run again, reads the batch's results and goes on

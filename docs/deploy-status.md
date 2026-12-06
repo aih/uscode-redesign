@@ -716,16 +716,24 @@ the repository holds, `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681): a deploy 
 `curl -s https://uscode.linkedlegislation.org/api/v1/layers | jq '.sets[].id'` should print
 `demo-hand`, and `/app/us/usc/t16/s1241?view=sources` should open with the text marked.
 
+**Three sets built in a session (ADR-0106).** `t20-ch38`, `demo-sections` and `t27` are in
+`provenance/store` with `published` descriptors: 50 sections. The deploy that carries them syncs
+them from the checkout with no bucket read. After it,
+`curl -s https://uscode.linkedlegislation.org/api/v1/layers | jq -r '.sets[] | "\(.id) \(.live) \(.sections)"'`
+should list `demo-hand true 2`, `demo-sections true 21`, `t20-ch38 true 9` and `t27 true 20`, and
+`/app/us/usc/t27/s204?view=sources` should open with the text marked. 27 U.S.C. 203 and 207 are
+held and have no control.
+
 **The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
 box, none of which a deploy does:
 
 1. Add `LAYERS_ANTHROPIC_API_KEY=…` to `.env` beside `docker-compose.prod.yml`.
 2. `sudo bash deploy/install-crons.sh`, which writes the line that continues a waiting build.
-3. `bash deploy/layers-build.sh t20-ch38` as `ec2-user`.
+3. `bash deploy/layers-build.sh SET` as `ec2-user`, for a set whose descriptor has no `published`.
 
 The build writes with the instance role's `s3:PutObject` on `usc/*`. When it has finished,
-`curl -s https://uscode.linkedlegislation.org/api/v1/layers | jq '.sets[] | select(.id=="t20-ch38")'`
-shows the set with `"live": false`, and `/app/us/usc/t20/s1682?view=sources&set=t20-ch38` shows a
+`curl -s https://uscode.linkedlegislation.org/api/v1/layers | jq '.sets[] | select(.id=="SET")'`
+shows the set with `"live": false`, and a section page with `?view=sources&set=SET` shows a
 staged section. `bash deploy/layers-build.sh --status` lists the builds.
 
 Still to do for the bucket: versioning, and a replication rule on `usc/layers/` to a bucket in a

@@ -183,8 +183,8 @@ def revise_params(
     model: str = MODEL,
     effort: str | None = None,
 ) -> dict[str, Any]:
-    """The one return to step 2: the same request with the earlier answer and
-    what the checks or the review found in it, as a single turn."""
+    """A return to step 2: the same request with the earlier answer and what
+    the checks, the review or a reader of the set found in it, as a single turn."""
     request = params(packet, model=model, effort=effort)
     listed = "\n".join(f"- {finding}" for finding in findings)
     request["messages"] = [
