@@ -58,6 +58,7 @@ from params import (
     MACHINE_FORMATS,
     DateParam,
     FormatParam,
+    LayersDep,
     ReleaseParam,
     RepositoryDep,
     cache_control,
@@ -74,6 +75,7 @@ from params import (
 )
 from storage import (
     SOURCE_URL,
+    LayersRepository,
     Repository,
     ResolvedRelease,
     SectionResult,
@@ -801,6 +803,7 @@ def get_by_identifier(
     request: Request,
     repository: RepositoryDep,
     cache: ResponseCacheDep,
+    layers: LayersDep,
     release: ReleaseParam = None,
     date: DateParam = None,
     format: FormatParam = None,
@@ -825,7 +828,7 @@ def get_by_identifier(
 
     section = repository.get_section(path, resolved)
     if section is not None:
-        return _section_response(request, section, resolved, wanted, generation)
+        return _section_response(request, section, resolved, wanted, generation, layers)
 
     def compute_toc() -> TocOut:
         toc = repository.get_toc(path, resolved)
@@ -859,9 +862,16 @@ def _section_response(
     resolved: ResolvedRelease,
     wanted: str,
     generation: int,
+    layers: LayersRepository,
 ) -> Response | SectionOut:
     note = served_note(section, resolved)
-    etag = f'"{section.content_hash}"'
+    # The layers published for this text (ADR-0102): a lookup in memory, no
+    # query. The JSON answer names them, and a layer is not part of the hashed
+    # content, so that answer's tag carries each layer's version: a caller
+    # holding the answer from before a layer existed is sent the new one. The
+    # XML is the same with or without a layer and keeps the hash alone.
+    published = layers.available(section.content_hash) if wanted != "xml" else ()
+    etag = '"' + ".".join([section.content_hash, *(ref.version for ref in published)]) + '"'
     headers = {
         # In the headers dict rather than on the injected `Response`, because a
         # handler that returns a `Response` of its own keeps only these.
@@ -900,7 +910,7 @@ def _section_response(
             content=fragment, media_type="application/xml; charset=utf-8", headers=headers
         )
 
-    out = SectionOut.of(section, note=note)
+    out = SectionOut.of(section, note=note, layers=published)
     return Response(
         content=out.model_dump_json(),
         media_type="application/json",

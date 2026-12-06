@@ -39,6 +39,16 @@ from storage.cache import (
     close_cache_client,
     get_cache,
 )
+from storage.layers import (
+    DirectoryLayers,
+    LayerObject,
+    LayerRef,
+    LayerSet,
+    LayersRepository,
+    NoLayers,
+    get_layers,
+    set_layers_for_tests,
+)
 from storage.postgres import PostgresRepository, title_num_from_identifier
 from storage.postgres_accounts import PostgresAccounts
 from storage.postgres_classification import PostgresClassification
@@ -83,10 +93,16 @@ __all__ = [
     "ClassificationFileInfo",
     "ClassificationPage",
     "ClassificationRepository",
+    "DirectoryLayers",
     "DuplicateEmailError",
     "EcctEntryRef",
     "GuidResolution",
+    "LayerObject",
+    "LayerRef",
+    "LayerSet",
+    "LayersRepository",
     "Neighbors",
+    "NoLayers",
     "PostgresAccounts",
     "PostgresClassification",
     "PostgresRepository",
@@ -117,9 +133,11 @@ __all__ = [
     "WatchlistRef",
     "get_accounts",
     "get_classification",
+    "get_layers",
     "get_repository",
     "identifier_variants",
     "law_in_ranges",
     "normalize_section_input",
+    "set_layers_for_tests",
     "title_num_from_identifier",
 ]
