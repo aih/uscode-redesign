@@ -1,0 +1,47 @@
+---
+/**
+ * Brings the header's dateline and the footer's currency line up to date on a
+ * page a browser may keep for a year (ADR-0085 addendum, 2026-12-01).
+ *
+ * A page pinned to a release point is served `immutable` for a year
+ * (ADR-0018), and the site's currency is rendered into it with the rest of the
+ * chrome, so a reopened copy states the newest release point as of the day it
+ * was fetched. Base renders this only on such a page. It reads
+ * `/api/v1/status` (`max-age=300`) once the page is parsed and rewrites the
+ * elements marked `data-currency-label`, `data-currency-date` and
+ * `data-currency-checked`. A failed or malformed answer leaves the page as it
+ * was served. The footer's warning headline is not recomputed here.
+ */
+---
+
+<script is:inline>
+  addEventListener("DOMContentLoaded", async () => {
+    try {
+      const answer = await fetch("/api/v1/status", { headers: { Accept: "application/json" } });
+      if (!answer.ok) return;
+      const status = await answer.json();
+      const label = status?.corpus?.latest_release;
+      const [year, month, day] = String(status?.corpus?.latest_currency_date ?? "").split("-");
+      if (!label || !year || !month || !day) return;
+      const set = (selector, text) => {
+        for (const node of document.querySelectorAll(selector)) node.textContent = text;
+      };
+      set("[data-currency-label]", label);
+      set("[data-currency-date]", `${month}/${day}/${year}`);
+      const checked = status.source?.ok ? new Date(status.source.last_checked_at ?? "") : null;
+      if (checked && !Number.isNaN(checked.getTime())) {
+        set(
+          "[data-currency-checked]",
+          new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+          }).format(checked),
+        );
+      }
+    } catch {
+      // The page keeps the currency it was served with.
+    }
+  });
+</script>
