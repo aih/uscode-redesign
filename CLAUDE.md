@@ -42,7 +42,7 @@ sixteen interactive states — among them the compact reading density (ADR-0054)
 (ADR-0055), the open release switcher (ADR-0056) and both site menus open at a phone width
 (ADR-0058), both navbar dropdowns (ADR-0061), the command palette (ADR-0062), the open
 classification lookup (ADR-0067) and the Sources view's card and keys (ADR-0103) — **373 scans**,
-against `wcag2a`/`wcag2aa`/`wcag21a`/`wcag21aa`. A
+against `wcag2a`/`wcag2aa`/`wcag21a`/`wcag21aa`/`wcag22aa` (ADR-0111). A
 violation whose (route, rule) pair is not in `docs/a11y/known-violations.json` fails the build, and a
 serious or critical one fails **even when listed** unless its entry names that exact impact in
 `waiveSeverity`. A route may declare **`readyWhen`**, a selector the scan waits for before running
@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,280** Python tests; `make test-web` = **596** frontend tests; `make test-e2e` = **777**
+`make test` = **1,282** Python tests; `make test-web` = **596** frontend tests; `make test-e2e` = **783**
 Playwright tests, 374 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(109 ADRs, numbered to 0112 — there is no ADR-0048, and 0077 and 0111 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(110 ADRs, numbered to 0112 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -664,7 +664,7 @@ style each, tokens `--mark-1` to `--mark-6` and their `-line` forms in both them
 is `::before` content. The card is `div.lyrcard[role="dialog"]`, a sheet below 40em; the legend is
 in the control's panel; **Sources by provision** is a table after the article.
 `contrast.json` is **55 pairs, 110 checks, 0 failures**. The section route's inline script is
-51,711 bytes (budget 52,000) and the code fetched on opening is 22,995 bytes under its own ceiling,
+51,823 bytes (budget 52,000) and the code fetched on opening is 22,995 bytes under its own ceiling,
 `on_demand.layers` in `docs/js-budgets.json`. `provenance/store/` holds the set
 `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681, the golden fixtures), written by
 `scripts/layer_fixture.py`; `deploy/layers_sync.py` takes `--from` more than once and

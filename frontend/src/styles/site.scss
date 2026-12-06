@@ -1637,12 +1637,23 @@ body {
 
 /* The reason `--sticky-h` exists. Without this, `/us/usc/t16/s45f/c/5` scrolls
  * the highlighted provision to the top of the *document* — which is underneath
- * the bar. Applies to every addressable element in the text, not just the
- * highlighted one, because any `<ref>` may link to a fragment. */
-.section-body [id],
-.section-body .target,
-main[id] {
-  scroll-margin-top: calc(var(--sticky-h) + 0.5rem);
+ * the bar.
+ *
+ * It is padding on the scroll container rather than a margin on each target, so
+ * that it applies to every way an element is scrolled into view: an anchor
+ * jump, `scrollIntoView`, and the browser bringing a focused control into view
+ * on Tab and Shift+Tab. As `scroll-margin-top` on the targets it reached only
+ * the first of those, and Shift+Tab left the focused control under the bar —
+ * WCAG 2.4.11 Focus Not Obscured, measured in `focus-obscured.spec.ts`. The
+ * two add together, so no target carries a margin of its own. */
+html {
+  scroll-padding-top: calc(var(--sticky-h) + 0.5rem);
+}
+
+/* `.target`'s own 4rem is for the hover card, which scrolls itself. In the page
+ * it would add to the padding above. */
+.section-body .target {
+  scroll-margin-top: 0;
 }
 
 .reader-wrap {
@@ -3226,6 +3237,13 @@ main[id] {
   margin-top: 0.25rem;
 }
 
+/* WCAG 2.5.8: each link a 24px target. */
+.notfound__list a {
+  display: inline-block;
+  min-height: max(24px, 1.5rem);
+  padding-block: 0.1rem;
+}
+
 .notfound__list--near a {
   overflow-wrap: anywhere;
   font-weight: 600;
@@ -3338,6 +3356,9 @@ main[id] {
 .contents__link {
   display: block;
   padding: 0.2rem 0;
+  /* WCAG 2.5.8: a row is a 24px target. One line of 0.9rem text plus this
+   * padding measured 22.9px. */
+  min-height: max(24px, 1.5rem);
   text-decoration: none;
   /* One row, one line. A subsection heading can run to a sentence and this is
    * an index, not the text. */
@@ -4310,6 +4331,13 @@ dialog.palette {
   position: sticky;
   bottom: -0.75rem;
   background: var(--page);
+}
+
+/* WCAG 2.5.8: the card's one link is a 24px target. */
+.cite-preview__foot a {
+  display: inline-block;
+  min-height: max(24px, 1.5rem);
+  padding-block: 0.15rem;
 }
 
 /* -------------------------------------------------------- versions and diffs */
@@ -5815,12 +5843,6 @@ dialog.palette {
   border-top: 1px solid var(--rule);
 }
 
-/* Both links to the panel carry `#source`, so the heading is an anchor target
- * like any provision — and pays the same `--sticky-h` toll, or the panel lands
- * behind the reading chrome. */
-.sourcepanel > h2 {
-  scroll-margin-top: calc(var(--sticky-h) + 0.5rem);
-}
 
 /* Rendering the source redline is a server round trip over the expensive diff.
  * This sits beside the link that asked for it until the new page paints. */

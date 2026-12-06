@@ -69,7 +69,8 @@ and 0 partly hidden stops on both routes at all three widths.
 
 ## Plan
 
-Ordered by what each item closes. Each item names the check that shows it is done.
+Ordered by what each item closes. Each item names the check that shows it is done. A11, A12,
+A13, A14, A15 and the code half of A4 landed in PR #128 (ADR-0111).
 
 | Task | Work | Done when |
 | --- | --- | --- |

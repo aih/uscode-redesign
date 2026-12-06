@@ -47,6 +47,12 @@ def test_the_docs_pages_render(client: TestClient, path: str) -> None:
 
 
 @pytest.mark.parametrize("path", ["/docs", "/redoc"])
+def test_the_docs_pages_declare_their_language(client: TestClient, path: str) -> None:
+    """WCAG 3.1.1. FastAPI's shells write a bare `<html>`; `main._with_lang` adds it."""
+    assert '<html lang="en">' in client.get(path).text
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc"])
 def test_no_docs_page_loads_a_third_party_asset(client: TestClient, path: str) -> None:
     """The assertion the CSP would otherwise be making, silently, in a browser.
 
