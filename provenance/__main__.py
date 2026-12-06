@@ -64,6 +64,22 @@ def packets_for(args: argparse.Namespace, fetcher: Fetcher) -> list[Packet]:
     return [collect(citation, fetcher) for citation in citations]
 
 
+def plain(citation: str) -> str:
+    """A citation with a hyphen for the Code's en dash, and single spaces."""
+    return " ".join(citation.replace("–", "-").split())
+
+
+def reader_findings(set_id: str, packets: dict[str, Packet]) -> dict[str, list[str]]:
+    """The `findings` of a set's descriptor by section name: what someone who
+    read a section of the set found in it, in sentences."""
+    listed = load_set(set_id).get("findings") or {}
+    names = {plain(packet.citation): name for name, packet in packets.items()}
+    unknown = [citation for citation in listed if plain(citation) not in names]
+    if unknown:
+        raise SystemExit(f"findings for a section the set does not hold: {', '.join(unknown)}")
+    return {names[plain(citation)]: list(found) for citation, found in listed.items() if found}
+
+
 def command_collect(args: argparse.Namespace) -> None:
     fetcher = Fetcher(DATA / "cache", offline=args.offline)
     for packet in packets_for(args, fetcher):
@@ -142,8 +158,10 @@ def command_run(args: argparse.Namespace) -> None:
         for name, packet in packets.items()
     }
     usage = {step: Usage() for step in ("attribute", "revise", "review")}
+    answered = dict.fromkeys(usage, 0)
 
     def record(step: str, name: str, answer: dict[str, Any]) -> None:
+        answered[step] += 1
         if answer.get("stored") is not True or args.count_stored:
             usage[step].add(answer.get("usage"))
         state[name]["usage"].setdefault(step, []).append(answer.get("usage"))
@@ -212,21 +230,54 @@ def command_run(args: argparse.Namespace) -> None:
     def ready() -> list[str]:
         return [name for name, built in builds.items() if built is not None and built.layer is not None]
 
-    first = reviewed(ready())
-    again: dict[str, list[str]] = {}
-    for name, result in first.items():
-        if result.passed:
-            state[name]["status"] = "passed"
-        elif not state[name]["revised"]:
-            again[name] = (
-                [f"{d['id']} disputed: {d['reason']}" for d in result.disputed]
-                + [f"missed: {json.dumps(m, ensure_ascii=False)}" for m in result.missed]
-                + [f"{entry} has no verdict" for entry in result.unanswered]
-            )
+    def found_by(result: review.Outcome) -> list[str]:
+        return (
+            [f"{d['id']} disputed: {d['reason']}" for d in result.disputed]
+            + [f"missed: {json.dumps(m, ensure_ascii=False)}" for m in result.missed]
+            + [f"{entry} has no verdict" for entry in result.unanswered]
+        )
+
+    #: What the last review of a section left standing, for a section it did not pass.
+    standing: dict[str, list[str]] = {}
+
+    def settle(outcomes: dict[str, review.Outcome]) -> None:
+        for name, result in outcomes.items():
+            if result.passed:
+                state[name]["status"] = "passed"
+                standing.pop(name, None)
+            else:
+                state[name]["status"] = "held"
+                standing[name] = found_by(result)
+
+    settle(reviewed(ready()))
+    again = {name: found for name, found in standing.items() if not state[name]["revised"]}
     revise(again)
-    for name, result in reviewed([name for name in again if name in ready()]).items():
-        if result.passed:
-            state[name]["status"] = "passed"
+    settle(reviewed([name for name in again if name in ready()]))
+
+    # A reader's findings on a section, from the set's descriptor: the section
+    # goes back once more with them and with what the last review left
+    # standing, and is reviewed again.
+    read = reader_findings(args.set, packets) if args.set else {}
+    if read:
+        requests = {
+            name: attribute.revise_params(
+                packets[name],
+                state[name].get("answer", ""),
+                standing.get(name, []) + [f"a reader of the set: {text}" for text in found],
+                **options,
+            )
+            for name, found in read.items()
+        }
+        print(f"revise, on a reader's findings: {len(requests)} sections")
+        for name, answer in run(requests, "revise").items():
+            record("revise", name, answer)
+            builds[name] = attempt(name, answer)
+            state[name].update(status="held", held_for=[], returned_for=read[name])
+            state[name].pop("review", None)
+        settle(reviewed([name for name in read if name in ready()]))
+        for name in read:
+            if state[name]["status"] != "passed" and not state[name].get("faults"):
+                state[name]["held_for"] = ["the review disputes it after a reader returned it"]
 
     for name, packet in packets.items():
         built = builds.get(name)
@@ -259,6 +310,7 @@ def command_run(args: argparse.Namespace) -> None:
         "sections": len(packets),
         "passed": sum(1 for entry in state.values() if entry["status"] == "passed"),
         "held": sum(1 for entry in state.values() if entry["status"] != "passed"),
+        "answers": answered,
         "usage": {step: value.as_dict(batch=batch) for step, value in usage.items()},
         "total": totals.as_dict(batch=batch),
         "dollars_per_section": round(totals.dollars(batch=batch) / max(len(packets), 1), 4),

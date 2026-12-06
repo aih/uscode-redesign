@@ -627,6 +627,241 @@ def test_a_run_that_stops_waiting_is_continued_by_the_same_command(packet, answe
     assert {**layer, "built": golden["built"]} == golden
 
 
+# ------------------------------------------- requests answered in a session
+
+
+def test_a_session_is_given_each_request_as_files_and_its_answers_are_read(tmp_path):
+    store = batches.Store(tmp_path / "model")
+    session = batches.Session(tmp_path / "session", step="attribute")
+    schema = {"type": "object", "properties": {"n": {"type": "integer"}}, "required": ["n"], "additionalProperties": False}
+    requests = {
+        name: {
+            "model": "claude-opus-5-5",
+            "system": [{"type": "text", "text": "Count."}],
+            "messages": [{"role": "user", "content": f"Count {name}."}],
+            "output_config": {"format": {"type": "json_schema", "schema": schema}},
+        }
+        for name in ("one", "two")
+    }
+
+    with pytest.raises(batches.Pending, match="2 requests waiting on the session"):
+        batches.run(requests, store, session=session, say=lambda line: None)
+
+    pending = json.loads((tmp_path / "session" / "pending.json").read_text(encoding="utf-8"))
+    assert [(entry["name"], entry["step"]) for entry in pending] == [("one", "attribute"), ("two", "attribute")]
+    first = pending[0]
+    assert Path(first["instructions"]).read_text(encoding="utf-8") == "Count."
+    assert json.loads(Path(first["schema"]).read_text(encoding="utf-8")) == schema
+    assert Path(first["request"]).read_text(encoding="utf-8") == "Count one."
+    assert first["instructions"] == pending[1]["instructions"]
+
+    # One answer in the schema's form, one that is not.
+    Path(first["answer"]).write_text('{"n": 1}', encoding="utf-8")
+    Path(pending[1]["answer"]).write_text('{"n": "two"}', encoding="utf-8")
+    with pytest.raises(batches.Pending, match="1 requests waiting"):
+        batches.run(requests, store, session=session, say=lambda line: None)
+    left = json.loads((tmp_path / "session" / "pending.json").read_text(encoding="utf-8"))
+    assert [entry["name"] for entry in left] == ["two"]
+    assert "is not of type 'integer'" in left[0]["refused"]
+
+    Path(pending[1]["answer"]).write_text('{"n": 2}', encoding="utf-8")
+    answers = batches.run(requests, store, session=session, say=lambda line: None)
+    assert {name: json.loads(answer["text"]) for name, answer in answers.items()} == {"one": {"n": 1}, "two": {"n": 2}}
+    assert answers["two"] == {
+        "via": "session",
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "text": '{"n": 2}',
+        "usage": None,
+    }
+    assert json.loads((tmp_path / "session" / "pending.json").read_text(encoding="utf-8")) == []
+    # The answers are in the store now, and a run without the session reads them there.
+    assert batches.run(requests, store, wait=0)["one"]["stored"] is True
+
+
+def confirmed(entries):
+    return {"verdicts": [{"id": e["id"], "verdict": "confirm", "reason": ""} for e in entries], "missed": []}
+
+
+def test_a_run_in_a_session_stops_for_each_step_and_builds_the_same_layer(packet, answer, golden, tmp_path, monkeypatch):
+    """Three runs of `run --session`: the attribution request is written and
+    answered, then the review, then the layer and the report are written. No
+    client is made."""
+    import shutil
+
+    import provenance.__main__ as cli
+
+    monkeypatch.setattr(batches, "client", lambda: pytest.fail("a session run sends nothing"))
+    monkeypatch.setattr(cli, "DATA", tmp_path)
+    shutil.copytree(FIXTURES / "cache", tmp_path / "cache")
+    args = type("Args", (), dict(citation=["20 U.S.C. 1681"], set=None, offline=True, model=attribute.MODEL, effort=None, direct=False, count_stored=True, session=True))()
+    pending = tmp_path / "session" / "adhoc" / "pending.json"
+    report = tmp_path / "sets" / "adhoc" / "report.json"
+
+    with pytest.raises(batches.Pending):
+        command_run(args)
+    (asked,) = json.loads(pending.read_text(encoding="utf-8"))
+    assert asked["step"] == "attribute" and asked["name"] == slug(packet)
+    assert Path(asked["request"]).read_text(encoding="utf-8") == attribute.render(packet)
+    Path(asked["answer"]).write_text(json.dumps(answer), encoding="utf-8")
+
+    with pytest.raises(batches.Pending):
+        command_run(args)
+    (asked,) = json.loads(pending.read_text(encoding="utf-8"))
+    assert asked["step"] == "review" and "\nATTRIBUTION\n" in Path(asked["request"]).read_text(encoding="utf-8")
+    Path(asked["answer"]).write_text(json.dumps(confirmed(check.build(packet, answer).entries)), encoding="utf-8")
+
+    command_run(args)
+    written = json.loads(report.read_text(encoding="utf-8"))
+    assert (written["passed"], written["held"], written["priced_as"]) == (1, 0, "session")
+    assert written["answers"] == {"attribute": 1, "revise": 0, "review": 1}
+    assert written["total"]["requests"] == 0 and written["total"]["dollars"] == 0
+    layer = json.loads((tmp_path / "sets" / "adhoc" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
+    assert {**layer, "built": golden["built"]} == golden
+    assert layer["built"]["model"] == attribute.MODEL
+
+
+def test_an_answer_file_is_checked_before_a_run_reads_it(packet, answer, tmp_path, monkeypatch, capsys):
+    import shutil
+
+    import provenance.__main__ as cli
+
+    monkeypatch.setattr(cli, "DATA", tmp_path)
+    shutil.copytree(FIXTURES / "cache", tmp_path / "cache")
+    path = tmp_path / "answer.json"
+
+    def check_answer(**given):
+        cli.command_check_answer(type("Args", (), {"citation": None, "review": None, "path": str(path), **given})())
+        return capsys.readouterr().out
+
+    path.write_text(json.dumps(answer), encoding="utf-8")
+    spans = len(check.build(packet, answer).layer["spans"])
+    assert check_answer(citation="20 U.S.C. 1681") == f"ok: {spans} spans\n"
+
+    wrong = copy.deepcopy(answer)
+    wrong["marks"][-1]["quote"] = "words the segment does not hold"
+    path.write_text(json.dumps(wrong), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        check_answer(citation="20 U.S.C. 1681")
+    assert capsys.readouterr().out.startswith("fault: ")
+
+    path.write_text(json.dumps({"bases": []}), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        check_answer(citation="20 U.S.C. 1681")
+    assert "is a required property" in capsys.readouterr().out
+
+    # A review answers every entry its request lists, and no other.
+    entries = check.build(packet, answer).entries
+    request = tmp_path / "request.md"
+    request.write_text(review.params(packet, entries)["messages"][0]["content"], encoding="utf-8")
+    verdicts = confirmed(entries)
+    path.write_text(json.dumps(verdicts), encoding="utf-8")
+    assert check_answer(review=str(request)) == "ok\n"
+    short = {"verdicts": verdicts["verdicts"][1:] + [{"id": "M99", "verdict": "confirm", "reason": ""}], "missed": []}
+    path.write_text(json.dumps(short), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        check_answer(review=str(request))
+    out = capsys.readouterr().out
+    assert f"fault: {entries[0]['id']} has no verdict" in out
+    assert "fault: M99 is not an entry of the attribution" in out
+
+
+# ------------------------------------------ findings recorded in a descriptor
+
+
+def returned(packet, answer, tmp_path, monkeypatch, respond_to_return):
+    """A run of a one-section set whose descriptor holds a finding, over a
+    stand-in for the Batches API. Returns (the report's entry, the requests sent)."""
+    import shutil
+
+    import provenance.__main__ as cli
+
+    entries = check.build(packet, answer).entries
+    review_system = review.params(packet, entries)["system"]
+
+    def respond(params):
+        said = params["messages"][0]["content"]
+        if params["system"] == review_system:
+            return json.dumps(respond_to_return["review"](said))
+        if "\nFINDINGS\n" in said:
+            return json.dumps(respond_to_return["revise"])
+        return json.dumps(answer)
+
+    api = FakeBatches(respond)
+    monkeypatch.setattr(batches, "client", api.client)
+    monkeypatch.setattr(cli, "DATA", tmp_path)
+    monkeypatch.setattr(cli, "ROOT", tmp_path / "package")
+    shutil.copytree(FIXTURES / "cache", tmp_path / "cache")
+    sets = tmp_path / "package" / "sets"
+    sets.mkdir(parents=True)
+    described = {
+        "id": "one",
+        "title": "One section",
+        "sections": ["20 U.S.C. 1681"],
+        "findings": {"20 U.S.C. 1681": ["The heading is the editors'."]},
+    }
+    (sets / "one.json").write_text(json.dumps(described), encoding="utf-8")
+    args = type("Args", (), dict(citation=None, set="one", offline=True, model=attribute.MODEL, effort=None, direct=False, count_stored=True, wait=0))()
+    for _ in range(6):
+        try:
+            command_run(args)
+            break
+        except batches.Pending:
+            api.ended.update(api.sent)
+    report = json.loads((tmp_path / "sets" / "one" / "report.json").read_text(encoding="utf-8"))
+    sent = [request["params"]["messages"][0]["content"] for batch in api.sent.values() for request in batch]
+    return report["by_section"][slug(packet)], sent
+
+
+def test_a_finding_in_the_descriptor_returns_a_section_that_passed(packet, answer, tmp_path, monkeypatch):
+    """A section the review passed goes back once more with a finding the
+    set's descriptor records, and passes when the review confirms what comes back."""
+    entries = check.build(packet, answer).entries
+    entry, sent = returned(
+        packet, answer, tmp_path, monkeypatch, {"revise": answer, "review": lambda said: confirmed(entries)}
+    )
+
+    # The attribution, its review, the return. The answer came back unchanged,
+    # so its review is the one already stored.
+    assert len(sent) == 3
+    assert "\nFINDINGS\n- a reader of the set: The heading is the editors'.\n" in sent[2]
+    assert entry["status"] == "passed" and entry["held_for"] == []
+    assert entry["returned_for"] == ["The heading is the editors'."]
+
+
+def test_a_section_the_review_disputes_after_that_return_is_held(packet, answer, tmp_path, monkeypatch):
+    changed = copy.deepcopy(answer)
+    dropped = changed["marks"].pop()
+    entries = check.build(packet, answer).entries
+    fewer = check.build(packet, changed).entries
+
+    def reviewer(said):
+        if len(said.split("\nATTRIBUTION\n")[-1].splitlines()) == len(entries):
+            return confirmed(entries)
+        missed = {key: dropped.get(key, "") for key in ("seg", "quote", "within", "source", "kind", "basis", "note", "orig", "why")}
+        return {**confirmed(fewer), "missed": [{"at": "", **missed}]}
+
+    entry, sent = returned(packet, answer, tmp_path, monkeypatch, {"revise": changed, "review": reviewer})
+
+    assert len(sent) == 4
+    assert entry["status"] == "held"
+    assert entry["held_for"] == ["the review disputes it after a reader returned it"]
+    assert len(entry["review"]["missed"]) == 1
+
+
+def test_a_finding_for_a_section_the_set_does_not_hold_stops_the_run(packet, tmp_path, monkeypatch):
+    import provenance.__main__ as cli
+
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    (tmp_path / "sets").mkdir()
+    (tmp_path / "sets" / "one.json").write_text(
+        json.dumps({"id": "one", "sections": ["20 U.S.C. 1681"], "findings": {"20 U.S.C. 1682": ["x"]}}),
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit, match="findings for a section the set does not hold: 20 U.S.C. 1682"):
+        cli.reader_findings("one", {slug(packet): packet})
+
+
 def test_the_command_line_says_it_is_waiting_and_exits_75(monkeypatch, capsys):
     import provenance.__main__ as cli
 
