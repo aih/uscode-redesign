@@ -318,6 +318,10 @@
     {
       "id": "sources-keys",
       "name": "the Sources view with one source marked alone and keys printed in the text (ADR-0103)"
+    },
+    {
+      "id": "footnote-open",
+      "name": "a footnote's note open under its marker, opened from the keyboard (ADR-0111)"
     }
   ],
   "_excludedComment": "Reachable addresses deliberately not in the matrix, and why.",

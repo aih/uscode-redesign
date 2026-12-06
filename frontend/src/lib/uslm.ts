@@ -112,6 +112,8 @@ export function copyableIdentifiers(fragment: UslmElement): string[] {
  * attribute distinguishing it from any other — so these two are named here. */
 export const SOURCE_ANCHOR = "section-source";
 export const NOTES_ANCHOR = "section-notes";
+/** The `id` of the list of the text's footnotes, on the same terms. */
+export const FOOTNOTES_ANCHOR = "section-footnotes";
 
 /** One row of a section's own contents: a top-level provision, or the source
  * credit or notes block underneath them. */
@@ -125,8 +127,8 @@ export interface OutlineEntry {
 }
 
 /**
- * A section's own table of contents: its top-level provisions, then its source
- * credit and notes.
+ * A section's own table of contents: its top-level provisions, then the
+ * footnotes of its text, its source credit and its notes.
  *
  * Top level only, and deliberately. The ladder goes seven deep
  * (`docs/verification/ladder.json`), and a contents list that recursed would be
@@ -180,6 +182,9 @@ export function outline(fragment: UslmElement): OutlineEntry[] {
     });
   }
 
+  if (collectFootnotes(fragment).all.some((note) => note.owner === null)) {
+    entries.push({ anchor: FOOTNOTES_ANCHOR, num: "Footnotes", heading: null });
+  }
   if (source) entries.push({ anchor: SOURCE_ANCHOR, num: "Source credit", heading: null });
   if (notes) entries.push({ anchor: NOTES_ANCHOR, num: "Notes", heading: null });
   return entries;
@@ -346,18 +351,38 @@ export interface RenderOptions {
    * inserts a *different* section's body into the document the reader is on. If
    * this were unconditional, all three would carry `id="section-notes"` and the
    * link would go to whichever the browser met first.
+   *
+   * A footnote's marker opens its note by `id` (ADR-0111), so the same option
+   * decides whether the markers are buttons. Without it a marker is the number
+   * alone and the notes are read in the list under the text.
    */
   anchors?: boolean;
+}
+
+/** What `render` carries down the tree besides the caller's options. */
+interface RenderContext extends RenderOptions {
+  /** The fragment `render` was called with. */
+  root: UslmElement;
+  footnotes: Footnotes;
+  /** True inside the root's own `<heading>`, which a section page prints as
+   *  its `<h1>` and hides in the text. */
+  inRootHeading: boolean;
 }
 
 /** Renders the section root itself (not just its children): CSS depends on it
  * arriving as `.section-body > .uslm-section`, e.g. to hide the section's own
  * `<num>`/`<heading>` (already the page's `<h1>`). */
 export function render(fragment: UslmElement, opts: RenderOptions): string {
-  return renderElement(fragment, opts, 0);
+  const context: RenderContext = {
+    ...opts,
+    root: fragment,
+    footnotes: collectFootnotes(fragment),
+    inRootHeading: false,
+  };
+  return renderElement(fragment, context, 0);
 }
 
-function renderElement(el: UslmElement, opts: RenderOptions, depth: number): string {
+function renderElement(el: UslmElement, opts: RenderContext, depth: number): string {
   const tag = tagOf(el);
   if (tag.includes(":") || SKIP_TAGS.has(tag)) return "";
 
@@ -367,7 +392,9 @@ function renderElement(el: UslmElement, opts: RenderOptions, depth: number): str
     const level = Math.min(Math.max(depth + 1, 2), 6);
     return wrapTag(`h${level}`, el, opts, elDepth, ["uslm-heading"]);
   }
-  if (tag === "ref") return renderRef(el, opts);
+  if (tag === "ref") return isFootnoteRef(el) ? renderFootnoteRef(el, opts) : renderRef(el, opts);
+  // Before the contextual test: a footnote's body is a `<note>` in USLM 1.x.
+  if (isFootnote(el)) return renderFootnote(el, opts, elDepth);
   if (CONTEXTUAL_TAGS.has(tag) && inRunningProse(el)) {
     return wrapTag("span", el, opts, elDepth, [`uslm-${tag}`, "uslm-inlined"]);
   }
@@ -422,7 +449,7 @@ function renderElement(el: UslmElement, opts: RenderOptions, depth: number): str
  * The region is named from the table's own `<caption>` where there is one; the
  * bare "Table" is the fallback for USLM 1.x, which writes none.
  */
-function renderTable(el: UslmElement, opts: RenderOptions, depth: number): string {
+function renderTable(el: UslmElement, opts: RenderContext, depth: number): string {
   const table = wrapTag("table", el, opts, depth, ["uslm-table"]);
   const label = captionText(el) || "Table";
   return (
@@ -441,23 +468,36 @@ function captionText(table: UslmElement): string {
   return "";
 }
 
-function renderChildren(el: UslmElement, opts: RenderOptions, depth: number): string {
+function renderChildren(el: UslmElement, opts: RenderContext, depth: number): string {
+  const isRoot = el === opts.root;
+  // The footnotes of the text are listed once, after the text: before the
+  // root's source credit or notes, or last where it has neither.
+  let list = isRoot ? footnotesDisclosure(opts, depth) : "";
   let out = "";
   for (let i = 0; i < el.childNodes.length; i++) {
     const node = el.childNodes[i];
     if (node.nodeType === ELEMENT_NODE) {
-      out += renderElement(node as UslmElement, opts, depth);
+      const child = node as UslmElement;
+      const tag = tagOf(child);
+      if (list && APPARATUS_TAGS.has(tag)) {
+        out += list;
+        list = "";
+      }
+      const rootHeading = isRoot && tag === "heading";
+      if (rootHeading) opts.inRootHeading = true;
+      out += renderElement(child, opts, depth);
+      if (rootHeading) opts.inRootHeading = false;
     } else if (node.nodeType === TEXT_NODE) {
       out += escapeText(node.nodeValue ?? "");
     }
   }
-  return out;
+  return out + list;
 }
 
 function wrapTag(
   htmlTag: string,
   el: UslmElement,
-  opts: RenderOptions,
+  opts: RenderContext,
   childDepth: number,
   extraClasses: string[],
 ): string {
@@ -481,7 +521,7 @@ function wrapTag(
 
 function wrapDetails(
   el: UslmElement,
-  opts: RenderOptions,
+  opts: RenderContext,
   depth: number,
   className: string,
   summary: string,
@@ -495,13 +535,285 @@ function wrapDetails(
   const classes = ["uslm-details", className, ...(sourceClass ? [sourceClass] : [])];
   const inner = renderChildren(el, opts, depth);
   const idAttr = id ? ` id="${escapeAttr(id)}"` : "";
+  // A footnote inside the source credit or the notes is listed at the end of
+  // that block, under a label, since the block has a summary of its own.
+  const own = opts.footnotes.all.filter((note) => note.owner === el);
+  const list = own.length
+    ? `<p class="fnlist__label">Footnotes</p>${footnoteList(own, opts, depth)}`
+    : "";
   return (
     `<details class="${escapeAttr(classes.join(" "))}"${idAttr}>` +
-    `<summary>${escapeText(summary)}</summary>${inner}</details>`
+    `<summary>${escapeText(summary)}</summary>${inner}${list}</details>`
   );
 }
 
-function renderRef(el: UslmElement, opts: RenderOptions): string {
+/* ---------------------------------------------------------------- footnotes
+ *
+ * A footnote of the Code is two elements side by side: a marker,
+ * `<ref class="footnoteRef" idref="fn002001">1</ref>`, and the note itself,
+ * `<note type="footnote" id="fn002001">` in USLM 1.x and `<footnote>` in 2.x.
+ * The note follows the first marker that names it, in the middle of the
+ * sentence; a later marker of the same note stands alone.
+ *
+ * On the page (ADR-0111) the marker is a superscript button and the note,
+ * still where the source has it, is a `popover` the button opens. The notes of
+ * the text are listed again after the text, in a disclosure. The text stream
+ * (ADR-0101) is unchanged: the marker and the note keep their text nodes in
+ * document order, and the list is inside a `<details>`, which the stream
+ * leaves out.
+ */
+
+/** The class of the two kinds of element a reader operates or reads a footnote
+ *  by: the marker and the note. */
+export const FOOTNOTE_CLASSES = { marker: "fnref", note: "fn" } as const;
+
+interface Footnote {
+  el: UslmElement;
+  /** Its place among the fragment's footnotes, from 1. The page's ids are
+   *  built from it: the source's own ids are unique in a title, and a hover
+   *  card puts a second title's text into the page. */
+  index: number;
+  /** The number the source prints for it. */
+  num: string;
+  /** Its words without the number. */
+  text: string;
+  /** The source credit or notes element it sits in, or null in the text. */
+  owner: UslmElement | null;
+  /** How many markers name it. */
+  markers: number;
+}
+
+interface Footnotes {
+  all: Footnote[];
+  /** A note's element, or a marker's, to the footnote. */
+  of: Map<UslmNode, Footnote>;
+  /** A marker's place among the markers of its footnote, from 1. */
+  ordinal: Map<UslmNode, number>;
+}
+
+function isFootnote(el: UslmElement): boolean {
+  const tag = tagOf(el);
+  return tag === "footnote" || (tag === "note" && el.getAttribute("type") === "footnote");
+}
+
+function isFootnoteRef(el: UslmElement): boolean {
+  return (
+    tagOf(el) === "ref" && (el.getAttribute("class") ?? "").split(/\s+/u).includes("footnoteRef")
+  );
+}
+
+function collectFootnotes(fragment: UslmElement): Footnotes {
+  const all: Footnote[] = [];
+  const of = new Map<UslmNode, Footnote>();
+  const ordinal = new Map<UslmNode, number>();
+  const byId = new Map<string, Footnote>();
+  const markers: UslmElement[] = [];
+
+  const visit = (el: UslmElement, owner: UslmElement | null): void => {
+    const tag = tagOf(el);
+    if (tag.includes(":") || SKIP_TAGS.has(tag)) return;
+    if (isFootnoteRef(el)) {
+      markers.push(el);
+      return;
+    }
+    if (isFootnote(el)) {
+      const num = firstChild(el, "num");
+      const note: Footnote = {
+        el,
+        index: all.length + 1,
+        num: num ? normalizeSpace(inlineText(num)) : "",
+        text: normalizeSpace(inlineText(el, num)),
+        owner,
+        markers: 0,
+      };
+      all.push(note);
+      of.set(el, note);
+      const id = el.getAttribute("id");
+      if (id && !byId.has(id)) byId.set(id, note);
+      return;
+    }
+    const inside = APPARATUS_TAGS.has(tag) ? el : owner;
+    for (let i = 0; i < el.childNodes.length; i++) {
+      const child = el.childNodes[i];
+      if (child.nodeType === ELEMENT_NODE) visit(child as UslmElement, inside);
+    }
+  };
+  visit(fragment, null);
+
+  for (const marker of markers) {
+    // By `@idref`, and failing that by position: the note a marker introduces
+    // is the element after it.
+    const next = marker.nextSibling;
+    const note =
+      byId.get(marker.getAttribute("idref") ?? "") ??
+      (next?.nodeType === ELEMENT_NODE ? of.get(next) : undefined);
+    if (!note) continue;
+    note.markers += 1;
+    of.set(marker, note);
+    ordinal.set(marker, note.markers);
+  }
+  return { all, of, ordinal };
+}
+
+function firstChild(el: UslmElement, tag: string): UslmElement | null {
+  for (let i = 0; i < el.childNodes.length; i++) {
+    const node = el.childNodes[i];
+    if (node.nodeType === ELEMENT_NODE && tagOf(node as UslmElement) === tag) {
+      return node as UslmElement;
+    }
+  }
+  return null;
+}
+
+/** The `id` of a footnote's row in the list, of its note in the text, and of
+ *  each of its markers. */
+const footnoteIds = {
+  row: (note: Footnote) => `footnote-${note.index}`,
+  note: (note: Footnote) => `footnote-${note.index}-text`,
+  marker: (note: Footnote, ordinal: number) =>
+    `footnote-${note.index}-ref${ordinal > 1 ? `-${ordinal}` : ""}`,
+};
+
+/** What a marker is called, to a reader who cannot see that it is raised. */
+function footnoteName(note: Footnote, marker: string): string {
+  const num = note.num || normalizeSpace(marker);
+  return num ? `Footnote ${num}` : "Footnote";
+}
+
+function renderFootnoteRef(el: UslmElement, opts: RenderContext): string {
+  const text = renderChildren(el, opts, 0);
+  const note = opts.footnotes.of.get(el);
+  // A button where the page can name the note it opens: `anchors` says the
+  // ids are this document's alone, and the root's own heading is hidden on a
+  // section page, where the `<h1>` carries the marker (`sectionHeading`).
+  if (!note || !opts.anchors || opts.inRootHeading) {
+    return `<sup class="${FOOTNOTE_CLASSES.marker}">${text}</sup>`;
+  }
+  const ordinal = opts.footnotes.ordinal.get(el) ?? 1;
+  const title = note.text ? ` title="${escapeAttr(note.text)}"` : "";
+  return (
+    `<sup class="${FOOTNOTE_CLASSES.marker}"><button type="button"` +
+    ` id="${footnoteIds.marker(note, ordinal)}" popovertarget="${footnoteIds.note(note)}"` +
+    ` aria-label="${escapeAttr(footnoteName(note, inlineText(el)))}"${title}>${text}</button></sup>`
+  );
+}
+
+function renderFootnote(el: UslmElement, opts: RenderContext, depth: number): string {
+  const inner = renderChildren(el, opts, depth);
+  const note = opts.footnotes.of.get(el);
+  if (!note || !opts.anchors || opts.inRootHeading || note.markers === 0) {
+    return `<span class="${FOOTNOTE_CLASSES.note}" hidden>${inner}</span>`;
+  }
+  return (
+    `<span class="${FOOTNOTE_CLASSES.note}" id="${footnoteIds.note(note)}" popover role="note"` +
+    ` aria-label="${escapeAttr(footnoteName(note, ""))}">${inner}</span>`
+  );
+}
+
+/** `a`, `b`, … for the links from a note back to each of its markers. */
+function markerLetter(ordinal: number): string {
+  return ordinal <= 26 ? String.fromCharCode(96 + ordinal) : String(ordinal);
+}
+
+function footnoteList(notes: Footnote[], opts: RenderContext, depth: number): string {
+  const rows = notes.map((note) => {
+    const name = footnoteName(note, "").toLowerCase();
+    let back = "";
+    if (opts.anchors && note.markers === 1) {
+      back =
+        ` <a class="fnlist__back" href="#${footnoteIds.marker(note, 1)}"` +
+        ` aria-label="Back to ${escapeAttr(name)} in the text">↩</a>`;
+    } else if (opts.anchors && note.markers > 1) {
+      const links = Array.from({ length: note.markers }, (_, i) => i + 1).map(
+        (ordinal) =>
+          `<a class="fnlist__back" href="#${footnoteIds.marker(note, ordinal)}"` +
+          ` aria-label="Back to ${escapeAttr(name)} in the text, marker ${ordinal} of ${note.markers}">` +
+          `${markerLetter(ordinal)}</a>`,
+      );
+      back = ` <span class="fnlist__backs"><span aria-hidden="true">↩</span> ${links.join(" ")}</span>`;
+    }
+    const id = opts.anchors ? ` id="${footnoteIds.row(note)}"` : "";
+    return `<li class="fnlist__item"${id}>${renderChildren(note.el, opts, depth)}${back}</li>`;
+  });
+  return `<ul class="fnlist" role="list">${rows.join("")}</ul>`;
+}
+
+/** The footnotes of the text, as the third disclosure of a section. Empty when
+ *  the text has none. */
+function footnotesDisclosure(opts: RenderContext, depth: number): string {
+  const own = opts.footnotes.all.filter((note) => note.owner === null);
+  if (own.length === 0) return "";
+  const id = opts.anchors ? ` id="${FOOTNOTES_ANCHOR}"` : "";
+  return (
+    `<details class="uslm-details uslm-footnotes"${id}>` +
+    `<summary>Footnotes</summary>${footnoteList(own, opts, depth)}</details>`
+  );
+}
+
+/** A section's heading where it carries a footnote, for the page's `<h1>`. */
+export interface SectionHeading {
+  /** The heading's words, without the marker or the note. */
+  text: string;
+  /** The same words as HTML, each marker a link to the list under the text. */
+  html: string;
+}
+
+/**
+ * The heading of a section whose heading carries a footnote, or null where it
+ * carries none.
+ *
+ * The API's `heading` is the element's whole text, the marker and the note
+ * run in with the words (`Establishment of Jimmy Carter National Historic
+ * Site 11 So in original. …`). A section page prints this in its place. The
+ * markers take the ids `render` leaves off the hidden copy of the heading, so
+ * the list's links back arrive here.
+ */
+export function sectionHeading(fragment: UslmElement): SectionHeading | null {
+  const heading = firstChild(fragment, "heading");
+  if (!heading) return null;
+  const footnotes = collectFootnotes(fragment);
+  let found = false;
+  let text = "";
+  let html = "";
+  const visit = (el: UslmElement): void => {
+    for (let i = 0; i < el.childNodes.length; i++) {
+      const node = el.childNodes[i];
+      if (node.nodeType === TEXT_NODE) {
+        text += node.nodeValue ?? "";
+        html += escapeText(node.nodeValue ?? "");
+        continue;
+      }
+      if (node.nodeType !== ELEMENT_NODE) continue;
+      const child = node as UslmElement;
+      const tag = tagOf(child);
+      if (tag.includes(":") || SKIP_TAGS.has(tag)) continue;
+      if (isFootnote(child)) {
+        found = true;
+        continue;
+      }
+      if (!isFootnoteRef(child)) {
+        visit(child);
+        continue;
+      }
+      found = true;
+      const marker = escapeText(inlineText(child));
+      const note = footnotes.of.get(child);
+      if (!note) {
+        html += `<sup class="${FOOTNOTE_CLASSES.marker}">${marker}</sup>`;
+        continue;
+      }
+      const title = note.text ? ` title="${escapeAttr(note.text)}"` : "";
+      html +=
+        `<sup class="${FOOTNOTE_CLASSES.marker}"><a href="#${FOOTNOTES_ANCHOR}"` +
+        ` id="${footnoteIds.marker(note, footnotes.ordinal.get(child) ?? 1)}"` +
+        ` aria-label="${escapeAttr(footnoteName(note, inlineText(child)))}"${title}>${marker}</a></sup>`;
+    }
+  };
+  visit(heading);
+  return found ? { text: normalizeSpace(text), html: html.trim() } : null;
+}
+
+function renderRef(el: UslmElement, opts: RenderContext): string {
   const href = el.getAttribute("href") ?? "";
   const resolved = resolveRef(href, opts.release, opts.labels);
   const text = renderChildren(el, opts, 0);
@@ -751,13 +1063,13 @@ function join(left: string, right: string): string {
   return /\s$/u.test(left) || /^\s/u.test(right) ? left + right : `${left} ${right}`;
 }
 
-function inlineText(el: UslmElement): string {
+function inlineText(el: UslmElement, except: UslmElement | null = null): string {
   let out = "";
   for (let i = 0; i < el.childNodes.length; i++) {
     const node = el.childNodes[i];
     if (node.nodeType === TEXT_NODE) {
       out += node.nodeValue ?? "";
-    } else if (node.nodeType === ELEMENT_NODE) {
+    } else if (node.nodeType === ELEMENT_NODE && node !== except) {
       const child = node as UslmElement;
       const tag = tagOf(child);
       if (tag.includes(":") || SKIP_TAGS.has(tag)) continue;

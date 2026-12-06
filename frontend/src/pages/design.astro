@@ -137,7 +137,9 @@ const SPECIMEN_BEFORE = `<section xmlns="http://xml.house.gov/schemas/uslm/1.0"
         <num value="B">(B)</num>
         <clause identifier="/us/usc/t0/s1/c/1/B/i">
           <num value="i">(i)</num>
-          <content>the date on which the specimen was prepared, and</content>
+          <content>the date on which the specimen was prepared, and<ref class="footnoteRef"
+          idref="fn000001">1</ref><note type="footnote" id="fn000001"><num>1</num> So in
+          original. Probably should be “or”.</note></content>
         </clause>
         <clause identifier="/us/usc/t0/s1/c/1/B/ii">
           <num value="ii">(ii)</num>
@@ -210,7 +212,8 @@ const specimenHtml = render(specimen, {
 const copyTargets = copyableIdentifiers(specimen);
 /** The contents rows, from the same `outline()` the section page calls, over
  *  the same fragment the text below is rendered from — so the four subsections,
- *  the source credit and the notes in the list are the ones on the page. */
+ *  the footnotes, the source credit and the notes in the list are the ones on
+ *  the page. */
 const CONTENTS = outline(specimen);
 
 const redline = documentDiff(
@@ -1246,6 +1249,14 @@ const TYPE_ROLES = [
     it is overridden here, so that one scale answers the question. The ladder goes seven deep in the corpus and 91.8% of sections
     stop at three (<code>docs/verification/ladder.json</code>, from
     <code>scripts/ladder.py</code>).
+  </p>
+
+  <p>
+    A <strong>footnote</strong> is a raised number in the sentence, at (c)(1)(B)(i) below. The
+    number is a button: it opens the note in a card under it, or in a sheet at the foot of the
+    window below 40em, and <kbd>Esc</kbd> or a press anywhere else closes it. The notes are
+    listed again after the text under <strong>Footnotes</strong>, each with a link back to its
+    number.
   </p>
 
   <p>

@@ -176,7 +176,9 @@ const whole = targets[0] ?? null;
        reader copying subsection (c) into a brief does not want the amendment
        history of the whole section pasted underneath it. They are still on the
        page, and still copyable by selecting them. */
-    const NOT_TEXT = ["copybtn", "uslm-notes", "uslm-note", "uslm-sourceCredit"];
+    const NOT_TEXT = [
+      "copybtn", "uslm-notes", "uslm-note", "uslm-sourceCredit", "uslm-footnotes", "fnref", "fn",
+    ];
     const BLOCK = new Set([
       "P", "DIV", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "TR", "TABLE", "SECTION",
     ]);

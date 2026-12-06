@@ -31,7 +31,7 @@ import { citedIdentifiers } from "../../lib/refs";
 import type { Section } from "../../lib/types";
 import { isToc } from "../../lib/types";
 import { appHref, trimNum } from "../../lib/url";
-import { escapeHtml, hrefs, parseFragment, render } from "../../lib/uslm";
+import { escapeHtml, hrefs, parseFragment, render, sectionHeading } from "../../lib/uslm";
 
 export const prerender = false;
 
@@ -77,7 +77,6 @@ export const GET: APIRoute = async ({ params, url }) => {
         note(`${count} subdivision${count === 1 ? "" : "s"}`);
     } else {
       const section = found as Section;
-      const heading = `${trimNum(section.num)} ${section.heading ?? ""}`.trim();
 
       // The preview's own citations get labelled too, so hover text inside a
       // hover card is not blank. Batched, exactly as the section page does it —
@@ -88,6 +87,9 @@ export const GET: APIRoute = async ({ params, url }) => {
       // throw into a note *instead of* the provision, so without this a failed
       // label lookup would replace the text the card exists to show.
       const fragment = parseFragment(section.xml);
+      // The heading without a footnote the source set in it (ADR-0111).
+      const words = sectionHeading(fragment)?.text ?? section.heading ?? "";
+      const heading = `${trimNum(section.num)} ${words}`.trim();
       const labels = await fetchLabels(
         citedIdentifiers(hrefs(fragment)),
         section.served_from.label,

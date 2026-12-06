@@ -59,8 +59,15 @@ import {
   trimNum,
   versionsHref,
 } from "../../../lib/url";
-import type { OutlineEntry } from "../../../lib/uslm";
-import { copyableIdentifiers, hrefs, outline, parseFragment, render } from "../../../lib/uslm";
+import type { OutlineEntry, SectionHeading } from "../../../lib/uslm";
+import {
+  copyableIdentifiers,
+  hrefs,
+  outline,
+  parseFragment,
+  render,
+  sectionHeading,
+} from "../../../lib/uslm";
 
 /** Name the subdivisions after what they actually are: a title lists chapters, a
  * chapter lists subchapters, and USLM 2.x titles have subtitles. */
@@ -118,6 +125,10 @@ let copyTargets: string[] = [];
 /** The section's own contents — its top-level provisions, then its source
  *  credit and notes. Same fragment, a third pass over it. */
 let contents: OutlineEntry[] = [];
+/** The section's heading where it carries a footnote (ADR-0111): its words
+ *  for the chrome, and the markup the `<h1>` prints. Null for any other
+ *  section, which prints the API's `heading`. */
+let noted: SectionHeading | null = null;
 
 if (body && isToc(body)) {
   toc = body;
@@ -218,7 +229,8 @@ if (body && isToc(body)) {
   duplicateHtml = dupFragments.map((f) => render(f, renderOptions));
   copyTargets = copyableIdentifiers(fragment);
   contents = outline(fragment);
-  title = `${trimNum(section.num)} ${section.heading ?? ""} · ${selected} · U.S. Code`;
+  noted = sectionHeading(fragment);
+  title = `${trimNum(section.num)} ${noted?.text ?? section.heading ?? ""} · ${selected} · U.S. Code`;
 }
 
 const remainder = section ? identifier.slice(section.identifier.length) : "";
@@ -258,7 +270,7 @@ const currentCrumb: Entry | null = section
       identifier: section.identifier,
       level: "section",
       num: section.num,
-      heading: section.heading,
+      heading: noted?.text ?? section.heading,
       status: section.status,
       is_section: true,
     }
@@ -271,7 +283,7 @@ const currentCrumb: Entry | null = section
 const bar = section
   ? {
       num: section.num,
-      heading: section.heading,
+      heading: noted?.text ?? section.heading,
       status: section.status,
       previous: neighbors?.previous,
       next: neighbors?.next,
@@ -297,7 +309,15 @@ const layerOffer = section
  *  *is* the list a rail would show. */
 const rail =
   section && parentToc && parentToc.sections.length > 0
-    ? { parent: parentToc.node, entries: parentToc.sections }
+    ? {
+        parent: parentToc.node,
+        // The page's own entry, with the heading the page prints (ADR-0111).
+        entries: parentToc.sections.map((entry) =>
+          noted && entry.identifier === section.identifier
+            ? { ...entry, heading: noted.text }
+            : entry,
+        ),
+      }
     : null;
 
 /** The command palette's per-page rows (ADR-0062): the redline against the
@@ -357,7 +377,7 @@ const releaseContext = served
       <>
         <h1 class="doc-title">
           <span class="doc-title__num">{trimNum(section.num)}.</span>
-          {section.heading}
+          {noted ? <Fragment set:html={noted.html} /> : section.heading}
           <StatusBadge status={section.status} />
         </h1>
 

@@ -18,7 +18,7 @@
     }
   },
   "validated_against": "The rendered page — see docs/adr/0046 for the comparison against a live /app/us/usc/… response.",
-  "total_bytes": 621737,
+  "total_bytes": 621829,
   "routes": [
     {
       "route": "/app/",
@@ -180,7 +180,7 @@
     {
       "route": "/app/design",
       "page": "pages/design.astro",
-      "bytes": 44054,
+      "bytes": 44100,
       "scripts": 15,
       "components": [
         "ApparatusDisclosure.astro",
@@ -402,7 +402,7 @@
     {
       "route": "/app/us/usc",
       "page": "pages/us/usc/[...identifier].astro",
-      "bytes": 51711,
+      "bytes": 51757,
       "scripts": 17,
       "components": [
         "ApparatusDisclosure.astro",
