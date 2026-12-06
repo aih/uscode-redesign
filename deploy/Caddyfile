@@ -163,6 +163,7 @@
 			<url><loc>{$USC_SITE_ORIGIN:https://uscode.linkedlegislation.org}/app/guide/08-api</loc></url>
 			<url><loc>{$USC_SITE_ORIGIN:https://uscode.linkedlegislation.org}/app/guide/09-checking-this-site</loc></url>
 			<url><loc>{$USC_SITE_ORIGIN:https://uscode.linkedlegislation.org}/app/guide/10-classification-tables</loc></url>
+			<url><loc>{$USC_SITE_ORIGIN:https://uscode.linkedlegislation.org}/app/guide/11-sources-of-the-text</loc></url>
 			</urlset>
 			SITEMAP 200
 	}

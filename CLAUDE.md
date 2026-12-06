@@ -29,19 +29,19 @@ control (ADR-0033). Every response carries a cache policy (ADR-0018); every expe
 route is rate-limited (ADR-0029); CSP and frame headers are ADR-0030; accounts and bulk downloads are
 built-and-off in the UI, a UI switch and not a security control (ADR-0034).
 
-There is a **user guide at `/app/guide`** (ADR-0038) — ten markdown chapters in
+There is a **user guide at `/app/guide`** (ADR-0038) — eleven markdown chapters in
 `frontend/src/pages/guide/`, rendered by Astro against `GuideLayout`. It is *executable*: each
 behavioural claim carries a ` ```scenario ` block that is at once the documented walkthrough, a
 Playwright test, and (when flagged `demo: true`) a captioned scene of `make demo-video`. A Vitest
 ratchet refuses a reader route or an ADR that no chapter accounts for. See Documentation duties 6.
 
 **Accessibility is a ratchet in the browser suite** (ADR-0039). `frontend/tests/e2e/a11y.spec.ts`
-runs axe-core over the route matrix in `docs/a11y/routes.json` — 40 route entries (one expanding to
+runs axe-core over the route matrix in `docs/a11y/routes.json` — 41 route entries (one expanding to
 every guide chapter on disk), three viewports, both themes, one `forced-colors: active` pass and
-fourteen interactive states — among them the compact reading density (ADR-0054), the open shortcut dialog
+sixteen interactive states — among them the compact reading density (ADR-0054), the open shortcut dialog
 (ADR-0055), the open release switcher (ADR-0056) and both site menus open at a phone width
-(ADR-0058), both navbar dropdowns (ADR-0061), the command palette (ADR-0062) and the open
-classification lookup (ADR-0067) — **357 scans**,
+(ADR-0058), both navbar dropdowns (ADR-0061), the command palette (ADR-0062), the open
+classification lookup (ADR-0067) and the Sources view's card and keys (ADR-0103) — **373 scans**,
 against `wcag2a`/`wcag2aa`/`wcag21a`/`wcag21aa`. A
 violation whose (route, rule) pair is not in `docs/a11y/known-violations.json` fails the build, and a
 serious or critical one fails **even when listed** unless its entry names that exact impact in
@@ -473,15 +473,15 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,238** Python tests; `make test-web` = **540** frontend tests; `make test-e2e` = **717**
-Playwright tests, 358 of which are the accessibility scan (**all three are required** — reader
+`make test` = **1,242** Python tests; `make test-web` = **579** frontend tests; `make test-e2e` = **762**
+Playwright tests, 374 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
 fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job can't go green having run
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(101 ADRs, numbered to 0104 — there is no ADR-0048, and 0077 and 0103 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(102 ADRs, numbered to 0104 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -645,8 +645,36 @@ seconds, and each file's digest compared on every read. `api/layers.py` serves
 version; the published gzip bytes are the body. A section answer has `layers`
 (`{name, version, href}`), and the JSON answer's `ETag` is the content hash followed by each
 layer's version. The object key rule is written in the publisher, the sync script and the store,
-held equal by `tests/test_layers.py`. **No reader page uses a layer yet**:
-`SOURCES_ENABLED = false` in `frontend/src/lib/features.ts`, and the overlay is a later change.
+held equal by `tests/test_layers.py`.
+
+**A section page marks its text from a sources layer when the reader opens the Sources control**
+(ADR-0103, guide chapter 11). `layerOffers` in `frontend/src/lib/layers.ts` offers a control when
+the page shows the newest release point of its title, the section answer lists the layer and
+`SOURCES_ENABLED` is true; `?set={id}` on the page's address offers a staged set's layer.
+`LayerControl.astro` is a `<details>` after `CompareWith` whose inline script fetches the layer
+file and the view's code together when it is first opened. The code is `frontend/src/layers/`
+(`engine.ts`, `sources.ts`, `view.ts`, `index.ts`); `LayerCodeHeld.astro` writes its script tag
+inside a `<template>`, so a page load requests neither. `?view=sources` opens the control on
+arrival and the key `o` toggles it through a cancelable `usc:layer` event. `engine.ts` reads the
+article's text nodes outside the source credit and the notes, refuses a layer whose length, SHA-256
+or spans are not that text, wraps ranges in `<mark class="lyr …">` and puts the original text nodes
+back when the view is closed. Marks: `lyr--t1` to `lyr--t6` for amending Acts (a fill and a line
+style each, tokens `--mark-1` to `--mark-6` and their `-line` forms in both themes), `lyr--base`,
+`lyr--ed` (`--mark-ed`), `lyr--under`, `lyr--open`, `lyr--sic`, `lyr--at`; a key before a passage
+is `::before` content. The card is `div.lyrcard[role="dialog"]`, a sheet below 40em; the legend is
+in the control's panel; **Sources by provision** is a table after the article.
+`contrast.json` is **55 pairs, 110 checks, 0 failures**. The section route's inline script is
+51,711 bytes (budget 52,000) and the code fetched on opening is 22,751 bytes under its own ceiling,
+`on_demand.layers` in `docs/js-budgets.json`. `provenance/store/` holds one published set,
+`demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681, the golden fixtures), written by
+`scripts/layer_fixture.py`; `deploy/layers_sync.py` takes `--from` more than once and
+`deploy/layers-sync.sh` reads `provenance/store` before S3. `make ci-layers` syncs that store into
+`data/layers/live`, which the compose file's `api` reads, and `make ci-data` and `make dev-data`
+run it. Two traps: **Astro writes a processed `<script>` at the start of the slot its component is
+rendered in**, outside a `<template>` written around the component, so the tag is held by
+rendering the slot to a string; and **a control inside the card is detached by its own click
+handler**, so the document's click listener tests `event.composedPath()` and not
+`contains(event.target)`.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.
@@ -955,6 +983,9 @@ make ci-data    # the same two release points with NO network: inventory from
                 # Runs `make ci-classification-data` first, which copies the committed
                 # classification slices to the filenames OLRC publishes them at and loads
                 # them through `python -m ingest classification --from-file` (ADR-0067).
+                # Runs `make ci-layers` as well.
+make ci-layers  # sync the set held in provenance/store into data/layers/live, the directory
+                # LAYERS_DIR names in docker-compose.yml (ADR-0103). No network, no database.
 make loadtest   # hey against the top routes → docs/verification/loadtest.json; needs
                 # `make dev-all` running and `brew install hey`
 make test       # uv run pytest (-m 'not slow') — the specification; nothing merges without it green
@@ -962,7 +993,7 @@ make test-web   # vitest: the USLM renderer + reading-text extraction, the refer
                 # the document redline, url/cache/preview helpers — and the guide ratchet
                 # (ADR-0038), which fails when a route or an ADR is in no guide chapter
 make test-a11y  # the accessibility scan alone (ADR-0039): axe-core over docs/a11y/routes.json at
-                # three viewports, both themes, forced-colors and ten interactive states →
+                # three viewports, both themes, forced-colors and sixteen interactive states →
                 # docs/verification/a11y.json. Fails on any violation not in
                 # docs/a11y/known-violations.json. Needs `make dev-all` running.
 make test-e2e   # playwright: what only a browser can answer — the theme toggle (light default,

@@ -319,13 +319,14 @@ steps:
 
 **Moving inside a section**, on a section page:
 
-| Key          |                     |
-| ------------ | ------------------- |
-| <kbd>c</kbd> | The contents list   |
-| <kbd>[</kbd> | Previous subsection |
-| <kbd>]</kbd> | Next subsection     |
-| <kbd>s</kbd> | Source credit       |
-| <kbd>n</kbd> | Notes               |
+| Key          |                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| <kbd>c</kbd> | The contents list                                                                               |
+| <kbd>[</kbd> | Previous subsection                                                                             |
+| <kbd>]</kbd> | Next subsection                                                                                 |
+| <kbd>s</kbd> | Source credit                                                                                   |
+| <kbd>n</kbd> | Notes                                                                                           |
+| <kbd>o</kbd> | Show or hide the [sources of the text](/app/guide/11-sources-of-the-text), where a section has them |
 
 **Anywhere on the site:**
 

@@ -709,6 +709,16 @@ ADR-0082 is deployed, that load of title 42 is the same kill again and the same 
 
 ## Still owed
 
+**The layer store in S3 (ADR-0102, ADR-0103).** The Sources view is live for the set the repository
+holds, `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681): a deploy syncs `provenance/store` to
+`$DATA_ROOT/layers` and reads no bucket. Nothing is under
+`s3://uscode-mirror-dreamproit/usc/layers/v1/` yet. Before the first set is published there, the
+bucket needs versioning and a replication rule on `usc/layers/` to a bucket in a second region, and
+the pipeline's role needs `s3:PutObject` on that prefix. None of that has been done, and no
+credential in the build sessions can do it. After a deploy,
+`curl -s https://uscode.linkedlegislation.org/api/v1/layers | jq '.sets[].id'` should print
+`demo-hand`, and `/app/us/usc/t16/s1241?view=sources` should open with the text marked.
+
 **A section source for the classification-table path (ADR-0095).** `python -m ingest
 sections-update` reads sections from a URL template (`USC_SECTION_URL`), a directory or a title
 file. uscode.house.gov serves one section only as rendered HTML (`/us/usc/119-134/t26/s501/`,
