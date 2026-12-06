@@ -16,7 +16,7 @@ from typing import Any
 from provenance.collect import Packet
 
 MODEL = "claude-opus-5-5"
-PROMPT = "attribute-2"
+PROMPT = "attribute-3"
 MAX_TOKENS = 32_000
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
