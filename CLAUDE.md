@@ -704,12 +704,13 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds nine sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds ten sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
-are held) and `t45` (210 of Title 45's 213 in force; 231a, 362 and 744 are held), the last eight
-built on 2026-12-06 by `claude-opus-5-5`
+are held), `t45` (210 of Title 45's 213 in force; 231a, 362 and 744 are held) and `t8` (269 of
+the 286 sections of Title 8 in force),
+the last nine built on 2026-12-06 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`. `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
 

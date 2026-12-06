@@ -745,6 +745,12 @@ under `attribute-3` and `review-3`. After the deploy that carries it, `/api/v1/l
 list `t45 true 210`, and `/app/us/usc/t45/s51?view=sources` should open with the text marked.
 45 U.S.C. 231a, 362 and 744 are held and have no layer.
 
+**Title 8.** `t8` (269 sections) is in `provenance/store` with a `published` descriptor, built
+under `attribute-3` and `review-3`. After the deploy that carries it, `/api/v1/layers` should also
+list `t8 true 269`, and `/app/us/usc/t8/s1158?view=sources` should open with the text marked.
+8 U.S.C. 1101, 1153, 1182 and 1184 are in no set. 8 U.S.C. 1103, 1186b, 1187, 1201, 1222, 1231,
+1255, 1324, 1324b, 1356, 1380, 1381 and 1612 are not in `t8` and have no layer from it.
+
 **The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
 box, none of which a deploy does:
 
