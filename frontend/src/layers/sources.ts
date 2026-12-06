@@ -51,7 +51,8 @@ export interface SourceEntry {
 }
 
 /** A passage: spans of one source and one kind with nothing between them but
- *  white space. `spans` are their positions in the layer. */
+ *  white space and words the page does not display. `spans` are their
+ *  positions in the layer. */
 export interface Run {
   source: string;
   kind: SpanKind;
@@ -67,7 +68,8 @@ export interface SourcesModel {
   /** Where each span starts in the text. */
   starts: number[];
   runs: Run[];
-  /** The run each span is part of, or -1 for a span of white space. */
+  /** The run each span is part of, or -1 for a span of white space and for a
+   *  span the page does not display. */
   runOf: number[];
 }
 
@@ -106,7 +108,13 @@ function yearKey(enacted: string | undefined): string | null {
   return enacted?.match(/^(\d{4})-/u)?.[1] ?? null;
 }
 
-export function model(layer: Layer): SourcesModel {
+/**
+ * `displayed` says whether the page displays a span's words. The section's
+ * number and heading are in the section's text and the page prints them in its
+ * `<h1>` instead. A span that is not displayed counts toward its source and is
+ * in no passage: it gets no mark, no card and no place among the steps.
+ */
+export function model(layer: Layer, displayed: (index: number) => boolean = () => true): SourcesModel {
   const characters = new Map<string, number>();
   const enactedCharacters = new Map<string, number>();
   const refs = new Map<string, string[]>();
@@ -131,6 +139,10 @@ export function model(layer: Layer): SourcesModel {
       const held = refs.get(source) ?? [];
       if (!held.includes(key)) held.push(key);
       refs.set(source, held);
+    }
+    if (!displayed(index)) {
+      runOf.push(-1);
+      return;
     }
     const previous = runs[runs.length - 1];
     if (previous && previous.source === source && previous.kind === span.k) previous.spans.push(index);
@@ -457,7 +469,6 @@ export function byProvision(view: SourcesModel): ProvisionRow[] {
     sources: [],
   }));
   layer.spans.forEach((span, index) => {
-    if (view.runOf[index] < 0) return;
     const start = view.starts[index];
     const source = sourceOf(span);
     const entry = view.byId.get(source);

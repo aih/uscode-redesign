@@ -309,6 +309,48 @@ test.describe("the legend", () => {
     await expect(item.locator(".srcs__go").last()).toBeFocused();
   });
 
+  test("leaves the section's number and heading, which the page's h1 prints, out of the passages", async ({ page }) => {
+    // The article holds both, not displayed, and both are the editors' words.
+    const own = page.locator(`${ARTICLE} > .uslm-section > .uslm-num, ${ARTICLE} > .uslm-section > .uslm-heading`);
+    await expect(own).toHaveCount(2);
+    for (const element of await own.all()) await expect(element).toBeHidden();
+    await expect(own.locator("mark.lyr")).toHaveCount(0);
+    for (const mark of await page.locator(MARKS).all()) await expect(mark).toBeVisible();
+
+    const item = page.locator(".srcs__item[data-source='ed']");
+    await expect(item.locator(".srcs__count")).toHaveText("5 passages");
+    await item.locator(".srcs__go").last().click();
+
+    const card = page.locator(".lyrcard");
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("1 of 5");
+    const at = page.locator(`${MARKS}.lyr--at`).first();
+    await expect(at).toHaveText("Considerations for determining establishment of trails");
+    await expect(at).toBeInViewport();
+    // The card is under its passage, and not at the corner of the page.
+    const gap = await page.evaluate(() => {
+      const mark = document.querySelector("article.section-body mark.lyr--at")!.getBoundingClientRect();
+      const box = document.querySelector(".lyrcard")!.getBoundingClientRect();
+      return { down: box.top - mark.bottom, across: box.left - mark.left };
+    });
+    expect(gap.down).toBeGreaterThanOrEqual(0);
+    expect(gap.down).toBeLessThan(24);
+    expect(Math.abs(gap.across)).toBeLessThan(24);
+
+    // Going back from the first passage is the last one, not the heading.
+    await card.locator(".lyrcard__go").first().click();
+    await expect(card).toContainText("5 of 5");
+    await expect(page.locator(`${MARKS}.lyr--at`).first()).toBeInViewport();
+  });
+
+  test("with keys printed, puts a key on a mark the page displays", async ({ page }) => {
+    await page.locator(".srcs__option", { hasText: "key" }).locator("input").check();
+    await page.locator(".srcs__option", { hasText: "Pub. L. 90–543" }).locator("input").check();
+    const keyed = page.locator(`${MARKS}[data-key]`);
+    expect(await keyed.count()).toBeGreaterThan(0);
+    for (const mark of await keyed.all()) await expect(mark).toBeVisible();
+  });
+
   test("puts a table of each provision's sources after the text", async ({ page }) => {
     const table = page.locator("#sources-by-provision");
     await expect(table).toBeAttached();
