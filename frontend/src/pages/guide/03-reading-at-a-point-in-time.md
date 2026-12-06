@@ -5,7 +5,7 @@ order: 3
 summary: Release points, how to ask for one, and what every page tells you about the text you are looking at.
 covers:
   routes: ["/app/releases"]
-  adrs: [18, 36, 44, 45, 56, 82, 83, 85, 87, 91, 94, 95, 104]
+  adrs: [18, 36, 44, 45, 56, 82, 83, 85, 87, 91, 94, 95, 104, 109]
 ---
 
 The Code is republished in full at a **release point**, named for the last public law it includes —
@@ -78,6 +78,35 @@ steps:
   - expect: { url: "/app/us/usc/t16/s45f/c/5?release=119-102not101" }
     caption: Still (c)(5), now at release point 119-102not101.
 ```
+
+## Links on a page
+
+A page at a release point or a date carries that release point on its links: the breadcrumb, the
+previous and next links, the chapter list, each cross reference and its preview, and the entries of
+a table of contents. A page asked for by date carries the release point the date resolved to.
+
+```scenario
+id: links-keep-the-release-point
+title: Links on a page at a release point stay at that release point
+steps:
+  - goto: /app/us/usc/t16/s45f?release=119-99
+  - click: ".neighbors a[rel=next]"
+  - expect: { url: "/app/us/usc/t16/s45g?release=119-99" }
+```
+
+A page with neither has links with neither, and each one opens at the newest release point of its
+title.
+
+```scenario
+id: links-follow-the-newest
+title: Links on a page with no release point name none
+steps:
+  - goto: /app/us/usc/t16/s45f
+  - expect: { selector: "a[href*='release=']", count: 0 }
+```
+
+The link the copy column copies and the URL printed after a cross reference name the release point
+of the text on every page.
 
 ## Information about each section
 
@@ -213,3 +242,5 @@ section, chapter or title with `?release=` or `?date=`, every comparison, and a 
 between two dates. It allows a burst of 120 and refills at two a second. When it is used up, those
 pages answer `429` with a `Retry-After` header and a link to the same provision at the newest release
 point, which is not limited.
+
+A page whose `?release=` names the newest release point of its title is not counted.

@@ -187,8 +187,8 @@ steps:
 
 **The breadcrumb** at the top of every page runs from the title down to the provision on screen:
 `Title 16 › CHAPTER 1 › SUBCHAPTER VI › § 45f`. Every level above the current one is a link, and the
-current one is marked as the page you are on. It carries the release point you are reading with it,
-so moving up a level does not move you back to the present.
+current one is marked as the page you are on. On a page at a named release point or date, each
+link carries that release point, so moving up a level does not move you back to the present.
 
 ```scenario
 id: breadcrumb-ends-here

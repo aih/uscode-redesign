@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,274** Python tests; `make test-web` = **579** frontend tests; `make test-e2e` = **763**
+`make test` = **1,274** Python tests; `make test-web` = **591** frontend tests; `make test-e2e` = **774**
 Playwright tests, 374 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(106 ADRs, numbered to 0108 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(107 ADRs, numbered to 0109 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -721,6 +721,22 @@ A note that says an Act substituted one Code word for another gives the word to 
 smallest run that changed can be part of a word or a date ("July" in "July 1, 1936"), and a word
 the Code uses in place of the Act's word is marked whole ("subchapter", not "sub"). These are
 `method-3`, `attribute-3` and `review-3`; the 50 layers built under `attribute-2` stay as published.
+
+**A page's links follow its address, and a pin to the newest release point is outside the shared
+budget** (ADR-0109, amending ADR-0104). `linkRelease(asked, served)` in `frontend/src/lib/pinned.ts`
+is the release point a page's links carry: the one that answered when the address had `?release=`
+or `?date=`, and none otherwise. The section and table-of-contents page passes it (`linked`) to the
+breadcrumb, the section bar, the keyboard map, the chapter rail, the previous and next cards,
+`render()`'s `release`, the entries of a table of contents, the Source XML and JSON links and the
+citation URL line; `selected`, the release point that answered, goes to the API calls, the release
+band, the print header, the copy column and `render()`'s `printRelease`. `Base` and `ChapterRail`
+take `release` and `linkRelease`. The hover card (`pages/preview/`) applies the same rule. In
+`middleware.ts`, `NewestReleases.isNewestPin(url)` takes a request under one title whose only pin
+is `?release=` out of ADR-0104's budget when that label is the head of `cachedReleases(title)`; it
+waits at most 500 ms, and a late or failed list counts as unknown for 30 seconds. An older release
+point, `?date=`, `/app/diff/` and `/app/versions/?from=` draw on the budget as before.
+`frontend/tests/e2e/links.spec.ts` holds the link rule and `frontend/tests/pinned.test.ts` the
+budget's.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.
