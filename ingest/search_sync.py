@@ -479,6 +479,51 @@ def retire_versions(keys: Iterable[tuple[str, int]]):
             logger.warning(f"Failed to retire section versions: {e}")
 
 
+def update_section_labels(versions: Iterable[dict[str, Any]]):
+    """Write a new `num` and `heading` on documents that exist (ADR-0111).
+
+    Each dict needs `identifier`, `first_release_id`, `num` and `heading`. A
+    partial update, as `retire_versions` is, so the indexed text is not resent;
+    a version the index does not hold is not an error.
+    """
+    _update_labels(
+        {
+            "_op_type": "update",
+            "_index": SECTIONS_INDEX,
+            "_id": doc_id(v["identifier"], v["first_release_id"]),
+            "doc": {"num": v.get("num"), "heading": v.get("heading")},
+        }
+        for v in versions
+    )
+
+
+def update_structure_labels(nodes: Iterable[dict[str, Any]]):
+    """Write a new `heading` on structure documents that exist (ADR-0111).
+    Each dict needs `identifier` and `heading`."""
+    _update_labels(
+        {
+            "_op_type": "update",
+            "_index": STRUCTURE_INDEX,
+            "_id": n["identifier"],
+            "doc": {"heading": n.get("heading")},
+        }
+        for n in nodes
+    )
+
+
+def _update_labels(actions: Iterable[dict[str, Any]]):
+    actions = list(actions)
+    if not actions or _disabled():
+        return
+    client = _client()
+    if client is None:
+        return
+    try:
+        helpers.bulk(client, actions, raise_on_error=False)
+    except Exception as e:
+        logger.warning(f"Failed to update headings in the search index: {e}")
+
+
 def sync_structure_nodes(nodes: list[dict[str, Any]], index: str | None = None):
     """Bulk index structure nodes. `index` writes into a named physical index
     rather than through the alias — see `sync_sections`."""

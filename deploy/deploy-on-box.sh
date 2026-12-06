@@ -153,6 +153,39 @@ docker compose -f docker-compose.prod.yml run --rm --no-deps api \
     uv run python -m ingest.reindex_search --if-changed \
     || echo "(search index rebuild failed; the previous index is still live)"
 
+# The stored designators and headings, read again without the footnotes set in
+# them (ADR-0111). A section version's heading is written when its text first
+# arrives (ADR-0007), so the parser reads a heading differently from this
+# release on and no stored row moves until this runs.
+#
+# Once. $DATA_ROOT/headings-footnotes.done records that it finished; without
+# the file the next deploy runs it again, and a run over rows already read
+# again writes nothing. After the index step above, so the documents it
+# updates are in the index the alias points at.
+#
+# Never fatal and bounded: it reads the first 2,000 characters of every stored
+# section version (489,738 on this box) and reads each title's newest file
+# under $DATA_ROOT/releases, and a deploy does not wait on it past 15 minutes.
+# Every row it changes is listed, before and after, in the log named below;
+# this log gets the counts.
+HEADINGS_DONE="$DATA_ROOT/headings-footnotes.done"
+HEADINGS_LOG="$DATA_ROOT/logs/headings-footnotes.log"
+if [ -e "$HEADINGS_DONE" ]; then
+    echo "=== stored headings were read again on $(cat "$HEADINGS_DONE") ==="
+else
+    echo "=== reading the stored headings again without their footnotes ==="
+    if timeout 900 docker compose -f docker-compose.prod.yml run --rm --no-deps api \
+            uv run python -m ingest headings > "$HEADINGS_LOG" 2>&1; then
+        date -u +%FT%TZ > "$HEADINGS_DONE"
+        grep -E '^(sections:|version-change rows|levels above|no file on disk|changed )' \
+            "$HEADINGS_LOG" || true
+        echo "every change is listed in $HEADINGS_LOG"
+    else
+        tail -n 20 "$HEADINGS_LOG" || true
+        echo "(the headings pass did not finish; the next deploy runs it again)"
+    fi
+fi
+
 echo "=== pruning old images ==="
 # `docker image prune -f` removes only *dangling* images, and every deploy tags
 # what it pulls with a sha — so the image each previous deploy ran stays tagged,

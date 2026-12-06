@@ -272,10 +272,10 @@ class StreamingSectionParser:
                 elif stack and tag in (num_tag, heading_tag):
                     if element.getparent() is stack[-1].element:
                         if tag == num_tag:
-                            stack[-1].num = self._normalize(element)
+                            stack[-1].num = self._label(element)
                             stack[-1].num_value = element.get("value")
                         else:
-                            stack[-1].heading = self._normalize(element)
+                            stack[-1].heading = self._label(element)
                 elif tag in (section_tag, notes_tag):
                     self._prune(element)  # the bulk of the document, already read
                 elif stack and element is stack[-1].element:
@@ -412,6 +412,15 @@ class StreamingSectionParser:
             notes=tuple(notes),
         )
 
+    def labels(self, fragment: str | etree._Element) -> tuple[str | None, str | None]:
+        """The designator and the heading of a stored section fragment, as
+        `iter_sections` reports them in `num` and `heading` (ADR-0111)."""
+        root = etree.fromstring(fragment) if isinstance(fragment, str) else fragment
+        return (
+            self._label(root.find(self._q(self.elements.num))),
+            self._label(root.find(self._q(self.elements.heading))),
+        )
+
     # ----------------------------------------------------------------- hooks
 
     def _meta_extras(self, meta: etree._Element | None) -> dict[str, object]:
@@ -447,11 +456,7 @@ class StreamingSectionParser:
         direct child of a provision, which leaves out those of quoted text."""
         if self._is_footnote(element, local):
             return ("footnote", element.get("id") or "")
-        if (
-            local == self.elements.ref
-            and element.get("idref")
-            and "footnoteRef" in (element.get("class") or "").split()
-        ):
+        if self._is_footnote_ref(element, local) and element.get("idref"):
             return ("footnote-ref", element.get("idref") or "")
         if owner and local == self.elements.num:
             return ("num", owner)
@@ -552,9 +557,9 @@ class StreamingSectionParser:
             identifier=identifier,
             guid=element.get("id") or "",
             temporal_id=element.get("temporalId"),
-            num=self._normalize(num),
+            num=self._label(num),
             num_value=num.get("value") if num is not None else None,
-            heading=self._normalize(element.find(self._q(self.elements.heading))),
+            heading=self._label(element.find(self._q(self.elements.heading))),
             status=element.get("status"),
             seq=seq,
             xml=etree.tostring(element, encoding="unicode", with_tail=False),
@@ -784,6 +789,47 @@ class StreamingSectionParser:
             return None
         text = " ".join("".join(element.itertext()).split())
         return text or None
+
+    def _is_footnote_ref(self, element: etree._Element, local: str) -> bool:
+        """Whether `element` is a footnote's reference mark, the raised number
+        in the text. Both generations write it as `<ref class="footnoteRef">`."""
+        return (
+            local == self.elements.ref
+            and "footnoteRef" in (element.get("class") or "").split()
+        )
+
+    def _label(self, element: etree._Element | None) -> str | None:
+        """Text of a designator or a heading, whitespace-collapsed, without the
+        footnotes set in it: neither a reference mark nor a note's own text
+        (ADR-0111). None when absent or empty.
+
+        The source writes a footnote beside its first mark, inside whatever
+        element the mark is in, so the full text of a footnoted heading is
+        `Small Unmanned 11 So in original. … aircraft safety standards`. The
+        heading is `Small Unmanned aircraft safety standards`; the note is in
+        the section's XML, where the reader shows it."""
+        if element is None:
+            return None
+        parts: list[str] = []
+        self._label_text(element, parts)
+        text = " ".join("".join(parts).split())
+        return text or None
+
+    def _label_text(self, element: etree._Element, parts: list[str]) -> None:
+        if element.text:
+            parts.append(element.text)
+        for child in element:
+            # A comment or processing instruction has no text of its own here,
+            # as in `itertext()`; what follows it does.
+            if isinstance(child.tag, str):
+                local = etree.QName(child).localname
+                if not (
+                    self._is_footnote(child, local)
+                    or self._is_footnote_ref(child, local)
+                ):
+                    self._label_text(child, parts)
+            if child.tail:
+                parts.append(child.tail)
 
     @staticmethod
     def _release_label(publication_name: str | None) -> str | None:

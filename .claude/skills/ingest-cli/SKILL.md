@@ -1,6 +1,6 @@
 ---
 name: ingest-cli
-description: The `python -m ingest` command-line reference for this project — inventory, fetch, backfill, mirror push/pull, load-all, load, reindex_search, verify, verify-downloads, classification, classification-check, version-changes, sections-update — plus scripts/vendor_apidocs.py. Use when running, resuming, or debugging any corpus download, load, search-index, classification-table, or verification job.
+description: The `python -m ingest` command-line reference for this project — inventory, fetch, backfill, mirror push/pull, load-all, load, reindex_search, verify, verify-downloads, classification, classification-check, version-changes, sections-update, headings — plus scripts/vendor_apidocs.py. Use when running, resuming, or debugging any corpus download, load, search-index, classification-table, or verification job.
 ---
 
 # `python -m ingest` — command reference
@@ -136,6 +136,21 @@ The `make` targets stay in `CLAUDE.md`; this file covers the module CLI beneath 
   check failed. Change detection is that sentence and not a body hash — the pages embed a
   per-request jsessionid, so no two downloads are byte-identical. A change to the ECCT alone is
   invisible here; the next `classification` run fetches and hash-gates it.
+
+## python -m ingest headings [--dry-run] [--no-structure] [--quiet]
+  Reads each stored designator and heading again without the footnotes set in it (ADR-0111)
+  and writes the ones that differ. A section version's `num` and `heading` are written when its
+  text first arrives, so a change to how the parser reads them reaches the stored rows only
+  through this. Sections come from the stored XML: only a version with the word `footnote`
+  before the end of its first heading is parsed, asked of `left(xml, 2000)` in windows of
+  20,000 ids. The levels above a section come from each title's newest loaded file under
+  `data/releases`; a title with no file on disk is listed and left (`--no-structure` skips the
+  pass). The changed rows' search documents get the new `num` and `heading` as partial
+  updates, and the changed sections' version-change rows are computed again. Commits a window
+  at a time; a second run writes nothing. `--dry-run` prints each change as `-`/`+` lines and
+  writes nothing. On Titles 16 and 27 (5,142 versions): 4 parsed, 4 changed, under a second.
+  `deploy/deploy-on-box.sh` runs it once and records that in
+  `$DATA_ROOT/headings-footnotes.done`.
 
 ## python -m ingest version-changes [--title N]... [--recompute] [--reattribute] [--report] [--out DIR]
   Classifies every version transition — `text` / `notes` / `structure`, `initial` for a
