@@ -100,6 +100,7 @@ def test_a_set_is_written_as_objects_and_a_manifest(tmp_path, golden):
         "id": "t20-s1681",
         "title": "20 U.S.C. 1681",
         "layer": "sources",
+        "built": [golden["built"]],
         "members": [
             {
                 "layer": "sources",
@@ -113,6 +114,31 @@ def test_a_set_is_written_as_objects_and_a_manifest(tmp_path, golden):
             }
         ],
     }
+
+
+def test_a_set_written_with_its_report_names_the_report_in_the_manifest(tmp_path, golden):
+    report = {"set": "ch38", "sections": 1, "passed": 1, "held": 0}
+
+    record = publish.write_set(tmp_path, "ch38", "Chapter 38", [golden], report)
+
+    manifest = publish.read_manifest(tmp_path, "ch38")
+    data = (tmp_path / "sets" / "ch38" / "report.json.gz").read_bytes()
+    assert json.loads(gzip.decompress(data)) == report
+    assert manifest["report"] == {
+        "key": "sets/ch38/report.json.gz",
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "bytes": len(data),
+    }
+    assert manifest["built"] == record["built"] == [golden["built"]]
+    # The record is the manifest's own account of itself.
+    packed_manifest = (tmp_path / "sets" / "ch38" / "manifest.json.gz").read_bytes()
+    assert publish.record_of(manifest, hashlib.sha256(packed_manifest).hexdigest()) == record
+    assert "report" not in publish.read_manifest(_written(tmp_path / "plain", golden), "plain")
+
+
+def _written(root: Path, layer: dict) -> Path:
+    publish.write_set(root, "plain", "No report", [layer])
+    return root
 
 
 def test_equal_layers_publish_as_equal_bytes(tmp_path, golden):
@@ -479,6 +505,44 @@ def test_a_staged_set_is_fetched_by_id_and_is_not_live(tmp_path, golden, capsys)
     assert run_sync(root, source, descriptors, "--stage", "absent") == 1
 
 
+def test_the_report_of_a_set_is_copied_with_it_and_checked_like_a_member(tmp_path, golden, capsys):
+    source, root, descriptors = tmp_path / "s3", tmp_path / "box", tmp_path / "sets"
+    record = publish.write_set(source, "ch38", "Chapter 38", [golden], {"sections": 1})
+    descriptor(descriptors, "ch38", record)
+
+    assert run_sync(root, source, descriptors) == 0
+
+    assert "ch38: live, 1 sections, 3 files fetched" in capsys.readouterr().out
+    copied = root / "sets" / "ch38" / "report.json.gz"
+    assert copied.read_bytes() == (source / "sets" / "ch38" / "report.json.gz").read_bytes()
+    found = DirectoryLayers(root).set_file("ch38", "report")
+    assert found is not None and json.loads(gzip.decompress(found.data)) == {"sections": 1}
+    assert DirectoryLayers(root).set_file("ch38", "manifest").sha256 == record["sha256"]
+
+    # A report that is not the one the manifest names is fetched again, and a
+    # set whose report no source holds is not live.
+    copied.write_bytes(b"not the report")
+    assert run_sync(root, source, descriptors) == 0
+    assert DirectoryLayers(root).set_file("ch38", "report") is not None
+    (source / "sets" / "ch38" / "report.json.gz").unlink()
+    copied.unlink()
+    assert run_sync(root, source, descriptors) == 1
+    assert json.loads((root / "live.json").read_text()) == {"sets": []}
+
+
+def test_a_manifest_cannot_name_a_report_outside_its_set(tmp_path, golden):
+    publish.write_set(tmp_path, "ch38", "Chapter 38", [golden], {"sections": 1})
+    path = tmp_path / "sets" / "ch38" / "manifest.json.gz"
+    manifest = json.loads(gzip.decompress(path.read_bytes()))
+    manifest["report"]["key"] = "../../live.json"
+    path.write_bytes(packed(manifest))
+
+    assert DirectoryLayers(tmp_path).set_file("ch38", "report") is None
+    assert [info.report for info in DirectoryLayers(tmp_path).sets()] == [False]
+    with pytest.raises(sync.Failed, match="report"):
+        sync.members_of(tmp_path, "ch38")
+
+
 def test_the_descriptors_in_the_repository_are_ones_the_sync_reads(tmp_path):
     """Every committed descriptor parses, and each set it publishes names a
     manifest by a digest."""
@@ -576,11 +640,59 @@ def test_a_source_whose_copy_is_not_the_published_file_is_passed_over(tmp_path, 
     assert (root / key).read_bytes() == packed(golden)
 
 
-def test_the_set_the_repository_holds_is_its_fixture_layers(tmp_path):
-    """`provenance/store` holds one set, `demo-hand`, in the published layout
-    (ADR-0103). Its objects are the fixture layers in their one byte form, its
-    descriptor names its manifest by digest, and a sync from the store alone
-    makes it live with no bucket read."""
+def held_sets() -> dict[str, dict]:
+    """The descriptors with a `published` member whose manifest the repository's store holds."""
+    held = REPO_ROOT / "provenance" / "store"
+    found = {}
+    for path in sorted((REPO_ROOT / "provenance" / "sets").glob("*.json")):
+        described = json.loads(path.read_text(encoding="utf-8"))
+        if "published" in described and (held / described["published"]["manifest"]).exists():
+            found[described["id"]] = described
+    return found
+
+
+def test_the_store_the_repository_holds_is_the_sets_its_descriptors_publish(tmp_path):
+    """`provenance/store` holds sets in the published layout (ADR-0103,
+    ADR-0106). Each one's descriptor names its manifest by digest, every file
+    is the one its manifest names, the store holds no other file, and a sync
+    from the store alone makes them live with no bucket read."""
+    held = REPO_ROOT / "provenance" / "store"
+    described = held_sets()
+    assert "demo-hand" in described
+
+    expected: set[str] = set()
+    sections: dict[str, int] = {}
+    for set_id, descriptor_file in described.items():
+        manifest_key = f"sets/{set_id}/manifest.json.gz"
+        assert descriptor_file["published"]["manifest"] == manifest_key
+        manifest_bytes = (held / manifest_key).read_bytes()
+        assert hashlib.sha256(manifest_bytes).hexdigest() == descriptor_file["published"]["sha256"]
+        manifest = publish.read_manifest(held, set_id)
+        expected.add(manifest_key)
+        for member in [*manifest["members"], *([manifest["report"]] if "report" in manifest else [])]:
+            data = (held / member["key"]).read_bytes()
+            assert hashlib.sha256(data).hexdigest() == member["sha256"]
+            assert len(data) == member["bytes"]
+            expected.add(member["key"])
+        for member in manifest["members"]:
+            layer = json.loads(gzip.decompress((held / member["key"]).read_bytes()))
+            assert layer_format.validate(layer) == []
+            assert layer["content_hash"] == member["content_hash"]
+        cited = {" ".join(citation.replace("–", "-").split()) for citation in descriptor_file["sections"]}
+        assert {member["citation"].replace("–", "-") for member in manifest["members"]} <= cited
+        sections[set_id] = len(manifest["members"])
+    stored = {path.relative_to(held).as_posix() for path in held.rglob("*") if path.is_file()}
+    assert stored == expected
+
+    root = tmp_path / "box"
+    assert sync.main(["--root", str(root), "--from", str(held)]) == 0
+    assert {info.id: (info.live, info.sections) for info in DirectoryLayers(root).sets()} == {
+        set_id: (True, count) for set_id, count in sections.items()
+    }
+
+
+def test_the_hand_set_is_the_fixture_layers():
+    """`demo-hand` is the fixture layers in their one byte form."""
     held = REPO_ROOT / "provenance" / "store"
     fixtures = REPO_ROOT / "tests" / "fixtures" / "layers"
     layers = {
@@ -592,22 +704,29 @@ def test_the_set_the_repository_holds_is_its_fixture_layers(tmp_path):
     manifest = publish.read_manifest(held, "demo-hand")
     assert {member["content_hash"] for member in manifest["members"]} == set(layers)
     for member in manifest["members"]:
-        data = (held / member["key"]).read_bytes()
-        assert hashlib.sha256(data).hexdigest() == member["sha256"]
-        assert gzip.decompress(data) == layer_format.canonical(layers[member["content_hash"]])
-    manifest_bytes = (held / "sets" / "demo-hand" / "manifest.json.gz").read_bytes()
-    assert hashlib.sha256(manifest_bytes).hexdigest() == descriptor_file["published"]["sha256"]
+        assert gzip.decompress((held / member["key"]).read_bytes()) == layer_format.canonical(
+            layers[member["content_hash"]]
+        )
     assert sorted(descriptor_file["sections"]) == sorted(layer["citation"] for layer in layers.values())
-    stored = {path.relative_to(held).as_posix() for path in held.rglob("*") if path.is_file()}
-    assert stored == {"sets/demo-hand/manifest.json.gz", *(member["key"] for member in manifest["members"])}
 
-    root = tmp_path / "box"
-    assert sync.main(["--root", str(root), "--from", str(held)]) == 0
-    assert [(info.id, info.live, info.sections) for info in DirectoryLayers(root).sets()] == [
-        ("demo-hand", True, len(layers))
-    ]
-    for content_hash in layers:
-        assert DirectoryLayers(root).get("sources", content_hash) is not None
+
+def test_a_set_built_in_a_session_says_so_in_its_report():
+    """A set the store holds with a report names the transport that answered
+    its requests, how many answers each step read, and every section's outcome."""
+    held = REPO_ROOT / "provenance" / "store"
+    for set_id, descriptor_file in held_sets().items():
+        manifest = publish.read_manifest(held, set_id)
+        if "report" not in manifest:
+            continue
+        report = json.loads(gzip.decompress((held / manifest["report"]["key"]).read_bytes()))
+        assert report["set"] == set_id
+        assert report["sections"] == len(descriptor_file["sections"])
+        assert report["passed"] == len(manifest["members"])
+        assert report["passed"] + report["held"] == report["sections"]
+        assert report["priced_as"] in {"session", "batch", "standard"}
+        assert report["answers"]["attribute"] == report["sections"]
+        held_back = [entry for entry in report["by_section"].values() if entry["status"] != "passed"]
+        assert all(entry["held_for"] for entry in held_back)
 
 
 # ------------------------------------------------- the routes, no database
@@ -615,8 +734,8 @@ def test_the_set_the_repository_holds_is_its_fixture_layers(tmp_path):
 
 @pytest.fixture()
 def site(tmp_path, golden):
-    """The app over a directory holding the golden layer live and a second
-    build of it staged."""
+    """The app over a directory holding the golden layer live, a second build
+    of it staged, and two more staged sets, one with the report of its build."""
     from fastapi.testclient import TestClient
 
     from main import app
@@ -624,6 +743,7 @@ def site(tmp_path, golden):
     record = publish.write_set(tmp_path, "t20-s1681", "20 U.S.C. 1681", [golden])
     publish.write_set(tmp_path, "t20-s1681-b", "20 U.S.C. 1681, built again", [rebuilt(golden)])
     publish.write_set(tmp_path, "staged-only", "Another section", [another(golden, "ab" * 32)])
+    publish.write_set(tmp_path, "built-here", "A set with its report", [another(golden, "cd" * 32)], REPORT)
     make_live(tmp_path, ("t20-s1681", record))
     store.set_layers_for_tests(DirectoryLayers(tmp_path))
     try:
@@ -631,6 +751,9 @@ def site(tmp_path, golden):
             yield client
     finally:
         store.set_layers_for_tests(None)
+
+
+REPORT = {"set": "built-here", "sections": 1, "passed": 1, "held": 0, "by_section": {"t20-s1681": {"status": "passed"}}}
 
 
 def version_of(layer: dict) -> str:
@@ -641,21 +764,63 @@ def test_the_sets_are_listed(site):
     response = site.get("/api/v1/layers")
 
     assert response.status_code == 200
-    assert response.json() == {
-        "kinds": ["sources"],
-        "sets": [
-            {"id": "t20-s1681", "title": "20 U.S.C. 1681", "layer": "sources", "sections": 1, "live": True},
-            {"id": "staged-only", "title": "Another section", "layer": "sources", "sections": 1, "live": False},
-            {
-                "id": "t20-s1681-b",
-                "title": "20 U.S.C. 1681, built again",
-                "layer": "sources",
-                "sections": 1,
-                "live": False,
-            },
-        ],
-    }
+    body = response.json()
+    assert body["kinds"] == ["sources"]
+    assert [(entry["id"], entry["title"], entry["layer"], entry["sections"], entry["live"]) for entry in body["sets"]] == [
+        ("t20-s1681", "20 U.S.C. 1681", "sources", 1, True),
+        ("built-here", "A set with its report", "sources", 1, False),
+        ("staged-only", "Another section", "sources", 1, False),
+        ("t20-s1681-b", "20 U.S.C. 1681, built again", "sources", 1, False),
+    ]
     assert response.headers["cache-control"] == "public, max-age=300"
+
+
+def test_a_listed_set_names_its_manifest_by_address_and_digest(site, tmp_path):
+    listed = {entry["id"]: entry for entry in site.get("/api/v1/layers").json()["sets"]}
+
+    live = listed["t20-s1681"]
+    on_disk = (tmp_path / "sets" / "t20-s1681" / "manifest.json.gz").read_bytes()
+    assert live["sha256"] == hashlib.sha256(on_disk).hexdigest()
+    assert live["manifest"] == "/api/v1/layers/sets/t20-s1681/manifest"
+    assert live["report"] is None
+    assert listed["built-here"]["report"] == "/api/v1/layers/sets/built-here/report"
+
+
+def test_a_sets_manifest_is_served_as_the_bytes_that_were_published(site, tmp_path, golden):
+    on_disk = (tmp_path / "sets" / "t20-s1681" / "manifest.json.gz").read_bytes()
+    digest = hashlib.sha256(on_disk).hexdigest()
+
+    response = site.get("/api/v1/layers/sets/t20-s1681/manifest")
+
+    assert response.status_code == 200
+    assert response.headers["etag"] == f'"{digest}"'
+    assert response.headers["cache-control"] == "public, max-age=300"
+    manifest = response.json()
+    assert manifest["format"] == "usc-layer-set/1" and manifest["built"] == [golden["built"]]
+    assert [member["identifier"] for member in manifest["members"]] == ["/us/usc/t20/s1681"]
+    raw = site.get("/api/v1/layers/sets/t20-s1681/manifest", headers={"Accept-Encoding": "gzip"})
+    assert raw.headers["content-encoding"] == "gzip"
+    again = site.get("/api/v1/layers/sets/t20-s1681/manifest", headers={"If-None-Match": f'"{digest}"'})
+    assert again.status_code == 304
+    # A staged set's manifest is served too: it is how a staged set is recorded.
+    assert site.get("/api/v1/layers/sets/staged-only/manifest").status_code == 200
+
+
+def test_the_report_of_a_sets_build_is_served_when_the_manifest_names_it(site, tmp_path):
+    response = site.get("/api/v1/layers/sets/built-here/report")
+
+    assert response.status_code == 200
+    assert response.json() == REPORT
+    on_disk = (tmp_path / "sets" / "built-here" / "report.json.gz").read_bytes()
+    assert response.headers["etag"] == f'"{hashlib.sha256(on_disk).hexdigest()}"'
+
+    # A set written without a report has none, and a file that is not the one
+    # the manifest names is not served.
+    assert site.get("/api/v1/layers/sets/t20-s1681/report").status_code == 404
+    (tmp_path / "sets" / "built-here" / "report.json.gz").write_bytes(packed({"sections": 99}))
+    assert site.get("/api/v1/layers/sets/built-here/report").status_code == 404
+    assert site.get("/api/v1/layers/sets/built-here/descriptor").status_code == 404
+    assert site.get("/api/v1/layers/sets/absent/manifest").status_code == 404
 
 
 def test_a_layer_is_served_as_the_bytes_that_were_published(site, golden):

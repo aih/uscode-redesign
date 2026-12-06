@@ -16,7 +16,7 @@ from provenance import attribute
 from provenance.attribute import BASES, KINDS, MAX_TOKENS, MODEL, _TEXT, _object
 from provenance.collect import Packet
 
-PROMPT = "review-1"
+PROMPT = "review-2"
 
 REVIEW_SCHEMA: dict[str, Any] = _object(
     {
@@ -51,6 +51,15 @@ REVIEW_SCHEMA: dict[str, Any] = _object(
 )
 
 
+def _words(entry: dict[str, Any]) -> str:
+    """The words an entry is about, and where the answer gave `within`, the
+    run that says which occurrence of them it means."""
+    words = repr(entry["quote"])
+    if entry.get("within"):
+        words += f" (the occurrence within {entry['within']!r})"
+    return words
+
+
 def render_entries(entries: list[dict[str, Any]]) -> str:
     lines = ["ATTRIBUTION"]
     for entry in entries:
@@ -63,11 +72,11 @@ def render_entries(entries: list[dict[str, Any]]) -> str:
             orig = f" | orig {entry['orig']!r}" if entry.get("orig") else ""
             why = f" | why {entry['why']!r}" if entry.get("why") else ""
             lines.append(
-                f"{entry['id']} | mark | {entry['seg']} | {entry['quote']!r} | "
+                f"{entry['id']} | mark | {entry['seg']} | {_words(entry)} | "
                 f"{entry['source'] or '(open)'} | {entry['kind']} | {basis}{orig}{why}"
             )
         else:
-            lines.append(f"{entry['id']} | error | {entry['seg']} | {entry['quote']!r} | {entry['ref']}")
+            lines.append(f"{entry['id']} | error | {entry['seg']} | {_words(entry)} | {entry['ref']}")
     return "\n".join(lines) + "\n"
 
 

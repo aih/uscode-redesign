@@ -4,25 +4,48 @@
     python -m provenance sizes --set pilot           the size of every request in a set
     python -m provenance run --set pilot             steps 1 to 4, with a report of tokens and cost
     python -m provenance publish --set pilot         the passed layers in the layout they are stored in
+    python -m provenance record --set t20-ch38       a staged set on the site, into its descriptor
+    python -m provenance check-answer CITATION FILE  an answer written by hand or by a session, checked
+
+`run --session` sends nothing: it writes each request under
+`session/{set}/` in the work directory and exits 75, and reads the answers
+written there on its next run. A set's descriptor may hold `findings`, what a
+reader of a section found in it: the run returns that section once more with
+them after the review's own return, and reviews what comes back (ADR-0106).
+
+`run --wait SECONDS` stops waiting for a batch after that long and exits with
+status 75. The same command, run again, reads the batch's results and goes on
+from there. `LAYERS_WORK_DIR` names the directory the commands keep their
+files in, `data/layers` when it is not set.
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
+import os
 import statistics
 import sys
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any
 
 from provenance import attribute, batches, check, publish, review
 from provenance import layer as layer_format
-from provenance.collect import Packet, collect
+from provenance.collect import CODE_API, Packet, collect
 from provenance.cost import Usage
-from provenance.http import Fetcher
+from provenance.http import USER_AGENT, Fetcher, quote
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT.parent / "data" / "layers"
+DATA = Path(os.environ.get("LAYERS_WORK_DIR") or ROOT.parent / "data" / "layers")
+
+SITE = "https://uscode.linkedlegislation.org"
+
+#: The exit status of a run that stopped waiting for its batch (EX_TEMPFAIL).
+WAITING = 75
 
 
 def load_set(name: str) -> dict[str, Any]:
@@ -41,6 +64,22 @@ def packets_for(args: argparse.Namespace, fetcher: Fetcher) -> list[Packet]:
     if not citations:
         raise SystemExit("name a section or a --set")
     return [collect(citation, fetcher) for citation in citations]
+
+
+def plain(citation: str) -> str:
+    """A citation with a hyphen for the Code's en dash, and single spaces."""
+    return " ".join(citation.replace("–", "-").split())
+
+
+def reader_findings(set_id: str, packets: dict[str, Packet]) -> dict[str, list[str]]:
+    """The `findings` of a set's descriptor by section name: what someone who
+    read a section of the set found in it, in sentences."""
+    listed = load_set(set_id).get("findings") or {}
+    names = {plain(packet.citation): name for name, packet in packets.items()}
+    unknown = [citation for citation in listed if plain(citation) not in names]
+    if unknown:
+        raise SystemExit(f"findings for a section the set does not hold: {', '.join(unknown)}")
+    return {names[plain(citation)]: list(found) for citation, found in listed.items() if found}
 
 
 def command_collect(args: argparse.Namespace) -> None:
@@ -95,13 +134,25 @@ def _parse(record: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def command_run(args: argparse.Namespace) -> None:
-    fetcher = Fetcher(DATA / "cache", offline=args.offline)
+    refresh = (CODE_API,) if getattr(args, "refresh", False) else ()
+    fetcher = Fetcher(DATA / "cache", offline=args.offline, refresh=refresh)
     store = batches.Store(DATA / "model")
     out = DATA / "sets" / (args.set or "adhoc")
     out.mkdir(parents=True, exist_ok=True)
     packets = {slug(packet): packet for packet in packets_for(args, fetcher)}
     options = {"model": args.model, "effort": args.effort}
-    run = lambda requests: batches.run(requests, store, batch=not args.direct) if requests else {}  # noqa: E731
+    wait = getattr(args, "wait", None)
+    deadline = None if wait is None else time.monotonic() + wait
+
+    by_session = getattr(args, "session", False)
+
+    def run(requests: dict[str, dict[str, Any]], step: str = "") -> dict[str, dict[str, Any]]:
+        if not requests:
+            return {}
+        left = None if deadline is None else max(0.0, deadline - time.monotonic())
+        session = batches.Session(DATA / "session" / (args.set or "adhoc"), step=step) if by_session else None
+        return batches.run(requests, store, batch=not args.direct, wait=left, session=session)
+
     built_with = {"prompt": f"{attribute.PROMPT}+{review.PROMPT}", "model": args.model}
 
     state: dict[str, dict[str, Any]] = {
@@ -109,8 +160,10 @@ def command_run(args: argparse.Namespace) -> None:
         for name, packet in packets.items()
     }
     usage = {step: Usage() for step in ("attribute", "revise", "review")}
+    answered = dict.fromkeys(usage, 0)
 
     def record(step: str, name: str, answer: dict[str, Any]) -> None:
+        answered[step] += 1
         if answer.get("stored") is not True or args.count_stored:
             usage[step].add(answer.get("usage"))
         state[name]["usage"].setdefault(step, []).append(answer.get("usage"))
@@ -130,7 +183,7 @@ def command_run(args: argparse.Namespace) -> None:
         return built
 
     print(f"attribute: {len(packets)} sections")
-    answers = run({name: attribute.params(packet, **options) for name, packet in packets.items()})
+    answers = run({name: attribute.params(packet, **options) for name, packet in packets.items()}, "attribute")
     builds: dict[str, check.Built | None] = {}
     for name, answer in answers.items():
         record("attribute", name, answer)
@@ -145,7 +198,7 @@ def command_run(args: argparse.Namespace) -> None:
         if not requests:
             return
         print(f"revise: {len(requests)} sections")
-        for name, answer in run(requests).items():
+        for name, answer in run(requests, "revise").items():
             state[name]["revised"] = True
             record("revise", name, answer)
             builds[name] = attempt(name, answer)
@@ -161,7 +214,7 @@ def command_run(args: argparse.Namespace) -> None:
             return {}
         print(f"review: {len(requests)} sections")
         outcomes: dict[str, review.Outcome] = {}
-        for name, answer in run(requests).items():
+        for name, answer in run(requests, "review").items():
             record("review", name, answer)
             parsed = _parse(answer)
             if parsed is None:
@@ -179,21 +232,54 @@ def command_run(args: argparse.Namespace) -> None:
     def ready() -> list[str]:
         return [name for name, built in builds.items() if built is not None and built.layer is not None]
 
-    first = reviewed(ready())
-    again: dict[str, list[str]] = {}
-    for name, result in first.items():
-        if result.passed:
-            state[name]["status"] = "passed"
-        elif not state[name]["revised"]:
-            again[name] = (
-                [f"{d['id']} disputed: {d['reason']}" for d in result.disputed]
-                + [f"missed: {json.dumps(m, ensure_ascii=False)}" for m in result.missed]
-                + [f"{entry} has no verdict" for entry in result.unanswered]
-            )
+    def found_by(result: review.Outcome) -> list[str]:
+        return (
+            [f"{d['id']} disputed: {d['reason']}" for d in result.disputed]
+            + [f"missed: {json.dumps(m, ensure_ascii=False)}" for m in result.missed]
+            + [f"{entry} has no verdict" for entry in result.unanswered]
+        )
+
+    #: What the last review of a section left standing, for a section it did not pass.
+    standing: dict[str, list[str]] = {}
+
+    def settle(outcomes: dict[str, review.Outcome]) -> None:
+        for name, result in outcomes.items():
+            if result.passed:
+                state[name]["status"] = "passed"
+                standing.pop(name, None)
+            else:
+                state[name]["status"] = "held"
+                standing[name] = found_by(result)
+
+    settle(reviewed(ready()))
+    again = {name: found for name, found in standing.items() if not state[name]["revised"]}
     revise(again)
-    for name, result in reviewed([name for name in again if name in ready()]).items():
-        if result.passed:
-            state[name]["status"] = "passed"
+    settle(reviewed([name for name in again if name in ready()]))
+
+    # A reader's findings on a section, from the set's descriptor: the section
+    # goes back once more with them and with what the last review left
+    # standing, and is reviewed again.
+    read = reader_findings(args.set, packets) if args.set else {}
+    if read:
+        requests = {
+            name: attribute.revise_params(
+                packets[name],
+                state[name].get("answer", ""),
+                standing.get(name, []) + [f"a reader of the set: {text}" for text in found],
+                **options,
+            )
+            for name, found in read.items()
+        }
+        print(f"revise, on a reader's findings: {len(requests)} sections")
+        for name, answer in run(requests, "revise").items():
+            record("revise", name, answer)
+            builds[name] = attempt(name, answer)
+            state[name].update(status="held", held_for=[], returned_for=read[name])
+            state[name].pop("review", None)
+        settle(reviewed([name for name in read if name in ready()]))
+        for name in read:
+            if state[name]["status"] != "passed" and not state[name].get("faults"):
+                state[name]["held_for"] = ["the review disputes it after a reader returned it"]
 
     for name, packet in packets.items():
         built = builds.get(name)
@@ -222,10 +308,11 @@ def command_run(args: argparse.Namespace) -> None:
         "model": args.model,
         "effort": args.effort or "model default",
         "prompts": [attribute.PROMPT, review.PROMPT],
-        "priced_as": "batch" if batch else "standard",
+        "priced_as": "session" if by_session else "batch" if batch else "standard",
         "sections": len(packets),
         "passed": sum(1 for entry in state.values() if entry["status"] == "passed"),
         "held": sum(1 for entry in state.values() if entry["status"] != "passed"),
+        "answers": answered,
         "usage": {step: value.as_dict(batch=batch) for step, value in usage.items()},
         "total": totals.as_dict(batch=batch),
         "dollars_per_section": round(totals.dollars(batch=batch) / max(len(packets), 1), 4),
@@ -257,13 +344,89 @@ def command_publish(args: argparse.Namespace) -> None:
         raise SystemExit(f"{source}: no layer to publish")
     layers = [json.loads((source / f"{name}.layer.json").read_text(encoding="utf-8")) for name in names]
     target = Path(args.to) if args.to else DATA / "publish"
-    record = publish.write_set(target, descriptor["id"], descriptor["title"], layers)
+    ran = json.loads(report.read_text(encoding="utf-8")) if report.exists() else None
+    record = publish.write_set(target, descriptor["id"], descriptor["title"], layers, ran)
     print(json.dumps(record, indent=1))
+    if not args.layers:
+        (source / "published.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     print(
         f"{record['sections']} of the set's {len(descriptor['sections'])} sections under {target}"
         + (f"; held: {', '.join(held)}" if held else ""),
         file=sys.stderr,
     )
+    if args.write:
+        descriptor["published"] = record
+        path.write_text(json.dumps(descriptor, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def command_check_answer(args: argparse.Namespace) -> None:
+    """Say whether an answer file holds up, before a run reads it: the form
+    of the answer, and for an attribution the checks of step 3 against the
+    section's packet, read from the cache. For a review, `--review REQUEST`
+    names the request file and every entry it lists must have a verdict."""
+    text = Path(args.path).read_text(encoding="utf-8")
+    problem = batches.unfit(text, review.REVIEW_SCHEMA if args.review else attribute.ANSWER_SCHEMA)
+    faults = [problem] if problem else []
+    if not faults and args.review:
+        listed = Path(args.review).read_text(encoding="utf-8").split("\nATTRIBUTION\n")[-1]
+        entries = [line.split(" | ")[0] for line in listed.splitlines() if " | " in line]
+        given = [verdict.get("id") for verdict in json.loads(text).get("verdicts", [])]
+        faults += [f"{entry} has no verdict" for entry in entries if entry not in given]
+        faults += [f"{verdict} is not an entry of the attribution" for verdict in given if verdict not in entries]
+    elif not faults:
+        if not args.citation:
+            raise SystemExit("name the section the answer is for")
+        packet = collect(args.citation, Fetcher(DATA / "cache", offline=True))
+        built = check.build(packet, json.loads(text))
+        faults = list(built.faults)
+        if not faults and built.layer is not None:
+            print(f"ok: {len(built.layer['spans'])} spans")
+            return
+    for fault in faults:
+        print(f"fault: {fault}")
+    if faults:
+        raise SystemExit(1)
+    print("ok")
+
+
+def _get(url: str) -> Any:
+    """The JSON at `url`, or `None` for a 404."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as answer:  # noqa: S310 - https only, see quote()
+            body = answer.read()
+            if answer.headers.get("Content-Encoding", "").lower() == "gzip":
+                body = gzip.decompress(body)
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise SystemExit(f"{url}: HTTP {error.code}") from error
+    return json.loads(body)
+
+
+def command_record(args: argparse.Namespace) -> None:
+    """Read a set from a site that holds it, live or staged, and print what
+    the set's descriptor records as `published`.
+
+    The digest is the one the site states for the set's manifest file, and the
+    counts are the manifest's. `--write` puts the record in the descriptor.
+    `--report PATH` writes the report of the set's build there."""
+    path = ROOT / "sets" / f"{args.set}.json"
+    descriptor = json.loads(path.read_text(encoding="utf-8"))
+    listing = _get(quote(args.site, "/api/v1/layers")) or {}
+    held = next((entry for entry in listing.get("sets", []) if entry["id"] == descriptor["id"]), None)
+    if held is None:
+        raise SystemExit(f"{args.site} holds no set {descriptor['id']!r}")
+    manifest = _get(quote(args.site, held["manifest"]))
+    if manifest is None:
+        raise SystemExit(f"{args.site} does not serve the manifest of {descriptor['id']!r}")
+    record = publish.record_of(manifest, held["sha256"])
+    print(json.dumps(record, indent=1))
+    if args.report:
+        report = _get(quote(args.site, held["report"])) if held.get("report") else None
+        if report is None:
+            raise SystemExit(f"{args.site} holds no report for {descriptor['id']!r}")
+        Path(args.report).write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     if args.write:
         descriptor["published"] = record
         path.write_text(json.dumps(descriptor, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -293,6 +456,22 @@ def main() -> None:
     sub.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"])
     sub.add_argument("--direct", action="store_true", help="one request at a time instead of a batch")
     sub.add_argument("--count-stored", action="store_true", help="count the usage of stored answers too")
+    sub.add_argument(
+        "--session",
+        action="store_true",
+        help="write the requests as files for the session that runs this to answer, and read its answers",
+    )
+    sub.add_argument(
+        "--refresh",
+        action="store_true",
+        help="read each section from the Code's API again, whatever the cache holds",
+    )
+    sub.add_argument(
+        "--wait",
+        type=float,
+        metavar="SECONDS",
+        help=f"stop waiting for a batch after this long and exit {WAITING}; run again to go on",
+    )
     sub.set_defaults(run=command_run)
 
     sub = commands.add_parser("publish", help="write a set's passed layers in the layout they are stored in")
@@ -302,8 +481,25 @@ def main() -> None:
     sub.add_argument("--write", action="store_true", help="record what was published in the descriptor")
     sub.set_defaults(run=command_publish)
 
+    sub = commands.add_parser("check-answer", help="check an answer file before a run reads it")
+    sub.add_argument("citation", nargs="?", help='the section an attribution is for, e.g. "20 U.S.C. 1681"')
+    sub.add_argument("path", help="the answer file")
+    sub.add_argument("--review", metavar="REQUEST", help="the answer is a review of this request file")
+    sub.set_defaults(run=command_check_answer)
+
+    sub = commands.add_parser("record", help="a set the site holds, as its descriptor records it")
+    sub.add_argument("--set", required=True, help="a set descriptor in provenance/sets")
+    sub.add_argument("--site", default=SITE, help=f"the site that holds the set (default: {SITE})")
+    sub.add_argument("--report", metavar="PATH", help="write the set's report to this file")
+    sub.add_argument("--write", action="store_true", help="put the record in the descriptor")
+    sub.set_defaults(run=command_record)
+
     args = parser.parse_args()
-    args.run(args)
+    try:
+        args.run(args)
+    except batches.Pending as waiting:
+        print(f"waiting: {waiting}")
+        raise SystemExit(WAITING) from None
 
 
 if __name__ == "__main__":

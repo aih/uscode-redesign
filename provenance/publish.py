@@ -2,14 +2,16 @@
 
     objects/{layer}/{aa}/{content_hash}.{version}.json.gz   one layer file
     sets/{set-id}/manifest.json.gz                          the set's members
+    sets/{set-id}/report.json.gz                            the report of the run that built it
 
 `{version}` is the first 16 hexadecimal digits of the file's SHA-256.
 
-`write_set` writes both under a directory. The same tree is what sits under
+`write_set` writes them under a directory. The same tree is what sits under
 the S3 prefix and what `deploy/layers-sync.sh` copies to the site's box, where
 the API reads it. The manifest names each member's object and the SHA-256 of
-its bytes; the set's descriptor in Git names the manifest and the SHA-256 of
-its bytes, so a commit fixes every byte of the sets it publishes.
+its bytes, and the report's when the set has one; the set's descriptor in Git
+names the manifest and the SHA-256 of its bytes, so a commit fixes every byte
+of the sets it publishes.
 """
 
 from __future__ import annotations
@@ -37,9 +39,20 @@ def manifest_key(set_id: str) -> str:
     return f"sets/{set_id}/manifest.json.gz"
 
 
-def write_set(root: Path, set_id: str, title: str, layers: Iterable[dict[str, Any]]) -> dict[str, Any]:
-    """Write the layers and the manifest of one set under `root`, and return
-    what the set's descriptor records as `published`.
+def report_key(set_id: str) -> str:
+    return f"sets/{set_id}/report.json.gz"
+
+
+def write_set(
+    root: Path,
+    set_id: str,
+    title: str,
+    layers: Iterable[dict[str, Any]],
+    report: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Write the layers and the manifest of one set under `root`, with the
+    report of the run that built it when there is one, and return what the
+    set's descriptor records as `published`.
 
     Every layer is validated first, and nothing is written when one fails. Two
     layers for one section version are refused."""
@@ -77,27 +90,45 @@ def write_set(root: Path, set_id: str, title: str, layers: Iterable[dict[str, An
         built.add((made["pipeline"], made["prompt"], made["model"]))
     members.sort(key=lambda member: (member["layer"], member["identifier"], member["content_hash"]))
     kinds = sorted({member["layer"] for member in members})
-    manifest = {
+    manifest: dict[str, Any] = {
         "format": SET_FORMAT,
         "id": set_id,
         "title": title,
         "layer": kinds[0] if len(kinds) == 1 else "",
-        "members": members,
-    }
-    packed = layer_format.gzip_bytes(layer_format.canonical(manifest))
-    for key, data in [*files, (manifest_key(set_id), packed)]:
-        path = root / key
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
-    return {
-        "manifest": manifest_key(set_id),
-        "sha256": hashlib.sha256(packed).hexdigest(),
-        "sections": len(members),
-        "bytes": sum(len(data) for _, data in files),
         "built": [
             {"pipeline": pipeline, "prompt": prompt, "model": model}
             for pipeline, prompt, model in sorted(built)
         ],
+        "members": members,
+    }
+    extra: list[tuple[str, bytes]] = []
+    if report is not None:
+        data = layer_format.gzip_bytes(layer_format.canonical(report))
+        manifest["report"] = {
+            "key": report_key(set_id),
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "bytes": len(data),
+        }
+        extra.append((report_key(set_id), data))
+    packed = layer_format.gzip_bytes(layer_format.canonical(manifest))
+    for key, data in [*files, *extra, (manifest_key(set_id), packed)]:
+        path = root / key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    return record_of(manifest, hashlib.sha256(packed).hexdigest())
+
+
+def record_of(manifest: dict[str, Any], sha256: str) -> dict[str, Any]:
+    """What a set's descriptor records as `published`: the set's manifest and
+    the SHA-256 of the manifest's file."""
+    if manifest.get("format") != SET_FORMAT:
+        raise ValueError(f"not a {SET_FORMAT} manifest")
+    return {
+        "manifest": manifest_key(manifest["id"]),
+        "sha256": sha256,
+        "sections": len(manifest["members"]),
+        "bytes": sum(member["bytes"] for member in manifest["members"]),
+        "built": manifest.get("built", []),
     }
 
 

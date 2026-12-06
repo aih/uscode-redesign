@@ -8,6 +8,7 @@ sends what this builds, and `check.py` reads what comes back.
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -15,10 +16,11 @@ from typing import Any
 from provenance.collect import Packet
 
 MODEL = "claude-opus-5-5"
-PROMPT = "attribute-1"
+PROMPT = "attribute-2"
 MAX_TOKENS = 32_000
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
+_METHOD = re.compile(r"\{(?:method|(method-\d+))\}")
 
 BASES = ("credit", "note", "footnote", "statute", "form")
 KINDS = ("amendment", "editorial", "editorial-under-law", "open")
@@ -90,10 +92,12 @@ def prompt(name: str) -> str:
     """A prompt file with the shared method spliced in. The file's name carries
     its version, and a stored model answer is keyed by it."""
     text = (PROMPTS / f"{name}.md").read_text(encoding="utf-8")
-    if "{method}" in text:
-        method = (PROMPTS / "method-1.md").read_text(encoding="utf-8").strip()
-        text = text.replace("{method}", method)
-    return text.strip() + "\n"
+
+    def method(match: re.Match[str]) -> str:
+        # `{method}` is the first method; a later prompt names its own.
+        return (PROMPTS / f"{match.group(1) or 'method-1'}.md").read_text(encoding="utf-8").strip()
+
+    return _METHOD.sub(method, text).strip() + "\n"
 
 
 def render(packet: Packet) -> str:
@@ -179,8 +183,8 @@ def revise_params(
     model: str = MODEL,
     effort: str | None = None,
 ) -> dict[str, Any]:
-    """The one return to step 2: the same request with the earlier answer and
-    what the checks or the review found in it, as a single turn."""
+    """A return to step 2: the same request with the earlier answer and what
+    the checks, the review or a reader of the set found in it, as a single turn."""
     request = params(packet, model=model, effort=effort)
     listed = "\n".join(f"- {finding}" for finding in findings)
     request["messages"] = [

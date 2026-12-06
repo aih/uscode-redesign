@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,242** Python tests; `make test-web` = **579** frontend tests; `make test-e2e` = **762**
+`make test` = **1,274** Python tests; `make test-web` = **579** frontend tests; `make test-e2e` = **763**
 Playwright tests, 374 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(102 ADRs, numbered to 0104 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(105 ADRs, numbered to 0107 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -664,8 +664,8 @@ style each, tokens `--mark-1` to `--mark-6` and their `-line` forms in both them
 is `::before` content. The card is `div.lyrcard[role="dialog"]`, a sheet below 40em; the legend is
 in the control's panel; **Sources by provision** is a table after the article.
 `contrast.json` is **55 pairs, 110 checks, 0 failures**. The section route's inline script is
-51,711 bytes (budget 52,000) and the code fetched on opening is 22,751 bytes under its own ceiling,
-`on_demand.layers` in `docs/js-budgets.json`. `provenance/store/` holds one published set,
+51,711 bytes (budget 52,000) and the code fetched on opening is 22,400 bytes under its own ceiling,
+`on_demand.layers` in `docs/js-budgets.json`. `provenance/store/` holds the set
 `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681, the golden fixtures), written by
 `scripts/layer_fixture.py`; `deploy/layers_sync.py` takes `--from` more than once and
 `deploy/layers-sync.sh` reads `provenance/store` before S3. `make ci-layers` syncs that store into
@@ -675,6 +675,43 @@ rendered in**, outside a `<template>` written around the component, so the tag i
 rendering the slot to a string; and **a control inside the card is detached by its own click
 handler**, so the document's click listener tests `event.composedPath()` and not
 `contains(event.target)`.
+
+**A set is built on the box by `deploy/layers-build.sh` and staged** (ADR-0105).
+`bash deploy/layers-build.sh SET` runs `python -m provenance run --set SET --wait 1200
+--count-stored` and `publish` in a one-off `api` container with the `layers` dependency group,
+copies `publish/objects`, `publish/sets/SET` and the model's answers under
+`s3://uscode-mirror-dreamproit/usc/layers/v1/` (`objects/`, `sets/`, `model/`), and runs
+`deploy/layers-sync.sh --stage SET`. A run that is still waiting for its batch exits 75, and the
+cron entry (`7,37 * * * *`, `--resume`) runs it again: `batches.Store` keeps each open batch in
+`model/open/`, and a second run sends nothing a second time. A request that did not succeed is
+stored as its answer. State is `$DATA_ROOT/layers-build/state/{building,built,stopped}/SET`, and
+the work directory is `$DATA_ROOT/layers-build/run` (`LAYERS_WORK_DIR`). The key is
+`LAYERS_ANTHROPIC_API_KEY` in the box's `.env`. A set's manifest names `built` and its `report`
+(`sets/{id}/report.json.gz`), the sync checks the report like a member, and `/api/v1/layers` lists
+each set's manifest `sha256` and serves `/api/v1/layers/sets/{id}/manifest` and `/report`.
+`python -m provenance record --set ID --write` reads a staged set from the site into its
+descriptor. A build uses the prompts `attribute-2`, `review-2` and `method-2`; a changed prompt
+gets a new number. `run --refresh` reads the Code's sections again whatever the cache holds. The
+script refuses a set whose descriptor has `published`.
+
+**A run can take its answers from the session that runs it** (ADR-0106). `python -m provenance
+run --set ID --session` writes each request under `{LAYERS_WORK_DIR}/session/{set}/`
+(`instructions/`, `schemas/`, `requests/{id}.md`, `pending.json`), reads `answers/{id}.json`, and
+exits 75 while an answer is missing; it sends nothing and reads no key. `python -m provenance
+check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
+report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
+`findings` (citation → sentences) returns a section once more after the review's own return, and a
+section the next review disputes is held. `provenance/store` holds four sets: `demo-hand`,
+`t20-ch38` (9 sections), `demo-sections` (21) and `t27` (20 of Title 27's 22 in force; 203 and 207
+held), the last three built on 2026-12-06 by `claude-opus-5-5` workers of a Claude Code session,
+whose briefs are in `provenance/session/`. `scripts/layer_fixture.py` replaces `demo-hand`'s files
+alone, and `tests/test_layers.py` checks every set the store holds.
+
+**The Sources card links its Act by name and a key is a full year** (ADR-0107, amending
+ADR-0103). A source's key is `1974`, or `1976a` and `1976b` for two Acts of one year. The card's
+label is the link to the Act on the statutes site, and the card has a sentence on a passage's kind
+only for the enacting Act's words and for a change the editors made under a law. No share of the
+text is computed.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.
@@ -984,7 +1021,7 @@ make ci-data    # the same two release points with NO network: inventory from
                 # classification slices to the filenames OLRC publishes them at and loads
                 # them through `python -m ingest classification --from-file` (ADR-0067).
                 # Runs `make ci-layers` as well.
-make ci-layers  # sync the set held in provenance/store into data/layers/live, the directory
+make ci-layers  # sync the sets held in provenance/store into data/layers/live, the directory
                 # LAYERS_DIR names in docker-compose.yml (ADR-0103). No network, no database.
 make loadtest   # hey against the top routes → docs/verification/loadtest.json; needs
                 # `make dev-all` running and `brew install hey`
@@ -1020,10 +1057,24 @@ uv run python scripts/text_stream.py [--samples]
 uv run --group layers python -m provenance collect|sizes|run [CITATION…] [--set pilot] [--offline]
                 # the source-layer pipeline (ADR-0101): a section's packet; the size of
                 # each request; attribute, check, review and a report of tokens and cost.
-                # sizes and run read LAYERS_ANTHROPIC_API_KEY. Writes under data/layers/.
+                # sizes and run read LAYERS_ANTHROPIC_API_KEY. Writes under data/layers/,
+                # or the directory LAYERS_WORK_DIR names. run --wait SECONDS exits 75 with
+                # its batch open, and the same command continues it (ADR-0105).
+uv run python -m provenance run --set ID --session [--offline]
+                # the same steps with each request written as files under
+                # {LAYERS_WORK_DIR}/session/ID and the answers read from there; exits 75
+                # while an answer is missing (ADR-0106). No key, no request sent.
+uv run python -m provenance check-answer CITATION FILE | check-answer --review REQUEST FILE
+                # an answer file's form, and for an attribution the step-3 checks.
 uv run python -m provenance publish --set ID [--layers DIR] [--to DIR] [--write]
                 # the layers a run passed, as objects and a manifest under
                 # data/layers/publish (ADR-0102); --write records the set in its descriptor.
+uv run python -m provenance record --set ID [--site URL] [--report PATH] [--write]
+                # a set the site holds, live or staged, as its descriptor records it
+                # (ADR-0105); --report writes the report of its build to a file.
+bash deploy/layers-build.sh SET | --resume | --status
+                # on the box: build a set, copy it to S3 and stage it; continue the builds
+                # that are waiting on a batch; list them (ADR-0105).
 python3 deploy/layers_sync.py --root DIR --from s3://…|DIR [--stage ID]
                 # the published sets into the directory LAYERS_DIR names, and live.json.
                 # On the box: bash deploy/layers-sync.sh

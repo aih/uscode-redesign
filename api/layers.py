@@ -92,6 +92,33 @@ def list_layers(layers: LayersDep) -> LayersOut:
     )
 
 
+# Before the routes that take a layer's name, so that no layer is named `sets`.
+@router.get(
+    "/sets/{set_id}/{kind}",
+    dependencies=[Depends(_limit_layers)],
+    summary="A set's manifest, or the report of its build",
+    response_model=None,
+    responses={
+        200: {"content": {"application/json": {}}, "description": "The file as published."},
+        404: {"model": ErrorOut},
+    },
+)
+def set_file(set_id: str, kind: str, request: Request, layers: LayersDep) -> Response:
+    """`manifest` is the set's `usc-layer-set/1` document: each member's
+    identifier, citation, release point, the hash of the text it lies over,
+    and the key, size and SHA-256 of its file. `report` is what the run that
+    built the set recorded: which sections passed and which were held, and the
+    tokens and cost of each. A set built by hand has no report.
+
+    The set may be live or staged. The `ETag` is the file's SHA-256, which for
+    the manifest is the `sha256` of the set in `/api/v1/layers`.
+    """
+    found = layers.set_file(set_id, kind)
+    if found is None:
+        raise HTTPException(status_code=404, detail=f"no {kind} for a set {set_id!r} on this site")
+    return _published(request, found.data, found.sha256, {"Cache-Control": REVALIDATE, "X-Layer-Set": found.set_id})
+
+
 @router.get(
     "/{name}/version/{content_hash}",
     dependencies=[Depends(_limit_layers)],
@@ -183,19 +210,25 @@ def _file_response(
 ) -> Response:
     """The file as published. `immutable` only when the address names both the
     text and this version of its layer: a rebuilt layer has another version."""
-    etag = f'"{found.sha256}"'
-    headers = {
-        "ETag": etag,
-        "Vary": "Accept-Encoding",
-        "Cache-Control": IMMUTABLE if pinned and version == found.version else REVALIDATE,
-        "X-Layer-Version": found.version,
-        "X-Layer-Set": found.set_id,
-    }
+    return _published(
+        request,
+        found.data,
+        found.sha256,
+        {
+            "Cache-Control": IMMUTABLE if pinned and version == found.version else REVALIDATE,
+            "X-Layer-Version": found.version,
+            "X-Layer-Set": found.set_id,
+        },
+    )
+
+
+def _published(request: Request, data: bytes, sha256: str, headers: dict[str, str]) -> Response:
+    """A published gzip file as the body, with its SHA-256 as the `ETag`."""
+    etag = f'"{sha256}"'
+    headers = {"ETag": etag, "Vary": "Accept-Encoding", **headers}
     if if_none_match(request, etag):
         return Response(status_code=304, headers=headers)
     if "gzip" in request.headers.get("accept-encoding", "").lower():
         headers["Content-Encoding"] = "gzip"
-        return Response(content=found.data, media_type="application/json", headers=headers)
-    return Response(
-        content=gzip.decompress(found.data), media_type="application/json", headers=headers
-    )
+        return Response(content=data, media_type="application/json", headers=headers)
+    return Response(content=gzip.decompress(data), media_type="application/json", headers=headers)

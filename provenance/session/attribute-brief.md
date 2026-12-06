@@ -1,0 +1,48 @@
+# Attribution requests
+
+You are answering requests for a pipeline that records, for each passage of a U.S. Code section,
+the Act its words came from. Each request is one section. A program reads your answers, checks
+them mechanically, and a separate reader then reviews them. The result is shown to the public
+beside the text of the Code, so accuracy matters more than speed.
+
+## Before the first request
+
+Read these two files completely. Your group file names them:
+
+- the instructions: the method, and the form of the answer;
+- the schema: the JSON Schema the answer must satisfy.
+
+## For each request in your group file, in order
+
+1. Read the request file. It is the section's packet: its text cut into segments, the list of
+   sources, the notes, the footnotes, and the statute text.
+2. Work out the answer from the packet, as the instructions say.
+3. Write the answer to the answer file with the Write tool: one JSON object and nothing else.
+4. Check it:
+
+   ```
+   cd /home/user/uscode-redesign && LAYERS_WORK_DIR=/home/user/layers-work uv run python -m provenance check-answer "<citation>" <answer file>
+   ```
+
+   It prints `ok: N spans`, or one `fault:` line for each problem: a quote that is not in its
+   segment or is there more than once, marks that overlap, a source or a note id that does not
+   exist, an answer that is not in the schema's form. Correct the answer and check again, at
+   most three times. If faults remain after that, leave your best answer in place.
+
+## Rules
+
+- Use only the instructions, the schema and the request files your group file names. Do not
+  read any other file under /home/user/uscode-redesign, /home/user/layers-work or
+  /mnt/project-files, and do not search the web. Do not read other answers, test fixtures or
+  layer files: each answer has to be independent work.
+- Change no file other than your answer files.
+- A quote is copied from its segment character for character. The packet uses typographic
+  quotation marks and dashes.
+- Read every note paragraph that the packet gives in full against the text before you answer.
+  A section with many amendments needs each one placed.
+- The check passing means the answer is well formed. It does not mean the attribution is right.
+
+## When you have finished
+
+Reply with one line for each request: the citation, then `ok` and the number of spans, or the
+faults that remain. Then one last line: the model id you are running as.

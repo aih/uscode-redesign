@@ -709,15 +709,35 @@ ADR-0082 is deployed, that load of title 42 is the same kill again and the same 
 
 ## Still owed
 
-**The layer store in S3 (ADR-0102, ADR-0103).** The Sources view is live for the set the repository
-holds, `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681): a deploy syncs `provenance/store` to
-`$DATA_ROOT/layers` and reads no bucket. Nothing is under
-`s3://uscode-mirror-dreamproit/usc/layers/v1/` yet. Before the first set is published there, the
-bucket needs versioning and a replication rule on `usc/layers/` to a bucket in a second region, and
-the pipeline's role needs `s3:PutObject` on that prefix. None of that has been done, and no
-credential in the build sessions can do it. After a deploy,
+**The layer store in S3 (ADR-0102, ADR-0103, ADR-0105).** The Sources view is live for the set
+the repository holds, `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681): a deploy syncs
+`provenance/store` to `$DATA_ROOT/layers` and reads no bucket. Nothing is under
+`s3://uscode-mirror-dreamproit/usc/layers/v1/` yet. After a deploy,
 `curl -s https://uscode.linkedlegislation.org/api/v1/layers | jq '.sets[].id'` should print
 `demo-hand`, and `/app/us/usc/t16/s1241?view=sources` should open with the text marked.
+
+**Three sets built in a session (ADR-0106).** `t20-ch38`, `demo-sections` and `t27` are in
+`provenance/store` with `published` descriptors: 50 sections. The deploy that carries them syncs
+them from the checkout with no bucket read. After it,
+`curl -s https://uscode.linkedlegislation.org/api/v1/layers | jq -r '.sets[] | "\(.id) \(.live) \(.sections)"'`
+should list `demo-hand true 2`, `demo-sections true 21`, `t20-ch38 true 9` and `t27 true 20`, and
+`/app/us/usc/t27/s204?view=sources` should open with the text marked. 27 U.S.C. 203 and 207 are
+held and have no control.
+
+**The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
+box, none of which a deploy does:
+
+1. Add `LAYERS_ANTHROPIC_API_KEY=…` to `.env` beside `docker-compose.prod.yml`.
+2. `sudo bash deploy/install-crons.sh`, which writes the line that continues a waiting build.
+3. `bash deploy/layers-build.sh SET` as `ec2-user`, for a set whose descriptor has no `published`.
+
+The build writes with the instance role's `s3:PutObject` on `usc/*`. When it has finished,
+`curl -s https://uscode.linkedlegislation.org/api/v1/layers | jq '.sets[] | select(.id=="SET")'`
+shows the set with `"live": false`, and a section page with `?view=sources&set=SET` shows a
+staged section. `bash deploy/layers-build.sh --status` lists the builds.
+
+Still to do for the bucket: versioning, and a replication rule on `usc/layers/` to a bucket in a
+second region. No credential in the build sessions can do either.
 
 **A section source for the classification-table path (ADR-0095).** `python -m ingest
 sections-update` reads sections from a URL template (`USC_SECTION_URL`), a directory or a title

@@ -1,0 +1,53 @@
+{
+ "id": "t27",
+ "title": "Title 27, Intoxicating Liquors: the sections in force",
+ "sections": [
+  "27 U.S.C. 121",
+  "27 U.S.C. 122",
+  "27 U.S.C. 122a",
+  "27 U.S.C. 122b",
+  "27 U.S.C. 124",
+  "27 U.S.C. 201",
+  "27 U.S.C. 202",
+  "27 U.S.C. 203",
+  "27 U.S.C. 204",
+  "27 U.S.C. 205",
+  "27 U.S.C. 206",
+  "27 U.S.C. 207",
+  "27 U.S.C. 208",
+  "27 U.S.C. 211",
+  "27 U.S.C. 213",
+  "27 U.S.C. 214",
+  "27 U.S.C. 215",
+  "27 U.S.C. 216",
+  "27 U.S.C. 217",
+  "27 U.S.C. 218",
+  "27 U.S.C. 219",
+  "27 U.S.C. 219a"
+ ],
+ "findings": {
+  "27 U.S.C. 203": [
+   "Note N3.1 says Pub. L. 100–690 substituted “subchapter” for “chapter” wherever appearing. An Amendments note that says an Act substituted a word settles the source of that word, so each “subchapter” the note covers is an amendment: source pl-100-690, basis note N3.1, no orig. It is not an editors' change, although the Act's own words were “this title” for “this Act”: the editors' change is one no Act directed, and this one the note gives to the Act."
+  ],
+  "27 U.S.C. 207": [
+   "Note N3.1 says Pub. L. 100–690 substituted “subchapter” for “chapter” in two places. An Amendments note that says an Act substituted a word settles the source of that word, so each “subchapter” the note covers is an amendment: source pl-100-690, basis note N3.1, no orig. It is not an editors' change, although the Act's own words were “this title” for “this Act”: the editors' change is one no Act directed, and this one the note gives to the Act."
+  ],
+  "27 U.S.C. 204": [
+   "Where the findings above disagree with one another, settle them by the notes. Subsec. (c): note N3.1 says Pub. L. 100–690 substituted “subchapter” for “chapter” wherever appearing, so each “subchapter” in subsec. (c) is an amendment: source pl-100-690, basis note N3.1, no orig.",
+   "Subsec. (h), third and fourth sentences: follow note N3.3 and note N8.1, not the scanned text of Pub. L. 85–791, because a note governs where it and the statute text disagree about what an Act did. N3.3 gives the earlier words as “served upon, the Secretary, or upon any” and the new words as “transmitted by the clerk of the court to the Secretary, or”. The two share “the Secretary, or”, so the mark for pl-85-791 is “transmitted by the clerk of the court to” and no more. “file in the court” stood in the earlier words “certify and file in the court a transcript of”, so that amendment only struck words and has no mark. “as provided in section 2112 of title 28” and “petition” stay marked for pl-85-791 on N3.3. Each “Secretary” in those two sentences, in “to the Secretary, or” and in “thereupon the Secretary shall file”, takes the mark the other occurrences in subsec. (h) have: editorial-under-law, source ed, basis note N8.1, orig “Administrator”."
+  ]
+ },
+ "published": {
+  "manifest": "sets/t27/manifest.json.gz",
+  "sha256": "10ff7ad18e6b35103ee94b5b7881bba2cc529b411e19a8b6e15dbeed0c5dfc53",
+  "sections": 20,
+  "bytes": 38490,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-2+review-2",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

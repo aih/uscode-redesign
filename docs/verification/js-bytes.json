@@ -6,14 +6,14 @@
   "on_demand": {
     "counts": "The minified bytes of each file in src/layers, minified alone. The bundle is a little smaller: it drops what nothing imports.",
     "layers": {
-      "bytes": 22751,
+      "bytes": 22400,
       "files": {
         "engine.ts": 1895,
         "format.ts": 0,
         "index.ts": 376,
         "sha256.ts": 1736,
-        "sources.ts": 7002,
-        "view.ts": 11742
+        "sources.ts": 6742,
+        "view.ts": 11651
       }
     }
   },
