@@ -50,13 +50,16 @@ export const ACCOUNTS_ENABLED = false;
 export const DOWNLOADS_ENABLED = false;
 
 /**
- * The source view: each passage of a section marked with the Act it comes
- * from, read from the section's `sources` layer (ADR-0101, ADR-0102).
+ * The Sources view: each passage of a section marked with the Act it comes
+ * from, read from the section's `sources` layer (ADR-0101, ADR-0102,
+ * ADR-0103).
  *
- * Off: the API serves layers and names them on a section answer
- * (`Section.layers`), and no page reads them yet.
+ * On: a section page whose text has a published `sources` layer carries the
+ * control (`LayerControl`), and the shortcut list has its key. Off, no page
+ * carries the control or any of the view's code, and the API goes on serving
+ * layers.
  */
-export const SOURCES_ENABLED = false;
+export const SOURCES_ENABLED = true;
 
 /**
  * What the account control says when someone asks why it is greyed out.

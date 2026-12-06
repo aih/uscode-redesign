@@ -241,6 +241,7 @@ test.describe("axe forced-colors", () => {
  */
 const SECTION = "/app/us/usc/t16/s45f";
 const DIFF = "/app/diff/us/usc/t16/s45f?from=119-99&to=119-102not101";
+const SOURCES = "/app/us/usc/t16/s1241?view=sources";
 
 const STATE_SETUP: Record<string, { routeId: string; setup: (page: Page) => Promise<void> }> = {
   "preview-focus": {
@@ -414,6 +415,33 @@ const STATE_SETUP: Record<string, { routeId: string; setup: (page: Page) => Prom
       await box.waitFor({ timeout: 5000 });
       await box.click();
       await box.fill("conservation");
+    },
+  },
+  "sources-card": {
+    routeId: "section-sources",
+    setup: async (page) => {
+      // The card over a passage (ADR-0103), opened the way a keyboard opens
+      // it: the legend's step to a source's next passage, which scrolls to
+      // the passage and moves focus into the card.
+      await page.goto(SOURCES, { waitUntil: "load" });
+      await page.locator("mark.lyr").first().waitFor({ state: "attached", timeout: 20_000 });
+      await page.locator(".srcs__item[data-source='pl-95-625'] .srcs__go").last().click();
+      await expect(page.locator(".lyrcard")).toBeVisible();
+      await expect(page.locator(".lyrcard")).toBeFocused();
+    },
+  },
+  "sources-keys": {
+    routeId: "section-sources",
+    setup: async (page) => {
+      // One source marked alone, which presses its name in the legend and
+      // disables two options, and keys printed in the text as generated
+      // content before each passage.
+      await page.goto(SOURCES, { waitUntil: "load" });
+      await page.locator("mark.lyr").first().waitFor({ state: "attached", timeout: 20_000 });
+      await page.locator(".srcs__option", { hasText: "key" }).locator("input").check();
+      await page.locator(".srcs__item[data-source='pl-98-11'] .srcs__name").click();
+      await expect(page.locator("article.section-body")).toHaveClass(/lyr-keys/u);
+      await expect(page.locator(".srcs__name[aria-pressed='true']")).toHaveCount(1);
     },
   },
 };

@@ -211,6 +211,12 @@
       "name": "section by date (not-law exception visible)"
     },
     {
+      "id": "section-sources",
+      "path": "/app/us/usc/t16/s1241?view=sources",
+      "name": "section with the Sources view open: the marks, the legend and the table of sources by provision (ADR-0103)",
+      "readyWhen": "mark.lyr"
+    },
+    {
       "id": "versions",
       "path": "/app/versions/us/usc/t16/s45f",
       "name": "version timeline"
@@ -304,6 +310,14 @@
     {
       "id": "classification-lookup-open",
       "name": "the classification lookup's listbox open over the page, one option active (ADR-0067)"
+    },
+    {
+      "id": "sources-card",
+      "name": "the Sources view with a passage's card open and focused, reached from the legend by keyboard (ADR-0103)"
+    },
+    {
+      "id": "sources-keys",
+      "name": "the Sources view with one source marked alone and keys printed in the text (ADR-0103)"
     }
   ],
   "_excludedComment": "Reachable addresses deliberately not in the matrix, and why.",

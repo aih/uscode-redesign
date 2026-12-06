@@ -395,6 +395,26 @@
    * would leave both meaning neither. Colour is never the only carrier —
    * every insertion, deletion and status also has text or shape. */
   --version: #036639;
+
+  /* The Sources view's marks (ADR-0103): a tint behind a passage and the
+   * colour of the line under it, one pair for each of six Acts, and a tint for
+   * the editors' words, whose line is `--muted`. Each tint holds `--ink`,
+   * `--link` and its own line at 4.5:1 and `--danger` at 3:1
+   * (`color-pairs.json`). Colour is the second signal: each slot has its own
+   * line style, and a key can be printed in the text. */
+  --mark-1: #d8e7fb;
+  --mark-1-line: #1c5aa8;
+  --mark-2: #f5dcf1;
+  --mark-2-line: #8f2585;
+  --mark-3: #cbebe8;
+  --mark-3-line: #0a6462;
+  --mark-4: #e5ddf9;
+  --mark-4-line: #5a3cab;
+  --mark-5: #e6eac2;
+  --mark-5-line: #565e10;
+  --mark-6: #fadbe2;
+  --mark-6-line: #9d2748;
+  --mark-ed: #e6e5de;
 }
 
 @media (min-width: 40em) {
@@ -535,6 +555,20 @@
   --danger-ink: #141310;
   --edge: #928f88;
   --version: #81d39f;
+
+  --mark-1: #1d3352;
+  --mark-1-line: #8fc0ff;
+  --mark-2: #4a2346;
+  --mark-2-line: #f0a3e6;
+  --mark-3: #123f3d;
+  --mark-3-line: #6fd6cf;
+  --mark-4: #35295c;
+  --mark-4-line: #bfa9ff;
+  --mark-5: #3a3d12;
+  --mark-5-line: #cfd76a;
+  --mark-6: #54202e;
+  --mark-6-line: #ff9fb5;
+  --mark-ed: #34322e;
 
   body {
     background: var(--page);
@@ -6982,5 +7016,721 @@ dialog.palette {
    * the two things a reader looks for — what and as of when — are together. */
   .printhead__source {
     margin-left: auto;
+  }
+}
+
+/* ------------------------------------------------- layers over the text */
+
+/* A layer's control and what its view draws (ADR-0103): `LayerControl.astro`
+ * and `src/layers/`. Everything the Sources view needs is in this block and in
+ * the `--mark-*` tokens; removing the view removes both.
+ *
+ * The control is `.compare`'s chip, so the disclosures in a section's header
+ * read as one kind of control. Its panel is in flow, as `.compare__panel` is:
+ * nothing new is pinned and `--sticky-h` is unchanged. */
+.lyrctl {
+  margin: 0 0 1rem;
+  max-width: var(--measure);
+  font-family: var(--ui);
+}
+
+.lyrctl__summary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  color: var(--link);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid var(--rule);
+  border-radius: 0.15rem;
+  list-style: none;
+}
+
+.lyrctl__summary::-webkit-details-marker {
+  display: none;
+}
+
+.lyrctl__summary::after {
+  content: "▾";
+  color: var(--muted);
+  margin-left: 0.15rem;
+}
+
+.lyrctl[open] > .lyrctl__summary::after {
+  content: "▴";
+}
+
+.lyrctl[open] > .lyrctl__summary {
+  background: var(--field);
+  border-color: var(--edge);
+}
+
+.lyrctl__summary:hover {
+  background: var(--field);
+  border-color: var(--edge);
+}
+
+.lyrctl__summary:focus-visible {
+  outline: 0.25rem solid var(--target-edge);
+  outline-offset: 0;
+}
+
+.lyrctl__panel {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 0.25rem;
+  font-size: 0.9rem;
+}
+
+/* The live region. What it says is on screen while the layer is on its way
+ * and when it did not arrive; once the view is drawn the sentence is for
+ * assistive technology, since the legend under it says the same. */
+.lyrctl__status {
+  margin: 0;
+}
+
+.lyrctl:not([data-state="loading"], [data-state="failed"]) .lyrctl__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lyrctl[data-state="loading"] .lyrctl__status::before {
+  content: "";
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.5em;
+  vertical-align: -0.1em;
+  border: 2px solid var(--edge);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: lyrctl-turn 0.8s linear infinite;
+}
+
+@keyframes lyrctl-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lyrctl[data-state="loading"] .lyrctl__status::before {
+    animation: none;
+    border-right-color: var(--edge);
+    border-style: dotted;
+  }
+}
+
+.lyrctl__retry {
+  width: auto;
+  margin: 0.5rem 0 0;
+}
+
+/* The marks. `mark` is the element because that is what it is; the browser's
+ * own yellow is taken off and each class puts back a tint and a line.
+ *
+ * Six slots, each a tint and a line style, so two Acts differ in the shape
+ * under their words as well as in the colour behind them. `--lyr-line` is set
+ * once per slot and spent by the line, the key and the legend's sample. */
+mark.lyr {
+  --lyr-line: var(--edge);
+  background: none;
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  text-decoration-line: underline;
+  text-decoration-color: var(--lyr-line);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
+  text-decoration-skip-ink: none;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+mark.lyr--t1 {
+  --lyr-line: var(--mark-1-line);
+  background: var(--mark-1);
+  text-decoration-style: solid;
+}
+
+mark.lyr--t2 {
+  --lyr-line: var(--mark-2-line);
+  background: var(--mark-2);
+  text-decoration-style: double;
+}
+
+mark.lyr--t3 {
+  --lyr-line: var(--mark-3-line);
+  background: var(--mark-3);
+  text-decoration-style: dashed;
+}
+
+mark.lyr--t4 {
+  --lyr-line: var(--mark-4-line);
+  background: var(--mark-4);
+  text-decoration-style: solid;
+  text-decoration-thickness: 0.18em;
+}
+
+mark.lyr--t5 {
+  --lyr-line: var(--mark-5-line);
+  background: var(--mark-5);
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.16em;
+}
+
+mark.lyr--t6 {
+  --lyr-line: var(--mark-6-line);
+  background: var(--mark-6);
+  text-decoration-style: double;
+  text-decoration-thickness: 0.12em;
+}
+
+/* The editors' words under a law: that law's tint, and the editors' dotted
+ * line in place of the law's own. */
+mark.lyr--under {
+  text-decoration-style: dotted;
+  text-decoration-thickness: 0.14em;
+}
+
+mark.lyr--ed {
+  --lyr-line: var(--muted);
+  background: var(--mark-ed);
+  text-decoration-style: dotted;
+  text-decoration-thickness: 0.14em;
+}
+
+/* The Act that enacted the section, when its words are marked: a line and no
+ * tint, since it is most of the text. */
+mark.lyr--base {
+  --lyr-line: var(--edge);
+  text-decoration-style: solid;
+}
+
+mark.lyr--open {
+  text-decoration-line: none;
+  outline: 1px dashed var(--edge);
+  outline-offset: 1px;
+}
+
+/* An Act in the source credit with no words in the text: the legend's sample
+ * alone. */
+mark.lyr--none {
+  text-decoration-line: none;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+/* Words the Code notes as an error in the statute. The wavy line replaces the
+ * source's own; the tint stays. */
+mark.lyr--sic {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--danger);
+  text-decoration-thickness: 0.09em;
+}
+
+/* The passage whose card is open: the amber of "the provision you asked for",
+ * as a heavy line under every piece of it. A passage is many boxes, one for
+ * each run of text between two elements, so an outline would draw a box
+ * around each. */
+mark.lyr--at {
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--target-edge);
+  text-decoration-thickness: 0.22em;
+}
+
+.section-body mark.lyr[data-i] {
+  cursor: help;
+}
+
+/* A key, printed before the first word of each passage when the reader asks
+ * for keys. Generated content: it is not in the text, a copy does not carry
+ * it, and the text the layer was built over is what the page still holds. */
+.lyr-keys mark.lyr[data-key]::before {
+  content: attr(data-key);
+  margin-right: 0.25em;
+  padding: 0 0.25em;
+  font-family: var(--ui);
+  font-size: 0.68em;
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  vertical-align: 0.25em;
+  color: var(--lyr-line);
+  background: var(--page);
+  border: 1px solid var(--lyr-line);
+  border-radius: 0.2em;
+  text-decoration: none;
+  display: inline-block;
+}
+
+/* The card over a passage. On the page and not in the top layer, at document
+ * coordinates the view sets, so a pinned card stays beside its passage while
+ * the page scrolls. Above the sticky chrome's 600. */
+.lyrcard {
+  position: absolute;
+  z-index: 700;
+  width: min(24rem, calc(100vw - 1rem));
+  max-height: min(26rem, 80vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-family: var(--ui);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--page);
+  border: 1px solid var(--edge);
+  border-radius: 0.25rem;
+  box-shadow: 0 0.25rem 1.25rem rgb(0 0 0 / 18%);
+}
+
+.lyrcard[hidden] {
+  display: none;
+}
+
+.lyrcard:focus-visible {
+  outline: 0.25rem solid var(--target-edge);
+  outline-offset: 1px;
+}
+
+.lyrcard p {
+  margin: 0 0 0.4rem;
+  max-width: none;
+}
+
+.lyrcard__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.lyrcard__key,
+.srcs__sample {
+  flex: none;
+  min-width: 2.1rem;
+  padding: 0.1rem 0.3rem;
+  font-family: var(--ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  border-radius: 0.15rem;
+}
+
+.lyrcard__label {
+  flex: 1 1 auto;
+  font-size: 0.95rem;
+}
+
+.lyrcard__close {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--ink);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 0.15rem;
+  cursor: pointer;
+}
+
+.lyrcard__close:hover {
+  border-color: var(--edge);
+}
+
+.lyrcard__act {
+  color: var(--muted);
+}
+
+.lyrcard__refhead {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.lyrcard__quote {
+  margin: 0 0 0.5rem;
+  padding: 0.1rem 0 0.1rem 0.75rem;
+  border-left: 3px solid var(--rule);
+  font-size: 0.85rem;
+}
+
+.lyrcard__ref--error .lyrcard__quote {
+  border-left-color: var(--danger);
+}
+
+.lyrcard__basis {
+  color: var(--muted);
+}
+
+.lyrcard__step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.lyrcard__count,
+.srcs__count {
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.lyrcard__go,
+.srcs__go {
+  padding: 0.15rem 0.5rem;
+  min-height: 1.75rem;
+  font-family: var(--ui);
+  font-size: 0.82rem;
+  color: var(--link);
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: 0.15rem;
+  cursor: pointer;
+}
+
+.lyrcard__go:hover,
+.srcs__go:hover {
+  border-color: var(--link);
+}
+
+.lyrcard :focus-visible,
+.srcs :focus-visible,
+.srcs-table :focus-visible {
+  outline: 0.25rem solid var(--target-edge);
+  outline-offset: 1px;
+}
+
+/* Below 40em the card is a sheet at the foot of the window: a card beside a
+ * passage would cover the passage on a phone. */
+@media (max-width: 39.99em) {
+  .lyrcard {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 60vh;
+    border-width: 1px 0 0;
+    border-radius: 0.5rem 0.5rem 0 0;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    box-shadow: 0 -0.25rem 1.25rem rgb(0 0 0 / 22%);
+  }
+}
+
+/* The legend, in the control's panel. One entry per source: its sample, its
+ * name (a control that marks that source alone), what it did here, and the two
+ * steps through its passages. */
+.srcs__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.srcs__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.15rem 0.6rem;
+  align-items: start;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.srcs__item:first-child {
+  padding-top: 0;
+}
+
+.srcs__sample {
+  margin-top: 0.1rem;
+}
+
+.srcs__body p,
+.srcs__body blockquote {
+  margin: 0;
+  max-width: none;
+}
+
+.srcs__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+}
+
+.srcs__name {
+  padding: 0;
+  font-family: var(--ui);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px dotted var(--edge);
+  cursor: pointer;
+}
+
+.srcs__name--plain {
+  border-bottom: 0;
+  cursor: auto;
+}
+
+.srcs__name[aria-pressed="true"] {
+  padding: 0 0.3rem;
+  color: var(--page);
+  background: var(--ink);
+  border-bottom-color: transparent;
+  border-radius: 0.15rem;
+}
+
+.srcs__act {
+  font-size: 0.82rem;
+}
+
+.srcs__meta,
+.srcs__summary,
+.srcs__note {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.srcs__note {
+  margin: 0.25rem 0 0;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--rule);
+}
+
+.srcs__notehead {
+  display: block;
+}
+
+.srcs__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+@media (max-width: 29.99em) {
+  .srcs__item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .srcs__nav {
+    grid-column: 2;
+  }
+}
+
+.srcs__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.srcs__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.srcs__box {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--link);
+}
+
+.srcs__box:disabled + * ,
+.srcs__option:has(.srcs__box:disabled) {
+  color: var(--muted);
+  cursor: auto;
+}
+
+.srcs__about {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.srcs__aboutsummary {
+  color: var(--link);
+  cursor: pointer;
+}
+
+.srcs__about p {
+  margin: 0.4rem 0 0;
+  max-width: none;
+}
+
+.srcs__more,
+.srcs__none {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+}
+
+.srcs__none {
+  margin-top: 0;
+}
+
+/* After the text: each provision's sources, as a table. */
+.lyr-after {
+  max-width: var(--measure);
+  margin: 1.5rem 0;
+  font-family: var(--ui);
+}
+
+.srcs-table__summary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  color: var(--link);
+  font-size: 0.85rem;
+  cursor: pointer;
+  border: 1px solid var(--rule);
+  border-radius: 0.15rem;
+  list-style: none;
+}
+
+.srcs-table__summary::-webkit-details-marker {
+  display: none;
+}
+
+.srcs-table__summary::after {
+  content: "▾";
+  color: var(--muted);
+}
+
+.srcs-table[open] > .srcs-table__summary::after {
+  content: "▴";
+}
+
+.srcs-table__scroll {
+  margin-top: 0.5rem;
+  overflow-x: auto;
+}
+
+.srcs-table__table {
+  width: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.srcs-table__table th[scope="row"] {
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.srcs-table__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.srcs-table__key {
+  display: inline-block;
+  min-width: 2rem;
+  font-weight: 600;
+}
+
+/* `/app/design`'s specimen of the marks: the reading face at the reading size,
+ * which is where a mark is drawn. */
+.spec__marks {
+  margin: 0;
+  max-width: var(--measure);
+  font-family: var(--reading);
+  font-size: var(--reading-size);
+  line-height: 1.9;
+}
+
+/* Forced colours take the tints and keep the lines, which is why each slot
+ * has its own line style. The open card's passage is outlined in the system's
+ * highlight. */
+@media (forced-colors: active) {
+  mark.lyr {
+    background: Canvas;
+    color: CanvasText;
+    text-decoration-color: CanvasText;
+  }
+
+  mark.lyr--at {
+    text-decoration-color: Highlight;
+  }
+
+  .lyr-keys mark.lyr[data-key]::before {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .srcs__name[aria-pressed="true"] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+}
+
+/* On paper: the marks and, when the view is open, the legend, with none of
+ * the controls. `print-color-adjust: exact` on the marks keeps their tints. */
+@media print {
+  .lyrctl:not([open]),
+  .lyrctl__summary,
+  .lyrctl__retry,
+  .lyrcard,
+  .srcs__nav,
+  .srcs__options,
+  .srcs__about,
+  .srcs__more,
+  .srcs__act {
+    display: none !important;
+  }
+
+  .lyrctl__panel {
+    padding: 0;
+    border: 0;
+  }
+
+  .srcs__name {
+    border-bottom: 0;
+  }
+
+  .srcs-table::details-content {
+    content-visibility: visible !important;
+    block-size: auto !important;
+  }
+
+  .srcs-table__summary {
+    border: 0;
+    padding: 0;
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .srcs-table__summary::after {
+    content: "";
   }
 }

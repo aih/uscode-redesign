@@ -25,7 +25,20 @@
       "--danger": "#90302e",
       "--danger-ink": "#ffffff",
       "--edge": "#76766a",
-      "--version": "#036639"
+      "--version": "#036639",
+      "--mark-1": "#d8e7fb",
+      "--mark-1-line": "#1c5aa8",
+      "--mark-2": "#f5dcf1",
+      "--mark-2-line": "#8f2585",
+      "--mark-3": "#cbebe8",
+      "--mark-3-line": "#0a6462",
+      "--mark-4": "#e5ddf9",
+      "--mark-4-line": "#5a3cab",
+      "--mark-5": "#e6eac2",
+      "--mark-5-line": "#565e10",
+      "--mark-6": "#fadbe2",
+      "--mark-6-line": "#9d2748",
+      "--mark-ed": "#e6e5de"
     },
     "dark": {
       "--reading-size": "1.05rem",
@@ -50,6 +63,19 @@
       "--danger-ink": "#141310",
       "--edge": "#928f88",
       "--version": "#81d39f",
+      "--mark-1": "#1d3352",
+      "--mark-1-line": "#8fc0ff",
+      "--mark-2": "#4a2346",
+      "--mark-2-line": "#f0a3e6",
+      "--mark-3": "#123f3d",
+      "--mark-3-line": "#6fd6cf",
+      "--mark-4": "#35295c",
+      "--mark-4-line": "#bfa9ff",
+      "--mark-5": "#3a3d12",
+      "--mark-5-line": "#cfd76a",
+      "--mark-6": "#54202e",
+      "--mark-6-line": "#ff9fb5",
+      "--mark-ed": "#34322e",
       "--outline": "hover {\n    color: var(--ink)"
     }
   },
@@ -397,6 +423,618 @@
       }
     },
     {
+      "usage": "statutory text on the first Act's mark in the Sources view",
+      "foreground": "--ink",
+      "background": "--mark-1",
+      "requires": 4.5,
+      "light": {
+        "fg": "#171716",
+        "bg": "#d8e7fb",
+        "ratio": 14.3,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#eae8e3",
+        "bg": "#1d3352",
+        "ratio": 10.41,
+        "passes": true
+      }
+    },
+    {
+      "usage": "a cross reference on the first Act's mark in the Sources view",
+      "foreground": "--link",
+      "background": "--mark-1",
+      "requires": 4.5,
+      "light": {
+        "fg": "#31509d",
+        "bg": "#d8e7fb",
+        "ratio": 6.06,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#9bb7f2",
+        "bg": "#1d3352",
+        "ratio": 6.34,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the line under the first Act's mark in the Sources view",
+      "foreground": "--mark-1-line",
+      "background": "--mark-1",
+      "requires": 3.0,
+      "light": {
+        "fg": "#1c5aa8",
+        "bg": "#d8e7fb",
+        "ratio": 5.44,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#8fc0ff",
+        "bg": "#1d3352",
+        "ratio": 6.77,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the key printed before the first Act's mark in the Sources view",
+      "foreground": "--mark-1-line",
+      "background": "--page",
+      "requires": 4.5,
+      "light": {
+        "fg": "#1c5aa8",
+        "bg": "#f9f9f7",
+        "ratio": 6.47,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#8fc0ff",
+        "bg": "#141310",
+        "ratio": 9.87,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the wavy line under a noted error on the first Act's mark in the Sources view",
+      "foreground": "--danger",
+      "background": "--mark-1",
+      "requires": 3.0,
+      "light": {
+        "fg": "#90302e",
+        "bg": "#d8e7fb",
+        "ratio": 6.32,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#ec928b",
+        "bg": "#1d3352",
+        "ratio": 5.49,
+        "passes": true
+      }
+    },
+    {
+      "usage": "statutory text on the second Act's mark in the Sources view",
+      "foreground": "--ink",
+      "background": "--mark-2",
+      "requires": 4.5,
+      "light": {
+        "fg": "#171716",
+        "bg": "#f5dcf1",
+        "ratio": 14.0,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#eae8e3",
+        "bg": "#4a2346",
+        "ratio": 10.59,
+        "passes": true
+      }
+    },
+    {
+      "usage": "a cross reference on the second Act's mark in the Sources view",
+      "foreground": "--link",
+      "background": "--mark-2",
+      "requires": 4.5,
+      "light": {
+        "fg": "#31509d",
+        "bg": "#f5dcf1",
+        "ratio": 5.93,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#9bb7f2",
+        "bg": "#4a2346",
+        "ratio": 6.45,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the line under the second Act's mark in the Sources view",
+      "foreground": "--mark-2-line",
+      "background": "--mark-2",
+      "requires": 3.0,
+      "light": {
+        "fg": "#8f2585",
+        "bg": "#f5dcf1",
+        "ratio": 5.91,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#f0a3e6",
+        "bg": "#4a2346",
+        "ratio": 6.84,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the key printed before the second Act's mark in the Sources view",
+      "foreground": "--mark-2-line",
+      "background": "--page",
+      "requires": 4.5,
+      "light": {
+        "fg": "#8f2585",
+        "bg": "#f9f9f7",
+        "ratio": 7.19,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#f0a3e6",
+        "bg": "#141310",
+        "ratio": 9.81,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the wavy line under a noted error on the second Act's mark in the Sources view",
+      "foreground": "--danger",
+      "background": "--mark-2",
+      "requires": 3.0,
+      "light": {
+        "fg": "#90302e",
+        "bg": "#f5dcf1",
+        "ratio": 6.19,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#ec928b",
+        "bg": "#4a2346",
+        "ratio": 5.59,
+        "passes": true
+      }
+    },
+    {
+      "usage": "statutory text on the third Act's mark in the Sources view",
+      "foreground": "--ink",
+      "background": "--mark-3",
+      "requires": 4.5,
+      "light": {
+        "fg": "#171716",
+        "bg": "#cbebe8",
+        "ratio": 14.17,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#eae8e3",
+        "bg": "#123f3d",
+        "ratio": 9.51,
+        "passes": true
+      }
+    },
+    {
+      "usage": "a cross reference on the third Act's mark in the Sources view",
+      "foreground": "--link",
+      "background": "--mark-3",
+      "requires": 4.5,
+      "light": {
+        "fg": "#31509d",
+        "bg": "#cbebe8",
+        "ratio": 6.0,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#9bb7f2",
+        "bg": "#123f3d",
+        "ratio": 5.79,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the line under the third Act's mark in the Sources view",
+      "foreground": "--mark-3-line",
+      "background": "--mark-3",
+      "requires": 3.0,
+      "light": {
+        "fg": "#0a6462",
+        "bg": "#cbebe8",
+        "ratio": 5.51,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#6fd6cf",
+        "bg": "#123f3d",
+        "ratio": 6.76,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the key printed before the third Act's mark in the Sources view",
+      "foreground": "--mark-3-line",
+      "background": "--page",
+      "requires": 4.5,
+      "light": {
+        "fg": "#0a6462",
+        "bg": "#f9f9f7",
+        "ratio": 6.61,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#6fd6cf",
+        "bg": "#141310",
+        "ratio": 10.79,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the wavy line under a noted error on the third Act's mark in the Sources view",
+      "foreground": "--danger",
+      "background": "--mark-3",
+      "requires": 3.0,
+      "light": {
+        "fg": "#90302e",
+        "bg": "#cbebe8",
+        "ratio": 6.26,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#ec928b",
+        "bg": "#123f3d",
+        "ratio": 5.02,
+        "passes": true
+      }
+    },
+    {
+      "usage": "statutory text on the fourth Act's mark in the Sources view",
+      "foreground": "--ink",
+      "background": "--mark-4",
+      "requires": 4.5,
+      "light": {
+        "fg": "#171716",
+        "bg": "#e5ddf9",
+        "ratio": 13.7,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#eae8e3",
+        "bg": "#35295c",
+        "ratio": 10.57,
+        "passes": true
+      }
+    },
+    {
+      "usage": "a cross reference on the fourth Act's mark in the Sources view",
+      "foreground": "--link",
+      "background": "--mark-4",
+      "requires": 4.5,
+      "light": {
+        "fg": "#31509d",
+        "bg": "#e5ddf9",
+        "ratio": 5.8,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#9bb7f2",
+        "bg": "#35295c",
+        "ratio": 6.44,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the line under the fourth Act's mark in the Sources view",
+      "foreground": "--mark-4-line",
+      "background": "--mark-4",
+      "requires": 3.0,
+      "light": {
+        "fg": "#5a3cab",
+        "bg": "#e5ddf9",
+        "ratio": 6.01,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#bfa9ff",
+        "bg": "#35295c",
+        "ratio": 6.37,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the key printed before the fourth Act's mark in the Sources view",
+      "foreground": "--mark-4-line",
+      "background": "--page",
+      "requires": 4.5,
+      "light": {
+        "fg": "#5a3cab",
+        "bg": "#f9f9f7",
+        "ratio": 7.46,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#bfa9ff",
+        "bg": "#141310",
+        "ratio": 9.14,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the wavy line under a noted error on the fourth Act's mark in the Sources view",
+      "foreground": "--danger",
+      "background": "--mark-4",
+      "requires": 3.0,
+      "light": {
+        "fg": "#90302e",
+        "bg": "#e5ddf9",
+        "ratio": 6.06,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#ec928b",
+        "bg": "#35295c",
+        "ratio": 5.58,
+        "passes": true
+      }
+    },
+    {
+      "usage": "statutory text on the fifth Act's mark in the Sources view",
+      "foreground": "--ink",
+      "background": "--mark-5",
+      "requires": 4.5,
+      "light": {
+        "fg": "#171716",
+        "bg": "#e6eac2",
+        "ratio": 14.45,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#eae8e3",
+        "bg": "#3a3d12",
+        "ratio": 9.24,
+        "passes": true
+      }
+    },
+    {
+      "usage": "a cross reference on the fifth Act's mark in the Sources view",
+      "foreground": "--link",
+      "background": "--mark-5",
+      "requires": 4.5,
+      "light": {
+        "fg": "#31509d",
+        "bg": "#e6eac2",
+        "ratio": 6.12,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#9bb7f2",
+        "bg": "#3a3d12",
+        "ratio": 5.63,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the line under the fifth Act's mark in the Sources view",
+      "foreground": "--mark-5-line",
+      "background": "--mark-5",
+      "requires": 3.0,
+      "light": {
+        "fg": "#565e10",
+        "bg": "#e6eac2",
+        "ratio": 5.63,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#cfd76a",
+        "bg": "#3a3d12",
+        "ratio": 7.32,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the key printed before the fifth Act's mark in the Sources view",
+      "foreground": "--mark-5-line",
+      "background": "--page",
+      "requires": 4.5,
+      "light": {
+        "fg": "#565e10",
+        "bg": "#f9f9f7",
+        "ratio": 6.63,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#cfd76a",
+        "bg": "#141310",
+        "ratio": 12.01,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the wavy line under a noted error on the fifth Act's mark in the Sources view",
+      "foreground": "--danger",
+      "background": "--mark-5",
+      "requires": 3.0,
+      "light": {
+        "fg": "#90302e",
+        "bg": "#e6eac2",
+        "ratio": 6.39,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#ec928b",
+        "bg": "#3a3d12",
+        "ratio": 4.88,
+        "passes": true
+      }
+    },
+    {
+      "usage": "statutory text on the sixth Act's mark in the Sources view",
+      "foreground": "--ink",
+      "background": "--mark-6",
+      "requires": 4.5,
+      "light": {
+        "fg": "#171716",
+        "bg": "#fadbe2",
+        "ratio": 13.92,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#eae8e3",
+        "bg": "#54202e",
+        "ratio": 10.57,
+        "passes": true
+      }
+    },
+    {
+      "usage": "a cross reference on the sixth Act's mark in the Sources view",
+      "foreground": "--link",
+      "background": "--mark-6",
+      "requires": 4.5,
+      "light": {
+        "fg": "#31509d",
+        "bg": "#fadbe2",
+        "ratio": 5.89,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#9bb7f2",
+        "bg": "#54202e",
+        "ratio": 6.44,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the line under the sixth Act's mark in the Sources view",
+      "foreground": "--mark-6-line",
+      "background": "--mark-6",
+      "requires": 3.0,
+      "light": {
+        "fg": "#9d2748",
+        "bg": "#fadbe2",
+        "ratio": 5.78,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#ff9fb5",
+        "bg": "#54202e",
+        "ratio": 6.7,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the key printed before the sixth Act's mark in the Sources view",
+      "foreground": "--mark-6-line",
+      "background": "--page",
+      "requires": 4.5,
+      "light": {
+        "fg": "#9d2748",
+        "bg": "#f9f9f7",
+        "ratio": 7.07,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#ff9fb5",
+        "bg": "#141310",
+        "ratio": 9.62,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the wavy line under a noted error on the sixth Act's mark in the Sources view",
+      "foreground": "--danger",
+      "background": "--mark-6",
+      "requires": 3.0,
+      "light": {
+        "fg": "#90302e",
+        "bg": "#fadbe2",
+        "ratio": 6.15,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#ec928b",
+        "bg": "#54202e",
+        "ratio": 5.58,
+        "passes": true
+      }
+    },
+    {
+      "usage": "statutory text on the editors' mark in the Sources view",
+      "foreground": "--ink",
+      "background": "--mark-ed",
+      "requires": 4.5,
+      "light": {
+        "fg": "#171716",
+        "bg": "#e6e5de",
+        "ratio": 14.2,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#eae8e3",
+        "bg": "#34322e",
+        "ratio": 10.45,
+        "passes": true
+      }
+    },
+    {
+      "usage": "a cross reference on the editors' mark in the Sources view",
+      "foreground": "--link",
+      "background": "--mark-ed",
+      "requires": 4.5,
+      "light": {
+        "fg": "#31509d",
+        "bg": "#e6e5de",
+        "ratio": 6.01,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#9bb7f2",
+        "bg": "#34322e",
+        "ratio": 6.36,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the dotted line under the editors' mark in the Sources view",
+      "foreground": "--muted",
+      "background": "--mark-ed",
+      "requires": 3.0,
+      "light": {
+        "fg": "#5d5d52",
+        "bg": "#e6e5de",
+        "ratio": 5.27,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#b0aea8",
+        "bg": "#34322e",
+        "ratio": 5.77,
+        "passes": true
+      }
+    },
+    {
+      "usage": "the wavy line under a noted error on the editors' mark in the Sources view",
+      "foreground": "--danger",
+      "background": "--mark-ed",
+      "requires": 3.0,
+      "light": {
+        "fg": "#90302e",
+        "bg": "#e6e5de",
+        "ratio": 6.28,
+        "passes": true
+      },
+      "dark": {
+        "fg": "#ec928b",
+        "bg": "#34322e",
+        "ratio": 5.51,
+        "passes": true
+      }
+    },
+    {
       "usage": "dividers, the edge of a note, table cell borders",
       "foreground": "--rule",
       "background": "--page",
@@ -436,8 +1074,8 @@
     }
   ],
   "summary": {
-    "pairs": 21,
-    "checks": 42,
+    "pairs": 55,
+    "checks": 110,
     "failures": 0
   }
 }

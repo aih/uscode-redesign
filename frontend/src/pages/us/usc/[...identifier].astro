@@ -19,6 +19,7 @@ import CopyColumn from "../../../components/CopyColumn.astro";
 import Neighbors from "../../../components/Neighbors.astro";
 import SectionContents from "../../../components/SectionContents.astro";
 import CompareWith from "../../../components/CompareWith.astro";
+import LayerControl from "../../../components/LayerControl.astro";
 import StatusBadge from "../../../components/StatusBadge.astro";
 import WatchButton from "../../../components/WatchButton.astro";
 import {
@@ -33,6 +34,7 @@ import {
 import { REVALIDATE, setPublicCache } from "../../../lib/cache";
 import { usDate } from "../../../lib/currency";
 import { ACCOUNTS_ENABLED } from "../../../lib/features";
+import { layerOffers, stagedSet } from "../../../lib/layers";
 import { sectionCommands } from "../../../lib/palette";
 import { cachedReleases } from "../../../lib/releasecache";
 import { citedIdentifiers } from "../../../lib/refs";
@@ -271,6 +273,16 @@ const bar = section
  *  release point this title has. Used to decide whether the rail has to warn
  *  that its structure and the text on screen may be from different releases. */
 const isNewest = releases.length === 0 || releases[0].label === selected;
+/** The layer this page offers a control for (ADR-0103): one published for the
+ *  text on screen, at the newest release point, that the reader has a view
+ *  for. The page carries the control and none of the layer. */
+const layerOffer = section
+  ? (layerOffers(section, {
+      newest: isNewest,
+      pinned: Boolean(params.release) && section.is_exact,
+      set: stagedSet(Astro.url),
+    })[0] ?? null)
+  : null;
 /** The rail's own data. Only a section gets one: a table of contents already
  *  *is* the list a rail would show. */
 const rail =
@@ -354,6 +366,8 @@ const releaseContext = served
             provision={remainder || null}
           />
         )}
+
+        {layerOffer && <LayerControl offer={layerOffer} />}
 
         {/* Same reasoning as the navbar's account control: an island that can
             only ever be told 401 is a request per page view for nothing. */}
@@ -444,6 +458,9 @@ const releaseContext = served
         <CopyColumn identifiers={copyTargets} release={selected} />
 
         <article class="section-body" set:html={sectionHtml} />
+
+        {/* Where an open layer view puts what it draws after the text. */}
+        {layerOffer && <div class="lyr-after" data-layer-table hidden />}
 
         {section.duplicates?.map((other, index) => (
           <>
