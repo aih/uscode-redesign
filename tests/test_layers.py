@@ -536,6 +536,80 @@ def test_an_s3_source_is_read_one_key_at_a_time(tmp_path, golden, monkeypatch):
     assert DirectoryLayers(tmp_path / "box").get("sources", golden["content_hash"]) is not None
 
 
+def test_a_file_is_taken_from_the_first_source_that_has_it(tmp_path, golden, capsys):
+    """`--from` twice: the repository's store, then the bucket. A set one
+    source holds is made live from it, and a set the first lacks comes from
+    the second."""
+    first, second = tmp_path / "store", tmp_path / "s3"
+    root, descriptors = tmp_path / "box", tmp_path / "sets"
+    descriptor(descriptors, "in-git", publish.write_set(first, "in-git", "A", [golden]))
+    other = another(golden, "ab" * 32)
+    descriptor(descriptors, "in-s3", publish.write_set(second, "in-s3", "B", [other]))
+
+    status = sync.main(
+        ["--root", str(root), "--from", str(first), "--from", str(second), "--sets", str(descriptors)]
+    )
+
+    assert status == 0
+    out = capsys.readouterr().out
+    assert "in-git: live, 1 sections, 2 files fetched" in out
+    assert "in-s3: live, 1 sections, 2 files fetched" in out
+    layers = DirectoryLayers(root)
+    assert layers.get("sources", golden["content_hash"]) is not None
+    assert layers.get("sources", "ab" * 32) is not None
+
+
+def test_a_source_whose_copy_is_not_the_published_file_is_passed_over(tmp_path, golden):
+    first, second = tmp_path / "store", tmp_path / "s3"
+    root, descriptors = tmp_path / "box", tmp_path / "sets"
+    record = publish.write_set(second, "t20-s1681", "S", [golden])
+    descriptor(descriptors, "t20-s1681", record)
+    key = publish.read_manifest(second, "t20-s1681")["members"][0]["key"]
+    (first / key).parent.mkdir(parents=True)
+    (first / key).write_bytes(b"not the layer")
+
+    status = sync.main(
+        ["--root", str(root), "--from", str(first), "--from", str(second), "--sets", str(descriptors)]
+    )
+
+    assert status == 0
+    assert (root / key).read_bytes() == packed(golden)
+
+
+def test_the_set_the_repository_holds_is_its_fixture_layers(tmp_path):
+    """`provenance/store` holds one set, `demo-hand`, in the published layout
+    (ADR-0103). Its objects are the fixture layers in their one byte form, its
+    descriptor names its manifest by digest, and a sync from the store alone
+    makes it live with no bucket read."""
+    held = REPO_ROOT / "provenance" / "store"
+    fixtures = REPO_ROOT / "tests" / "fixtures" / "layers"
+    layers = {
+        layer["content_hash"]: layer
+        for layer in (json.loads(path.read_text(encoding="utf-8")) for path in sorted(fixtures.glob("*.layer.json")))
+    }
+    descriptor_file = json.loads((REPO_ROOT / "provenance" / "sets" / "demo-hand.json").read_text())
+
+    manifest = publish.read_manifest(held, "demo-hand")
+    assert {member["content_hash"] for member in manifest["members"]} == set(layers)
+    for member in manifest["members"]:
+        data = (held / member["key"]).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == member["sha256"]
+        assert gzip.decompress(data) == layer_format.canonical(layers[member["content_hash"]])
+    manifest_bytes = (held / "sets" / "demo-hand" / "manifest.json.gz").read_bytes()
+    assert hashlib.sha256(manifest_bytes).hexdigest() == descriptor_file["published"]["sha256"]
+    assert sorted(descriptor_file["sections"]) == sorted(layer["citation"] for layer in layers.values())
+    stored = {path.relative_to(held).as_posix() for path in held.rglob("*") if path.is_file()}
+    assert stored == {"sets/demo-hand/manifest.json.gz", *(member["key"] for member in manifest["members"])}
+
+    root = tmp_path / "box"
+    assert sync.main(["--root", str(root), "--from", str(held)]) == 0
+    assert [(info.id, info.live, info.sections) for info in DirectoryLayers(root).sets()] == [
+        ("demo-hand", True, len(layers))
+    ]
+    for content_hash in layers:
+        assert DirectoryLayers(root).get("sources", content_hash) is not None
+
+
 # ------------------------------------------------- the routes, no database
 
 

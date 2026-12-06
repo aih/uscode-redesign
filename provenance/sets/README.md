@@ -6,3 +6,13 @@ JSON file here: `id`, `title`, and `sections`, each a citation the site's
 
 `pilot.json` is the thirty demonstration sections the token and cost
 measurement runs over.
+
+`demo-hand.json` is the two sections attributed by hand, 16 U.S.C. 1241 and
+20 U.S.C. 1681. Its `published` member names the manifest under
+`provenance/store/`, which holds that set's files in the published layout
+(ADR-0102, ADR-0103). `scripts/layer_fixture.py` writes the descriptor and the
+store from the hand answers under `tests/fixtures/layers/`.
+
+A descriptor with a `published` member is live on the site after the deploy
+that carries it. The sync reads `provenance/store/` first and the S3 prefix
+second, so every other set's files are in S3.

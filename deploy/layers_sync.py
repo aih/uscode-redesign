@@ -12,8 +12,11 @@ digest and each object the manifest names against its own, fetches from
 whose every file matches is live. `live.json` under `--root` is then replaced
 with the live sets, and the API serves those (`storage/layers.py`, ADR-0102).
 
-`--from` is an `s3://bucket/prefix`, read with `aws s3 cp`, or a directory.
-With no published set nothing is fetched and `live.json` lists none.
+`--from` is an `s3://bucket/prefix`, read with `aws s3 cp`, or a directory. It
+may be given more than once: a file is taken from the first source that has
+it. `deploy/layers-sync.sh` names `provenance/store` first, the sets whose
+files are in the repository (ADR-0103), and the S3 prefix second. With no
+published set nothing is fetched and `live.json` lists none.
 `--stage ID` fetches a set by id without a descriptor and leaves it out of
 `live.json`: the API serves it to a request that names it.
 
@@ -52,45 +55,67 @@ def digest(path: Path) -> str | None:
         return None
 
 
-def fetch(source: str, key: str, target: Path) -> None:
-    """Copy `key` from the source to `target`, by way of a file beside it."""
+def copy(source: str, key: str, partial: Path) -> None:
+    """Copy `key` from one source to `partial`."""
+    if source.startswith("s3://"):
+        try:
+            done = subprocess.run(
+                ["aws", "s3", "cp", "--only-show-errors", f"{source.rstrip('/')}/{key}", str(partial)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except OSError as error:
+            raise Failed(f"{key}: {error}") from error
+        if done.returncode != 0:
+            said = (done.stderr or done.stdout).strip().splitlines()
+            raise Failed(f"{key}: {said[-1] if said else 'aws s3 cp failed'}")
+        return
+    try:
+        shutil.copyfile(Path(source) / key, partial)
+    except OSError as error:
+        raise Failed(f"{key}: {error}") from error
+
+
+def fetch(sources: list[str], key: str, target: Path, sha256: str | None = None) -> None:
+    """Copy `key` to `target` from the first source that has it, by way of a
+    file beside it. With a digest, a source's copy counts only when it is the
+    file the digest names."""
     target.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(dir=target.parent, prefix=".fetch-")
     os.close(handle)
     partial = Path(name)
+    problem: Failed | None = None
     try:
-        if source.startswith("s3://"):
+        for source in sources:
             try:
-                done = subprocess.run(
-                    ["aws", "s3", "cp", "--only-show-errors", f"{source.rstrip('/')}/{key}", str(partial)],
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
-            except OSError as error:
-                raise Failed(f"{key}: {error}") from error
-            if done.returncode != 0:
-                said = (done.stderr or done.stdout).strip().splitlines()
-                raise Failed(f"{key}: {said[-1] if said else 'aws s3 cp failed'}")
-        else:
-            try:
-                shutil.copyfile(Path(source) / key, partial)
-            except OSError as error:
-                raise Failed(f"{key}: {error}") from error
-        os.replace(partial, target)
+                copy(source, key, partial)
+            except Failed as error:
+                problem = error
+                continue
+            if sha256 is not None and digest(partial) != sha256:
+                problem = Failed(f"{key}: what was fetched is not the file its digest names")
+                continue
+            os.replace(partial, target)
+            return
+        raise problem or Failed(f"{key}: no source to fetch it from")
     finally:
         partial.unlink(missing_ok=True)
 
 
-def ensure(root: Path, source: str, key: str, sha256: str | None) -> bool:
-    """Make `root/key` the file with this digest. True when it was fetched."""
+def ensure(root: Path, sources: list[str], key: str, sha256: str | None) -> bool:
+    """Make `root/key` the file with this digest. True when it was fetched. A
+    file on disk that is not the file its digest names is removed when no
+    source has the right one."""
     target = root / key
     if sha256 is not None and digest(target) == sha256:
         return False
-    fetch(source, key, target)
-    if sha256 is not None and digest(target) != sha256:
-        target.unlink(missing_ok=True)
-        raise Failed(f"{key}: what was fetched is not the file its digest names")
+    try:
+        fetch(sources, key, target, sha256)
+    except Failed:
+        if sha256 is not None:
+            target.unlink(missing_ok=True)
+        raise
     return True
 
 
@@ -122,18 +147,18 @@ def members_of(root: Path, set_id: str) -> list[dict[str, str]]:
     return members
 
 
-def sync_set(root: Path, source: str, set_id: str, sha256: str | None) -> tuple[int, int]:
+def sync_set(root: Path, sources: list[str], set_id: str, sha256: str | None) -> tuple[int, int]:
     """(members, files fetched). Raises `Failed` when the set is not whole."""
     key = f"sets/{set_id}/manifest.json.gz"
     fetched = 0
     if sha256 is None:
-        fetch(source, key, root / key)
+        fetch(sources, key, root / key)
         fetched += 1
     else:
-        fetched += ensure(root, source, key, sha256)
+        fetched += ensure(root, sources, key, sha256)
     members = members_of(root, set_id)
     for member in members:
-        fetched += ensure(root, source, member["key"], member["sha256"])
+        fetched += ensure(root, sources, member["key"], member["sha256"])
     return len(members), fetched
 
 
@@ -175,7 +200,14 @@ def write_live(root: Path, live: list[tuple[str, str]]) -> bool:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--root", required=True, type=Path, help="the directory the API reads layers from")
-    parser.add_argument("--from", dest="source", required=True, help="s3://bucket/prefix, or a directory")
+    parser.add_argument(
+        "--from",
+        dest="sources",
+        action="append",
+        required=True,
+        metavar="SOURCE",
+        help="s3://bucket/prefix, or a directory; repeat it to name more, tried in order",
+    )
     parser.add_argument(
         "--sets",
         type=Path,
@@ -190,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     failed = 0
     for set_id, sha256 in published(args.sets):
         try:
-            members, fetched = sync_set(args.root, args.source, set_id, sha256)
+            members, fetched = sync_set(args.root, args.sources, set_id, sha256)
         except Failed as error:
             failed += 1
             print(f"{set_id}: not live: {error}", file=sys.stderr)
@@ -203,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
         if any(set_id == name for name, _ in live):
             continue
         try:
-            members, fetched = sync_set(args.root, args.source, set_id, None)
+            members, fetched = sync_set(args.root, args.sources, set_id, None)
         except Failed as error:
             failed += 1
             print(f"{set_id}: not staged: {error}", file=sys.stderr)

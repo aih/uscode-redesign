@@ -187,6 +187,32 @@ def test_the_hand_answer_builds_the_golden_layer(packet, answer, golden):
     assert layer_format.canonical(built.layer) == layer_format.canonical(golden)
 
 
+def test_the_title_16_fixture_is_built_from_its_hand_answer():
+    """16 U.S.C. 1241 is a section of the corpus the tests load, so the
+    reader's view runs over it in the browser suite. Its layer is what the same
+    build makes of the hand answer beside it."""
+    name = "t16-s1241"
+    section = collect("16 U.S.C. 1241", Fetcher(FIXTURES / "cache", offline=True))
+    hand = json.loads((FIXTURES / f"{name}.answer.json").read_text(encoding="utf-8"))
+    held = json.loads((FIXTURES / f"{name}.layer.json").read_text(encoding="utf-8"))
+
+    built = check.build(section, hand, built={"prompt": "hand", "model": "none"})
+
+    assert built.faults == []
+    assert layer_format.canonical(built.layer) == layer_format.canonical(held)
+    stream = parser_for_fragment(section.xml).text_stream(section.xml)
+    assert layer_format.validate(held, stream.text) == []
+    by_source: dict[str, str] = {}
+    for span in held["spans"]:
+        if span["k"] in ("amendment", "editorial") and span.get("ref", "").startswith("N"):
+            by_source.setdefault(span["s"], span["ref"])
+    # Each amending Act's words rest on the paragraph of the Amendments note
+    # that names the Act.
+    for source, ref in by_source.items():
+        label = next(item["label"] for item in held["sources"] if item["id"] == source)
+        assert label in held["refs"][ref]["text"]
+
+
 def test_the_golden_layer_is_the_text_stream_and_nothing_else(packet, golden):
     stream = parser_for_fragment(packet.xml).text_stream(packet.xml)
     assert layer_format.validate(golden, stream.text) == []

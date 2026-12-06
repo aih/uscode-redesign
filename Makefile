@@ -1,4 +1,4 @@
-.PHONY: dev dev-web dev-all dev-data ci-data ci-classification-data \
+.PHONY: dev dev-web dev-all dev-data ci-data ci-layers ci-classification-data \
         test test-web test-slow test-all fixtures sync-verification \
         verify verify-deep load-all shots loadtest navprofile spine-explain \
         test-e2e test-a11y demo-video measure footnav mobilebar diffcost \
@@ -28,7 +28,7 @@ dev-all:
 # Everything the API integration tests need: the release-point inventory, then
 # Title 16 at the two release points the tests assert against. Title 16 @ 119-99
 # is downloaded from uscode.house.gov (~5 MB); 119-102not101 is in samples/.
-dev-data:
+dev-data: ci-layers
 	uv run alembic upgrade head
 	uv run python -m ingest inventory
 	uv run python -m ingest fetch --release 119-99 --title 16
@@ -42,7 +42,7 @@ dev-data:
 # uscode.house.gov on every push — that violates the source-etiquette rule, and
 # ADR-0013 says every consumer pulls from the mirror rather than the origin.
 # Committing a 5 MB zip is the cheaper honest answer than wiring CI to S3.
-ci-data: ci-classification-data
+ci-data: ci-classification-data ci-layers
 	uv run alembic upgrade head
 	uv run python -m ingest inventory --from-file tests/fixtures/releasepoints.json
 	rm -rf .ci-data && mkdir -p .ci-data
@@ -51,6 +51,14 @@ ci-data: ci-classification-data
 		--source-zip samples/uslm1/xml_usc16@119-99.zip
 	uv run python -m ingest load samples/uslm1/usc16.xml --release 119-102not101
 	rm -rf .ci-data
+
+# The layer set the repository holds (provenance/store, ADR-0103), into the
+# directory the dev stack's API reads (LAYERS_DIR in docker-compose.yml). No
+# network and no database: one of its two sections is 16 U.S.C. 1241, which
+# the fixture corpus holds, so the reader's Sources view has a section to run
+# over in the browser suite.
+ci-layers:
+	python3 -I deploy/layers_sync.py --root data/layers/live --from provenance/store
 
 # The classification tables (ADR-0067), offline for the same reason: the
 # committed slices copied to the filenames the index pages link, then loaded
