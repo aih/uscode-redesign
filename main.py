@@ -204,9 +204,19 @@ def health() -> dict[str, str]:
 # are the ones with a "Try it" button.
 
 
+def _with_lang(page: HTMLResponse) -> HTMLResponse:
+    """The page with `lang="en"` on its `<html>` (WCAG 3.1.1).
+
+    FastAPI's two shells write a bare `<html>`. The body is rebuilt rather than
+    edited in place so `Content-Length` is computed for the new bytes.
+    """
+    body = bytes(page.body).replace(b"<html>", b'<html lang="en">', 1)
+    return HTMLResponse(body, status_code=page.status_code)
+
+
 @app.get("/docs", include_in_schema=False)
 def swagger_ui() -> HTMLResponse:
-    return get_swagger_ui_html(
+    return _with_lang(get_swagger_ui_html(
         openapi_url=app.openapi_url or "/openapi.json",
         title=f"{app.title} — Swagger UI",
         oauth2_redirect_url=app.swagger_ui_oauth2_redirect_url,
@@ -216,7 +226,7 @@ def swagger_ui() -> HTMLResponse:
         # host, and blocked by `img-src 'self' data:` just as surely as the
         # scripts were.
         swagger_favicon_url=FAVICON,
-    )
+    ))
 
 
 @app.get(app.swagger_ui_oauth2_redirect_url or "/docs/oauth2-redirect", include_in_schema=False)
@@ -232,7 +242,7 @@ def swagger_ui_redirect() -> HTMLResponse:
 
 @app.get("/redoc", include_in_schema=False)
 def redoc() -> HTMLResponse:
-    return get_redoc_html(
+    return _with_lang(get_redoc_html(
         openapi_url=app.openapi_url or "/openapi.json",
         title=f"{app.title} — ReDoc",
         redoc_js_url=f"{APIDOCS}/redoc.standalone.js",
@@ -241,7 +251,7 @@ def redoc() -> HTMLResponse:
         # blocks them, and ReDoc falls back to the system stack without
         # complaint — so this is one request saved rather than a compromise.
         with_google_fonts=False,
-    )
+    ))
 
 
 @app.get(FAVICON, include_in_schema=False)

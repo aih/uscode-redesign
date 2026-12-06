@@ -47,7 +47,11 @@ test.describe("citation hover preview", () => {
     const card = page.locator(CARD);
     await expect(card).toBeVisible(OPENED);
 
-    await card.hover();
+    // The pointer, moved the way a hand moves it. `locator.hover()` first
+    // scrolls the card clear of `scroll-padding-top`, and the island closes
+    // the card on any scroll of the page.
+    const box = (await card.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
     await page.waitForTimeout(700); // well past the 250ms close delay
 
     await expect(card).toBeVisible();

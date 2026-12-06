@@ -38,6 +38,9 @@ interface Props {
   next?: Entry | null;
   up?: Entry | null;
   release?: string | null;
+  /** The landmark's accessible name, for a page that renders more than one
+   *  (`/app/design`). */
+  landmarkLabel?: string;
 }
 
 const {
@@ -48,6 +51,7 @@ const {
   next = null,
   up = null,
   release = null,
+  landmarkLabel = "Section",
 } = Astro.props;
 
 /** `'§ 45f.'` → `'§ 45f'`. The section symbol comes from the source — `num` is
@@ -67,7 +71,7 @@ function shortNum(entry: Entry | null): string {
 const upLabel = shortNum(up);
 ---
 
-<nav class="sectionbar" aria-label="Section">
+<nav class="sectionbar" aria-label={landmarkLabel}>
   <div class="sectionbar__inner">
     {
       previous ? (

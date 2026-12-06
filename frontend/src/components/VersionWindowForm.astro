@@ -33,16 +33,25 @@ interface Props {
   /** Ids are page-unique; `/app/design` renders the form beside a page that
    *  has none, and a second copy would need its own. */
   idPrefix?: string;
+  /** The landmark's accessible name, for a page that renders more than one
+   *  (`/app/design`). */
+  landmarkLabel?: string;
 }
 
-const { identifier, from = null, to = null, view = "text", message = null, idPrefix = "window" } = Astro.props;
+const { identifier, from = null, to = null, view = "text", message = null, idPrefix = "window", landmarkLabel } = Astro.props;
 const fromId = `${idPrefix}-from`;
 const toId = `${idPrefix}-to`;
 const hintId = `${idPrefix}-hint`;
 const headingId = `${idPrefix}-h`;
 ---
 
-<form class="datewindow" method="get" action={versionsAction(identifier)} aria-labelledby={headingId}>
+<form
+  class="datewindow"
+  method="get"
+  action={versionsAction(identifier)}
+  aria-labelledby={landmarkLabel ? undefined : headingId}
+  aria-label={landmarkLabel}
+>
   <h2 class="toc-group datewindow__heading" id={headingId}>Between two dates</h2>
   <p class="datewindow__lead">
     Did this section change between two dates? Each date resolves to the newest release point on or

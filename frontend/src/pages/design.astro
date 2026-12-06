@@ -990,6 +990,7 @@ const TYPE_ROLES = [
       heading="The only section in its subdivision — both steps off"
       up={RAIL_PARENT}
       release="119-102not101"
+      landmarkLabel="Section, specimen with both steps off"
     />
   </div>
 
@@ -1007,7 +1008,11 @@ const TYPE_ROLES = [
   </div>
 
   <div class="spec">
-    <Neighbors previous={NEXT} release="119-102not101" />
+    <Neighbors
+      previous={NEXT}
+      release="119-102not101"
+      landmarkLabel="Previous section, specimen with no next"
+    />
   </div>
 
   <p class="spec__label">Release switcher</p>
@@ -1071,7 +1076,12 @@ const TYPE_ROLES = [
   </div>
 
   <div class="spec">
-    <SiteCurrencyPanel status={STATUS_BEHIND} release={RP_NEW} headingId="spec-currency-behind" />
+    <SiteCurrencyPanel
+      status={STATUS_BEHIND}
+      release={RP_NEW}
+      headingId="spec-currency-behind"
+      landmarkLabel="Currency, specimen one release point behind"
+    />
   </div>
 
   {/* -------------------------------------------------------------- keyboard */}
@@ -1176,6 +1186,7 @@ const TYPE_ROLES = [
     <VersionWindowForm
       identifier="/us/usc/t0/s1"
       idPrefix="spec-window-error"
+      landmarkLabel="Between two dates, specimen with an error"
       from="yesterday"
       message="From “yesterday” is not a date in MM/DD/YYYY or YYYY-MM-DD form."
     />
