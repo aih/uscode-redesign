@@ -5,7 +5,7 @@ order: 3
 summary: Release points, how to ask for one, and what every page tells you about the text you are looking at.
 covers:
   routes: ["/app/releases"]
-  adrs: [18, 36, 44, 45, 56, 82, 83, 85, 87, 91, 94, 95]
+  adrs: [18, 36, 44, 45, 56, 82, 83, 85, 87, 91, 94, 95, 101]
 ---
 
 The Code is republished in full at a **release point**, named for the last public law it includes —
@@ -205,3 +205,11 @@ the pairs under `corpus.unloaded_titles` and `corpus.incomplete_loads`.
 A page you pinned with `?release=` can be cached forever. The text at a named release point does
 not change. A page without a release point, or one asked for by `?date=`, is cached briefly and
 revalidated, since new release points may change the value of the provision retrieved by date.
+
+## A shared limit on pinned pages
+
+Pages at a named release point or date share one limit across all readers on the deployed site: a
+section, chapter or title with `?release=` or `?date=`, every comparison, and a version history
+between two dates. It allows a burst of 120 and refills at two a second. When it is used up, those
+pages answer `429` with a `Retry-After` header and a link to the same provision at the newest release
+point, which is not limited.

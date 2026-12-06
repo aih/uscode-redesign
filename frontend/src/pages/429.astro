@@ -13,6 +13,7 @@
  */
 import Base from "../layouts/Base.astro";
 import ErrorPage from "../components/ErrorPage.astro";
+import { appHref } from "../lib/url";
 
 // `Cache-Control` and `Retry-After` are the middleware's, on the response it
 // builds around this render — it is the thing that knows how long to wait.
@@ -21,12 +22,23 @@ Astro.response.status = 429;
 /** The identifier the shed request was for, handed over by the middleware so
  *  the page can offer the way back to it. Absent when the URL carried none. */
 const wanted = Astro.request.headers.get("x-usc-wanted") ?? "";
+/** Which budget was spent: the caller's own, or the one every caller shares for
+ *  pages at a named release point (ADR-0101). */
+const shared = Astro.request.headers.get("x-usc-limit") === "pinned-shared";
+const detail = shared
+  ? "Pages at a named release point or date share one limit across all readers, and it is used up for the moment. The same provision at the newest release point is not limited. Wait a few seconds and try again."
+  : "This page is rate limited, and you have reached the limit for the moment. Comparing two release points is the most expensive thing this site does. Wait a few seconds and try again.";
 ---
 
 <Base title="Too many requests · U.S. Code">
-  <ErrorPage
-    status={429}
-    detail="This page is rate limited, and you have reached the limit for the moment. Comparing two release points is the most expensive thing this site does. Wait a few seconds and try again."
-    identifier={wanted}
-  />
+  {/* The shared limit sheds a crawl, so its page makes no API call of its own:
+      it links the newest text instead of looking up the way back. */}
+  <ErrorPage status={429} detail={detail} identifier={shared ? null : wanted} />
+  {
+    shared && wanted && (
+      <p>
+        <a href={appHref(wanted)}>Read this provision at the newest release point</a>
+      </p>
+    )
+  }
 </Base>

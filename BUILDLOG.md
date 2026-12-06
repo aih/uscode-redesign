@@ -3742,3 +3742,11 @@ is unchanged at 20,412 against 21,000, since none of the four ships script.
 - **Decided:** ADR-0085 addendum: an `immutable` page reads `/api/v1/status` in the browser and rewrites the currency elements. The load is left to a separate decision.
 - **Produced:** `frontend/src/components/CurrencyRefresh.astro`, `data-currency-*` marks in `Dateline.astro` and `FooterCurrency.astro`, `Base.astro`, two tests in `frontend/tests/e2e/currency.spec.ts`, guide chapter 03, `docs/js-budgets.json` (23 ceilings raised for the 1,186-byte script), ADR-0085 addendum.
 - **Verified:** `npx vitest run` (529 passed); `astro build`. The two new Playwright tests run in CI; `make test-e2e` was not run here.
+
+## 129 — 2026-12-06 — A shared budget for pinned reader pages (ADR-0101)
+
+- **Tool/model:** Claude Code (project thread), Opus 5.5.
+- **Asked:** Ari chose "Both" for the crawler behind the reader's 5xx (BUILDLOG 128): a Cloudflare block on its User-Agent and a limit in the reader.
+- **Decided:** ADR-0101. One token bucket shared by every caller for reader pages at a named release point or date, diffs and windowed histories, sized by `USC_PINNED_BUDGET` (`120/2` in production, unset elsewhere). A shed navigation gets `/app/429` with a link to the newest text and no API call. The Cloudflare rule is configured in the dashboard.
+- **Produced:** `frontend/src/lib/pinned.ts`, `frontend/tests/pinned.test.ts`, `frontend/src/middleware.ts`, `frontend/src/pages/429.astro`, `docker-compose.prod.yml`, guide chapter 03, ADR-0101.
+- **Verified:** `npx vitest run` (534 passed). The budget is off in CI, so Playwright does not exercise it.
