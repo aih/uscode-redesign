@@ -263,6 +263,9 @@ services:
     environment:
       API_BASE_URL: http://api:8001
       HOST: 0.0.0.0
+      # One budget, shared by every caller, for reader pages at a named release
+      # point or date: burst/per-second (ADR-0104).
+      USC_PINNED_BUDGET: ${USC_PINNED_BUDGET:-120/2}
       PORT: "4321"
     expose:
       - "4321"

@@ -47,6 +47,7 @@
 
 import { defineMiddleware } from "astro:middleware";
 
+import { isPinnedReaderRequest, pinnedBudget } from "./lib/pinned";
 import { RateLimiter } from "./lib/ratelimit";
 
 /**
@@ -81,6 +82,22 @@ const LIMITED: ReadonlyArray<readonly [(url: URL) => boolean, RateLimiter]> = [
   [(url) => url.pathname.startsWith("/app/diff/"), diff],
   [(url) => url.pathname.startsWith("/app/versions/") && url.searchParams.has("from"), diff],
 ];
+
+/**
+ * One budget shared by every caller for pinned pages (ADR-0104): a provision
+ * at a named release point or date, a redline, a windowed history. A crawler
+ * on residential addresses sends at most a few requests from each, so no
+ * per-caller bucket fills; this one does, and the pages that follow the newest
+ * release point keep the capacity. The deployment sets `USC_PINNED_BUDGET=120/2`,
+ * about 7,200 an hour, against the 3,000 to 4,000 an hour these pages drew
+ * before the crawl of 2026-11-30. Unset, there is no shared budget.
+ */
+const PINNED_SHARED = "pinned-shared";
+const budget = pinnedBudget(process.env.USC_PINNED_BUDGET);
+const pinnedShared = budget
+  ? new RateLimiter(PINNED_SHARED, budget.capacity, budget.refillPerSecond)
+  : null;
+const SHARED_KEY = "*";
 
 /**
  * The parameters that mean "a moment in time", and are meaningless empty.
@@ -119,18 +136,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const match = LIMITED.find(([applies]) => applies(context.url));
-  if (!match) return next();
+  const shared = pinnedShared !== null && isPinnedReaderRequest(context.url);
+  if (!match && !shared) return next();
 
-  // Guarded because `clientAddress` throws on an adapter that cannot supply one.
-  // Falling into one shared bucket is the safe direction; failing open is not.
-  let key: string;
-  try {
-    key = context.clientAddress || "-";
-  } catch {
-    key = "-";
+  let retryAfter: number | null = null;
+  if (match) {
+    // Guarded because `clientAddress` throws on an adapter that cannot supply one.
+    // Falling into one shared bucket is the safe direction; failing open is not.
+    let key: string;
+    try {
+      key = context.clientAddress || "-";
+    } catch {
+      key = "-";
+    }
+    retryAfter = match[1].check(key);
   }
-
-  const retryAfter = match[1].check(key);
+  // A caller already over its own budget does not spend the shared one.
+  if (retryAfter === null && shared) retryAfter = pinnedShared!.check(SHARED_KEY);
   if (retryAfter === null) return next();
 
   const headers = {
@@ -150,7 +172,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
       new Request(new URL("/app/429", context.url), {
         // The page offers the way back to what was refused, and after the
         // rewrite it can no longer see which URL that was.
-        headers: { "x-usc-wanted": wantedIdentifier(context.url.pathname) },
+        headers: {
+          "x-usc-wanted": wantedIdentifier(context.url.pathname),
+          "x-usc-limit": match ? match[1].name : PINNED_SHARED,
+        },
       }),
     );
     const response = new Response(rendered.body, rendered);
@@ -164,9 +189,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   });
 });
 
-/** `/app/diff/us/usc/t16/s45f` → `/us/usc/t16/s45f`. The identifier under a
+/** `/app/diff/us/usc/t16/s45f` or `/app/us/usc/t16/s45f` → `/us/usc/t16/s45f`. The identifier under a
  *  limited route, or an empty string when the path carries none. */
 function wantedIdentifier(pathname: string): string {
-  const match = /^\/app\/(?:diff|preview|versions)(\/us\/usc\/.+)$/u.exec(pathname);
+  const match = /^\/app(?:\/diff|\/preview|\/versions)?(\/us\/usc\/.+)$/u.exec(pathname);
   return match ? match[1] : "";
 }
