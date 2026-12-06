@@ -30,7 +30,7 @@
   },
   "on_demand_counted": "The minified bytes of each file in frontend/src/layers, minified alone: the code of the layer views (ADR-0103). No page load fetches it; a reader who opens a layer's control on a section page does. The ceiling is the measured size plus 200 bytes, rounded up to the next 500.",
   "on_demand": {
-    "layers": 23000
+    "layers": 23500
   },
   "not_counted": "CopyColumn's <script type=\"application/json\" data-copy-targets>: its size is the section's provision list rather than code, so it varies per URL. Measured once at 4,278 bytes on /app/us/usc/t16/s45f and measured nowhere continuously."
 }

@@ -104,8 +104,48 @@ function clip(text: string, length: number): string {
 const join = (parts: (string | null)[], between: string): string =>
   parts.filter((part): part is string => !!part).join(between);
 
+/** Whether the page displays an element. */
+function displays(element: Element | null | undefined): element is Element {
+  if (!element) return false;
+  // Safari before 17.4 has no checkVisibility. An element with words in it
+  // and no box is not displayed.
+  return typeof element.checkVisibility === "function"
+    ? element.checkVisibility()
+    : element.getClientRects().length > 0;
+}
+
+/**
+ * The spans whose words the page does not display: each text node a span has
+ * words in sits in an element that is not displayed. The stylesheet does this
+ * to the section's own number and heading, which the page's `<h1>` prints.
+ */
+function undisplayed(article: HTMLElement, layer: Layer): Set<number> {
+  const hidden = new Set<number>();
+  const text = pageText(article);
+  if (text.text.length !== layer.text_length) return hidden;
+  let node = 0;
+  let at = 0;
+  layer.spans.forEach((span, index) => {
+    const end = at + span.t.length;
+    let words = false;
+    let seen = false;
+    for (let i = node; i < text.nodes.length && text.starts[i] < end && !seen; i += 1) {
+      const from = text.starts[i];
+      const piece = text.nodes[i].data.slice(Math.max(at - from, 0), end - from);
+      if (piece.trim() === "") continue;
+      words = true;
+      seen = displays((text.nodes[i] as unknown as Text).parentElement);
+    }
+    if (words && !seen) hidden.add(index);
+    while (node < text.nodes.length && text.starts[node] + text.nodes[node].data.length <= end) node += 1;
+    at = end;
+  });
+  return hidden;
+}
+
 export function start(mount: Mount, layer: Layer): Controller {
-  const view: SourcesModel = model(layer);
+  const hidden = undisplayed(mount.article, layer);
+  const view: SourcesModel = model(layer, (index) => !hidden.has(index));
   const options: ViewOptions = { ...DEFAULT_OPTIONS };
   let keys = kept(KEYS);
   let page: PageText | null = null;
@@ -127,10 +167,11 @@ export function start(mount: Mount, layer: Layer): Controller {
       const elements = applied!.elements[at];
       if (elements.length > 0) marksOf.set(Number(range.attributes["data-i"]), elements);
     });
-    // The key goes on the first mark of each passage; the stylesheet prints it
-    // when keys are switched on. A span marked for a noted error says so.
+    // The key goes on the first mark of each passage that the page displays;
+    // the stylesheet prints it when keys are switched on. A span marked for a
+    // noted error says so.
     for (const run of view.runs) {
-      const first = run.spans.map((index) => marksOf.get(index)?.[0]).find((element) => element);
+      const first = run.spans.flatMap((index) => marksOf.get(index) ?? []).find(displays);
       if (first) first.dataset.key = view.byId.get(run.source)?.key ?? "?";
     }
     for (const [index, elements] of marksOf) {
@@ -301,7 +342,8 @@ export function start(mount: Mount, layer: Layer): Controller {
       mark();
       syncLegend();
     }
-    const anchor = marksOf.get(index)?.[0];
+    // The first of the passage's marks that the page displays.
+    const anchor = runMarks(index).find(displays) ?? marksOf.get(index)?.[0];
     if (!anchor) return;
     if (document.activeElement instanceof HTMLElement && !cardElement.contains(document.activeElement)) {
       opener = document.activeElement;
