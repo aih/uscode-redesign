@@ -1,0 +1,1581 @@
+{
+ "set": "pilot",
+ "model": "claude-opus-5-5",
+ "effort": "model default",
+ "prompts": [
+  "attribute-1",
+  "review-1"
+ ],
+ "priced_as": "batch",
+ "sections": 30,
+ "passed": 26,
+ "held": 4,
+ "usage": {
+  "attribute": {
+   "requests": 30,
+   "input_tokens": 96196,
+   "cache_read_input_tokens": 99876,
+   "cache_creation_input_tokens": 3444,
+   "output_tokens": 29851,
+   "dollars": 0.5095
+  },
+  "revise": {
+   "requests": 7,
+   "input_tokens": 48185,
+   "cache_read_input_tokens": 20664,
+   "cache_creation_input_tokens": 3444,
+   "output_tokens": 6690,
+   "dollars": 0.1739
+  },
+  "review": {
+   "requests": 31,
+   "input_tokens": 109093,
+   "cache_read_input_tokens": 101065,
+   "cache_creation_input_tokens": 6970,
+   "output_tokens": 32777,
+   "dollars": 0.5735
+  }
+ },
+ "total": {
+  "requests": 68,
+  "input_tokens": 253474,
+  "cache_read_input_tokens": 221605,
+  "cache_creation_input_tokens": 13858,
+  "output_tokens": 69318,
+  "dollars": 1.2569
+ },
+ "dollars_per_section": 0.0419,
+ "by_section": {
+  "t20-s1681": {
+   "section": "20 U.S.C. 1681",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 5343,
+      "output_tokens": 1815,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 5907,
+      "output_tokens": 1818,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 6,
+    "marks": 10,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 16,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 54,
+   "statute_match": {
+    "pl-92-318": 0.9863,
+    "pl-93-568": 0.9796,
+    "pl-94-482": 0.9812
+   },
+   "layer_bytes": 13865,
+   "layer_gzip_bytes": 4035
+  },
+  "t20-s1682": {
+   "section": "20 U.S.C. 1682",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 1439,
+      "output_tokens": 294,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 1525,
+      "output_tokens": 369,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 1,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 3,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 5,
+   "statute_match": {
+    "pl-92-318": 0.9971
+   },
+   "layer_bytes": 3243,
+   "layer_gzip_bytes": 1526
+  },
+  "t20-s1683": {
+   "section": "20 U.S.C. 1683",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 798,
+      "output_tokens": 695,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 963,
+      "output_tokens": 841,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 2,
+    "errors": 1,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 5,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 7,
+   "statute_match": {
+    "pl-92-318": 0.9835
+   },
+   "layer_bytes": 2464,
+   "layer_gzip_bytes": 1221
+  },
+  "t20-s1684": {
+   "section": "20 U.S.C. 1684",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 482,
+      "output_tokens": 79,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 525,
+      "output_tokens": 169,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 0,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 2,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 2,
+   "statute_match": {
+    "pl-92-318": 1.0
+   },
+   "layer_bytes": 1340,
+   "layer_gzip_bytes": 811
+  },
+  "t20-s1685": {
+   "section": "20 U.S.C. 1685",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 544,
+      "output_tokens": 141,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 629,
+      "output_tokens": 269,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 1,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 3,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 5,
+   "statute_match": {
+    "pl-92-318": 0.9412
+   },
+   "layer_bytes": 1917,
+   "layer_gzip_bytes": 1056
+  },
+  "t20-s1686": {
+   "section": "20 U.S.C. 1686",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 675,
+      "output_tokens": 170,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 781,
+      "output_tokens": 422,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 3,
+    "marks": 1,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 4,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 5,
+   "statute_match": {
+    "pl-92-318": 1.0
+   },
+   "layer_bytes": 1970,
+   "layer_gzip_bytes": 1075
+  },
+  "t20-s1687": {
+   "section": "20 U.S.C. 1687",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 2664,
+      "output_tokens": 1661,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 2985,
+      "output_tokens": 1773,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 6,
+    "errors": 1,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 9,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 16,
+   "statute_match": {
+    "pl-100-259": 0.9848,
+    "pl-103-382": 0.0,
+    "pl-114-95": 0.8889
+   },
+   "layer_bytes": 6600,
+   "layer_gzip_bytes": 2386
+  },
+  "t20-s1688": {
+   "section": "20 U.S.C. 1688",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 841,
+      "output_tokens": 257,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 931,
+      "output_tokens": 216,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 1,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 3,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 5,
+   "statute_match": {
+    "pl-100-259": 0.974
+   },
+   "layer_bytes": 2382,
+   "layer_gzip_bytes": 1216
+  },
+  "t20-s1689": {
+   "section": "20 U.S.C. 1689",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 5281,
+      "output_tokens": 1189,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 5689,
+      "output_tokens": 1346,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 5,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 7,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 33,
+   "statute_match": {
+    "pl-117-103": 0.9681
+   },
+   "layer_bytes": 11596,
+   "layer_gzip_bytes": 3579
+  },
+  "t42-s2000d": {
+   "section": "42 U.S.C. 2000d",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 658,
+      "output_tokens": 80,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 702,
+      "output_tokens": 122,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 3485
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 0,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 2,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 3,
+   "statute_match": {
+    "pl-88-352": 1.0
+   },
+   "layer_bytes": 1364,
+   "layer_gzip_bytes": 778
+  },
+  "t42-s2000d-1": {
+   "section": "42 U.S.C. 2000d–1",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 1756,
+      "output_tokens": 143,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 1842,
+      "output_tokens": 198,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 1,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 3,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 5,
+   "statute_match": {
+    "pl-88-352": 0.9971
+   },
+   "layer_bytes": 3482,
+   "layer_gzip_bytes": 1575
+  },
+  "t42-s2000d-2": {
+   "section": "42 U.S.C. 2000d–2",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 888,
+      "output_tokens": 829,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "revise": [
+     {
+      "input_tokens": 1434,
+      "output_tokens": 527,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 1130,
+      "output_tokens": 893,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": true,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 4,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 6,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 11,
+   "statute_match": {
+    "pl-88-352": 1.0
+   },
+   "layer_bytes": 2950,
+   "layer_gzip_bytes": 1323
+  },
+  "t42-s2000d-3": {
+   "section": "42 U.S.C. 2000d–3",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 488,
+      "output_tokens": 381,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 608,
+      "output_tokens": 678,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     },
+     {
+      "input_tokens": 608,
+      "output_tokens": 678,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "revise": [
+     {
+      "input_tokens": 1175,
+      "output_tokens": 299,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 3444
+     }
+    ]
+   },
+   "revised": true,
+   "status": "held",
+   "held_for": [
+    "the review disputes it after one return"
+   ],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 2,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 2,
+    "disputed": [
+     {
+      "id": "M1",
+      "reason": "'this subchapter' occurs twice in S1, and the entry gives no 'within', so it does not identify which occurrence it marks. It duplicates M2 exactly. The substitution for 'this title' is correct, but the entry needs a 'within' such as 'Nothing contained in this subchapter'."
+     },
+     {
+      "id": "M2",
+      "reason": "'this subchapter' occurs twice in S1, and the entry gives no 'within', so it does not identify which occurrence it marks. It duplicates M1 exactly. The entry needs a 'within' such as 'action under this subchapter'."
+     }
+    ],
+    "missed": [
+     {
+      "at": "",
+      "seg": "S1",
+      "quote": "this subchapter",
+      "within": "Nothing contained in this subchapter",
+      "source": "ed",
+      "kind": "editorial",
+      "basis": "statute",
+      "note": "",
+      "orig": "this title",
+      "why": ""
+     },
+     {
+      "at": "",
+      "seg": "S1",
+      "quote": "this subchapter",
+      "within": "action under this subchapter",
+      "source": "ed",
+      "kind": "editorial",
+      "basis": "statute",
+      "note": "",
+      "orig": "this title",
+      "why": ""
+     }
+    ],
+    "unanswered": []
+   },
+   "spans": 7,
+   "statute_match": {
+    "pl-88-352": 0.9302
+   },
+   "layer_bytes": 1700,
+   "layer_gzip_bytes": 822
+  },
+  "t42-s2000d-4": {
+   "section": "42 U.S.C. 2000d–4",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 421,
+      "output_tokens": 139,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 503,
+      "output_tokens": 185,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 1,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 3,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 5,
+   "statute_match": {
+    "pl-88-352": 0.9412
+   },
+   "layer_bytes": 1402,
+   "layer_gzip_bytes": 755
+  },
+  "t42-s2000d-4a": {
+   "section": "42 U.S.C. 2000d–4a",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 2398,
+      "output_tokens": 1239,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 2553,
+      "output_tokens": 924,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 2,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 4,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 7,
+   "statute_match": {
+    "pl-100-259": 0.9827,
+    "pl-114-95": 0.0
+   },
+   "layer_bytes": 4871,
+   "layer_gzip_bytes": 1875
+  },
+  "t42-s2000d-5": {
+   "section": "42 U.S.C. 2000d–5",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 3266,
+      "output_tokens": 1333,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 3749,
+      "output_tokens": 1334,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 7,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 9,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 19,
+   "statute_match": {
+    "pl-89-750": 0.9949,
+    "pl-90-247": 0.9487
+   },
+   "layer_bytes": 5473,
+   "layer_gzip_bytes": 2002
+  },
+  "t42-s2000d-6": {
+   "section": "42 U.S.C. 2000d–6",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 3353,
+      "output_tokens": 662,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 3583,
+      "output_tokens": 546,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 4,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 6,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 19,
+   "statute_match": {
+    "pl-91-230": 0.9899
+   },
+   "layer_bytes": 4447,
+   "layer_gzip_bytes": 1671
+  },
+  "t42-s2000d-7": {
+   "section": "42 U.S.C. 2000d–7",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 1519,
+      "output_tokens": 693,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 3444
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 1789,
+      "output_tokens": 636,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 5,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 7,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 17,
+   "statute_match": {
+    "pl-99-506": 0.9448
+   },
+   "layer_bytes": 2971,
+   "layer_gzip_bytes": 1163
+  },
+  "t42-s2000e-2": {
+   "section": "42 U.S.C. 2000e–2",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 10272,
+      "output_tokens": 2386,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 11140,
+      "output_tokens": 1901,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 6,
+    "marks": 18,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 24,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 75,
+   "statute_match": {
+    "pl-88-352": 0.9849,
+    "pl-92-261": 0.0,
+    "pl-102-166": 0.9955
+   },
+   "layer_bytes": 24137,
+   "layer_gzip_bytes": 5923
+  },
+  "t15-s1": {
+   "section": "15 U.S.C. 1",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 4142,
+      "output_tokens": 2289,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 4461,
+      "output_tokens": 2609,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     },
+     {
+      "input_tokens": 4415,
+      "output_tokens": 2554,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 3485
+     }
+    ],
+    "revise": [
+     {
+      "input_tokens": 4897,
+      "output_tokens": 881,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": true,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 6,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 8,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 14,
+   "statute_match": {
+    "act-1890-07-02-ch647": 0.9518,
+    "pl-93-528": 0.8,
+    "pl-108-237": 0.0
+   },
+   "layer_bytes": 4709,
+   "layer_gzip_bytes": 1624
+  },
+  "t15-s2": {
+   "section": "15 U.S.C. 2",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 2066,
+      "output_tokens": 1029,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 2340,
+      "output_tokens": 1515,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     },
+     {
+      "input_tokens": 2340,
+      "output_tokens": 1515,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "revise": [
+     {
+      "input_tokens": 2826,
+      "output_tokens": 876,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": true,
+   "status": "held",
+   "held_for": [
+    "the review disputes it after one return"
+   ],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 6,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 7,
+    "disputed": [
+     {
+      "id": "M5",
+      "reason": "The source and kind are right under N2.1, but '10' also occurs inside \"$100,000,000\" in S1. The mark needs a within such as 'exceeding 10 years' to pick out one place."
+     }
+    ],
+    "missed": [
+     {
+      "at": "",
+      "seg": "S1",
+      "quote": "10",
+      "within": "exceeding 10 years",
+      "source": "pl-108-237",
+      "kind": "amendment",
+      "basis": "note",
+      "note": "N2.1",
+      "orig": "",
+      "why": "This is the M5 mark restated with a within that makes the quote unique in S1."
+     }
+    ],
+    "unanswered": []
+   },
+   "spans": 15,
+   "statute_match": {
+    "act-1890-07-02-ch647": 1.0,
+    "pl-93-528": 0.8,
+    "pl-108-237": 0.0
+   },
+   "layer_bytes": 4172,
+   "layer_gzip_bytes": 1465
+  },
+  "t15-s3": {
+   "section": "15 U.S.C. 3",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 3108,
+      "output_tokens": 1660,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 3548,
+      "output_tokens": 1780,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 3,
+    "marks": 10,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 13,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 23,
+   "statute_match": {
+    "act-1890-07-02-ch647": 1.0,
+    "pl-93-528": 0.8,
+    "pl-107-273": 0.9922,
+    "pl-108-237": 0.0
+   },
+   "layer_bytes": 6686,
+   "layer_gzip_bytes": 1977
+  },
+  "t15-s4": {
+   "section": "15 U.S.C. 4",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 1365,
+      "output_tokens": 764,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 1579,
+      "output_tokens": 824,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     },
+     {
+      "input_tokens": 1579,
+      "output_tokens": 824,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "revise": [
+     {
+      "input_tokens": 1857,
+      "output_tokens": 585,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": true,
+   "status": "held",
+   "held_for": [
+    "the review disputes it after one return"
+   ],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 3,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 4,
+    "disputed": [
+     {
+      "id": "M1",
+      "reason": "The source, kind and basis (N2.1) are right, but the quote 'district' also occurs inside 'districts' in the same segment, so it does not pick out one place. A `within` such as 'several district courts' is needed."
+     }
+    ],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 9,
+   "statute_match": {
+    "act-1890-07-02-ch647": 0.9769
+   },
+   "layer_bytes": 3507,
+   "layer_gzip_bytes": 1469
+  },
+  "t15-s5": {
+   "section": "15 U.S.C. 5",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 455,
+      "output_tokens": 328,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 544,
+      "output_tokens": 392,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 1,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 3,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 5,
+   "statute_match": {
+    "act-1890-07-02-ch647": 1.0
+   },
+   "layer_bytes": 1481,
+   "layer_gzip_bytes": 794
+  },
+  "t15-s6": {
+   "section": "15 U.S.C. 6",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 524,
+      "output_tokens": 150,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 617,
+      "output_tokens": 171,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 1,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 3,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 5,
+   "statute_match": {
+    "act-1890-07-02-ch647": 1.0
+   },
+   "layer_bytes": 1579,
+   "layer_gzip_bytes": 822
+  },
+  "t15-s6a": {
+   "section": "15 U.S.C. 6a",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 1151,
+      "output_tokens": 897,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 1384,
+      "output_tokens": 913,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     },
+     {
+      "input_tokens": 1384,
+      "output_tokens": 913,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "revise": [
+     {
+      "input_tokens": 1721,
+      "output_tokens": 657,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": true,
+   "status": "held",
+   "held_for": [
+    "the review disputes it after one return"
+   ],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 4,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 5,
+    "disputed": [
+     {
+      "id": "M4",
+      "reason": "The words 'sections 1 to 7 of this title' occur twice in S6, so the quote does not pick out one place. A `within` such as 'then sections 1 to 7 of this title shall apply' is needed to point to the second occurrence, which replaces 'this Act' in the statute text."
+     }
+    ],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 11,
+   "statute_match": {
+    "pl-97-290": 1.0
+   },
+   "layer_bytes": 2750,
+   "layer_gzip_bytes": 1079
+  },
+  "t15-s7": {
+   "section": "15 U.S.C. 7",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 421,
+      "output_tokens": 282,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 515,
+      "output_tokens": 465,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 2,
+    "marks": 1,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 3,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 4,
+   "statute_match": {
+    "act-1890-07-02-ch647": 1.0
+   },
+   "layer_bytes": 1350,
+   "layer_gzip_bytes": 735
+  },
+  "t47-s230": {
+   "section": "47 U.S.C. 230",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 6191,
+      "output_tokens": 1382,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 6501,
+      "output_tokens": 1036,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 6,
+    "marks": 4,
+    "errors": 1,
+    "differences": 3
+   },
+   "differences": [
+    {
+     "seg": "S25",
+     "quote": "section 1595 of title 18",
+     "within": "",
+     "source": "pl-115-164",
+     "statute_reads": "section 1595 of title 18, United States Code",
+     "comment": "Code omits \", United States Code\"; no note explains the omission."
+    },
+    {
+     "seg": "S26",
+     "quote": "section 1591 of title 18",
+     "within": "",
+     "source": "pl-115-164",
+     "statute_reads": "section 1591 of title 18, United States Code",
+     "comment": "Code omits \", United States Code\"; no note explains the omission."
+    },
+    {
+     "seg": "S27",
+     "quote": "section 2421A of title 18",
+     "within": "",
+     "source": "pl-115-164",
+     "statute_reads": "section 2421A of title 18, United States Code",
+     "comment": "Code omits \", United States Code\"; no note explains the omission."
+    }
+   ],
+   "review": {
+    "confirmed": 11,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 47,
+   "statute_match": {
+    "pl-104-104": 0.9643,
+    "pl-105-277": 0.9462,
+    "pl-115-164": 0.9922
+   },
+   "layer_bytes": 13756,
+   "layer_gzip_bytes": 4191
+  },
+  "t52-s10301": {
+   "section": "52 U.S.C. 10301",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 2006,
+      "output_tokens": 1197,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 2294,
+      "output_tokens": 923,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": false,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 3,
+    "marks": 5,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 8,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 12,
+   "statute_match": {
+    "pl-89-110": 1.0,
+    "pl-94-73": 1.0,
+    "pl-97-205": 0.9932
+   },
+   "layer_bytes": 4522,
+   "layer_gzip_bytes": 1707
+  },
+  "t29-s206": {
+   "section": "29 U.S.C. 206",
+   "usage": {
+    "attribute": [
+     {
+      "input_tokens": 31681,
+      "output_tokens": 5687,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "revise": [
+     {
+      "input_tokens": 34275,
+      "output_tokens": 2865,
+      "cache_read_input_tokens": 3444,
+      "cache_creation_input_tokens": 0
+     }
+    ],
+    "review": [
+     {
+      "input_tokens": 33361,
+      "output_tokens": 4955,
+      "cache_read_input_tokens": 3485,
+      "cache_creation_input_tokens": 0
+     }
+    ]
+   },
+   "revised": true,
+   "status": "passed",
+   "held_for": [],
+   "faults": [],
+   "counts": {
+    "bases": 16,
+    "marks": 26,
+    "errors": 0,
+    "differences": 0
+   },
+   "differences": [],
+   "review": {
+    "confirmed": 42,
+    "disputed": [],
+    "missed": [],
+    "unanswered": []
+   },
+   "spans": 94,
+   "statute_match": {
+    "act-1938-06-25-ch676": 0.9643,
+    "act-1940-06-26-ch432": 0.0593,
+    "act-1949-10-26-ch736": 0.0,
+    "pl-87-30": 0.0,
+    "pl-88-38": 0.9966,
+    "pl-89-601": 0.9924,
+    "pl-93-259": 0.9922,
+    "pl-95-151": 1.0,
+    "pl-101-239": 0.0,
+    "pl-104-188": 0.9592,
+    "pl-110-28": 0.9592,
+    "pl-114-187": 1.0
+   },
+   "layer_bytes": 30796,
+   "layer_gzip_bytes": 7766
+  }
+ }
+}
