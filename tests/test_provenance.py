@@ -7,7 +7,12 @@ the same section from the Title IX report the feature is modelled on.
 """
 
 import copy
+import email.message
+import http.client
+import io
 import json
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -19,7 +24,7 @@ from provenance import layer as layer_format
 from provenance.__main__ import command_run, slug
 from provenance.collect import EDITORS, _sources, citation_of, collect, law_label, law_of, source_id
 from provenance.cost import Usage
-from provenance.http import Fetcher, NotCached, quote
+from provenance.http import FetchError, Fetcher, NotCached, quote
 from provenance.packet import Offsets, QuoteError, fold, section_text, subtract
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "layers"
@@ -160,6 +165,102 @@ def test_a_refreshed_address_is_asked_for_once_and_its_cached_answer_replaced(tm
     assert asked == [f"{code}/us/usc/t20/s1681"]
     # The next process reads what this one fetched.
     assert Fetcher(tmp_path, offline=True).get(f"{code}/us/usc/t20/s1681").body == {"text": "as served now"}
+
+
+class _Answer:
+    """What `urlopen` returns, as far as the fetcher reads it."""
+
+    def __init__(self, status, body):
+        self.status, self._body = status, json.dumps(body).encode("utf-8")
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _refusal(url, status, headers=None):
+    message = email.message.Message()
+    for name, value in (headers or {}).items():
+        message[name] = value
+    return urllib.error.HTTPError(url, status, "refused", message, io.BytesIO(b"{}"))
+
+
+def _served(monkeypatch, answers):
+    """Make `urlopen` give `answers` in turn (an exception is raised), and
+    record the waits between tries."""
+    asked, waits = [], []
+
+    def urlopen(request, timeout):
+        asked.append(request.full_url)
+        answer = answers.pop(0)
+        if isinstance(answer, BaseException):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr("provenance.http.time.sleep", waits.append)
+    return asked, waits
+
+
+def test_a_dropped_connection_is_tried_again_and_the_answer_cached(tmp_path, monkeypatch):
+    url = "https://code.example/api/v1/us/usc/t8/s1101"
+    asked, waits = _served(
+        monkeypatch,
+        [
+            http.client.RemoteDisconnected("Remote end closed connection without response"),
+            TimeoutError("timed out"),
+            _Answer(200, {"text": "served"}),
+        ],
+    )
+    fetcher = Fetcher(tmp_path, delay=0, backoff=(2.0, 10.0, 30.0))
+
+    assert fetcher.get(url).body == {"text": "served"}
+    assert asked == [url, url, url]
+    assert waits == [2.0, 10.0]
+    assert Fetcher(tmp_path, offline=True).get(url).status == 200
+
+
+def test_a_429_waits_as_long_as_the_site_says_and_no_longer_than_the_cap(tmp_path, monkeypatch):
+    url = "https://statutes.example/api/v1/us/pl/89/236/s1"
+    asked, waits = _served(
+        monkeypatch,
+        [
+            _refusal(url, 429, {"Retry-After": "7"}),
+            _refusal(url, 503, {"Retry-After": "900"}),
+            _refusal(url, 502),
+            _Answer(200, {"text": "served"}),
+        ],
+    )
+
+    assert Fetcher(tmp_path, delay=0).get(url).status == 200
+    assert len(asked) == 4
+    assert waits == [7.0, 120.0, 30.0]
+
+
+def test_an_address_that_never_answers_raises_and_is_not_cached(tmp_path, monkeypatch):
+    url = "https://statutes.example/api/v1/us/pl/89/236/s2"
+    asked, _ = _served(monkeypatch, [_refusal(url, 503) for _ in range(4)])
+    fetcher = Fetcher(tmp_path, delay=0)
+
+    with pytest.raises(FetchError, match="answered 503, 4 tries"):
+        fetcher.get(url)
+    assert len(asked) == 4
+    assert not fetcher.path_for(url).exists()
+
+
+def test_a_404_is_an_answer_and_is_not_tried_again(tmp_path, monkeypatch):
+    url = "https://statutes.example/api/v1/us/pl/1/1/s1"
+    asked, waits = _served(monkeypatch, [_refusal(url, 404)])
+    fetcher = Fetcher(tmp_path, delay=0)
+
+    assert fetcher.get(url).status == 404
+    assert (asked, waits) == ([url], [])
+    assert fetcher.get(url).cached
 
 
 def test_a_section_of_an_appendix_title_is_cited_by_its_law():

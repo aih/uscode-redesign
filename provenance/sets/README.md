@@ -34,6 +34,11 @@ third prompts on 2026-12-06 (ADR-0110), and every section of both passed.
 passed. Its `findings` are for 52 U.S.C. 20301, 30111 and 30113, which went
 back a second time: 30113 passed, and 20301 and 30111 are held.
 
+`t45.json` is Title 45, the 213 sections in force. It was built the same way
+on 2026-12-06, and 210 passed. Its `findings` are for 45 U.S.C. 231a, 231f,
+362, 743 and 744, which went back a second time: 231f and 743 passed, and
+231a, 362 and 744 are held.
+
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
 table of contents. A part ends at a chapter boundary, or at a subchapter

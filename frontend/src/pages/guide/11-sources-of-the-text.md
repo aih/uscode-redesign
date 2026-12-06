@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110]
+  adrs: [101, 103, 106, 107, 108, 110, 112]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -47,7 +47,9 @@ sources have been published for that text. Sections that have them:
 - Title 24, the sections in force, from
   [24 U.S.C. 6](/app/us/usc/t24/s6?view=sources) to 423;
 - Title 52, the sections in force other than 20301 and 30111, from
-  [52 U.S.C. 10101](/app/us/usc/t52/s10101?view=sources) to 30146.
+  [52 U.S.C. 10101](/app/us/usc/t52/s10101?view=sources) to 30146;
+- Title 45, the sections in force other than 231a, 362 and 744, from
+  [45 U.S.C. 51](/app/us/usc/t45/s51?view=sources) to 1347.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
@@ -84,6 +86,9 @@ available for this version of the text._
 
 A section amended by more than six Acts repeats the six pairs of tint and line, and each Act keeps
 a key of its own. The marks keep their lines in a forced-colours mode and on paper.
+
+The section's number and heading are printed in the page's heading and carry no mark. **Sources by
+provision** lists their source in the section's own row.
 
 **Print each source's key in the text** puts a short key before each passage: `1978` for an Act of
 1978, `1976a` and `1976b` for two Acts of one year, `Ed.` for the editors. The browser keeps that
@@ -127,6 +132,16 @@ steps:
 
 The arrows beside a source's count of passages step through its passages. Each step scrolls to the
 passage and opens its card.
+
+```scenario
+id: sources-step
+title: Step through the editors' passages
+steps:
+  - goto: /app/us/usc/t16/s1241?view=sources
+  - click: ".srcs__item[data-source='ed'] .srcs__go[aria-label^='Next']"
+  - expect: { selector: ".lyrcard", contains: "1 of 5" }
+  - expect: { selector: "article.section-body mark.lyr--at", inViewport: true }
+```
 
 **Sources by provision**, at the foot of the panel, opens a table after the text: one row for each
 provision of the section, with the sources of its words and the notes they rest on.

@@ -566,6 +566,52 @@ describe("16 U.S.C. 1241, the fixture corpus's section", () => {
     applied.remove();
     expect(serialize(element)).toBe(serialize(root()));
   });
+
+  // The section's number and heading are the layer's first two spans, and the
+  // page prints them in its <h1> and not in the article.
+  describe("with its number and heading not displayed", () => {
+    const whole = model(layer);
+    const view = model(layer, (index) => index > 1);
+
+    it("has them in no passage", () => {
+      expect(layer.spans.slice(0, 2).map((span) => [span.t.trim(), span.s])).toEqual([
+        ["§ 1241.", "ed"],
+        ["Congressional statement of policy and declaration of purpose", "ed"],
+      ]);
+      expect(whole.byId.get("ed")!.runs[0].spans).toEqual([0, 1]);
+      expect(view.runOf.slice(0, 2)).toEqual([-1, -1]);
+      expect(view.byId.get("ed")!.runs).toHaveLength(whole.byId.get("ed")!.runs.length - 1);
+      expect(view.byId.get("ed")!.runs[0].spans).toEqual([3]);
+    });
+
+    it("marks neither and steps past both", () => {
+      const marked = markRanges(view, { ...DEFAULT_OPTIONS, base: true }).map((range) =>
+        Number(range.attributes["data-i"]),
+      );
+      expect(marked).not.toContain(0);
+      expect(marked).not.toContain(1);
+      expect(marked).toContain(3);
+      expect(stepRun(view, "ed", null, 1)).toBe(3);
+      const last = stepRun(view, "ed", null, -1)!;
+      expect(stepRun(view, "ed", last, 1)).toBe(3);
+      expect(card(view, 3).position).toBe(1);
+      expect(card(view, 3).of).toBe(view.byId.get("ed")!.runs.length);
+    });
+
+    it("still counts their words to the editors and lists them by provision", () => {
+      expect(view.byId.get("ed")!.characters).toBe(whole.byId.get("ed")!.characters);
+      expect(byProvision(view)).toEqual(byProvision(whole));
+      expect(byProvision(view)[0].sources.map((item) => item.key)).toEqual(["Ed."]);
+    });
+
+    it("leaves a source whose every word is undisplayed in the list, with no passage", () => {
+      const editors = new Set(layer.spans.flatMap((span, index) => (span.s === "ed" ? [index] : [])));
+      const none = model(layer, (index) => !editors.has(index));
+      expect(none.entries.map((item) => item.id)).toContain("ed");
+      expect(none.byId.get("ed")!.runs).toEqual([]);
+      expect(stepRun(none, "ed", null, 1)).toBeNull();
+    });
+  });
 });
 
 describe("the stylesheet", () => {

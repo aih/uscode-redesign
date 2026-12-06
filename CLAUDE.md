@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,290** Python tests; `make test-web` = **611** frontend tests; `make test-e2e` = **798**
+`make test` = **1,294** Python tests; `make test-web` = **615** frontend tests; `make test-e2e` = **801**
 Playwright tests, 375 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(109 ADRs, numbered to 0111 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(110 ADRs, numbered to 0112 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -664,7 +664,7 @@ style each, tokens `--mark-1` to `--mark-6` and their `-line` forms in both them
 is `::before` content. The card is `div.lyrcard[role="dialog"]`, a sheet below 40em; the legend is
 in the control's panel; **Sources by provision** is a table after the article.
 `contrast.json` is **55 pairs, 110 checks, 0 failures**. The section route's inline script is
-53,372 bytes (budget 54,000) and the code fetched on opening is 22,400 bytes under its own ceiling,
+53,372 bytes (budget 54,000) and the code fetched on opening is 22,995 bytes under its own ceiling,
 `on_demand.layers` in `docs/js-budgets.json`. `provenance/store/` holds the set
 `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681, the golden fixtures), written by
 `scripts/layer_fixture.py`; `deploy/layers_sync.py` takes `--from` more than once and
@@ -684,7 +684,9 @@ copies `publish/objects`, `publish/sets/SET` and the model's answers under
 `deploy/layers-sync.sh --stage SET`. A run that is still waiting for its batch exits 75, and the
 cron entry (`7,37 * * * *`, `--resume`) runs it again: `batches.Store` keeps each open batch in
 `model/open/`, and a second run sends nothing a second time. A request that did not succeed is
-stored as its answer. State is `$DATA_ROOT/layers-build/state/{building,built,stopped}/SET`, and
+stored as its answer. The collector tries a request to either site four times when the connection
+drops or the site answers 429 or 5xx, and keeps no such answer in its cache (`provenance/http.py`).
+State is `$DATA_ROOT/layers-build/state/{building,built,stopped}/SET`, and
 the work directory is `$DATA_ROOT/layers-build/run` (`LAYERS_WORK_DIR`). The key is
 `LAYERS_ANTHROPIC_API_KEY` in the box's `.env`. A set's manifest names `built` and its `report`
 (`sets/{id}/report.json.gz`), the sync checks the report like a member, and `/api/v1/layers` lists
@@ -702,11 +704,12 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds eight sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds nine sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
-in force, ADR-0110) and `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
-are held), the last seven built on 2026-12-06 by `claude-opus-5-5`
+in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
+are held) and `t45` (210 of Title 45's 213 in force; 231a, 362 and 744 are held), the last eight
+built on 2026-12-06 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`. `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
 
@@ -715,6 +718,14 @@ ADR-0103). A source's key is `1974`, or `1976a` and `1976b` for two Acts of one 
 label is the link to the Act on the statutes site, and the card has a sentence on a passage's kind
 only for the enacting Act's words and for a change the editors made under a law. No share of the
 text is computed.
+
+**Words the page does not display are in no passage of the Sources view** (ADR-0112, amending
+ADR-0103). The article holds the section's number and heading with `display: none`, since the
+page's `<h1>` prints them. `start()` in `frontend/src/layers/view.ts` finds the spans whose every
+word is in an undisplayed element and passes them to `model(layer, displayed)`: such a span has
+`runOf` -1, gets no mark and no card and is not counted among a source's passages, and its words
+still count toward its source and in **Sources by provision**. The card and a passage's key go on
+the passage's first displayed mark.
 
 **A note's list of changes governs a provision an Act reprinted** (ADR-0108, amending ADR-0101's
 method). Where the Code's note lists the separate changes an Act made, the provision keeps its
