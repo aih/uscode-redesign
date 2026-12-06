@@ -1,0 +1,45 @@
+{
+ "id": "t18a",
+ "title": "Title 18 Appendix: the Interstate Agreement on Detainers Act and the Classified Information Procedures Act",
+ "sections": [
+  "/us/usc/t18a/pl/91/538/s1",
+  "/us/usc/t18a/pl/91/538/s2",
+  "/us/usc/t18a/pl/91/538/s3",
+  "/us/usc/t18a/pl/91/538/s4",
+  "/us/usc/t18a/pl/91/538/s5",
+  "/us/usc/t18a/pl/91/538/s6",
+  "/us/usc/t18a/pl/91/538/s7",
+  "/us/usc/t18a/pl/91/538/s8",
+  "/us/usc/t18a/pl/91/538/s9",
+  "/us/usc/t18a/pl/96/456/s1",
+  "/us/usc/t18a/pl/96/456/s2",
+  "/us/usc/t18a/pl/96/456/s3",
+  "/us/usc/t18a/pl/96/456/s4",
+  "/us/usc/t18a/pl/96/456/s5",
+  "/us/usc/t18a/pl/96/456/s6",
+  "/us/usc/t18a/pl/96/456/s7",
+  "/us/usc/t18a/pl/96/456/s8",
+  "/us/usc/t18a/pl/96/456/s9",
+  "/us/usc/t18a/pl/96/456/s9A",
+  "/us/usc/t18a/pl/96/456/s10",
+  "/us/usc/t18a/pl/96/456/s11",
+  "/us/usc/t18a/pl/96/456/s12",
+  "/us/usc/t18a/pl/96/456/s13",
+  "/us/usc/t18a/pl/96/456/s14",
+  "/us/usc/t18a/pl/96/456/s15",
+  "/us/usc/t18a/pl/96/456/s16"
+ ],
+ "published": {
+  "manifest": "sets/t18a/manifest.json.gz",
+  "sha256": "c773a712481321f2c1d8bae178899889e4beac27533d48b327e38cc465480ed3",
+  "sections": 26,
+  "bytes": 31222,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,274** Python tests; `make test-web` = **591** frontend tests; `make test-e2e` = **774**
+`make test` = **1,276** Python tests; `make test-web` = **592** frontend tests; `make test-e2e` = **774**
 Playwright tests, 374 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(107 ADRs, numbered to 0109 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(108 ADRs, numbered to 0110 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -701,9 +701,10 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds five sets: `demo-hand`,
-`t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force) and
-`t27-s203-s207` (the other 2, ADR-0108), the last four built on 2026-12-06 by `claude-opus-5-5`
+section the next review disputes is held. `provenance/store` holds seven sets: `demo-hand`,
+`t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
+`t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26) and `t24` (Title 24's 59
+in force, ADR-0110), the last six built on 2026-12-06 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`. `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
 
@@ -737,6 +738,18 @@ waits at most 500 ms, and a late or failed list counts as unknown for 30 seconds
 point, `?date=`, `/app/diff/` and `/app/versions/?from=` draw on the budget as before.
 `frontend/tests/e2e/links.spec.ts` holds the link rule and `frontend/tests/pinned.test.ts` the
 budget's.
+
+**A section of an appendix title is cited by its law, and the Revised Statutes are a source**
+(ADR-0110). `citation_of` in `provenance/collect.py` writes `Pub. L. 96–456, § 1 (18 U.S.C. App.)`
+for `/us/usc/t18a/pl/96/456/s1` (and `Act of May 18, 1917, ch. 15, § 212 (50 U.S.C. App.)` for the
+act form); each law in an appendix title numbers its sections from 1. A set's descriptor lists a
+section by a citation `/api/v1/citation` resolves or by an identifier that begins `/us/usc/`, and
+`check-answer` takes either. `/api/v1/us/usc/t18a` answers 404, so the title's sections come from
+`/api/v1/search?q=title:18a&sort=citation`. Where a source credit cites the Revised Statutes
+(`R.S. § 4807`, printed as words with no reference), `_revised_statutes` adds the source `rs`:
+kind `law`, the credit's citation as its label, title `Revised Statutes`, enacted `1874-06-22`, no
+`href`, statute text `none`. A layer writes a law's `href` only when it has one, and the reader
+shows that source unlinked under the key `1874`.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.

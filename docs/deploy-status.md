@@ -729,6 +729,12 @@ descriptor, built under `attribute-3` and `review-3`. After the deploy that carr
 `/api/v1/layers` should also list `t27-s203-s207 true 2`, and `/app/us/usc/t27/s203?view=sources`
 should open with the text marked.
 
+**Title 18 Appendix and Title 24 (ADR-0110).** `t18a` (26 sections) and `t24` (59) are in
+`provenance/store` with `published` descriptors, built under `attribute-3` and `review-3`. After
+the deploy that carries them, `/api/v1/layers` should also list `t18a true 26` and `t24 true 59`,
+and `/app/us/usc/t18a/pl/96/456/s1?view=sources` and `/app/us/usc/t24/s15?view=sources` should
+open with the text marked.
+
 **The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
 box, none of which a deploy does:
 

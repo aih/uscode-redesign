@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108]
+  adrs: [101, 103, 106, 107, 108, 110]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -40,7 +40,12 @@ sources have been published for that text. Sections that have them:
   [52 U.S.C. 10301](/app/us/usc/t52/s10301?view=sources) and
   [29 U.S.C. 206](/app/us/usc/t29/s206?view=sources);
 - Title 27, the sections in force, from
-  [27 U.S.C. 121](/app/us/usc/t27/s121?view=sources) to 219a.
+  [27 U.S.C. 121](/app/us/usc/t27/s121?view=sources) to 219a;
+- Title 18 Appendix: the Interstate Agreement on Detainers Act, sections
+  [1](/app/us/usc/t18a/pl/91/538/s1?view=sources) to 9, and the Classified Information Procedures
+  Act, sections [1](/app/us/usc/t18a/pl/96/456/s1?view=sources) to 16;
+- Title 24, the sections in force, from
+  [24 U.S.C. 6](/app/us/usc/t24/s6?view=sources) to 423.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
@@ -97,6 +102,11 @@ The panel lists the Act that enacted the section, each Act that amended it in or
 the editors. A row gives the source's key and mark, its name, its title, its date and its Statutes
 at Large citation. **The Act** opens that Act on the
 [Statutes at Large site](https://statutes.linkedlegislation.org).
+
+A section whose source credit cites the Revised Statutes lists them as a source, under the
+citation the credit gives: `R.S. § 4807`, Revised Statutes, June 22, 1874. The Statutes at Large
+site holds no text of the Revised Statutes, and that row has no link.
+[24 U.S.C. 15](/app/us/usc/t24/s15?view=sources) is one.
 
 An Act named in the source credit that none of the present words come from is listed last, with the
 note that says what it did.
@@ -181,8 +191,13 @@ preview.
 7. Where the Code notes an error in the statute, the words keep their source and carry the
    error mark.
 8. Words whose source the notes do not settle are marked as not determined.
+9. The Revised Statutes are the source of a section's words where the source credit cites them
+   first and no later Act in the credit restated the section.
 
 The view does not test the Code's editorial decisions.
+
+A section of an appendix title is named by its law, since each law in the appendix numbers its
+sections from 1: `Pub. L. 96–456, § 1 (18 U.S.C. App.)`.
 
 The sources are prepared for one text of a section. When a release point changes a section, its
 sources are prepared again for the new text, and the control is absent from the page until they
