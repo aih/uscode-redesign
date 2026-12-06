@@ -76,9 +76,14 @@ class TextBlock:
 
 
 @dataclass(frozen=True, slots=True)
-class TextAside:
-    """A footnote inside the text stream: its reference mark (`kind="ref"`) or its
-    body (`kind="body"`), with the footnote's id. Same offsets as `TextBlock`."""
+class TextPart:
+    """A part of the text stream that is not a provision's running text.
+
+    `kind` is `num` or `heading` for a provision's designator or heading, with
+    the provision's `@identifier` in `ref`; `footnote-ref` or `footnote` for a
+    footnote's reference mark or its body, with the footnote's id in `ref`.
+    Same offsets as `TextBlock`.
+    """
 
     kind: str
     ref: str
@@ -95,7 +100,7 @@ class TextStream:
 
     text: str
     blocks: tuple[TextBlock, ...]
-    asides: tuple[TextAside, ...]
+    parts: tuple[TextPart, ...]
 
 
 @dataclass(frozen=True, slots=True)

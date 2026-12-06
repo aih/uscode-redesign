@@ -28,7 +28,7 @@ from ingest.records import (
     Reference,
     SectionRecord,
     StructureRecord,
-    TextAside,
+    TextPart,
     TextBlock,
     TextStream,
     notes_hash_of,
@@ -343,13 +343,14 @@ class StreamingSectionParser:
         that a footnote's body stays here where the source writes it.
 
         `blocks` are the elements carrying an `@identifier`, the section first,
-        in document order; `asides` are the footnote marks and bodies.
+        in document order; `parts` are each provision's designator and heading,
+        and the footnote marks and bodies.
         """
         root = etree.fromstring(fragment) if isinstance(fragment, str) else fragment
         skip = self._stream_skip_locals()
         parts: list[str] = []
         blocks: list[list[object]] = []
-        asides: list[TextAside] = []
+        marked: list[TextPart] = []
         position = 0
 
         def emit(text: str | None) -> None:
@@ -358,7 +359,7 @@ class StreamingSectionParser:
                 parts.append(text)
                 position += utf16_length(text)
 
-        def walk(element: etree._Element) -> None:
+        def walk(element: etree._Element, owner: str | None) -> None:
             local = self._local_name(element)
             if local is None or local in skip:
                 return
@@ -370,19 +371,19 @@ class StreamingSectionParser:
             start = position
             emit(element.text)
             for child in element:
-                walk(child)
+                walk(child, identifier)
                 emit(child.tail)
             if block is not None:
                 block[2] = position
-            aside = self._aside_of(element, local)
-            if aside is not None:
-                asides.append(TextAside(aside[0], aside[1], start, position))
+            part = self._part_of(element, local, owner)
+            if part is not None:
+                marked.append(TextPart(part[0], part[1], start, position))
 
-        walk(root)
+        walk(root, None)
         return TextStream(
             text="".join(parts),
             blocks=tuple(TextBlock(str(b[0]), int(b[1]), int(b[2])) for b in blocks),  # type: ignore[call-overload]
-            asides=tuple(asides),
+            parts=tuple(sorted(marked, key=lambda p: (p.start, -p.end))),
         )
 
     def apparatus(self, fragment: str | etree._Element) -> Apparatus:
@@ -438,15 +439,24 @@ class StreamingSectionParser:
             )
         )
 
-    def _aside_of(self, element: etree._Element, local: str) -> tuple[str, str] | None:
+    def _part_of(
+        self, element: etree._Element, local: str, owner: str | None
+    ) -> tuple[str, str] | None:
+        """What part of the stream `element` is, if it is one. `owner` is its
+        parent's `@identifier`: a designator or heading counts only as the
+        direct child of a provision, which leaves out those of quoted text."""
         if self._is_footnote(element, local):
-            return ("body", element.get("id") or "")
+            return ("footnote", element.get("id") or "")
         if (
             local == self.elements.ref
             and element.get("idref")
             and "footnoteRef" in (element.get("class") or "").split()
         ):
-            return ("ref", element.get("idref") or "")
+            return ("footnote-ref", element.get("idref") or "")
+        if owner and local == self.elements.num:
+            return ("num", owner)
+        if owner and local == self.elements.heading:
+            return ("heading", owner)
         return None
 
     def _note_elements(self, root: etree._Element) -> list[etree._Element]:

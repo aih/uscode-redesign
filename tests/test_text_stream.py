@@ -50,7 +50,7 @@ def test_source_credit_and_notes_are_outside_the_stream():
     assert stream_of(xml).text == "§ 1.Body. tail"
 
 
-def test_a_footnote_stays_in_the_stream_and_is_reported_as_an_aside():
+def test_a_footnote_stays_in_the_stream_and_is_reported_as_a_part():
     xml = (
         f'<section {NS1} identifier="/us/usc/t0/s1"><content>section section '
         f'<ref class="footnoteRef" idref="fn1">1</ref><note type="footnote" id="fn1"><num>1</num> So in original.</note>'
@@ -58,8 +58,8 @@ def test_a_footnote_stays_in_the_stream_and_is_reported_as_an_aside():
     )
     stream = stream_of(xml)
     assert stream.text == "section section 11 So in original. 7801"
-    kinds = {(a.kind, a.ref): stream.text[a.start : a.end] for a in stream.asides}
-    assert kinds == {("ref", "fn1"): "1", ("body", "fn1"): "1 So in original."}
+    kinds = {(p.kind, p.ref): stream.text[p.start : p.end] for p in stream.parts}
+    assert kinds == {("footnote-ref", "fn1"): "1", ("footnote", "fn1"): "1 So in original."}
 
 
 def test_uslm2_writes_the_footnote_as_its_own_element():
@@ -70,9 +70,9 @@ def test_uslm2_writes_the_footnote_as_its_own_element():
     )
     stream = stream_of(xml)
     assert isinstance(parser_for_fragment(xml), Uslm2Parser)
-    assert [(a.kind, stream.text[a.start : a.end]) for a in stream.asides] == [
-        ("ref", "1"),
-        ("body", "1 So in original."),
+    assert [(p.kind, stream.text[p.start : p.end]) for p in stream.parts] == [
+        ("footnote-ref", "1"),
+        ("footnote", "1 So in original."),
     ]
 
 
@@ -88,6 +88,22 @@ def test_blocks_are_the_identified_elements_in_document_order():
         ("/us/usc/t0/s1", "§ 1.(a)(1)oneafter"),
         ("/us/usc/t0/s1/a", "(a)(1)oneafter"),
         ("/us/usc/t0/s1/a/1", "(1)one"),
+    ]
+
+
+def test_a_provisions_designator_and_heading_are_parts_and_quoted_ones_are_not():
+    xml = (
+        f'<section {NS1} identifier="/us/usc/t0/s1"><num>§ 1.</num><heading> Name</heading>'
+        f'<subsection identifier="/us/usc/t0/s1/a"><num>(a)</num><heading> Rule</heading>'
+        f"<content>Insert <quotedContent><subsection><num>(b)</num><heading>Quoted</heading></subsection></quotedContent></content>"
+        f"</subsection></section>"
+    )
+    stream = stream_of(xml)
+    assert [(p.kind, p.ref, stream.text[p.start : p.end]) for p in stream.parts] == [
+        ("num", "/us/usc/t0/s1", "§ 1."),
+        ("heading", "/us/usc/t0/s1", " Name"),
+        ("num", "/us/usc/t0/s1/a", "(a)"),
+        ("heading", "/us/usc/t0/s1/a", " Rule"),
     ]
 
 
@@ -118,7 +134,7 @@ def test_the_stream_holds_the_reading_text(slice_path):
     for record in records(slice_path).values():
         parser = parser_for_fragment(record.xml)
         stream = parser.text_stream(record.xml)
-        if stream.asides:
+        if any(part.kind.startswith("footnote") for part in stream.parts):
             continue
         assert "".join(stream.text.split()) == "".join(parser.plain_text(record.xml).split())
 
