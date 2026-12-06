@@ -7,6 +7,7 @@ the same section from the Title IX report the feature is modelled on.
 """
 
 import copy
+from dataclasses import astuple
 import email.message
 import http.client
 import io
@@ -18,13 +19,23 @@ from pathlib import Path
 import pytest
 
 from ingest.parser import parser_for_fragment
-from ingest.records import Apparatus, Reference, utf16_length
+from ingest.records import Apparatus, ApparatusNote, ApparatusParagraph, Reference, utf16_length
 from provenance import attribute, batches, check, review
 from provenance import layer as layer_format
 from provenance.__main__ import command_run, slug
-from provenance.collect import EDITORS, _sources, citation_of, collect, law_label, law_of, source_id
+from provenance.collect import (
+    EDITORS,
+    STATUTES_API,
+    _placed,
+    _sources,
+    citation_of,
+    collect,
+    law_label,
+    law_of,
+    source_id,
+)
 from provenance.cost import Usage
-from provenance.http import FetchError, Fetcher, NotCached, quote
+from provenance.http import FetchError, Fetcher, NotCached, Response, quote
 from provenance.packet import Offsets, QuoteError, fold, section_text, subtract
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "layers"
@@ -290,6 +301,235 @@ def test_the_revised_statutes_are_a_source_where_the_credit_cites_them(tmp_path)
     several = _sources(Apparatus(credit="(R.S. §§ 2289, 2290 and 2291.)", credit_refs=(), notes=()), fetcher, [])
     assert several[0].cited == ("R.S. §§ 2289, 2290 and 2291",)
     assert [s.id for s in _sources(Apparatus(credit="(Pub. L. 1–1.)", credit_refs=(), notes=()), fetcher, [])] == [EDITORS]
+
+
+class _Statutes:
+    """The Statutes at Large site, answering from a table of identifiers."""
+
+    def __init__(self, held):
+        self.held = held
+        self.asked = []
+
+    def get(self, url):
+        identifier = next((i for i in self.held if quote(STATUTES_API, i) == url), None)
+        self.asked.append(identifier or url)
+        if identifier is None:
+            return Response(url, 404, {"detail": "not found"}, cached=True)
+        return Response(url, 200, self.held[identifier], cached=True)
+
+
+LAW = {"identifier": "/us/pl/104/208", "enacted": "1996-09-30", "source": {"package": "STATUTE-110"}}
+
+
+def _part(identifier, level, *children):
+    """A division, title or subtitle as the site answers for it."""
+    listed = [{"identifier": child, "is_section": child.rsplit("/", 1)[-1][:2] in ("s3",)} for child in children]
+    return {"served_identifier": identifier, "resolution": "exact", "level": level, "law": LAW, "children": listed}
+
+
+def _section(identifier, text, *, resolution="exact", occurrences=1, provision=None):
+    body = {"served_identifier": identifier, "resolution": resolution, "level": "section", "law": LAW}
+    return body | {"text": text, "occurrences": occurrences, "provision": provision}
+
+
+def _note(topic, text, *refs):
+    paragraph = ApparatusParagraph(text=text, refs=tuple(Reference(href, said) for href, said in refs))
+    return ApparatusNote(index=0, topic=topic, role=None, heading=None, paragraphs=(paragraph,))
+
+
+#: Pub. L. 104–208 as far as these tests go: division A and division C each
+#: have a title III with a section 306, and the site finds division A's first.
+OMNIBUS = {
+    "/us/pl/104/208/dC/tIII": _part("/us/pl/104/208/dC/tIII", "title", "/us/pl/104/208/dC/tIII/stA"),
+    "/us/pl/104/208/dC": _part("/us/pl/104/208/dC", "division", "/us/pl/104/208/dC/tIII"),
+    "/us/pl/104/208/dC/tIII/stA": _part(
+        "/us/pl/104/208/dC/tIII/stA", "subtitle", "/us/pl/104/208/dC/tIII/stA/s305", "/us/pl/104/208/dC/tIII/stA/s306"
+    ),
+    "/us/pl/104/208/s306/a/1": _section(
+        "/us/pl/104/208/dA/tIII/s306", "Sec. 306. None of the funds available to the Judiciary", resolution="section_number"
+    ),
+    "/us/pl/104/208/dC/tIII/stA/s306/a/1": _section(
+        "/us/pl/104/208/dC/tIII/stA/s306",
+        "SEC. 306. APPEALS FROM ORDERS OF REMOVAL.",
+        provision={
+            "identifier": "/us/pl/104/208/dC/tIII/stA/s306/a/1",
+            "found": True,
+            "xml": "<paragraph>(1) by redesignating subsection (j) as subsection (i)</paragraph>",
+        },
+    ),
+}
+CREDIT = Reference("/us/pl/104/208/dC/tIII", "Pub. L. 104–208, div. C, title III")
+BY_NUMBER = Reference("/us/pl/104/208/s306/a/1", "Pub. L. 104–208, § 306(a)(1)")
+
+
+def test_a_section_cited_by_number_alone_is_read_in_the_division_the_credit_names():
+    site = _Statutes(OMNIBUS)
+    amended = _note("amendments", "Subsec. (i). Pub. L. 104–208, § 306(a)(1), redesignated subsec. (j).", astuple(BY_NUMBER))
+    apparatus = Apparatus(credit="(Pub. L. 104–208, div. C, title III.)", credit_refs=(CREDIT,), notes=(amended,))
+    law = _sources(apparatus, site, [])[0]
+    assert [(t.href, t.served, t.kind) for t in law.texts] == [
+        ("/us/pl/104/208/s306/a/1", "/us/pl/104/208/dC/tIII/stA/s306/a/1", "ocr")
+    ]
+    assert law.texts[0].text == "(1) by redesignating subsection (j) as subsection (i)"
+    # The section is in the title the credit names, and the rest of the division is not read.
+    assert site.asked == [
+        "/us/pl/104/208/s306/a/1",
+        "/us/pl/104/208/dC/tIII",
+        "/us/pl/104/208/dC/tIII/stA",
+        "/us/pl/104/208/dC/tIII/stA/s306/a/1",
+    ]
+
+
+def test_the_division_is_also_read_from_a_reference_that_names_a_section():
+    # The credit's reference names a section, and the note gives another by number alone.
+    held = OMNIBUS | {
+        "/us/pl/104/208/dC/tIII/s305/a/3": _section("/us/pl/104/208/dC/tIII/stA/s305", "SEC. 305. DETENTION AND REMOVAL."),
+    }
+    credit = Reference("/us/pl/104/208/dC/tIII/s305/a/3", "Pub. L. 104–208, div. C, title III, § 305(a)(3)")
+    amended = _note("amendments", "Pub. L. 104–208, § 306(a)(1), redesignated subsec. (j).", astuple(BY_NUMBER))
+    apparatus = Apparatus(credit="(Pub. L. 104–208, div. C, title III, § 305(a)(3).)", credit_refs=(credit,), notes=(amended,))
+    texts = _sources(apparatus, _Statutes(held), [])[0].texts
+    assert [t.served for t in texts] == ["/us/pl/104/208/dC/tIII/stA/s305", "/us/pl/104/208/dC/tIII/stA/s306/a/1"]
+
+
+def test_the_credit_says_which_division_and_title_each_section_is_in():
+    credit = (
+        "(June 27, 1952, ch. 477, title II, ch. 4, § 241, as added and amended Pub. L. 104–208, div. C, title III, "
+        "§§ 305(a)(3), 306(a)(1), 328(a)(1), Sept. 30, 1996, 110 Stat. 3009–598, 3009–607; Pub. L. 106–386, div. A, "
+        "§ 107(f), div. B, title V, §§ 1506(a)(1), 1513(f), Oct. 28, 2000, 114 Stat. 1479, 1527; Pub. L. 109–162, "
+        "title XI, § 1196(a), (b), Jan. 5, 2006, 119 Stat. 3130; Pub. L. 99–500, § 101(b) [title II, § 206(a), "
+        "formerly § 206], Oct. 18, 1986, 100 Stat. 1783–39.)"
+    )
+    refs = (
+        Reference("/us/act/1952-06-27/ch477", "June 27, 1952, ch. 477"),
+        Reference("/us/pl/104/208/dC/tIII", "Pub. L. 104–208, div. C, title III"),
+        Reference("/us/stat/110/3009-598", "110 Stat. 3009–598"),
+        Reference("/us/pl/106/386/dA/s107/f", "Pub. L. 106–386, div. A, § 107(f)"),
+        Reference("/us/stat/114/1479", "114 Stat. 1479"),
+        Reference("/us/pl/109/162/tXI/s1196/a", "Pub. L. 109–162, title XI, § 1196(a)"),
+        Reference("/us/stat/119/3130", "119 Stat. 3130"),
+        Reference("/us/pl/99/500/s101/b/tII/s206/a", "Pub. L. 99–500, § 101(b) [title II, § 206(a), formerly § 206]"),
+    )
+    assert _placed(credit, refs) == {
+        "/us/act/1952-06-27/ch477": {"241": "/us/act/1952-06-27/ch477/tII"},
+        "/us/pl/104/208": dict.fromkeys(("305", "306", "328"), "/us/pl/104/208/dC/tIII"),
+        # The second division is in the credit's words and in no reference.
+        "/us/pl/106/386": {
+            "107": "/us/pl/106/386/dA",
+            "1506": "/us/pl/106/386/dB/tV",
+            "1513": "/us/pl/106/386/dB/tV",
+        },
+        # A year is not a section, and neither is what stands in brackets.
+        "/us/pl/109/162": {"1196": "/us/pl/109/162/tXI"},
+        "/us/pl/99/500": {"101": "/us/pl/99/500"},
+    }
+
+
+def test_a_section_is_read_in_the_division_the_credit_lists_it_under():
+    # The credit's reference names division A, and its words put section 306 in division C.
+    credit = Reference("/us/pl/104/208/dA/s101/a", "Pub. L. 104–208, div. A, § 101(a)")
+    held = OMNIBUS | {"/us/pl/104/208/dA/s101/a": _section("/us/pl/104/208/dA/tI/s101", "Sec. 101. (a) For programs")}
+    amended = _note("amendments", "Pub. L. 104–208, § 306(a)(1), redesignated subsec. (j).", astuple(BY_NUMBER))
+    apparatus = Apparatus(
+        credit="(Pub. L. 104–208, div. A, § 101(a), div. C, title III, § 306(a)(1), Sept. 30, 1996, 110 Stat. 3009.)",
+        credit_refs=(credit,),
+        notes=(amended,),
+    )
+    texts = _sources(apparatus, _Statutes(held), [])[0].texts
+    assert [t.served for t in texts] == ["/us/pl/104/208/dA/tI/s101", "/us/pl/104/208/dC/tIII/stA/s306/a/1"]
+
+
+def test_a_section_in_another_title_of_the_division_is_found_there():
+    # The credit names title III, and the note cites a section of title VI by number alone.
+    held = OMNIBUS | {
+        "/us/pl/104/208/dC": _part("/us/pl/104/208/dC", "division", "/us/pl/104/208/dC/tIII", "/us/pl/104/208/dC/tVI"),
+        "/us/pl/104/208/dC/tVI": _part("/us/pl/104/208/dC/tVI", "title", "/us/pl/104/208/dC/tVI/s306"),
+        "/us/pl/104/208/dC/tIII/stA": _part("/us/pl/104/208/dC/tIII/stA", "subtitle", "/us/pl/104/208/dC/tIII/stA/s305"),
+        "/us/pl/104/208/dC/tVI/s306/a/1": _section("/us/pl/104/208/dC/tVI/s306", "SEC. 306. In title VI."),
+    }
+    amended = _note("amendments", "Pub. L. 104–208, § 306(a)(1), redesignated subsec. (j).", astuple(BY_NUMBER))
+    apparatus = Apparatus(credit="(Pub. L. 104–208, div. C, title III.)", credit_refs=(CREDIT,), notes=(amended,))
+    text = _sources(apparatus, _Statutes(held), [])[0].texts[0]
+    assert (text.served, text.text) == ("/us/pl/104/208/dC/tVI/s306", "SEC. 306. In title VI.")
+
+
+def test_a_section_found_outside_the_division_the_code_names_is_not_its_text():
+    # Division C as the site holds it has no section 306.
+    held = OMNIBUS | {
+        "/us/pl/104/208/dC/tIII/stA": _part("/us/pl/104/208/dC/tIII/stA", "subtitle", "/us/pl/104/208/dC/tIII/stA/s305")
+    }
+    amended = _note("amendments", "Pub. L. 104–208, § 306(a)(1), redesignated subsec. (j).", astuple(BY_NUMBER))
+    apparatus = Apparatus(credit="(Pub. L. 104–208, div. C, title III.)", credit_refs=(CREDIT,), notes=(amended,))
+    warnings = []
+    text = _sources(apparatus, _Statutes(held), warnings)[0].texts[0]
+    assert (text.kind, text.text) == ("none", "")
+    assert text.why == (
+        "section 306 as the site finds it is /us/pl/104/208/dA/tIII/s306, "
+        "and the division the Code names has no section 306"
+    )
+    assert warnings == [f"/us/pl/104/208: no statute text ({text.why})"]
+
+
+def test_a_section_cited_by_number_alone_is_taken_where_the_code_names_no_division():
+    apparatus = Apparatus(
+        credit="(Pub. L. 104–208.)",
+        credit_refs=(Reference("/us/pl/104/208", "Pub. L. 104–208"),),
+        notes=(_note("amendments", "Pub. L. 104–208, § 306(a)(1), redesignated subsec. (j).", astuple(BY_NUMBER)),),
+    )
+    text = _sources(apparatus, _Statutes(OMNIBUS), [])[0].texts[0]
+    assert (text.served, text.kind) == ("/us/pl/104/208/dA/tIII/s306", "ocr")
+
+
+def test_an_identifier_that_several_sections_share_gives_no_text():
+    held = OMNIBUS | {
+        "/us/pl/104/208/s306/a/1": _section(
+            "/us/pl/104/208/dA/tIII/s306", "Sec. 306. None of the funds", resolution="section_number", occurrences=3
+        )
+    }
+    apparatus = Apparatus(
+        credit="(Pub. L. 104–208.)",
+        credit_refs=(Reference("/us/pl/104/208", "Pub. L. 104–208"),),
+        notes=(_note("amendments", "Pub. L. 104–208, § 306(a)(1), redesignated subsec. (j).", astuple(BY_NUMBER)),),
+    )
+    text = _sources(apparatus, _Statutes(held), [])[0].texts[0]
+    assert (text.kind, text.why) == (
+        "none",
+        "the Statutes at Large site holds 3 sections under /us/pl/104/208/dA/tIII/s306",
+    )
+
+
+def test_a_law_a_codification_note_says_the_text_was_based_on_is_a_source():
+    based_on = (
+        "The text of subsec. (j) of section 1252 of this title, which was redesignated as subsec. (i) of this "
+        "section by Pub. L. 104–208, § 306(a)(1), was based on section 242(j) of act June 27, 1952, ch. 477, "
+        "as added Sept. 13, 1994, Pub. L. 103–322, title II, § 20301(a), 108 Stat. 1823."
+    )
+    added = ("/us/pl/103/322/tII/s20301/a", "Pub. L. 103–322, title II, § 20301(a)")
+    held = OMNIBUS | {
+        "/us/pl/103/322/tII/s20301/a": _section("/us/pl/103/322/tII/stC/s20301", "(a) Incarceration.— Section 242")
+    }
+    codification = _note("codification", based_on, astuple(BY_NUMBER), added)
+    apparatus = Apparatus(credit="(Pub. L. 104–208, div. C, title III.)", credit_refs=(CREDIT,), notes=(codification,))
+    sources = _sources(apparatus, _Statutes(held), [])
+    assert [(s.id, s.in_credit) for s in sources[:-1]] == [("pl-104-208", True), ("pl-103-322", False)]
+    assert sources[1].texts[0].text == "(a) Incarceration.— Section 242"
+
+    # A Codification note that says something else names no source.
+    other = _note("codification", "Section was enacted as part of Pub. L. 103–322, and not as part of the Act.", added)
+    apparatus = Apparatus(credit="(Pub. L. 104–208, div. C, title III.)", credit_refs=(CREDIT,), notes=(other,))
+    assert [s.id for s in _sources(apparatus, _Statutes(held), [])] == ["pl-104-208", EDITORS]
+
+
+def test_a_law_cited_twice_without_a_section_has_one_text():
+    whole = {"served_identifier": "/us/pl/104/208", "resolution": "exact", "level": "law", "law": LAW}
+    site = _Statutes(OMNIBUS | {"/us/pl/104/208": whole})
+    apparatus = Apparatus(
+        credit="(Pub. L. 104–208, div. C, title III.)",
+        credit_refs=(CREDIT,),
+        notes=(_note("amendments", "1996—Pub. L. 104–208 amended section generally.", ("/us/pl/104/208", "Pub. L. 104–208")),),
+    )
+    law = _sources(apparatus, site, [])[0]
+    assert [(t.href, t.kind) for t in law.texts] == [("/us/pl/104/208/dC/tIII", "none")]
 
 
 def test_the_packet_for_section_1681(packet):
