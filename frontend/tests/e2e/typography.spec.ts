@@ -323,6 +323,11 @@ test.describe("reading density", () => {
     // bootstrap is a blocking script in <head>, so it has run and the islands
     // have not.
     await page.goto(SECTION, { waitUntil: "commit" });
+    // "commit" is the response's headers. Until the first bytes of the body are
+    // parsed the document has no root element, and `document.documentElement`
+    // is null. <body> being attached means <head> has been parsed, the
+    // bootstrap with it.
+    await page.locator("body").waitFor({ state: "attached" });
     const atCommit = await page.evaluate(() => document.documentElement.dataset.density);
     expect(atCommit).toBe("compact");
   });
