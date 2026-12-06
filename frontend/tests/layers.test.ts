@@ -455,6 +455,55 @@ describe("keys for Acts of one year", () => {
   });
 });
 
+describe("a section the Revised Statutes enacted", () => {
+  it("has them as its base, with no link and the note that names them", () => {
+    const layer: Layer = {
+      ...golden,
+      sources: [
+        {
+          id: "rs",
+          kind: "law",
+          label: "R.S. § 4807",
+          title: "Revised Statutes",
+          enacted: "1874-06-22",
+          text: "none",
+          in_credit: true,
+          cited: ["R.S. § 4807"],
+        },
+        { id: "ed", kind: "editors", label: "Code editors" },
+      ],
+      refs: {
+        "N2.1": {
+          kind: "note",
+          note: 2,
+          p: 1,
+          topic: "codification",
+          heading: "Codification",
+          text: "R.S. § 4807 derived from acts Feb. 26, 1811, ch. 26, § 1, 2 Stat. 650.",
+        },
+      },
+      spans: [
+        { t: "§ 15. Superintendence of Navy hospitals", s: "ed", k: "editorial", b: "form" },
+        { t: " The Secretary of the Navy shall have the general charge.", s: "rs", k: "enacted", b: "credit" },
+      ],
+    };
+    const view = model(layer);
+    expect(view.entries.map((item) => [item.id, item.key, item.role])).toEqual([
+      ["rs", "1874", "base"],
+      ["ed", "Ed.", "editors"],
+    ]);
+    const base = view.entries[0];
+    expect([base.label, base.title, base.date, base.href]).toEqual([
+      "R.S. § 4807",
+      "Revised Statutes",
+      "June 22, 1874",
+      null,
+    ]);
+    expect(base.notes).toEqual(["N2.1"]);
+    expect(base.summary).toBe("Enacted this section.");
+  });
+});
+
 describe("16 U.S.C. 1241, the fixture corpus's section", () => {
   const layer = JSON.parse(readFileSync(join(FIXTURES, "t16-s1241.layer.json"), "utf-8")) as Layer;
   const rendered = render(parseFragment(sectionXml("t16/s1241")), {

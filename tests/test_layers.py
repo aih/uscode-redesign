@@ -678,8 +678,10 @@ def test_the_store_the_repository_holds_is_the_sets_its_descriptors_publish(tmp_
             layer = json.loads(gzip.decompress((held / member["key"]).read_bytes()))
             assert layer_format.validate(layer) == []
             assert layer["content_hash"] == member["content_hash"]
-        cited = {" ".join(citation.replace("–", "-").split()) for citation in descriptor_file["sections"]}
-        assert {member["citation"].replace("–", "-") for member in manifest["members"]} <= cited
+        # A descriptor lists a section by its citation, or by its identifier.
+        listed = {" ".join(entry.replace("–", "-").split()) for entry in descriptor_file["sections"]}
+        for member in manifest["members"]:
+            assert member["citation"].replace("–", "-") in listed or member["identifier"] in descriptor_file["sections"]
         sections[set_id] = len(manifest["members"])
     stored = {path.relative_to(held).as_posix() for path in held.rglob("*") if path.is_file()}
     assert stored == expected
