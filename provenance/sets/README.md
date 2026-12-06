@@ -29,6 +29,11 @@ Procedures Act (Pub. L. 96–456, sections 1 to 16 and 9A). `t24.json` is
 Title 24, the 59 sections in force. Both were built in a session under the
 third prompts on 2026-12-06 (ADR-0110), and every section of both passed.
 
+`t52.json` is Title 52, the 170 sections in force other than 10301, which
+`demo-sections` holds. It was built the same way on 2026-12-06, and 168
+passed. Its `findings` are for 52 U.S.C. 20301, 30111 and 30113, which went
+back a second time: 30113 passed, and 20301 and 30111 are held.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).

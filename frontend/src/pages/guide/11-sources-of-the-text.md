@@ -45,7 +45,9 @@ sources have been published for that text. Sections that have them:
   [1](/app/us/usc/t18a/pl/91/538/s1?view=sources) to 9, and the Classified Information Procedures
   Act, sections [1](/app/us/usc/t18a/pl/96/456/s1?view=sources) to 16;
 - Title 24, the sections in force, from
-  [24 U.S.C. 6](/app/us/usc/t24/s6?view=sources) to 423.
+  [24 U.S.C. 6](/app/us/usc/t24/s6?view=sources) to 423;
+- Title 52, the sections in force other than 20301 and 30111, from
+  [52 U.S.C. 10101](/app/us/usc/t52/s10101?view=sources) to 30146.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
