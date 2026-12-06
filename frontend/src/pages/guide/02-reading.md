@@ -5,7 +5,7 @@ order: 2
 summary: Going to a provision by its citation, moving around it and inside it from the keyboard, and reading what the badges and notes on it mean.
 covers:
   routes: ["/app/us/usc", "/us/usc"]
-  adrs: [9, 10, 21, 25, 40, 43, 50, 52, 54, 55, 56, 58, 59, 60, 61, 63, 64, 79, 80, 81]
+  adrs: [9, 10, 21, 25, 40, 43, 50, 52, 54, 55, 56, 58, 59, 60, 61, 63, 64, 79, 80, 81, 111]
 ---
 
 ## The address of a provision
@@ -263,7 +263,7 @@ the chapter rail, with a badge saying what happened to them.
 ## Moving around inside a section
 
 Above the text of a section is **In this section** — its top-level provisions with their headings,
-then its source credit and its notes. Each row is a link to that block. Past about nine rows the
+then its footnotes where it has any, its source credit and its notes. Each row is a link to that block. Past about nine rows the
 list scrolls inside itself.
 
 ```scenario
@@ -440,6 +440,39 @@ steps:
     caption: The notes, open again.
 ```
 
+**Footnotes.** A footnote in the text is a small raised number. A click, a tap or
+<kbd>Enter</kbd> on the number opens its note: in a card under the number on a window wider than
+640 pixels, and in a sheet along the bottom of the screen below that. <kbd>Esc</kbd>, a click
+anywhere else or a second press on the number closes it. Resting the pointer on the number shows
+the note as a tooltip, and a screen reader announces the number as "Footnote 1" with the note as
+its description.
+
+A section with footnotes lists them under a **Footnotes** button after the text, above **Source**.
+Each row ends with a ↩ link back to its number in the text; a note with several numbers has one
+link for each, lettered a, b, c. A footnote inside a note is listed at the end of the notes. A
+footnote on a section's heading is a link to the list. In a browser without popovers the number
+opens nothing and the note is read in the list.
+
+```scenario
+id: footnote-open
+title: Open a footnote from its number
+steps:
+  - goto: /app/us/usc/t16/s45a
+    caption: A section whose text carries one footnote.
+  - expect: { selector: ".section-body .fn", visible: false }
+    caption: The note is out of the sentence until it is asked for.
+  - click: .section-body .fnref button
+    caption: The raised number opens it.
+  - expect: { selector: ".section-body .fn", contains: "So in original" }
+    caption: The note, beside the word it is about.
+  - press: Escape
+    caption: Escape closes it.
+  - expect: { selector: ".section-body .fn", visible: false }
+  - click: .contents__link[href="#section-footnotes"]
+    caption: The same note is listed after the text.
+  - expect: { selector: "#footnote-1", contains: "So in original" }
+```
+
 Dates inside a note read as part of the sentence they sit in. The source marks every date as its
 own element, and the amendment histories are largely made of them — "Pub. L. 95–625 struck out
 subsec. (c) effective November 10, 1978" is one sentence, and it is read as one.
@@ -506,6 +539,7 @@ The deepest provision in the Code is seven levels down. 91.8% of sections stop a
 | Operative text       | Spectral, the reading face                       |
 | Quoted amending text | Spectral, on a tinted panel labelled **Quoted**  |
 | Editorial notes      | Archivo, behind a pale left rule                 |
+| Footnotes            | Archivo, in a card at the number and in a list   |
 | Source credit        | Archivo, under a rule at the foot of the section |
 | Tables               | Archivo, with figures aligned in columns         |
 
@@ -562,7 +596,8 @@ tied to an account — sign in, sign up, My Provisions, settings — are never s
 Printing a section gives you just the text of the document. Application features are left off the printed page: navigation, the search box, the copy column, the
 chapter rail, the release picker, the **In this section** panel, the previous/next cards and the
 footer. The notes and the source credit are printed in whatever state
-(open/closed) they were in on screen. The page is black on white whether
+(open/closed) they were in on screen. A footnote prints as its number in the text and its note in
+the **Footnotes** list. The page is black on white whether
 or not you were reading in night mode.
 
 Every printed sheet carries a running header with the citation, the release point, and the address

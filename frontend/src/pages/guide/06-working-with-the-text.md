@@ -60,7 +60,7 @@ steps:
     caption: The page says what it copied, out loud, for a screen reader too.
 ```
 
-**Copying does not include notes or source credits.** A designator and its sentence stay on one
+**Copying does not include notes, source credits, or footnotes and their numbers.** A designator and its sentence stay on one
 line.
 
 ## Reading a cross reference without leaving the page
