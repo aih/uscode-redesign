@@ -190,3 +190,24 @@ def test_the_committed_artifact_is_what_the_parser_computes_now():
     assert committed == module.render(module.build()), (
         "docs/verification/text-stream.json is stale: run `uv run python scripts/text_stream.py`"
     )
+
+
+@pytest.mark.slow
+def test_the_whole_sample_digests_are_what_the_parser_computes_now():
+    """All 11,512 sections of the four samples, one digest a file. The reader
+    is held to the same file by `TEXT_STREAM_SAMPLES=1 npx vitest run
+    tests/textstream.test.ts` in `frontend/`."""
+    spec = importlib.util.spec_from_file_location(
+        "text_stream_script", REPO_ROOT / "scripts" / "text_stream.py"
+    )
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for relative, _schema in module.SAMPLES:
+        if not (REPO_ROOT / relative).exists():
+            pytest.skip(f"{relative} is not in this checkout")
+    committed = module.SAMPLES_OUT.read_text(encoding="utf-8")
+    assert committed == module.render(module.build_samples()), (
+        "docs/verification/text-stream-samples.json is stale: "
+        "run `uv run python scripts/text_stream.py --samples`"
+    )

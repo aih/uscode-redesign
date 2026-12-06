@@ -133,3 +133,59 @@ describe("the page's text is the text stream", () => {
     expect(html).toContain('id="/us/usc/t0/s1/a"');
   });
 });
+
+/**
+ * The same two comparisons over every section of the four whole samples,
+ * 11,512 of them, against one digest a file
+ * (`docs/verification/text-stream-samples.json`, written by
+ * `scripts/text_stream.py --samples`). It parses 79 MB of XML, so it runs on
+ * request:
+ *
+ *     TEXT_STREAM_SAMPLES=1 npx vitest run tests/textstream.test.ts
+ */
+interface SampleArtifact {
+  sections: number;
+  files: { path: string; sections: number; code_units: number; blocks: number; sha256: string }[];
+}
+
+describe.runIf(process.env.TEXT_STREAM_SAMPLES)("the whole samples", () => {
+  const samples = JSON.parse(
+    readFileSync(new URL("../../docs/verification/text-stream-samples.json", import.meta.url), "utf8"),
+  ) as SampleArtifact;
+
+  for (const file of samples.files) {
+    it(
+      `${file.path}: ${file.sections} sections`,
+      () => {
+        const whole = createHash("sha256");
+        let codeUnits = 0;
+        let blocks = 0;
+        let pageDiffers = 0;
+        const found = sections(file.path);
+        for (const section of found) {
+          const stream = textStream(section);
+          const sha256 = createHash("sha256").update(stream.text, "utf8").digest("hex");
+          const identifier = section.getAttribute("identifier");
+          whole.update(`${identifier}\t${stream.text.length}\t${sha256}\t${stream.blocks.length}\n`, "utf8");
+          codeUnits += stream.text.length;
+          blocks += stream.blocks.length;
+          const html = render(section, { target: null, release: null, labels: {} });
+          if (pageText(html) !== stream.text) pageDiffers += 1;
+        }
+        expect({
+          sections: found.length,
+          code_units: codeUnits,
+          blocks,
+          sha256: whole.digest("hex"),
+        }).toEqual({
+          sections: file.sections,
+          code_units: file.code_units,
+          blocks: file.blocks,
+          sha256: file.sha256,
+        });
+        expect(pageDiffers).toBe(0);
+      },
+      600_000,
+    );
+  }
+});

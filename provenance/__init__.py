@@ -13,6 +13,13 @@ Large site's, parses with the parser layer (`ingest.parser`), and writes files.
 It imports nothing from `api/`, `storage/` or `db/`, and the site imports
 nothing from it: `tests/test_architecture.py` holds both.
 
-    python -m provenance collect "20 U.S.C. 1681"     one section's input packet
-    python -m provenance requests --set pilot         the model requests, sized
+    python -m provenance collect "20 U.S.C. 1681"   one section's packet, as the model reads it
+    python -m provenance sizes --set pilot           the size of every request in a set
+    python -m provenance run --set pilot             steps 1 to 4, with a report of tokens and cost
+
+The two sites' answers are cached under `data/layers/cache`, stored model
+answers under `data/layers/model`, and a run's layers and `report.json`
+under `data/layers/sets/{set}`. `sizes` and `run` read the API key from
+`LAYERS_ANTHROPIC_API_KEY` and need the `layers` dependency group
+(`uv run --group layers python -m provenance …`).
 """

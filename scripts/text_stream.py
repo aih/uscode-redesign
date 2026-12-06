@@ -9,10 +9,18 @@ answer for each fixture section, and `frontend/tests/textstream.test.ts`
 compares the reader's with it.
 
     uv run python scripts/text_stream.py
+    uv run python scripts/text_stream.py --samples
 
 Writes docs/verification/text-stream.json. Reads the committed fixtures, so it
 needs no database and no network. `tests/test_text_stream.py` fails when the
 file differs from a fresh run.
+
+`--samples` does the same for every section of the four whole samples, 11,512
+in all, and writes one digest per file to
+docs/verification/text-stream-samples.json. `make test-slow` holds that file
+current, and the reader is compared with it by
+
+    cd frontend && TEXT_STREAM_SAMPLES=1 npx vitest run tests/textstream.test.ts
 """
 
 from __future__ import annotations
@@ -35,6 +43,18 @@ OUT = ROOT / "docs" / "verification" / "text-stream.json"
 #: every unit test's fixture; Title 1 is the small USLM 2.x sample.
 FIXTURES = [
     ("tests/fixtures/usc16_slice.xml", "uslm1"),
+    ("samples/uslm2/USLM2/usc01.xml", "uslm2"),
+]
+
+
+SAMPLES_OUT = ROOT / "docs" / "verification" / "text-stream-samples.json"
+
+#: The whole samples: Title 16 in both generations, Title 49 (the heaviest
+#: table and layout markup) and Title 1.
+SAMPLES = [
+    ("samples/uslm1/usc16.xml", "uslm1"),
+    ("samples/uslm2/USLM2/usc16.xml", "uslm2"),
+    ("samples/uslm2/USLM2/usc49.xml", "uslm2"),
     ("samples/uslm2/USLM2/usc01.xml", "uslm2"),
 ]
 
@@ -75,13 +95,46 @@ def build() -> dict[str, Any]:
     }
 
 
+def combined(rows: list[dict[str, Any]]) -> str:
+    """One digest for a file: SHA-256 over a line per section, in order,
+    `identifier TAB length TAB sha256 TAB blocks`."""
+    whole = hashlib.sha256()
+    for row in rows:
+        whole.update(f"{row['identifier']}\t{row['length']}\t{row['sha256']}\t{row['blocks']}\n".encode("utf-8"))
+    return whole.hexdigest()
+
+
+def build_samples() -> dict[str, Any]:
+    files = []
+    for relative, schema in SAMPLES:
+        rows = digest(ROOT / relative)
+        files.append(
+            {
+                "path": relative,
+                "schema": schema,
+                "sections": len(rows),
+                "code_units": sum(row["length"] for row in rows),
+                "blocks": sum(row["blocks"] for row in rows),
+                "sha256": combined(rows),
+            }
+        )
+    return {
+        "generated_by": "scripts/text_stream.py --samples",
+        "unit": "UTF-16 code units",
+        "digest": "SHA-256 over one line per section, in document order: identifier, length, sha256 of the stream as UTF-8, number of blocks, tab-separated, each line ended by a line feed",
+        "sections": sum(entry["sections"] for entry in files),
+        "files": files,
+    }
+
+
 def render(report: dict[str, Any]) -> str:
     return json.dumps(report, ensure_ascii=False, indent=1) + "\n"
 
 
 def main() -> None:
-    report = build()
-    OUT.write_text(render(report), encoding="utf-8")
+    samples = "--samples" in sys.argv[1:]
+    report = build_samples() if samples else build()
+    (SAMPLES_OUT if samples else OUT).write_text(render(report), encoding="utf-8")
     for entry in report["files"]:
         print(f"{entry['path']}: {entry['sections']} sections, {entry['code_units']} code units")
 
