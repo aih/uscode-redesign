@@ -410,7 +410,10 @@ function renderElement(el: UslmElement, opts: RenderContext, depth: number): str
   const elDepth = LEVEL_TAGS.has(tag) ? depth + 1 : depth;
 
   if (tag === "heading") {
-    const level = Math.min(Math.max(depth + 1, 2), 6);
+    // A subsection's heading is an `<h2>`: the section's own heading is the
+    // page's `<h1>`, and the copy of it rendered here is hidden. One level per
+    // rung below that, capped at `<h6>`.
+    const level = Math.min(Math.max(depth, 2), 6);
     return wrapTag(`h${level}`, el, opts, elDepth, ["uslm-heading"]);
   }
   if (tag === "ref") return isFootnoteRef(el) ? renderFootnoteRef(el, opts) : renderRef(el, opts);

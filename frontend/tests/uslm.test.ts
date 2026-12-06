@@ -17,13 +17,15 @@ import type { Labels } from "../src/lib/types";
 const NS = 'xmlns="http://xml.house.gov/schemas/uslm/1.0"';
 
 describe("heading depth (Day 7 debt, cleared here)", () => {
-  it("is not flat: nested levels get increasing <hN>, not <h2> everywhere", () => {
+  it("is not flat: nested levels get increasing <hN>, starting at <h2> for a subsection", () => {
     const xml = `<section ${NS} identifier="/us/usc/t16/s45f"><num>§ 45f.</num><heading>Top</heading><subsection identifier="/us/usc/t16/s45f/a"><num>(a)</num><heading>Mid</heading><paragraph identifier="/us/usc/t16/s45f/a/1"><num>(1)</num><heading>Leaf</heading><content>text</content></paragraph></subsection></section>`;
     const html = render(parseFragment(xml), { target: null, release: null, labels: {} });
 
+    // The section's own heading is the page's <h1>; this copy is hidden by the
+    // stylesheet, so the subsection's <h2> follows the <h1> with no gap.
     expect(html).toContain("<h2 class=\"uslm-heading\">Top</h2>");
-    expect(html).toContain("<h3 class=\"uslm-heading\">Mid</h3>");
-    expect(html).toContain("<h4 class=\"uslm-heading\">Leaf</h4>");
+    expect(html).toContain("<h2 class=\"uslm-heading\">Mid</h2>");
+    expect(html).toContain("<h3 class=\"uslm-heading\">Leaf</h3>");
   });
 
   it("caps at <h6> for USLM's deepest nesting rather than emitting an invalid tag", () => {

@@ -41,7 +41,7 @@ footnote on the section's own heading.
 Two things bound the design. The text stream (ADR-0101) is the article's text nodes in document
 order outside the source credit and the notes, and a Sources layer's spans are offsets into it; the
 reader's engine refuses a layer whose length or digest is not the page's text (ADR-0103). The note's
-text is in that stream. And the section route's inline script was 51,711 bytes against a ceiling
+text is in that stream. And the section route's inline script was 51,823 bytes against a ceiling
 of 52,000 (`docs/js-budgets.json`).
 
 The first form of this decision gave hover the marker's `title`, the browser's tooltip, and left
@@ -177,9 +177,9 @@ the API's answer.
 ## Consequences
 
 - A sentence with a footnote reads as the source's sentence with one raised figure in it.
-- The section route's inline script is 53,372 bytes, 1,661 more: the hover script's 1,615 and the
+- The section route's inline script is 53,484 bytes, 1,661 more: the hover script's 1,615 and the
   three class names added to the copy control's list. Its ceiling in `docs/js-budgets.json` goes
-  from 52,000 to 54,000 and `/app/design`'s from 44,500 to 46,000 (45,715 bytes), each the
+  from 52,000 to 54,000 and `/app/design`'s from 44,500 to 46,500 (45,827 bytes), each the
   measured size plus 200 rounded up to the next 500.
 - A touch screen and a keyboard have no hover; they open the note with a tap or
   <kbd>Enter</kbd>.

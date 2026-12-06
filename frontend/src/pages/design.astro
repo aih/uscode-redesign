@@ -811,15 +811,15 @@ const TYPE_ROLES = [
   <h2 class="toc-group" id="accessibility">Accessibility</h2>
 
   <p>
-    The reader is tested against WCAG 2.1 Level AA. Section 508 incorporates WCAG 2.0 Level AA,
-    which 2.1 AA contains. The site does not yet publish a conformance statement.
+    The reader is tested against WCAG 2.2 Level AA. Section 508 incorporates WCAG 2.0 Level AA,
+    which 2.2 AA contains. The site does not yet publish a conformance statement.
   </p>
 
   <ul>
     <li>
       <strong>Automated scan.</strong> axe-core runs on every push over 41 route entries at 320,
-      375 and 1280 px, in both themes, once with forced colours, and in 16 interactive states:
-      357 scans. A violation not listed in <code>docs/a11y/known-violations.json</code> fails the
+      375 and 1280 px, in both themes, once with forced colours, and in 17 interactive states.
+      A violation not listed in <code>docs/a11y/known-violations.json</code> fails the
       build. The results are <code>docs/verification/a11y.json</code>.
     </li>
     <li>
@@ -834,7 +834,9 @@ const TYPE_ROLES = [
     </li>
     <li>
       <strong>Keyboard.</strong> Every control is reachable by Tab and draws the focus ring.
-      Dialogs return focus on Escape. The hover preview opens from the keyboard. The site's
+      A browser test walks a section page and a chapter's contents backward with Shift+Tab and
+      fails if a focused control is hidden under the sticky header. Dialogs return focus on
+      Escape. The hover preview opens from the keyboard. The site's
       shortcuts are listed under <a href="#keyboard">Keyboard navigation</a>.
     </li>
     <li>
@@ -847,12 +849,10 @@ const TYPE_ROLES = [
   <p>
     VA.gov holds its sites to WCAG 2.2 AA and tests with screen readers, voice control and real
     mobile devices. An audit on 2026-12-06 against that standard found two WCAG 2.2 AA failures
-    in the reader's own markup: on section and table-of-contents pages, moving backward with
-    Shift+Tab can leave the focused control hidden under the sticky header (2.4.11), and the
-    section contents list and the 404 page's list of site sections have targets under 24 px
-    (2.5.8). It also confirmed the open items already listed: two scrollable regions with no
-    keyboard route in, the API reference shells' missing language attribute, and the vendored
-    Swagger UI and ReDoc pages. No screen reader or voice-control testing has been recorded.
+    in the reader's own markup, focus hidden under the sticky header on Shift+Tab (2.4.11) and
+    targets under 24 px (2.5.8), and both are fixed (ADR-0111). The known exceptions are the
+    vendored Swagger UI and ReDoc pages. No screen reader or voice-control testing has been
+    recorded.
   </p>
 
   <p class="doc-meta">
@@ -1088,6 +1088,7 @@ const TYPE_ROLES = [
       heading="The only section in its subdivision — both steps off"
       up={RAIL_PARENT}
       release="119-102not101"
+      landmarkLabel="Section, specimen with both steps off"
     />
   </div>
 
@@ -1105,7 +1106,11 @@ const TYPE_ROLES = [
   </div>
 
   <div class="spec">
-    <Neighbors previous={NEXT} release="119-102not101" />
+    <Neighbors
+      previous={NEXT}
+      release="119-102not101"
+      landmarkLabel="Previous section, specimen with no next"
+    />
   </div>
 
   <p class="spec__label">Release switcher</p>
@@ -1169,7 +1174,12 @@ const TYPE_ROLES = [
   </div>
 
   <div class="spec">
-    <SiteCurrencyPanel status={STATUS_BEHIND} release={RP_NEW} headingId="spec-currency-behind" />
+    <SiteCurrencyPanel
+      status={STATUS_BEHIND}
+      release={RP_NEW}
+      headingId="spec-currency-behind"
+      landmarkLabel="Currency, specimen one release point behind"
+    />
   </div>
 
   {/* -------------------------------------------------------------- keyboard */}
@@ -1274,6 +1284,7 @@ const TYPE_ROLES = [
     <VersionWindowForm
       identifier="/us/usc/t0/s1"
       idPrefix="spec-window-error"
+      landmarkLabel="Between two dates, specimen with an error"
       from="yesterday"
       message="From “yesterday” is not a date in MM/DD/YYYY or YYYY-MM-DD form."
     />

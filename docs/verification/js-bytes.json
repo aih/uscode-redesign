@@ -18,12 +18,12 @@
     }
   },
   "validated_against": "The rendered page — see docs/adr/0046 for the comparison against a live /app/us/usc/… response.",
-  "total_bytes": 625059,
+  "total_bytes": 627635,
   "routes": [
     {
       "route": "/app/",
       "page": "pages/index.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -40,7 +40,7 @@
     {
       "route": "/app/404",
       "page": "pages/404.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -57,7 +57,7 @@
     {
       "route": "/app/429",
       "page": "pages/429.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -74,7 +74,7 @@
     {
       "route": "/app/about",
       "page": "pages/about.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -91,7 +91,7 @@
     {
       "route": "/app/classification",
       "page": "pages/classification/index.astro",
-      "bytes": 40064,
+      "bytes": 40176,
       "scripts": 13,
       "components": [
         "AuthNav.astro",
@@ -110,7 +110,7 @@
     {
       "route": "/app/classification/[congress]",
       "page": "pages/classification/[congress]/[session].astro",
-      "bytes": 40064,
+      "bytes": 40176,
       "scripts": 13,
       "components": [
         "AuthNav.astro",
@@ -129,7 +129,7 @@
     {
       "route": "/app/classification/ecct",
       "page": "pages/classification/ecct.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -146,7 +146,7 @@
     {
       "route": "/app/data/version-changes",
       "page": "pages/data/version-changes.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -163,7 +163,7 @@
     {
       "route": "/app/demo",
       "page": "pages/demo.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -180,7 +180,7 @@
     {
       "route": "/app/design",
       "page": "pages/design.astro",
-      "bytes": 45715,
+      "bytes": 45827,
       "scripts": 16,
       "components": [
         "ApparatusDisclosure.astro",
@@ -202,7 +202,7 @@
     {
       "route": "/app/diff",
       "page": "pages/diff/[...identifier].astro",
-      "bytes": 24297,
+      "bytes": 24409,
       "scripts": 12,
       "components": [
         "AuthNav.astro",
@@ -220,7 +220,7 @@
     {
       "route": "/app/docs",
       "page": "pages/docs.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -237,7 +237,7 @@
     {
       "route": "/app/goto",
       "page": "pages/goto.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -254,7 +254,7 @@
     {
       "route": "/app/guide",
       "page": "pages/guide/index.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -271,7 +271,7 @@
     {
       "route": "/app/login",
       "page": "pages/login.astro",
-      "bytes": 24278,
+      "bytes": 24390,
       "scripts": 12,
       "components": [
         "AuthNav.astro",
@@ -298,7 +298,7 @@
     {
       "route": "/app/provisions",
       "page": "pages/provisions.astro",
-      "bytes": 23561,
+      "bytes": 23673,
       "scripts": 12,
       "components": [
         "AuthNav.astro",
@@ -316,7 +316,7 @@
     {
       "route": "/app/releases",
       "page": "pages/releases.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -333,7 +333,7 @@
     {
       "route": "/app/search",
       "page": "pages/search.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -350,7 +350,7 @@
     {
       "route": "/app/search/syntax",
       "page": "pages/search/syntax.astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",
@@ -367,7 +367,7 @@
     {
       "route": "/app/settings",
       "page": "pages/settings.astro",
-      "bytes": 27220,
+      "bytes": 27332,
       "scripts": 12,
       "components": [
         "AuthNav.astro",
@@ -385,7 +385,7 @@
     {
       "route": "/app/signup",
       "page": "pages/signup.astro",
-      "bytes": 23966,
+      "bytes": 24078,
       "scripts": 12,
       "components": [
         "AuthNav.astro",
@@ -403,7 +403,7 @@
     {
       "route": "/app/us/usc",
       "page": "pages/us/usc/[...identifier].astro",
-      "bytes": 53372,
+      "bytes": 53484,
       "scripts": 18,
       "components": [
         "ApparatusDisclosure.astro",
@@ -427,7 +427,7 @@
     {
       "route": "/app/versions",
       "page": "pages/versions/[...identifier].astro",
-      "bytes": 22876,
+      "bytes": 22988,
       "scripts": 11,
       "components": [
         "AuthNav.astro",

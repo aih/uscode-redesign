@@ -45,10 +45,10 @@
  * just started. The attribute is negative, so nothing enters the tab order that
  * was not already in it.
  *
- * `scroll-margin-top` does the rest: `site.scss` sets it on `main` and on every
- * identified element in the statutory text, and it applies to `scrollIntoView`
- * as well as to a fragment jump, so nothing here has to know how tall the
- * sticky stack is at this viewport.
+ * `scroll-padding-top` does the rest: `site.scss` sets it on `html` from
+ * `--sticky-h`, and it applies to `scrollIntoView` as well as to a fragment
+ * jump, so nothing here has to know how tall the sticky stack is at this
+ * viewport.
  *
  * A jump whose target is a `<details>` opens it (ADR-0060). `c` and `n` name
  * the source credit and the notes, which are closed on a narrow screen, and
@@ -72,9 +72,9 @@
  * so a provision that has just been jumped to sits *under* the chrome rather
  * than at zero — and comparing against zero is what made `]` land on the
  * provision it started from, 60px down the viewport being greater than 0. The
- * offset comes from the target's own computed `scroll-margin-top`, which is the
- * same number the jump itself lands on, at every width and with no second copy
- * of `--sticky-h` in this file.
+ * offset is the document's computed `scroll-padding-top` plus the target's own
+ * `scroll-margin-top`, which is the same number the jump itself lands on, at
+ * every width and with no second copy of `--sticky-h` in this file.
  *
  * A key that finds nothing says so. `[` and `]` on a section with no top-level
  * provisions — a one-paragraph repeal is the ordinary case — had nothing to
@@ -164,8 +164,9 @@ const targets = {
       const list = provisions();
       if (!list.length) return say("This section has no subsections to step through.");
       let current = -1;
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       list.forEach((el, index) => {
-        const line = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+        const line = padding + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
         if (el.getBoundingClientRect().top <= line + 2) current = index;
       });
       // -1 when the reader is above the first provision, which is where `]`

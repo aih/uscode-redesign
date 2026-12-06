@@ -5,7 +5,7 @@ order: 9
 summary: How to verify that what you are reading is what the OLRC published, and what this site does not guarantee.
 covers:
   routes: ["/app/design", "/app/data/version-changes"]
-  adrs: [7, 13, 39, 42, 53, 76]
+  adrs: [7, 13, 39, 42, 53, 76, 111]
 ---
 
 This chapter is how to check the text on this site against the official sources.
@@ -48,18 +48,19 @@ identifier at one release point. The reader [shows every occurrence](/app/guide/
 
 ## Accessibility
 
-The reader is scanned against WCAG 2.1 Level AA on every push. The scan covers every route in a
+The reader is scanned against WCAG 2.2 Level AA on every push. The scan covers every route in a
 declared matrix at three widths — 320, 375 and 1280 pixels — in both themes, once with forced
-colours, and in nine interactive states: a citation preview opened by keyboard, the same preview
-dismissed with Escape, the copy control after use, the theme immediately after toggling, the
-compact reading density in force, the keyboard shortcut list open as a dialog, the release switcher
-open in the sticky bar, the redline with its source pane rendered, and the search box holding a
-query. The results are committed to the repository as a file.
+colours, and in seventeen interactive states, among them a citation preview opened by keyboard, the
+keyboard shortcut list and the command palette open as dialogs, the release switcher and the site
+menus open, and the Sources view with a card open. The results are committed to the repository as
+a file.
 
 Violations that are known and not yet fixed are listed with the task that owns each. The list
-currently holds two horizontally scrollable regions with no keyboard route into them, the API
-reference pages missing a language attribute, and the Swagger UI and ReDoc pages, which carry
-violations from the bundles the site vendors.
+holds the Swagger UI and ReDoc pages, which carry violations from the bundles the site vendors.
+
+A further check walks backward through each control on a section page and a chapter's table of
+contents with Shift+Tab, at 375, 700 and 1280 pixels, and fails if a focused control is entirely
+hidden under the sticky header.
 
 Colour is checked separately, since a scan only sees the pages it is pointed at. Every pair of
 colours the design defines — text on its background, a link, a form control's edge, the focus ring —
@@ -74,7 +75,7 @@ system's high-contrast and reduced-motion settings.
 Two further checks run at the same time: every page in the screenshot set must lay out without
 scrolling sideways at 320 pixels, and again at 1280 pixels with the page zoomed to 200%.
 
-Automated scanning answers about half of WCAG 2.1 AA. It does not see focus order, reading
+Automated scanning answers about half of WCAG 2.2 AA. It does not see focus order, reading
 sequence, whether a live region announces, or whether a visible label and its accessible name
 agree.
 

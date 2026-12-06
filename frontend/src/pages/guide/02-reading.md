@@ -311,7 +311,7 @@ steps:
 
 **Moving between sections**, on a section page:
 
-| Key                          |                                                  |
+| Key                          | Goes to                                          |
 | ---------------------------- | ------------------------------------------------ |
 | <kbd>←</kbd> or <kbd>j</kbd> | Previous section in reading order                |
 | <kbd>→</kbd> or <kbd>k</kbd> | Next section in reading order                    |
@@ -319,7 +319,7 @@ steps:
 
 **Moving inside a section**, on a section page:
 
-| Key          |                                                                                                 |
+| Key          | Goes to                                                                                         |
 | ------------ | ----------------------------------------------------------------------------------------------- |
 | <kbd>c</kbd> | The contents list                                                                               |
 | <kbd>[</kbd> | Previous subsection                                                                             |
@@ -330,7 +330,7 @@ steps:
 
 **Anywhere on the site:**
 
-| Key            |                                                |
+| Key            | Action                                         |
 | -------------- | ---------------------------------------------- |
 | <kbd>t</kbd>   | Top of the page                                |
 | <kbd>b</kbd>   | Bottom of the page                             |
@@ -573,7 +573,7 @@ The deepest provision in the Code is seven levels down. 91.8% of sections stop a
 
 ### The kinds of text in one column
 
-|                      | How it is set                                    |
+| Kind of text         | How it is set                                    |
 | -------------------- | ------------------------------------------------ |
 | Operative text       | Spectral, the reading face                       |
 | Quoted amending text | Spectral, on a tinted panel labelled **Quoted**  |

@@ -19,9 +19,12 @@ interface Props {
   release?: Release | null;
   /** For a page that renders more than one panel. */
   headingId?: string;
+  /** The landmark's accessible name, for a page that renders more than one
+   *  (`/app/design`). */
+  landmarkLabel?: string;
 }
 
-const { status, release = null, headingId = "site-currency-heading" } = Astro.props;
+const { status, release = null, headingId = "site-currency-heading", landmarkLabel } = Astro.props;
 const label = status?.corpus.latest_release ?? null;
 const date = usDate(status?.corpus.latest_currency_date ?? null);
 const note = currencyNote(status);
@@ -30,7 +33,11 @@ const caveat = release && release.label === label ? release.caveat : null;
 
 {
   label && date && (
-    <section class="releaseblock sitecurrency-panel" aria-labelledby={headingId}>
+    <section
+      class="releaseblock sitecurrency-panel"
+      aria-labelledby={landmarkLabel ? undefined : headingId}
+      aria-label={landmarkLabel}
+    >
       <h2 class="usa-sr-only" id={headingId}>
         Site currency
       </h2>
