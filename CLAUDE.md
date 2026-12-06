@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,276** Python tests; `make test-web` = **608** frontend tests; `make test-e2e` = **788**
+`make test` = **1,290** Python tests; `make test-web` = **611** frontend tests; `make test-e2e` = **798**
 Playwright tests, 375 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -664,7 +664,7 @@ style each, tokens `--mark-1` to `--mark-6` and their `-line` forms in both them
 is `::before` content. The card is `div.lyrcard[role="dialog"]`, a sheet below 40em; the legend is
 in the control's panel; **Sources by provision** is a table after the article.
 `contrast.json` is **55 pairs, 110 checks, 0 failures**. The section route's inline script is
-51,757 bytes (budget 52,000) and the code fetched on opening is 22,400 bytes under its own ceiling,
+53,372 bytes (budget 54,000) and the code fetched on opening is 22,400 bytes under its own ceiling,
 `on_demand.layers` in `docs/js-budgets.json`. `provenance/store/` holds the set
 `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681, the golden fixtures), written by
 `scripts/layer_fixture.py`; `deploy/layers_sync.py` takes `--from` more than once and
@@ -757,9 +757,14 @@ shows that source unlinked under the key `1874`.
 (ADR-0111). The source writes the note beside its first marker (`<ref class="footnoteRef">` then
 `<note type="footnote">` in USLM 1.x, `<footnote>` in 2.x); 885 notes in 719 of Title 16's 5,095
 sections. `render()` writes the marker as `<sup class="fnref"><button popovertarget>`, labelled
-"Footnote 1" with the note's text as its `title`, and the note where the source has it as
-`<span class="fn" popover role="note">`, so the text stream (ADR-0101) and every published layer
-are unchanged. The browser opens and closes the note; the page has no script for it. Open, it is a
+"Footnote 1" and described by the note (`aria-describedby`, and the note's text as its `title`),
+and the note where the source has it as `<span class="fn" popover role="note">`, so the text
+stream (ADR-0101) and every published layer are unchanged. The browser opens and closes the note
+on a click, a tap, `Enter` and `Escape`. `FootnoteHover.astro` (1,615 bytes of inline script, on
+the section page and `/app/design`) opens the same card when a mouse rests on the marker for
+300 ms, with `showPopover({ source })`, and closes it 250 ms after the pointer has left both the
+marker and the card; a click keeps it; it takes the `title` off a marker the pointer reaches.
+Open, the note is a
 card at the marker from 40em (CSS anchor positioning, `position: fixed`) and a sheet along the
 bottom of the window below 40em or without anchor positioning; without `popover` it stays hidden.
 The notes are listed in a third disclosure, `details.uslm-footnotes#section-footnotes`, before the
@@ -768,10 +773,23 @@ source credit, each row with a link back to its marker, and **In this section** 
 `footnote-N-ref-K`) and written under `RenderOptions.anchors`; the hover card and a further
 occurrence get a plain `<sup>` and a `hidden` note. `sectionHeading()` gives a section's heading
 without a footnote on it, for the title, the breadcrumb, the section bar and the hover card, and
-the `<h1>` with the marker as a link to the list. The copy control leaves out markers, notes and
-the list. With the Sources view on, the marks inside a marker and its note are drawn as plain text
-and take no pointer. The API's `heading` for those sections still holds the note run in, so a
-table of contents, the rail's other rows and a search result print it.
+the `<h1>`'s markup, in which the footnote is the same button with its popover beside it. The copy
+control leaves out markers, notes and the list. With the Sources view on, the marks inside a
+marker and its note are drawn as plain text and take no pointer.
+
+**A stored `num` and `heading` leave out the footnotes set in them** (ADR-0111, decision 11).
+`_label` in `ingest/base.py` reads a `<num>` or a `<heading>` without a footnote's reference mark
+or its body, for a section record and for the structure pass; `labels(fragment)` is the same pair
+from a stored fragment, and `outline()` in `uslm.ts` reads a provision's the same way. `python -m
+ingest headings [--dry-run] [--no-structure]` (`ingest/headings.py`) reads the stored rows again:
+a section version is parsed only when `footnote` comes before the first `/heading>` in
+`left(xml, 2000)`; the levels above come from each title's newest loaded file under
+`data/releases`, for nodes whose `last_release_id` is that release point. It writes the rows that
+differ, sends their search documents a partial update (`update_section_labels`,
+`update_structure_labels`) and computes the changed sections' version-change rows again. On
+Titles 16 and 27 it parsed 4 of 5,142 versions and changed 4. `deploy/deploy-on-box.sh` runs it
+once, never fatal, under `timeout 900`, and records it in `$DATA_ROOT/headings-footnotes.done`;
+it has not run on the box (`docs/deploy-status.md`).
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.
