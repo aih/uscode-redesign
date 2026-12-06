@@ -7010,6 +7010,20 @@ dialog.palette {
 
 .spec__printhead .printhead__source {
   margin-left: auto;
+  overflow-wrap: anywhere;
+}
+
+/* A path or file name in running prose or a heading is one unbroken token. With
+ * WCAG 1.4.12's letter and word spacing, `docs/verification/measure.json` is
+ * wider than a 320px column. */
+:where(p, li, dd, h1, h2, h3, h4) code {
+  overflow-wrap: anywhere;
+}
+
+/* The same for an identifier written out in an alert's text, as
+ * `CitationNotFound` writes `/us/usc/t5a/pl/92/463/s1`. */
+.usa-alert__text {
+  overflow-wrap: anywhere;
 }
 
 @media print {

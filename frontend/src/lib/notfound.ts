@@ -16,6 +16,7 @@ import { APP, gotoHref } from "./url";
 export const STATIC_PAGES: readonly string[] = [
   "/app/",
   "/app/about",
+  "/app/accessibility",
   "/app/classification",
   "/app/classification/ecct",
   "/app/data/version-changes",
