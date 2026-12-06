@@ -1,0 +1,270 @@
+"""`python -m provenance`: the layer pipeline from the command line.
+
+    python -m provenance collect "20 U.S.C. 1681"   one section's packet, as the model reads it
+    python -m provenance sizes --set pilot           the size of every request in a set
+    python -m provenance run --set pilot             steps 1 to 4, with a report of tokens and cost
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+from pathlib import Path
+from typing import Any
+
+from provenance import attribute, batches, check, review
+from provenance import layer as layer_format
+from provenance.collect import Packet, collect
+from provenance.cost import Usage
+from provenance.http import Fetcher
+
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT.parent / "data" / "layers"
+
+
+def load_set(name: str) -> dict[str, Any]:
+    path = ROOT / "sets" / f"{name}.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def slug(packet: Packet) -> str:
+    return packet.identifier.removeprefix("/us/usc/").replace("/", "-").replace("–", "-")
+
+
+def packets_for(args: argparse.Namespace, fetcher: Fetcher) -> list[Packet]:
+    citations = list(args.citation or [])
+    if args.set:
+        citations += load_set(args.set)["sections"]
+    if not citations:
+        raise SystemExit("name a section or a --set")
+    return [collect(citation, fetcher) for citation in citations]
+
+
+def command_collect(args: argparse.Namespace) -> None:
+    fetcher = Fetcher(DATA / "cache", offline=args.offline)
+    for packet in packets_for(args, fetcher):
+        sys.stdout.write(attribute.render(packet))
+        for warning in packet.warnings:
+            print(f"warning: {warning}", file=sys.stderr)
+
+
+def command_sizes(args: argparse.Namespace) -> None:
+    fetcher = Fetcher(DATA / "cache", offline=args.offline)
+    packets = packets_for(args, fetcher)
+    system = attribute.prompt(attribute.PROMPT)
+    count = batches.have_key() and not args.no_count
+    rows = []
+    for packet in packets:
+        text = attribute.render(packet)
+        row: dict[str, Any] = {
+            "section": packet.citation,
+            "segments": len(packet.section.segments),
+            "sources": len(packet.sources) - 1,
+            "text_chars": sum(len(s.view) for s in packet.section.segments),
+            "packet_chars": len(text),
+            "packet_words": len(text.split()),
+        }
+        if count:
+            row["input_tokens"] = batches.count_tokens(attribute.params(packet))
+        rows.append(row)
+    words = [row["packet_words"] for row in rows]
+    summary: dict[str, Any] = {
+        "sections": len(rows),
+        "instructions_words": len(system.split()),
+        "packet_words": sum(words),
+        "packet_words_median": statistics.median(words),
+        "packet_chars": sum(row["packet_chars"] for row in rows),
+        "text_chars": sum(row["text_chars"] for row in rows),
+    }
+    if count:
+        summary["input_tokens"] = sum(row["input_tokens"] for row in rows)
+    print(json.dumps({"summary": summary, "sections": rows}, ensure_ascii=False, indent=1))
+
+
+def _parse(record: dict[str, Any]) -> dict[str, Any] | None:
+    if record.get("failed") or record.get("stop_reason") not in ("end_turn", "stop_sequence"):
+        return None
+    try:
+        parsed = json.loads(record["text"])
+    except (KeyError, json.JSONDecodeError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def command_run(args: argparse.Namespace) -> None:
+    fetcher = Fetcher(DATA / "cache", offline=args.offline)
+    store = batches.Store(DATA / "model")
+    out = DATA / "sets" / (args.set or "adhoc")
+    out.mkdir(parents=True, exist_ok=True)
+    packets = {slug(packet): packet for packet in packets_for(args, fetcher)}
+    options = {"model": args.model, "effort": args.effort}
+    run = lambda requests: batches.run(requests, store, batch=not args.direct) if requests else {}  # noqa: E731
+    built_with = {"prompt": f"{attribute.PROMPT}+{review.PROMPT}", "model": args.model}
+
+    state: dict[str, dict[str, Any]] = {
+        name: {"section": packet.citation, "usage": {}, "revised": False, "status": "held", "held_for": []}
+        for name, packet in packets.items()
+    }
+    usage = {step: Usage() for step in ("attribute", "revise", "review")}
+
+    def record(step: str, name: str, answer: dict[str, Any]) -> None:
+        if answer.get("stored") is not True or args.count_stored:
+            usage[step].add(answer.get("usage"))
+        state[name]["usage"].setdefault(step, []).append(answer.get("usage"))
+
+    def attempt(name: str, answer: dict[str, Any]) -> check.Built | None:
+        parsed = _parse(answer)
+        state[name]["answer"] = answer.get("text", "")
+        if parsed is None:
+            state[name]["faults"] = [f"no usable answer ({answer.get('failed') or answer.get('stop_reason')})"]
+            return None
+        built = check.build(packets[name], parsed, built=built_with)
+        state[name]["faults"] = built.faults
+        state[name]["counts"] = {
+            key: len(parsed.get(key, [])) for key in ("bases", "marks", "errors", "differences")
+        }
+        state[name]["differences"] = parsed.get("differences", [])
+        return built
+
+    print(f"attribute: {len(packets)} sections")
+    answers = run({name: attribute.params(packet, **options) for name, packet in packets.items()})
+    builds: dict[str, check.Built | None] = {}
+    for name, answer in answers.items():
+        record("attribute", name, answer)
+        builds[name] = attempt(name, answer)
+
+    def revise(findings: dict[str, list[str]]) -> None:
+        requests = {
+            name: attribute.revise_params(packets[name], state[name]["answer"], found, **options)
+            for name, found in findings.items()
+            if not state[name]["revised"]
+        }
+        if not requests:
+            return
+        print(f"revise: {len(requests)} sections")
+        for name, answer in run(requests).items():
+            state[name]["revised"] = True
+            record("revise", name, answer)
+            builds[name] = attempt(name, answer)
+
+    revise({name: state[name]["faults"] for name, built in builds.items() if built is None or built.layer is None})
+
+    def reviewed(names: list[str]) -> dict[str, review.Outcome]:
+        requests = {
+            name: review.params(packets[name], builds[name].entries, **options)  # type: ignore[union-attr]
+            for name in names
+        }
+        if not requests:
+            return {}
+        print(f"review: {len(requests)} sections")
+        outcomes: dict[str, review.Outcome] = {}
+        for name, answer in run(requests).items():
+            record("review", name, answer)
+            parsed = _parse(answer)
+            if parsed is None:
+                state[name]["held_for"] = ["the review gave no usable answer"]
+                continue
+            outcomes[name] = review.outcome(builds[name].entries, parsed)  # type: ignore[union-attr]
+            state[name]["review"] = {
+                "confirmed": outcomes[name].confirmed,
+                "disputed": outcomes[name].disputed,
+                "missed": outcomes[name].missed,
+                "unanswered": outcomes[name].unanswered,
+            }
+        return outcomes
+
+    def ready() -> list[str]:
+        return [name for name, built in builds.items() if built is not None and built.layer is not None]
+
+    first = reviewed(ready())
+    again: dict[str, list[str]] = {}
+    for name, result in first.items():
+        if result.passed:
+            state[name]["status"] = "passed"
+        elif not state[name]["revised"]:
+            again[name] = (
+                [f"{d['id']} disputed: {d['reason']}" for d in result.disputed]
+                + [f"missed: {json.dumps(m, ensure_ascii=False)}" for m in result.missed]
+                + [f"{entry} has no verdict" for entry in result.unanswered]
+            )
+    revise(again)
+    for name, result in reviewed([name for name in again if name in ready()]).items():
+        if result.passed:
+            state[name]["status"] = "passed"
+
+    for name, packet in packets.items():
+        built = builds.get(name)
+        entry = state[name]
+        if entry["status"] != "passed" and not entry["held_for"]:
+            entry["held_for"] = entry.get("faults") or ["the review disputes it after one return"]
+        if built is not None and built.layer is not None:
+            entry["spans"] = len(built.layer["spans"])
+            entry["statute_match"] = check.statute_match(packet, built.layer)
+            data = layer_format.canonical(built.layer)
+            entry["layer_bytes"] = len(data)
+            entry["layer_gzip_bytes"] = len(layer_format.gzip_bytes(data))
+            (out / f"{name}.layer.json").write_bytes(data)
+        entry.pop("answer", None)
+
+    totals = Usage()
+    for step in usage.values():
+        totals.input += step.input
+        totals.output += step.output
+        totals.cache_read += step.cache_read
+        totals.cache_write += step.cache_write
+        totals.requests += step.requests
+    batch = not args.direct
+    report = {
+        "set": args.set or "adhoc",
+        "model": args.model,
+        "effort": args.effort or "model default",
+        "prompts": [attribute.PROMPT, review.PROMPT],
+        "priced_as": "batch" if batch else "standard",
+        "sections": len(packets),
+        "passed": sum(1 for entry in state.values() if entry["status"] == "passed"),
+        "held": sum(1 for entry in state.values() if entry["status"] != "passed"),
+        "usage": {step: value.as_dict(batch=batch) for step, value in usage.items()},
+        "total": totals.as_dict(batch=batch),
+        "dollars_per_section": round(totals.dollars(batch=batch) / max(len(packets), 1), 4),
+        "by_section": state,
+    }
+    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps({key: value for key, value in report.items() if key != "by_section"}, indent=1))
+    for name, entry in state.items():
+        print(f"  {entry['section']:22s} {entry['status']:7s} {'; '.join(map(str, entry['held_for']))[:140]}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="python -m provenance", description=__doc__.split("\n")[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    def common(sub: argparse.ArgumentParser) -> None:
+        sub.add_argument("citation", nargs="*", help='a section, e.g. "20 U.S.C. 1681"')
+        sub.add_argument("--set", help="a set descriptor in provenance/sets")
+        sub.add_argument("--offline", action="store_true", help="read the two sites from the cache only")
+
+    sub = commands.add_parser("collect", help="print a section's packet")
+    common(sub)
+    sub.set_defaults(run=command_collect)
+
+    sub = commands.add_parser("sizes", help="the size of each request, in tokens when a key is set")
+    common(sub)
+    sub.add_argument("--no-count", action="store_true", help="do not ask the API to count tokens")
+    sub.set_defaults(run=command_sizes)
+
+    sub = commands.add_parser("run", help="attribute, check, review, and report tokens and cost")
+    common(sub)
+    sub.add_argument("--model", default=attribute.MODEL)
+    sub.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"])
+    sub.add_argument("--direct", action="store_true", help="one request at a time instead of a batch")
+    sub.add_argument("--count-stored", action="store_true", help="count the usage of stored answers too")
+    sub.set_defaults(run=command_run)
+
+    args = parser.parse_args()
+    args.run(args)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,116 @@
+"""Step 4, review: a second request that confirms or disputes each attribution.
+
+The reviewer is given the same packet and, after it, the attribution as a list
+of entries with ids. It answers with a verdict for every entry and with the
+changes the notes state that the attribution does not show. `outcome` reads the
+answer: a section is published when every entry is confirmed and nothing is
+missed.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from provenance import attribute
+from provenance.attribute import BASES, KINDS, MAX_TOKENS, MODEL, _TEXT, _object
+from provenance.collect import Packet
+
+PROMPT = "review-1"
+
+REVIEW_SCHEMA: dict[str, Any] = _object(
+    {
+        "verdicts": {
+            "type": "array",
+            "items": _object(
+                {
+                    "id": _TEXT,
+                    "verdict": {"type": "string", "enum": ["confirm", "dispute"]},
+                    "reason": _TEXT,
+                }
+            ),
+        },
+        "missed": {
+            "type": "array",
+            "items": _object(
+                {
+                    "at": _TEXT,
+                    "seg": _TEXT,
+                    "quote": _TEXT,
+                    "within": _TEXT,
+                    "source": _TEXT,
+                    "kind": {"type": "string", "enum": ["base", *KINDS]},
+                    "basis": {"type": "string", "enum": list(BASES)},
+                    "note": _TEXT,
+                    "orig": _TEXT,
+                    "why": _TEXT,
+                }
+            ),
+        },
+    }
+)
+
+
+def render_entries(entries: list[dict[str, Any]]) -> str:
+    lines = ["ATTRIBUTION"]
+    for entry in entries:
+        basis = entry.get("basis", "")
+        if entry.get("ref"):
+            basis = f"{basis} {entry['ref']}".strip()
+        if entry["type"] == "base":
+            lines.append(f"{entry['id']} | base | {entry['at']} | {entry['source']} | {basis}")
+        elif entry["type"] == "mark":
+            orig = f" | orig {entry['orig']!r}" if entry.get("orig") else ""
+            why = f" | why {entry['why']!r}" if entry.get("why") else ""
+            lines.append(
+                f"{entry['id']} | mark | {entry['seg']} | {entry['quote']!r} | "
+                f"{entry['source'] or '(open)'} | {entry['kind']} | {basis}{orig}{why}"
+            )
+        else:
+            lines.append(f"{entry['id']} | error | {entry['seg']} | {entry['quote']!r} | {entry['ref']}")
+    return "\n".join(lines) + "\n"
+
+
+def params(
+    packet: Packet, entries: list[dict[str, Any]], *, model: str = MODEL, effort: str | None = None
+) -> dict[str, Any]:
+    output: dict[str, Any] = {"format": {"type": "json_schema", "schema": REVIEW_SCHEMA}}
+    if effort:
+        output["effort"] = effort
+    return {
+        "model": model,
+        "max_tokens": MAX_TOKENS,
+        "system": [
+            {"type": "text", "text": attribute.prompt(PROMPT), "cache_control": {"type": "ephemeral"}}
+        ],
+        "messages": [
+            {"role": "user", "content": attribute.render(packet) + "\n" + render_entries(entries)}
+        ],
+        "output_config": output,
+    }
+
+
+@dataclass
+class Outcome:
+    confirmed: int = 0
+    disputed: list[dict[str, Any]] = field(default_factory=list)
+    unanswered: list[str] = field(default_factory=list)
+    missed: list[dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def passed(self) -> bool:
+        return not (self.disputed or self.unanswered or self.missed)
+
+
+def outcome(entries: list[dict[str, Any]], answer: dict[str, Any]) -> Outcome:
+    verdicts = {v.get("id"): v for v in answer.get("verdicts", [])}
+    result = Outcome(missed=list(answer.get("missed", [])))
+    for entry in entries:
+        verdict = verdicts.get(entry["id"])
+        if verdict is None:
+            result.unanswered.append(entry["id"])
+        elif verdict.get("verdict") == "confirm":
+            result.confirmed += 1
+        else:
+            result.disputed.append({"id": entry["id"], "reason": verdict.get("reason", "")})
+    return result

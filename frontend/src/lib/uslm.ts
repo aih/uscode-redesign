@@ -561,6 +561,58 @@ function renderRef(el: UslmElement, opts: RenderOptions): string {
   );
 }
 
+/* ------------------------------------------------------------- text stream
+ *
+ * The section's text nodes in document order, nothing normalized (ADR-0101):
+ * every text node `render` emits outside the source credit and the notes. It is
+ * the string a layer's offsets count into. The parser layer builds the same
+ * string from the same fragment (`ingest/base.py`, `text_stream`), and
+ * `tests/textstream.test.ts` holds the two equal on every section of the
+ * fixture title.
+ */
+
+/** The two disclosures `render` writes for a section's apparatus. Their text is
+ * on the page and outside the stream. */
+const APPARATUS_TAGS = new Set(["sourceCredit", "notes"]);
+
+/** The class `render` gives each apparatus disclosure, for a script that has to
+ * walk the rendered page and leave the same text out. */
+export const APPARATUS_CLASSES = ["uslm-sourceCredit", "uslm-notes"] as const;
+
+export interface TextStreamBlock {
+  /** The element's `@identifier`, which is also its `id` on the page. */
+  identifier: string;
+  /** Offsets into `TextStream.text` in UTF-16 code units; `end` is exclusive. */
+  start: number;
+  end: number;
+}
+
+export interface TextStream {
+  text: string;
+  /** Every element that carries an `@identifier`, the section first. */
+  blocks: TextStreamBlock[];
+}
+
+export function textStream(fragment: UslmElement): TextStream {
+  let text = "";
+  const blocks: TextStreamBlock[] = [];
+  const visit = (el: UslmElement): void => {
+    const tag = tagOf(el);
+    if (tag.includes(":") || SKIP_TAGS.has(tag) || APPARATUS_TAGS.has(tag)) return;
+    const identifier = el.getAttribute("identifier");
+    const block = identifier ? { identifier, start: text.length, end: text.length } : null;
+    if (block) blocks.push(block);
+    for (let i = 0; i < el.childNodes.length; i++) {
+      const node = el.childNodes[i];
+      if (node.nodeType === ELEMENT_NODE) visit(node as UslmElement);
+      else if (node.nodeType === TEXT_NODE) text += node.nodeValue ?? "";
+    }
+    if (block) block.end = text.length;
+  };
+  visit(fragment);
+  return { text, blocks };
+}
+
 /* ----------------------------------------------------------- reading text
  *
  * The same document, as lines of text rather than HTML — what the diff view

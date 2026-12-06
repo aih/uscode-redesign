@@ -89,6 +89,13 @@ jobs:
         working-directory: frontend
         run: npm test
 
+      # ADR-0101: the reader's text stream and its page text against the parser
+      # layer's digests for all 11,512 sections of the four samples. About ten
+      # seconds, and off `npm test` so that stays at three.
+      - name: The text stream over the whole samples
+        working-directory: frontend
+        run: TEXT_STREAM_SAMPLES=1 npx vitest run tests/textstream.test.ts
+
   e2e:
     name: make test-e2e (Playwright)
     runs-on: ubuntu-latest

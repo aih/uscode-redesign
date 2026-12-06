@@ -1,0 +1,40 @@
+{
+ "generated_by": "scripts/text_stream.py --samples",
+ "unit": "UTF-16 code units",
+ "digest": "SHA-256 over one line per section, in document order: identifier, length, sha256 of the stream as UTF-8, number of blocks, tab-separated, each line ended by a line feed",
+ "sections": 11512,
+ "files": [
+  {
+   "path": "samples/uslm1/usc16.xml",
+   "schema": "uslm1",
+   "sections": 5095,
+   "code_units": 9810138,
+   "blocks": 41130,
+   "sha256": "e6ada961c14a05a65bfd5ef3b2b87647340cc0b14c0d9da9f12b6e826adac6d6"
+  },
+  {
+   "path": "samples/uslm2/USLM2/usc16.xml",
+   "schema": "uslm2",
+   "sections": 5028,
+   "code_units": 9566432,
+   "blocks": 39656,
+   "sha256": "c34045d04f158b8530d4ce17c4080f2f459b8459f11369ee53e77427eaafd9de"
+  },
+  {
+   "path": "samples/uslm2/USLM2/usc49.xml",
+   "schema": "uslm2",
+   "sections": 1350,
+   "code_units": 4494813,
+   "blocks": 25392,
+   "sha256": "251f65757ca3fecebdc1553f6cb953fcf6f7810a73dd44dfbcfb49023f5f855c"
+  },
+  {
+   "path": "samples/uslm2/USLM2/usc01.xml",
+   "schema": "uslm2",
+   "sections": 39,
+   "code_units": 31138,
+   "blocks": 80,
+   "sha256": "938fca721902bc4a1ee327d70733c48b3941d6572db1e85946dedd29cee7c598"
+  }
+ ]
+}

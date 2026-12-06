@@ -1,5 +1,5 @@
 /**
- * Which reader requests draw on the shared budget for pinned pages (ADR-0101).
+ * Which reader requests draw on the shared budget for pinned pages (ADR-0104).
  *
  * A pinned page names a release point or a date: a section, chapter or title
  * under `/app/us/usc/` with `?release=` or `?date=`, a version history with

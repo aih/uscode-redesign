@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **906** Python tests; `make test-web` = **509** frontend tests; `make test-e2e` = **706**
+`make test` = **1,187** Python tests; `make test-web` = **540** frontend tests; `make test-e2e` = **706**
 Playwright tests, 358 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(99 ADRs, numbered to 0101 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(100 ADRs, numbered to 0104 — there is no ADR-0048, and 0077, 0102 and 0103 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -608,6 +608,25 @@ Docker socket, adds location and ASN from DB-IP's free databases (`deploy/geoip-
 per request over the api's OTLP credentials as `{service_name="edge-proxy"}`; the "Traffic
 sources" dashboard (`deploy/grafana/traffic.json`) reads it with `| json`. `tests/alloy/run.sh`
 (CI `edge-logs`) runs the config unchanged against a real Caddy.
+
+**A source layer says which Act each passage of a section comes from** (ADR-0101). A section's
+**text stream** is its text nodes in document order outside the source credit and the notes,
+nothing normalized, counted in UTF-16 code units. The parser layer builds it (`text_stream`, with
+the blocks and the `num`/`heading`/`footnote` parts; `apparatus` returns the credit and the notes by
+paragraph) and so does the reader (`textStream` in `uslm.ts`); the two agree, and equal the text of
+`render()`'s HTML outside its two `<details>`, on all 11,512 sections of the four samples
+(`docs/verification/text-stream.json` for the fixtures on every push,
+`text-stream-samples.json` for the whole samples in the slow job and a step of the web job). A
+layer file is `usc-layer/1` (`provenance/schema/usc-layer-1.schema.json`,
+`provenance.layer.validate`): spans `{t, s, k, b, ref, orig, sic}` that tile the stream, a closed
+list of sources, the note paragraphs and footnotes the spans point to, and the blocks. `provenance/`
+builds layers from what this site and the statutes site serve over HTTPS: collect, one
+`claude-opus-5-5` request per section through Message Batches, a check and build with no model, a
+second request that reviews it. It imports the parsers and nothing from `api/`, `storage/` or `db/`.
+The golden layer is `tests/fixtures/layers/t20-s1681.layer.json`, rebuilt by
+`scripts/layer_fixture.py`. **Nothing in the reader or the API uses a layer yet**: the store, the
+route and the overlay are later changes. 7 of Title 16's 5,095 sections hold two provisions under
+one identifier; a request names the second `j~2` and a layer repeats the block id.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.
@@ -940,6 +959,17 @@ make demo-video # replay the guide's `demo: true` scenarios with their captions 
 make test-slow  # full-sample parser integration tests (~4 s): counts vs samples/, memory bound
 make test-all   # both
 make fixtures   # regenerate tests/fixtures/usc16_slice.xml from samples/uslm1/usc16.xml
+                # and the golden source layer (scripts/layer_fixture.py, ADR-0101)
+uv run python scripts/text_stream.py [--samples]
+                # the text stream's length and digest for every section of the committed
+                # fixtures → docs/verification/text-stream.json; with --samples, one digest
+                # per file over the four whole samples → text-stream-samples.json
+                # (ADR-0101). No database, no network. The reader's side of --samples:
+                # cd frontend && TEXT_STREAM_SAMPLES=1 npx vitest run tests/textstream.test.ts
+uv run --group layers python -m provenance collect|sizes|run [CITATION…] [--set pilot] [--offline]
+                # the source-layer pipeline (ADR-0101): a section's packet; the size of
+                # each request; attribute, check, review and a report of tokens and cost.
+                # sizes and run read LAYERS_ANTHROPIC_API_KEY. Writes under data/layers/.
 uv run python scripts/inline_elements.py
                 # recount which USLM elements occur in running prose across the committed
                 # samples → docs/verification/inline-elements.json, which tests/uslm.test.ts

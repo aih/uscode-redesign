@@ -84,7 +84,7 @@ const LIMITED: ReadonlyArray<readonly [(url: URL) => boolean, RateLimiter]> = [
 ];
 
 /**
- * One budget shared by every caller for pinned pages (ADR-0101): a provision
+ * One budget shared by every caller for pinned pages (ADR-0104): a provision
  * at a named release point or date, a redline, a windowed history. A crawler
  * on residential addresses sends at most a few requests from each, so no
  * per-caller bucket fills; this one does, and the pages that follow the newest

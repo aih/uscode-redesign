@@ -23,7 +23,7 @@ Astro.response.status = 429;
  *  the page can offer the way back to it. Absent when the URL carried none. */
 const wanted = Astro.request.headers.get("x-usc-wanted") ?? "";
 /** Which budget was spent: the caller's own, or the one every caller shares for
- *  pages at a named release point (ADR-0101). */
+ *  pages at a named release point (ADR-0104). */
 const shared = Astro.request.headers.get("x-usc-limit") === "pinned-shared";
 const detail = shared
   ? "Pages at a named release point or date share one limit across all readers, and it is used up for the moment. The same provision at the newest release point is not limited. Wait a few seconds and try again."

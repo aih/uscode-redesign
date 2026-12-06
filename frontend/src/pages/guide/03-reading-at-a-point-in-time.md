@@ -5,7 +5,7 @@ order: 3
 summary: Release points, how to ask for one, and what every page tells you about the text you are looking at.
 covers:
   routes: ["/app/releases"]
-  adrs: [18, 36, 44, 45, 56, 82, 83, 85, 87, 91, 94, 95, 101]
+  adrs: [18, 36, 44, 45, 56, 82, 83, 85, 87, 91, 94, 95, 104]
 ---
 
 The Code is republished in full at a **release point**, named for the last public law it includes —

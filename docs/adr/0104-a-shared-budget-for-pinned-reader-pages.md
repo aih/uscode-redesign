@@ -1,4 +1,4 @@
-# ADR-0101 — A shared budget for pinned reader pages
+# ADR-0104 — A shared budget for pinned reader pages
 
 **Status:** accepted (2026-12-06)
 
