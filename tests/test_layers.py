@@ -640,11 +640,59 @@ def test_a_source_whose_copy_is_not_the_published_file_is_passed_over(tmp_path, 
     assert (root / key).read_bytes() == packed(golden)
 
 
-def test_the_set_the_repository_holds_is_its_fixture_layers(tmp_path):
-    """`provenance/store` holds one set, `demo-hand`, in the published layout
-    (ADR-0103). Its objects are the fixture layers in their one byte form, its
-    descriptor names its manifest by digest, and a sync from the store alone
-    makes it live with no bucket read."""
+def held_sets() -> dict[str, dict]:
+    """The descriptors with a `published` member whose manifest the repository's store holds."""
+    held = REPO_ROOT / "provenance" / "store"
+    found = {}
+    for path in sorted((REPO_ROOT / "provenance" / "sets").glob("*.json")):
+        described = json.loads(path.read_text(encoding="utf-8"))
+        if "published" in described and (held / described["published"]["manifest"]).exists():
+            found[described["id"]] = described
+    return found
+
+
+def test_the_store_the_repository_holds_is_the_sets_its_descriptors_publish(tmp_path):
+    """`provenance/store` holds sets in the published layout (ADR-0103,
+    ADR-0106). Each one's descriptor names its manifest by digest, every file
+    is the one its manifest names, the store holds no other file, and a sync
+    from the store alone makes them live with no bucket read."""
+    held = REPO_ROOT / "provenance" / "store"
+    described = held_sets()
+    assert "demo-hand" in described
+
+    expected: set[str] = set()
+    sections: dict[str, int] = {}
+    for set_id, descriptor_file in described.items():
+        manifest_key = f"sets/{set_id}/manifest.json.gz"
+        assert descriptor_file["published"]["manifest"] == manifest_key
+        manifest_bytes = (held / manifest_key).read_bytes()
+        assert hashlib.sha256(manifest_bytes).hexdigest() == descriptor_file["published"]["sha256"]
+        manifest = publish.read_manifest(held, set_id)
+        expected.add(manifest_key)
+        for member in [*manifest["members"], *([manifest["report"]] if "report" in manifest else [])]:
+            data = (held / member["key"]).read_bytes()
+            assert hashlib.sha256(data).hexdigest() == member["sha256"]
+            assert len(data) == member["bytes"]
+            expected.add(member["key"])
+        for member in manifest["members"]:
+            layer = json.loads(gzip.decompress((held / member["key"]).read_bytes()))
+            assert layer_format.validate(layer) == []
+            assert layer["content_hash"] == member["content_hash"]
+        cited = {" ".join(citation.replace("–", "-").split()) for citation in descriptor_file["sections"]}
+        assert {member["citation"].replace("–", "-") for member in manifest["members"]} <= cited
+        sections[set_id] = len(manifest["members"])
+    stored = {path.relative_to(held).as_posix() for path in held.rglob("*") if path.is_file()}
+    assert stored == expected
+
+    root = tmp_path / "box"
+    assert sync.main(["--root", str(root), "--from", str(held)]) == 0
+    assert {info.id: (info.live, info.sections) for info in DirectoryLayers(root).sets()} == {
+        set_id: (True, count) for set_id, count in sections.items()
+    }
+
+
+def test_the_hand_set_is_the_fixture_layers():
+    """`demo-hand` is the fixture layers in their one byte form."""
     held = REPO_ROOT / "provenance" / "store"
     fixtures = REPO_ROOT / "tests" / "fixtures" / "layers"
     layers = {
@@ -656,22 +704,29 @@ def test_the_set_the_repository_holds_is_its_fixture_layers(tmp_path):
     manifest = publish.read_manifest(held, "demo-hand")
     assert {member["content_hash"] for member in manifest["members"]} == set(layers)
     for member in manifest["members"]:
-        data = (held / member["key"]).read_bytes()
-        assert hashlib.sha256(data).hexdigest() == member["sha256"]
-        assert gzip.decompress(data) == layer_format.canonical(layers[member["content_hash"]])
-    manifest_bytes = (held / "sets" / "demo-hand" / "manifest.json.gz").read_bytes()
-    assert hashlib.sha256(manifest_bytes).hexdigest() == descriptor_file["published"]["sha256"]
+        assert gzip.decompress((held / member["key"]).read_bytes()) == layer_format.canonical(
+            layers[member["content_hash"]]
+        )
     assert sorted(descriptor_file["sections"]) == sorted(layer["citation"] for layer in layers.values())
-    stored = {path.relative_to(held).as_posix() for path in held.rglob("*") if path.is_file()}
-    assert stored == {"sets/demo-hand/manifest.json.gz", *(member["key"] for member in manifest["members"])}
 
-    root = tmp_path / "box"
-    assert sync.main(["--root", str(root), "--from", str(held)]) == 0
-    assert [(info.id, info.live, info.sections) for info in DirectoryLayers(root).sets()] == [
-        ("demo-hand", True, len(layers))
-    ]
-    for content_hash in layers:
-        assert DirectoryLayers(root).get("sources", content_hash) is not None
+
+def test_a_set_built_in_a_session_says_so_in_its_report():
+    """A set the store holds with a report names the transport that answered
+    its requests, how many answers each step read, and every section's outcome."""
+    held = REPO_ROOT / "provenance" / "store"
+    for set_id, descriptor_file in held_sets().items():
+        manifest = publish.read_manifest(held, set_id)
+        if "report" not in manifest:
+            continue
+        report = json.loads(gzip.decompress((held / manifest["report"]["key"]).read_bytes()))
+        assert report["set"] == set_id
+        assert report["sections"] == len(descriptor_file["sections"])
+        assert report["passed"] == len(manifest["members"])
+        assert report["passed"] + report["held"] == report["sections"]
+        assert report["priced_as"] in {"session", "batch", "standard"}
+        assert report["answers"]["attribute"] == report["sections"]
+        held_back = [entry for entry in report["by_section"].values() if entry["status"] != "passed"]
+        assert all(entry["held_for"] for entry in held_back)
 
 
 # ------------------------------------------------- the routes, no database

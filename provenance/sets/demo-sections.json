@@ -23,5 +23,23 @@
   "47 U.S.C. 230",
   "52 U.S.C. 10301",
   "29 U.S.C. 206"
- ]
+ ],
+ "findings": {
+  "15 U.S.C. 1": [
+   "The finding above is right. Section 2 of Pub. L. 94–145 says in terms that it struck the colon before the first proviso and all that followed to the end of the first sentence, and inserted a period. The period after “illegal” in “illegal. Every” is that Act's: an amendment, source pl-94-145, basis statute. This rests on the amending Act's own instruction. It is not a difference of punctuation between the Code and scanned text."
+  ]
+ },
+ "published": {
+  "manifest": "sets/demo-sections/manifest.json.gz",
+  "sha256": "7a7289bc62b70814e2ea0d148acd18d370640c956d0ac0eaf84c2170d4d5ee95",
+  "sections": 21,
+  "bytes": 41598,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-2+review-2",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }

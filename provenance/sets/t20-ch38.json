@@ -11,5 +11,18 @@
   "20 U.S.C. 1687",
   "20 U.S.C. 1688",
   "20 U.S.C. 1689"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t20-ch38/manifest.json.gz",
+  "sha256": "623c105fccd8dc6a1c38ee43f3f2ae4cc83feeb9fbffff185d6d91788ff2fb7c",
+  "sections": 9,
+  "bytes": 16817,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-2+review-2",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }

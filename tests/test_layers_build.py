@@ -21,7 +21,7 @@ from storage.layers import DirectoryLayers
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = REPO_ROOT / "deploy" / "layers-build.sh"
 GOLDEN = REPO_ROOT / "tests" / "fixtures" / "layers" / "t20-s1681.layer.json"
-SET = "t20-ch38"
+SET = "pilot"
 
 DOCKER = textwrap.dedent(
     """\

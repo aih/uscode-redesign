@@ -72,6 +72,21 @@ def stored() -> dict[str, bytes]:
         return {}
 
 
+def forget() -> None:
+    """Take this set's files out of the store. The other sets the store holds
+    keep theirs, and a file another set also names stays."""
+    try:
+        mine = {member["key"] for member in publish.read_manifest(STORE, SET)["members"]}
+    except (OSError, ValueError, KeyError, EOFError):
+        mine = set()
+    for manifest in (STORE / "sets").glob("*/manifest.json.gz"):
+        if manifest.parent.name != SET:
+            mine -= {member["key"] for member in publish.read_manifest(STORE, manifest.parent.name)["members"]}
+    for key in mine:
+        (STORE / key).unlink(missing_ok=True)
+    shutil.rmtree(STORE / "sets" / SET, ignore_errors=True)
+
+
 def publish_store(layers: list[dict]) -> bool:
     """Make the store and the set's descriptor hold these layers. False when
     they already do."""
@@ -79,7 +94,7 @@ def publish_store(layers: list[dict]) -> bool:
     descriptor = json.loads(DESCRIPTOR.read_text(encoding="utf-8")) if DESCRIPTOR.exists() else {}
     if stored() == wanted and "published" in descriptor:
         return False
-    shutil.rmtree(STORE, ignore_errors=True)
+    forget()
     record = publish.write_set(STORE, SET, SET_TITLE, layers)
     descriptor = {
         "id": SET,
