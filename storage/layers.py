@@ -10,6 +10,7 @@ The directory mirrors the S3 prefix the files are published under:
 
     live.json                                             the live sets
     sets/{set-id}/manifest.json.gz                        the members of one set
+    sets/{set-id}/report.json.gz                          the report of its build, when the manifest names one
     objects/{layer}/{aa}/{content_hash}.{version}.json.gz one layer file
 
 `{version}` is the first 16 hexadecimal digits of the file's SHA-256, so a
@@ -82,6 +83,25 @@ class LayerSet:
     layer: str
     sections: int
     live: bool
+    sha256: str = ""
+    """The SHA-256 of the set's manifest file."""
+
+    report: bool = False
+    """Whether the manifest names the report of the set's build."""
+
+
+@dataclass(frozen=True)
+class SetFile:
+    """A set's manifest or the report of its build, as published."""
+
+    set_id: str
+    kind: str
+    sha256: str
+    data: bytes
+    """The gzip-compressed JSON, byte for byte."""
+
+
+SET_FILES = ("manifest", "report")
 
 
 class LayersRepository(Protocol):
@@ -99,6 +119,11 @@ class LayersRepository(Protocol):
         """Every set on disk, live ones first, each group by id."""
         ...
 
+    def set_file(self, set_id: str, kind: str) -> SetFile | None:
+        """A set's `manifest`, or the `report` of its build when the manifest
+        names one. `None` when the file is not the one its digest names."""
+        ...
+
 
 class NoLayers:
     """What the site has when `LAYERS_DIR` is not set."""
@@ -111,6 +136,9 @@ class NoLayers:
 
     def sets(self) -> tuple[LayerSet, ...]:
         return ()
+
+    def set_file(self, set_id: str, kind: str) -> SetFile | None:
+        return None
 
 
 @dataclass(frozen=True)
@@ -131,6 +159,9 @@ class _Manifest:
     info: LayerSet
     members: dict[tuple[str, str], _Member]
     """By (layer name, content hash)."""
+
+    report: str | None = None
+    """The SHA-256 of the report file the manifest names."""
 
 
 @dataclass(frozen=True)
@@ -191,6 +222,24 @@ class DirectoryLayers:
                 if manifest is not None:
                     found[entry.name] = manifest.info
         return tuple(sorted(found.values(), key=lambda info: (not info.live, info.id)))
+
+    def set_file(self, set_id: str, kind: str) -> SetFile | None:
+        manifest = self._set(set_id)
+        if manifest is None or kind not in SET_FILES:
+            return None
+        if kind == "manifest":
+            path, digest = self._manifest_path(set_id), manifest.info.sha256
+        elif manifest.report is not None:
+            path, digest = self.root / report_key(set_id), manifest.report
+        else:
+            return None
+        try:
+            data = path.read_bytes()
+        except OSError:
+            return None
+        if hashlib.sha256(data).hexdigest() != digest:
+            return None
+        return SetFile(set_id, kind, digest, data)
 
     # ----------------------------------------------------------------- index
 
@@ -267,7 +316,8 @@ class DirectoryLayers:
         """A set's manifest. With a digest, only the file that has it."""
         try:
             packed = self._manifest_path(set_id).read_bytes()
-            if sha256 is not None and hashlib.sha256(packed).hexdigest() != sha256:
+            digest = hashlib.sha256(packed).hexdigest()
+            if sha256 is not None and digest != sha256:
                 return None
             document = json.loads(gzip.decompress(packed))
         except (OSError, ValueError, EOFError):
@@ -281,14 +331,26 @@ class DirectoryLayers:
             member = _member(entry, set_id)
             if member is not None:
                 members[(member.name, member.content_hash)] = member
+        report = document.get("report")
+        named = (
+            report["sha256"]
+            if isinstance(report, dict)
+            # The key is fixed by the set's id, as a member's is by its hashes.
+            and report.get("key") == report_key(set_id)
+            and isinstance(report.get("sha256"), str)
+            and _HASH.fullmatch(report["sha256"])
+            else None
+        )
         info = LayerSet(
             id=set_id,
             title=str(document.get("title") or set_id),
             layer=str(document.get("layer") or ""),
             sections=len(members),
             live=live,
+            sha256=digest,
+            report=named is not None,
         )
-        return _Manifest(info, members)
+        return _Manifest(info, members, named)
 
 
 def _member(entry: object, set_id: str) -> _Member | None:
@@ -312,6 +374,11 @@ def _member(entry: object, set_id: str) -> _Member | None:
 def object_key(name: str, content_hash: str, sha256: str) -> str:
     """Where a layer file sits under the directory and under the S3 prefix."""
     return f"objects/{name}/{content_hash[:2]}/{content_hash}.{sha256[:16]}.json.gz"
+
+
+def report_key(set_id: str) -> str:
+    """Where the report of a set's build sits."""
+    return f"sets/{set_id}/report.json.gz"
 
 
 def _stamp(path: Path) -> tuple[int, int] | None:

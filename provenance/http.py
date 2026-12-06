@@ -2,7 +2,9 @@
 
 One request a second to each host, a descriptive User-Agent with no personal
 detail in it, and every answer kept on disk under its URL's hash so a rebuild
-fetches nothing twice. A 404 is an answer and is cached like one.
+fetches nothing twice. A 404 is an answer and is cached like one. `refresh`
+names the addresses whose answers change, the Code's: each is asked for again
+once, and the cached answer replaced.
 """
 
 from __future__ import annotations
@@ -35,12 +37,23 @@ class Response:
 
 
 class Fetcher:
-    """GET JSON through an on-disk cache. `offline=True` never touches the network."""
+    """GET JSON through an on-disk cache. `offline=True` never touches the
+    network. A URL that begins with one of `refresh` is fetched once whatever
+    the cache holds."""
 
-    def __init__(self, cache_dir: Path, *, delay: float = 1.0, offline: bool = False) -> None:
+    def __init__(
+        self,
+        cache_dir: Path,
+        *,
+        delay: float = 1.0,
+        offline: bool = False,
+        refresh: tuple[str, ...] = (),
+    ) -> None:
         self.cache_dir = cache_dir
         self.delay = delay
         self.offline = offline
+        self.refresh = refresh
+        self._refreshed: set[str] = set()
         self._last: dict[str, float] = {}
         self.requests = 0
 
@@ -50,12 +63,19 @@ class Fetcher:
 
     def get(self, url: str) -> Response:
         path = self.path_for(url)
-        if path.exists():
+        again = (
+            bool(self.refresh)
+            and not self.offline
+            and url not in self._refreshed
+            and url.startswith(self.refresh)
+        )
+        if path.exists() and not again:
             stored = json.loads(path.read_text(encoding="utf-8"))
             return Response(url, stored["status"], stored["body"], cached=True)
         if self.offline:
             raise NotCached(url)
         status, body = self._fetch(url)
+        self._refreshed.add(url)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
             json.dumps({"url": url, "status": status, "body": body}, ensure_ascii=False),

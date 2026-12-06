@@ -139,6 +139,29 @@ def test_an_offline_fetcher_refuses_what_it_does_not_hold():
         Fetcher(FIXTURES / "cache", offline=True).get("https://uscode.linkedlegislation.org/api/v1/us/usc/t20/s9999")
 
 
+def test_a_refreshed_address_is_asked_for_once_and_its_cached_answer_replaced(tmp_path, monkeypatch):
+    code, statutes = "https://code.example/api/v1", "https://statutes.example/api/v1"
+    fetcher = Fetcher(tmp_path, delay=0, refresh=(code,))
+    for url in (f"{code}/us/usc/t20/s1681", f"{statutes}/us/pl/92/318/s901"):
+        path = fetcher.path_for(url)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"url": url, "status": 200, "body": {"text": "as cached"}}), encoding="utf-8")
+    asked = []
+
+    def fetch(url):
+        asked.append(url)
+        return 200, {"text": "as served now"}
+
+    monkeypatch.setattr(fetcher, "_fetch", fetch)
+
+    assert fetcher.get(f"{code}/us/usc/t20/s1681").body == {"text": "as served now"}
+    assert fetcher.get(f"{code}/us/usc/t20/s1681").body == {"text": "as served now"}
+    assert fetcher.get(f"{statutes}/us/pl/92/318/s901").body == {"text": "as cached"}
+    assert asked == [f"{code}/us/usc/t20/s1681"]
+    # The next process reads what this one fetched.
+    assert Fetcher(tmp_path, offline=True).get(f"{code}/us/usc/t20/s1681").body == {"text": "as served now"}
+
+
 def test_the_packet_for_section_1681(packet):
     assert packet.identifier == "/us/usc/t20/s1681"
     assert packet.citation == "20 U.S.C. 1681"
@@ -482,6 +505,180 @@ def test_a_run_from_stored_answers_makes_no_call_and_writes_the_layer(packet, an
     assert {**written, "built": golden["built"]} == golden
 
 
+class FakeBatches:
+    """The Message Batches API as `batches.run` uses it. A batch ends when the
+    test says so, and each request is answered by `answer(params)`: the text
+    of a message, or the name of a result that did not succeed."""
+
+    def __init__(self, answer):
+        self.answer = answer
+        self.sent: dict[str, list[dict]] = {}
+        self.ended: set[str] = set()
+
+    def create(self, requests):
+        batch_id = f"msgbatch_{len(self.sent) + 1}"
+        self.sent[batch_id] = list(requests)
+        return type("Batch", (), {"id": batch_id})()
+
+    def retrieve(self, batch_id):
+        ended = batch_id in self.ended
+        counts = type("Counts", (), {"processing": 0 if ended else len(self.sent[batch_id])})()
+        return type("Batch", (), {"processing_status": "ended" if ended else "in_progress", "request_counts": counts})()
+
+    def results(self, batch_id):
+        for request in self.sent[batch_id]:
+            text = self.answer(request["params"])
+            if text in ("errored", "expired", "canceled"):
+                result = type("Result", (), {"type": text})()
+            else:
+                usage = type("Usage", (), {"input_tokens": 5000, "output_tokens": 2000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0})()
+                block = type("Block", (), {"type": "text", "text": text})()
+                message = type("Message", (), {"model": "claude-opus-5-5", "stop_reason": "end_turn", "content": [block], "usage": usage})()
+                result = type("Result", (), {"type": "succeeded", "message": message})()
+            yield type("Entry", (), {"custom_id": request["custom_id"], "result": result})()
+
+    def client(self):
+        return type("Client", (), {"messages": type("Messages", (), {"batches": self})()})()
+
+
+def test_a_batch_that_has_not_ended_is_left_open_and_read_by_the_next_run(tmp_path, monkeypatch):
+    api = FakeBatches(lambda params: json.dumps({"echo": params["n"]}))
+    monkeypatch.setattr(batches, "client", api.client)
+    store = batches.Store(tmp_path)
+    requests = {"one": {"n": 1}, "two": {"n": 2}}
+
+    with pytest.raises(batches.Pending) as waiting:
+        batches.run(requests, store, wait=0, say=lambda line: None)
+    assert waiting.value.batches == ["msgbatch_1"] and waiting.value.requests == 2
+    assert list(store.open_batches()) == ["msgbatch_1"]
+
+    # Still processing: the same requests are not sent a second time.
+    with pytest.raises(batches.Pending):
+        batches.run(requests, store, wait=0, say=lambda line: None)
+    assert list(api.sent) == ["msgbatch_1"]
+
+    api.ended.add("msgbatch_1")
+    answers = batches.run({**requests, "three": {"n": 1}}, store, wait=0, say=lambda line: None)
+    assert {name: json.loads(answer["text"]) for name, answer in answers.items()} == {
+        "one": {"echo": 1},
+        "two": {"echo": 2},
+        "three": {"echo": 1},
+    }
+    assert answers["one"]["via"] == "batch msgbatch_1" and "stored" not in answers["one"]
+    assert store.open_batches() == {}
+    assert list(api.sent) == ["msgbatch_1"]
+    # And a later run reads them from the store with no client at all.
+    monkeypatch.setattr(batches, "client", lambda: pytest.fail("no call is needed"))
+    assert batches.run(requests, store, wait=0)["two"]["stored"] is True
+
+
+def test_a_request_that_did_not_succeed_is_an_answer_and_is_not_sent_again(tmp_path, monkeypatch):
+    api = FakeBatches(lambda params: "errored" if params["n"] == 2 else json.dumps({"echo": params["n"]}))
+    api.ended.add("msgbatch_1")
+    monkeypatch.setattr(batches, "client", api.client)
+    store = batches.Store(tmp_path)
+
+    answers = batches.run({"one": {"n": 1}, "two": {"n": 2}}, store, wait=0, say=lambda line: None)
+
+    assert answers["two"] == {"via": "batch msgbatch_1", "failed": "errored", "text": "", "usage": None}
+    again = batches.run({"one": {"n": 1}, "two": {"n": 2}}, store, wait=0, say=lambda line: None)
+    assert again["two"]["failed"] == "errored" and again["two"]["stored"] is True
+    assert list(api.sent) == ["msgbatch_1"]
+
+
+def test_a_run_that_stops_waiting_is_continued_by_the_same_command(packet, answer, golden, tmp_path, monkeypatch, capsys):
+    """Three runs of one command: the first sends the attribution and stops,
+    the second reads it, builds, sends the review and stops, the third writes
+    the layer and the report. Two batches are sent in all."""
+    import shutil
+
+    import provenance.__main__ as cli
+
+    entries = check.build(packet, answer).entries
+    verdicts = {"verdicts": [{"id": e["id"], "verdict": "confirm", "reason": ""} for e in entries], "missed": []}
+
+    def respond(params):
+        return json.dumps(verdicts if params["system"] == review.params(packet, entries)["system"] else answer)
+
+    api = FakeBatches(respond)
+    monkeypatch.setattr(batches, "client", api.client)
+    monkeypatch.setattr(cli, "DATA", tmp_path)
+    shutil.copytree(FIXTURES / "cache", tmp_path / "cache")
+    args = type("Args", (), dict(citation=["20 U.S.C. 1681"], set=None, offline=True, model=attribute.MODEL, effort=None, direct=False, count_stored=True, wait=0))()
+    report = tmp_path / "sets" / "adhoc" / "report.json"
+
+    with pytest.raises(batches.Pending):
+        command_run(args)
+    assert list(api.sent) == ["msgbatch_1"] and not report.exists()
+
+    api.ended.add("msgbatch_1")
+    with pytest.raises(batches.Pending):
+        command_run(args)
+    assert list(api.sent) == ["msgbatch_1", "msgbatch_2"] and not report.exists()
+
+    api.ended.add("msgbatch_2")
+    command_run(args)
+    assert list(api.sent) == ["msgbatch_1", "msgbatch_2"]
+    written = json.loads(report.read_text(encoding="utf-8"))
+    assert (written["passed"], written["held"]) == (1, 0)
+    # Every answer the set is built from is counted, whichever run received it.
+    assert written["total"]["input_tokens"] == 10_000 and written["total"]["output_tokens"] == 4_000
+    layer = json.loads((tmp_path / "sets" / "adhoc" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
+    assert {**layer, "built": golden["built"]} == golden
+
+
+def test_the_command_line_says_it_is_waiting_and_exits_75(monkeypatch, capsys):
+    import provenance.__main__ as cli
+
+    def waits(args):
+        raise batches.Pending(["msgbatch_9"], 3)
+
+    monkeypatch.setattr(cli, "command_run", waits)
+    monkeypatch.setattr("sys.argv", ["provenance", "run", "20 U.S.C. 1681", "--wait", "0"])
+
+    with pytest.raises(SystemExit) as stopped:
+        cli.main()
+
+    assert stopped.value.code == 75
+    assert "waiting: 3 requests waiting on msgbatch_9" in capsys.readouterr().out
+
+
+def test_a_staged_set_is_recorded_from_what_the_site_serves(golden, tmp_path, monkeypatch, capsys):
+    """`record` reads the set listing, the manifest and the report from the
+    site and writes the same record the build printed."""
+    import provenance.__main__ as cli
+    from provenance import publish
+
+    built = tmp_path / "box"
+    ran = {"set": "ch38", "sections": 2, "passed": 1, "held": 1}
+    record = publish.write_set(built, "ch38", "Chapter 38", [golden], ran)
+    manifest = publish.read_manifest(built, "ch38")
+    served = {
+        "https://site.example/api/v1/layers": {
+            "sets": [{"id": "ch38", "sha256": record["sha256"], "manifest": "/api/v1/layers/sets/ch38/manifest", "report": "/api/v1/layers/sets/ch38/report"}]
+        },
+        "https://site.example/api/v1/layers/sets/ch38/manifest": manifest,
+        "https://site.example/api/v1/layers/sets/ch38/report": ran,
+    }
+    monkeypatch.setattr(cli, "_get", served.get)
+    monkeypatch.setattr(cli, "ROOT", tmp_path / "package")
+    sets = tmp_path / "package" / "sets"
+    sets.mkdir(parents=True)
+    described = {"id": "ch38", "title": "Chapter 38", "sections": ["20 U.S.C. 1681", "20 U.S.C. 1682"]}
+    (sets / "ch38.json").write_text(json.dumps(described), encoding="utf-8")
+
+    args = type("Args", (), dict(set="ch38", site="https://site.example", report=str(tmp_path / "report.json"), write=True))()
+    cli.command_record(args)
+
+    assert json.loads(capsys.readouterr().out) == record
+    assert json.loads((sets / "ch38.json").read_text(encoding="utf-8")) == {**described, "published": record}
+    assert json.loads((tmp_path / "report.json").read_text(encoding="utf-8")) == ran
+
+    monkeypatch.setattr(cli, "_get", {"https://site.example/api/v1/layers": {"sets": []}}.get)
+    with pytest.raises(SystemExit, match="holds no set 'ch38'"):
+        cli.command_record(args)
+
+
 def test_publish_writes_the_sections_a_run_passed_and_records_the_set(golden, tmp_path, monkeypatch, capsys):
     """`publish` reads a run's layers, leaves out a held section, writes the
     set where the site's store reads it, and records it in the descriptor."""
@@ -524,6 +721,12 @@ def test_publish_writes_the_sections_a_run_passed_and_records_the_set(golden, tm
     staged = DirectoryLayers(out).get("sources", golden["content_hash"], set_id="two")
     assert staged is not None and staged.data == layer_format.gzip_bytes(layer_format.canonical(golden))
     assert DirectoryLayers(out).get("sources", "ab" * 32, set_id="two") is None
+    # The run's report is published with the set, and says which section was held.
+    import gzip
+
+    report = DirectoryLayers(out).set_file("two", "report")
+    assert report is not None
+    assert json.loads(gzip.decompress(report.data))["by_section"]["t20-s1682"] == {"status": "held"}
 
 
 TWICE = (

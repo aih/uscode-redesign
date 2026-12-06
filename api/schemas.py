@@ -144,11 +144,30 @@ class LayerSetOut(BaseModel):
         description="A live set's layers are named on section answers. A staged "
         "set's are served only to a request that names the set."
     )
+    sha256: str = Field(description="The SHA-256 of the set's manifest file.")
+    manifest: str = Field(
+        description="Where the set's manifest is served: its members, each with "
+        "the hash of its text and of its file.",
+        examples=["/api/v1/layers/sets/t20-ch38/manifest"],
+    )
+    report: str | None = Field(
+        default=None,
+        description="Where the report of the set's build is served, when the set has one.",
+        examples=["/api/v1/layers/sets/t20-ch38/report"],
+    )
 
     @classmethod
     def of(cls, info: LayerSet) -> "LayerSetOut":
+        base = f"/api/v1/layers/sets/{info.id}"
         return cls(
-            id=info.id, title=info.title, layer=info.layer, sections=info.sections, live=info.live
+            id=info.id,
+            title=info.title,
+            layer=info.layer,
+            sections=info.sections,
+            live=info.live,
+            sha256=info.sha256,
+            manifest=f"{base}/manifest",
+            report=f"{base}/report" if info.report else None,
         )
 
 

@@ -8,8 +8,9 @@ A set is published by a descriptor in `provenance/sets/` that has a
 `published` member: the key of the set's manifest and the SHA-256 of its
 bytes. For each such set this checks the manifest under `--root` against that
 digest and each object the manifest names against its own, fetches from
-`--from` whatever is missing or differs, and checks what it fetched. A set
-whose every file matches is live. `live.json` under `--root` is then replaced
+`--from` whatever is missing or differs, and checks what it fetched. A
+manifest that names the report of the set's build has that file checked and
+fetched in the same way. A set whose every file matches is live. `live.json` under `--root` is then replaced
 with the live sets, and the API serves those (`storage/layers.py`, ADR-0102).
 
 `--from` is an `s3://bucket/prefix`, read with `aws s3 cp`, or a directory. It
@@ -123,7 +124,13 @@ def object_key(name: str, content_hash: str, sha256: str) -> str:
     return f"objects/{name}/{content_hash[:2]}/{content_hash}.{sha256[:16]}.json.gz"
 
 
+def report_key(set_id: str) -> str:
+    return f"sets/{set_id}/report.json.gz"
+
+
 def members_of(root: Path, set_id: str) -> list[dict[str, str]]:
+    """The files a set's manifest names: its layer files, and the report of its
+    build when it has one."""
     key = f"sets/{set_id}/manifest.json.gz"
     try:
         manifest = json.loads(gzip.decompress((root / key).read_bytes()))
@@ -131,6 +138,15 @@ def members_of(root: Path, set_id: str) -> list[dict[str, str]]:
         raise Failed(f"{key}: {error}") from error
     if not isinstance(manifest, dict) or manifest.get("format") != SET_FORMAT or manifest.get("id") != set_id:
         raise Failed(f"{key}: not the manifest of set {set_id!r}")
+    report = manifest.get("report")
+    if report is not None:
+        ok = (
+            isinstance(report, dict)
+            and report.get("key") == report_key(set_id)
+            and _HASH.fullmatch(str(report.get("sha256", "")))
+        )
+        if not ok:
+            raise Failed(f"{key}: the report is not this set's report file")
     members = manifest.get("members")
     if not isinstance(members, list):
         raise Failed(f"{key}: no members")
@@ -144,7 +160,7 @@ def members_of(root: Path, set_id: str) -> list[dict[str, str]]:
         )
         if not ok:
             raise Failed(f"{key}: a member is not a layer file's entry")
-    return members
+    return members + ([{"key": report["key"], "sha256": report["sha256"], "report": True}] if report else [])
 
 
 def sync_set(root: Path, sources: list[str], set_id: str, sha256: str | None) -> tuple[int, int]:
@@ -159,7 +175,7 @@ def sync_set(root: Path, sources: list[str], set_id: str, sha256: str | None) ->
     members = members_of(root, set_id)
     for member in members:
         fetched += ensure(root, sources, member["key"], member["sha256"])
-    return len(members), fetched
+    return sum(1 for member in members if not member.get("report")), fetched
 
 
 def published(descriptors: Path) -> list[tuple[str, str]]:
