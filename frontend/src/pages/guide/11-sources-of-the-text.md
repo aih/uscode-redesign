@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107]
+  adrs: [101, 103, 106, 107, 108]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -39,7 +39,7 @@ sources have been published for that text. Sections that have them:
 - [47 U.S.C. 230](/app/us/usc/t47/s230?view=sources),
   [52 U.S.C. 10301](/app/us/usc/t52/s10301?view=sources) and
   [29 U.S.C. 206](/app/us/usc/t29/s206?view=sources);
-- Title 27, the sections in force other than 203 and 207, from
+- Title 27, the sections in force, from
   [27 U.S.C. 121](/app/us/usc/t27/s121?view=sources) to 219a.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
@@ -162,20 +162,25 @@ preview.
 ## How the sources are found
 
 1. The text attributed is the text of the newest release point.
-2. A passage goes to the Act whose words it now is. A provision that a later Act restated in full,
-   by an amendment "generally" or one "to read as follows", goes to the restating Act for all of
-   its words, including words the earlier text also had.
-3. The section's source credit and the Code's notes decide each attribution. The text of an Act is
+2. A passage goes to the Act whose words it now is. A provision that a later Act restated in full
+   goes to the restating Act for all of its words, including words the earlier text also had: one
+   the Code's note says the Act amended "generally", or one the Act reprinted "to read as follows"
+   with no note on what it changed.
+3. Where the Code's note lists the separate changes an Act made to a provision, each passage keeps
+   its own source, also where the Act reprinted the whole provision "to read as follows". In
+   [52 U.S.C. 10301](/app/us/usc/t52/s10301?view=sources) the words of 1965 are marked as the
+   1965 Act’s, and the words the 1975 and 1982 Acts put in are marked as theirs.
+4. The section's source credit and the Code's notes decide each attribution. The text of an Act is
    used to find a passage and to recognise the editors' words.
-4. The Act's text is treated as authoritative when it comes from GPO's public law files, which
+5. The Act's text is treated as authoritative when it comes from GPO's public law files, which
    begin with the 113th Congress, or from volume 117 of the Statutes at Large or later. Earlier
    text on the Statutes at Large site is read from page images, and a difference between it and
    the Code is not recorded as a change.
-5. A heading is the Act's where the Act's text carries it and the editors' otherwise. The section
+6. A heading is the Act's where the Act's text carries it and the editors' otherwise. The section
    number is the editors'.
-6. Where the Code notes an error in the statute, the words keep their source and carry the
+7. Where the Code notes an error in the statute, the words keep their source and carry the
    error mark.
-7. Words whose source the notes do not settle are marked as not determined.
+8. Words whose source the notes do not settle are marked as not determined.
 
 The view does not test the Code's editorial decisions.
 

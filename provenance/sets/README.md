@@ -16,9 +16,11 @@ store from the hand answers under `tests/fixtures/layers/`.
 `t20-ch38.json` is 20 U.S.C. chapter 38, sections 1681 to 1689.
 `demo-sections.json` is the other demonstration sections: 42 U.S.C. 2000d to
 2000d–7 and 2000e–2, 15 U.S.C. 1 to 7, 47 U.S.C. 230, 52 U.S.C. 10301 and
-29 U.S.C. 206. `t27.json` is Title 27, the 22 sections in force. The three
-were built in a session with `python -m provenance run --set ID --session`
-(ADR-0106), and their files are under `provenance/store/` too.
+29 U.S.C. 206. `t27.json` is Title 27, the 22 sections in force, of which 20
+passed. The three were built in a session with `python -m provenance run
+--set ID --session` (ADR-0106), and their files are under `provenance/store/`
+too. `t27-s203-s207.json` is the two sections `t27` held, built the same way
+under the third prompts (ADR-0108).
 
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
