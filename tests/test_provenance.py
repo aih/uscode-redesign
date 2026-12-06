@@ -490,3 +490,21 @@ def test_the_schema_file_refuses_what_it_can_state(schema, golden, change):
     change(broken)
     assert list(schema.iter_errors(broken)) != []
     assert layer_format.validate(broken) != []
+
+
+def test_the_enacting_act_is_enacted_and_a_later_acts_provision_is_an_amendment(golden):
+    kinds = {(s["s"], s["k"]) for s in golden["spans"] if s["k"] in ("enacted", "amendment")}
+    assert kinds == {
+        ("pl-92-318", "enacted"),
+        ("pl-93-568", "amendment"),
+        ("pl-94-482", "amendment"),
+    }
+
+
+def test_a_section_that_a_note_says_was_restated_has_no_enacted_text(packet, answer):
+    restated = copy.deepcopy(answer)
+    assert restated["bases"][0]["at"] == "."
+    restated["bases"][0].update(source="pl-94-482", basis="note", note="N3.2")
+    built = check.build(packet, restated)
+    assert built.faults == []
+    assert "enacted" not in {span["k"] for span in built.layer["spans"]}

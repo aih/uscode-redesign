@@ -81,11 +81,12 @@ A layer has one byte form: keys sorted, no optional whitespace, UTF-8, one trail
    from a Statutes at Large volume from 117 onward, and `ocr` otherwise. A difference between the
    Code and `ocr` text is never recorded as a change. A difference from `gpo` text that no note
    explains is listed in the set's report and does not change a span.
-5. Span kinds: `enacted` (the provision's base Act), `amendment` (words a later Act inserted or
-   substituted), `editorial` (words the Code's editors put in place of the Act's, source `ed`),
-   `editorial-under-law` (an editors' change that carries out a law which did not amend the text,
-   such as a transfer of functions), and `open` (words that are not the base Act's and whose source
-   the material does not settle; `s` is null).
+5. Span kinds: `enacted` (words of the Act that enacted the section), `amendment` (words a later
+   Act supplied: inserted, substituted, added as a provision, or restated), `editorial` (words the
+   Code's editors put in place of the Act's, source `ed`), `editorial-under-law` (an editors' change
+   that carries out a law which did not amend the text, such as a transfer of functions), and `open`
+   (words that are not the provision's base Act's and whose source the material does not settle; `s`
+   is null). A section that a note says a later Act restated in full has no `enacted` span.
 6. Bases: `credit` (the source credit alone), `note` and `footnote` (the paragraph or footnote named
    in `ref`), `statute` (a comparison with the statute text for that source) and `form` (the form of
    the Code itself: the section number, a citation in square brackets).
@@ -141,8 +142,8 @@ Code section. `tests/test_architecture.py` holds all three.
 (`tests/fixtures/layers/t20-s1681.answer.json`) over cached answers from the two sites
 (`tests/fixtures/layers/cache`). `scripts/layer_fixture.py` rebuilds it.
 
-It has 54 spans over 6,068 code units, 6 sources and 5 note paragraphs: 13,869 bytes in canonical
-form and 4,018 compressed. It gives every character other than white space the source the hand
+It has 54 spans over 6,068 code units, 6 sources and 5 note paragraphs: 13,889 bytes in canonical
+form and 4,017 compressed. It gives every character other than white space the source the hand
 report gives it, except in two places: the report marks "Secretary of Education" as Pub. L. 96–88,
 and the layer marks "Secretary", which is the word the Transfer of Functions note says was
 substituted for "Commissioner".

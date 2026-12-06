@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from ingest.records import utf16_length
@@ -111,6 +111,21 @@ def build(packet: Packet, answer: dict[str, Any], *, built: dict[str, str] | Non
                 by_block[block.key] = claim
     if packet.identifier not in by_block:
         faults.append("no base is given for the section (`.`)")
+
+    # A base is `enacted` when it is the Act that enacted the section, and
+    # `amendment` otherwise: a provision a later Act added or restated, or the
+    # whole section where a note says a later Act restated it.
+    enacting = by_block.get(packet.identifier)
+
+    def settle(claim: Claim) -> Claim:
+        if claim.kind != "enacted" or enacting is None:
+            return claim
+        first = claim.source == enacting.source and enacting.basis != "note"
+        return claim if first else replace(claim, kind="amendment")
+
+    by_block = {key: settle(claim) for key, claim in by_block.items()}
+    by_heading = {key: settle(claim) for key, claim in by_heading.items()}
+    all_headings = settle(all_headings) if all_headings is not None else None
 
     parents = {block.key: block.parent for block in section.blocks}
 
