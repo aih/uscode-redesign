@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,242** Python tests; `make test-web` = **579** frontend tests; `make test-e2e` = **762**
+`make test` = **1,266** Python tests; `make test-web` = **579** frontend tests; `make test-e2e` = **763**
 Playwright tests, 374 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(102 ADRs, numbered to 0104 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(103 ADRs, numbered to 0105 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -675,6 +675,24 @@ rendered in**, outside a `<template>` written around the component, so the tag i
 rendering the slot to a string; and **a control inside the card is detached by its own click
 handler**, so the document's click listener tests `event.composedPath()` and not
 `contains(event.target)`.
+
+**A set is built on the box by `deploy/layers-build.sh` and staged** (ADR-0105).
+`bash deploy/layers-build.sh SET` runs `python -m provenance run --set SET --wait 1200
+--count-stored` and `publish` in a one-off `api` container with the `layers` dependency group,
+copies `publish/objects`, `publish/sets/SET` and the model's answers under
+`s3://uscode-mirror-dreamproit/usc/layers/v1/` (`objects/`, `sets/`, `model/`), and runs
+`deploy/layers-sync.sh --stage SET`. A run that is still waiting for its batch exits 75, and the
+cron entry (`7,37 * * * *`, `--resume`) runs it again: `batches.Store` keeps each open batch in
+`model/open/`, and a second run sends nothing a second time. A request that did not succeed is
+stored as its answer. State is `$DATA_ROOT/layers-build/state/{building,built,stopped}/SET`, and
+the work directory is `$DATA_ROOT/layers-build/run` (`LAYERS_WORK_DIR`). The key is
+`LAYERS_ANTHROPIC_API_KEY` in the box's `.env`. A set's manifest names `built` and its `report`
+(`sets/{id}/report.json.gz`), the sync checks the report like a member, and `/api/v1/layers` lists
+each set's manifest `sha256` and serves `/api/v1/layers/sets/{id}/manifest` and `/report`.
+`python -m provenance record --set ID --write` reads a staged set from the site into its
+descriptor. A build uses the prompts `attribute-2`, `review-2` and `method-2`; a changed prompt
+gets a new number. `run --refresh` reads the Code's sections again whatever the cache holds. The
+script refuses a set whose descriptor has `published`.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.
@@ -1020,10 +1038,18 @@ uv run python scripts/text_stream.py [--samples]
 uv run --group layers python -m provenance collect|sizes|run [CITATION…] [--set pilot] [--offline]
                 # the source-layer pipeline (ADR-0101): a section's packet; the size of
                 # each request; attribute, check, review and a report of tokens and cost.
-                # sizes and run read LAYERS_ANTHROPIC_API_KEY. Writes under data/layers/.
+                # sizes and run read LAYERS_ANTHROPIC_API_KEY. Writes under data/layers/,
+                # or the directory LAYERS_WORK_DIR names. run --wait SECONDS exits 75 with
+                # its batch open, and the same command continues it (ADR-0105).
 uv run python -m provenance publish --set ID [--layers DIR] [--to DIR] [--write]
                 # the layers a run passed, as objects and a manifest under
                 # data/layers/publish (ADR-0102); --write records the set in its descriptor.
+uv run python -m provenance record --set ID [--site URL] [--report PATH] [--write]
+                # a set the site holds, live or staged, as its descriptor records it
+                # (ADR-0105); --report writes the report of its build to a file.
+bash deploy/layers-build.sh SET | --resume | --status
+                # on the box: build a set, copy it to S3 and stage it; continue the builds
+                # that are waiting on a batch; list them (ADR-0105).
 python3 deploy/layers_sync.py --root DIR --from s3://…|DIR [--stage ID]
                 # the published sets into the directory LAYERS_DIR names, and live.json.
                 # On the box: bash deploy/layers-sync.sh

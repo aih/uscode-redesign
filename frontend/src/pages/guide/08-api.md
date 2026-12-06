@@ -5,7 +5,7 @@ order: 8
 summary: The same answers as JSON or as the source XML, at the same addresses, for anyone who would rather ask a program than a browser.
 covers:
   routes: ["/app/docs"]
-  adrs: [29, 32, 57, 73, 84, 88, 96, 102]
+  adrs: [29, 32, 57, 73, 84, 88, 96, 102, 105]
 ---
 
 Everything the reader shows comes from a public API at `/api/v1`. The reader calls the same routes
@@ -37,6 +37,7 @@ steps:
 | `/api/v1/layers` | the sets of layers this site holds |
 | `/api/v1/layers/{name}/us/usc/{identifier}` | a layer over a section's text, by the section's identifier |
 | `/api/v1/layers/{name}/version/{content_hash}` | the same layer, by the hash of the text it lies over |
+| `/api/v1/layers/sets/{id}/manifest`, `/api/v1/layers/sets/{id}/report` | a set's members, and the report of the run that built it |
 | `/api/v1/status` | how current this mirror is, and when it last checked |
 
 `?release=` and `?date=` work exactly as they do in the reader, and `?format=xml` returns the
@@ -93,12 +94,28 @@ Layers are published in sets. `/api/v1/layers` lists the sets on the site and sa
 live. A live set's layers appear in section answers. A set that is not live is served only to a
 request that names it with `?set=` and the set's `id`.
 
+Each set in that list has the SHA-256 of its manifest file as `sha256`, and the addresses of its
+`manifest` and its `report`. The manifest lists the set's members: each section's identifier,
+citation and release point, the hash of the text its layer lies over, and the key, size and
+SHA-256 of the layer file. The report is what the run that built the set recorded: the sections
+that passed and the ones that were held, with the reason for each held section, and the tokens and
+cost of each. `report` is `null` for a set attributed by hand, and its address answers `404`.
+
 ```scenario
 id: api-layers
 title: The layers route lists the layer sets
 steps:
   - goto: /api/v1/layers
   - expect: { selector: "body", contains: "\"sets\"" }
+```
+
+```scenario
+id: api-layer-set
+title: A set's manifest lists its members
+steps:
+  - goto: /api/v1/layers/sets/demo-hand/manifest
+  - expect: { selector: "body", contains: "\"members\"" }
+  - expect: { selector: "body", contains: "/us/usc/t16/s1241" }
 ```
 
 There are also routes for accounts, watchlists and per-account settings —
@@ -142,7 +159,7 @@ capacity, refilled at a sustained rate:
 | `/api/v1/search` | 120 | 10 a second |
 | `/api/v1/citation` | 120 | 10 a second |
 | `/api/v1/labels` | 300 | 30 a second |
-| `/api/v1/layers/{name}/…` | 60 | 2 a second |
+| `/api/v1/layers/{name}/…`, `/api/v1/layers/sets/…` | 60 | 2 a second |
 | `/api/v1/sections/{identifier}/diff` | 5 | 1 every 5 seconds |
 | `/api/v1/sections/{identifier}/versions?from=` | 5 | 1 every 5 seconds — the diff's bucket; the plain timeline is not limited |
 | `POST /api/v1/auth/signup` | 10 | 30 an hour |

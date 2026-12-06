@@ -1,0 +1,174 @@
+# ADR-0105 — A layer build on the box: a run that is continued, a staged set, and what a build stores
+
+**Status:** accepted (2026-12-06)
+
+**Related:** ADR-0101 (the layer and the pipeline), ADR-0102 (sets, the sync, the store, the
+routes), ADR-0103 (the Sources view and staged sets by URL), ADR-0020 and ADR-0035 (the box),
+ADR-0036 (the box's schedule as a file), ADR-0029 (per-caller limits).
+
+## Context
+
+ADR-0101's `python -m provenance run` sends a batch and waits for it in one process. ADR-0102's
+`publish` writes a set in the stored layout, and nothing copies it to S3. This decides how a set is
+built on the site's EC2 box, how a build survives the time a batch takes, what a build leaves in S3,
+and how a set built there reaches its descriptor in Git.
+
+## Decision
+
+### 1. A run is continued by running it again
+
+`provenance.batches.Store` keeps each submitted batch in `open/{batch id}.json` beside the stored
+answers: the batch's requests, each custom id mapped to the digest of its parameters. `batches.run`
+takes `wait`, the seconds it waits for a batch, without limit when it is `None`.
+
+A call to `batches.run`:
+
+1. answers from the store every request the store holds;
+2. sends, as one batch, the requests that no open batch holds, and records the batch;
+3. reads the results of every open batch that has ended, stores them and removes the batch's
+   record;
+4. returns when every request is answered, and raises `Pending` when the wait runs out first.
+
+A request that did not succeed (`errored`, `expired`, `canceled`, or no result in an ended batch) is
+stored as `{"failed": …}`. A later run reads that record as the request's answer and does not send
+the request again. Deleting the record sends it again.
+
+`python -m provenance run --wait SECONDS` passes the time that is left to each call and exits with
+status 75 when a call raises `Pending`. Each step's requests are computed from the stored answers of
+the step before, so the same command run again reaches the same requests, finds their batch open or
+their answers stored, and goes on. A run that completes writes the layers and `report.json`. A run
+that stops early writes neither.
+
+`--count-stored` counts the usage of every answer a set is built from, whichever run received it.
+The build passes it, so a set's report gives the tokens and cost of the set.
+
+Requests are sent to the batch endpoint as plain dictionaries. `batches.py` imports the SDK in
+`client()` alone.
+
+### 2. The Code's answers are read again when a build starts
+
+`provenance.http.Fetcher` takes `refresh`, a tuple of URL prefixes. A URL under one of them is
+fetched once in a process whatever the cache holds, and the cached answer is replaced.
+`run --refresh` names the Code's API. The statutes site's answers stay cached.
+
+### 3. The work directory
+
+`LAYERS_WORK_DIR` names the directory the commands keep their files in: `cache/`, `model/` with
+`model/open/`, `sets/{id}/` and `publish/`. Without it the directory is `data/layers`, as before.
+On the box `/app/data/layers` is the read-only mount the API serves from, so the build names
+another.
+
+### 4. `deploy/layers-build.sh`
+
+```
+bash deploy/layers-build.sh SET        start the build of one set, or continue it
+bash deploy/layers-build.sh --resume   continue every build that has not finished
+bash deploy/layers-build.sh --status   the builds in progress, built and stopped
+```
+
+A build runs these steps for a set whose descriptor is in the checkout:
+
+| Step | Command |
+|---|---|
+| Run | `python -m provenance run --set SET --wait 1200 --count-stored`, with `--refresh` until a run has read every section |
+| Publish | `python -m provenance publish --set SET` |
+| Copy | `aws s3 sync` of `publish/objects`, `aws s3 cp` of `publish/sets/SET`, `aws s3 sync` of `model` without `model/open` |
+| Stage | `bash deploy/layers-sync.sh --stage SET` |
+
+The two `provenance` commands run in a one-off container: `docker compose -f
+docker-compose.prod.yml run --rm --no-deps api uv run --frozen --group layers …`. The `layers`
+dependency group is installed into that container and is not in the image. The container is given
+`LAYERS_ANTHROPIC_API_KEY` by name from the script's environment, which reads it from `.env`,
+`LAYERS_WORK_DIR=/work`, and `$DATA_ROOT/layers-build/run` mounted at `/work`. The copy and the
+staging run on the host.
+
+A run that exits 75 leaves the build open. Any other failure is counted, and the third in a row
+moves the build to `stopped/`, where it stays until it is started by name. The script holds a lock,
+so one build runs at a time. It refuses a set whose descriptor has `published`.
+
+State is one file a build under `$DATA_ROOT/layers-build/state/`: `building/SET`, then `built/SET`
+(the `published` record) or `stopped/SET`. Each build appends to `state/logs/SET.log`.
+
+`/etc/cron.d/uscode` (`deploy/install-crons.sh`) runs `--resume` at minutes 7 and 37. With no build
+open the script exits before it starts a container.
+
+### 5. What a build stores in S3
+
+Under `s3://uscode-mirror-dreamproit/usc/layers/v1/`, beside ADR-0102's two keys:
+
+| Key | Content |
+|---|---|
+| `sets/{set-id}/report.json.gz` | The report of the run that built the set: sections passed and held, the reason each held section is held, and tokens and cost by step and by section. Same byte form as a layer. |
+| `model/{aa}/{digest}.json` | One answer of the model, named by the digest of the request that drew it. |
+
+`write_set` takes the report and names it in the manifest as `report`: `{key, sha256, bytes}`. The
+manifest also gains `built`, the pipeline, prompt and model of its layers. Both members are
+optional, and the format stays `usc-layer-set/1`. The set in `provenance/store` was written without
+them and its bytes are unchanged.
+
+`deploy/layers_sync.py` checks and fetches a report the manifest names as it does a member, and a
+published set whose report cannot be had is not live. A report's key is fixed by the set's id.
+
+### 6. A set's manifest and report are served
+
+| Route | Answer |
+|---|---|
+| `/api/v1/layers` | Each set gains `sha256` (the SHA-256 of its manifest file), `manifest` and `report` (the addresses below, `report` null when the set has none). |
+| `/api/v1/layers/sets/{id}/manifest` | The set's manifest as published. |
+| `/api/v1/layers/sets/{id}/report` | The report of the set's build as published, `404` when the set has none. |
+
+Both file routes serve a live or a staged set, compare the file with its digest on every read, carry
+the digest as the `ETag`, and share the layer routes' rate limit. They are registered before the
+routes that take a layer's name.
+
+### 7. `python -m provenance record`
+
+`record --set ID [--site URL] [--report PATH] [--write]` reads the set from a site that holds it,
+live or staged. The record's `sha256` is the one the site lists for the manifest file. `sections`,
+`bytes` and `built` are the manifest's. `--write` puts the record in the descriptor as `published`,
+and `--report` writes the build's report to a file.
+
+A set's path to the site is then: a commit adds its descriptor; the box builds and stages it; a
+second commit, written with `record`, adds `published`; the deploy of that commit makes the set
+live.
+
+### 8. Prompts
+
+`attribute-2`, `review-2` and `method-2` (ADR-0101) are the prompts a build uses. The review's
+entries show which occurrence of its words a mark is about.
+
+## Consequences
+
+- A build waits for at most `LAYERS_BUILD_WAIT` seconds in one process, 1,200 by default. A batch
+  that takes longer is read by the cron run, up to 30 minutes after it ends.
+- A deploy that changes a prompt while a build is open changes the build's requests. The next run
+  sends them as new requests, and the answers to the earlier ones stay in the store unused.
+- The model's answers are in S3 under `usc/layers/`, so the replication rule for that prefix covers
+  them. The build does not read them back: a work directory that is lost is rebuilt by asking the
+  model again.
+- The report of a build is public at the site's API.
+- `/etc/cron.d/uscode` is written by `sudo bash deploy/install-crons.sh`, which a deploy does not
+  run. Until it is run on the box, a build that is waiting is continued by hand with `--resume`.
+- The one-off container downloads the `layers` group from PyPI on its first run and reads it from
+  `$DATA_ROOT/layers-build/run/uv-cache` afterwards.
+- A published set is rebuilt under another set id, or after a commit removes `published` from its
+  descriptor.
+- Removing the feature also removes `deploy/layers-build.sh`, its cron entry and
+  `tests/test_layers_build.py`.
+
+## Verification
+
+- `tests/test_provenance.py`: a batch that has not ended is left open and read by the next run, with
+  one batch sent; a request that did not succeed is stored and not sent again; three runs of one
+  command build 20 U.S.C. 1681 with two batches sent and both answers counted; the command line
+  exits 75; `record` writes the record the build printed; a refreshed address is fetched once.
+- `tests/test_layers.py`: a set written with its report names it in the manifest; the sync copies
+  and checks the report, and a set whose report is missing is not live; a manifest cannot name a
+  report outside its set; the listing gives each set's digest and addresses; the manifest and the
+  report are served as published.
+- `tests/test_layers_build.py`: the script against stand-ins for `docker` and `aws`, with the real
+  staging step. A waiting run copies nothing; the next run publishes, copies in order and stages;
+  three failures stop a build; a failed copy leaves it open; no key, no descriptor and a published
+  set are refused; the cron line.
+- Not verified here: a build on the box. The first is 20 U.S.C. chapter 38
+  (`provenance/sets/t20-ch38.json`).

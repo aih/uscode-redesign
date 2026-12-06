@@ -13,6 +13,13 @@ measurement runs over.
 (ADR-0102, ADR-0103). `scripts/layer_fixture.py` writes the descriptor and the
 store from the hand answers under `tests/fixtures/layers/`.
 
+`t20-ch38.json` is 20 U.S.C. chapter 38, sections 1681 to 1689.
+
+A set is built on the box with `bash deploy/layers-build.sh ID`, which copies
+it to S3 and stages it (ADR-0105). `python -m provenance record --set ID
+--write` then reads the staged set from the site and writes `published` into
+the descriptor here.
+
 A descriptor with a `published` member is live on the site after the deploy
 that carries it. The sync reads `provenance/store/` first and the S3 prefix
 second, so every other set's files are in S3.
