@@ -82,6 +82,10 @@ class Segment:
 
     start: int
     end: int
+    extent: tuple[int, int]
+    """The whole range the segment stands for, with the whitespace around its
+    words: `start` and `end` are the words alone."""
+
     holes: tuple[tuple[int, int], ...]
     """Ranges inside the segment that are not its own: a heading or a footnote
     inside running text, the section's own number."""
@@ -258,7 +262,7 @@ def section_text(identifier: str, stream: TextStream) -> SectionText:
 
     # Running text: the stream cut at every block boundary, headings left out.
     cuts = sorted({0, len(text), *(s for _, s, _ in spans), *(e for _, _, e in spans)})
-    found: list[tuple[int, str, str, _Built]] = []
+    found: list[tuple[int, str, str, tuple[int, int], _Built]] = []
     for start, end in zip(cuts, cuts[1:]):
         owner = identifier
         for name, block_start, block_end in spans:
@@ -266,30 +270,30 @@ def section_text(identifier: str, stream: TextStream) -> SectionText:
                 owner = name  # the last such block in document order is the innermost
         built = _view(text, start, end, holes)
         if built is not None:
-            found.append((built[0], "text", owner, built))
+            found.append((built[0], "text", owner, (start, end), built))
     for start, end, owner in headings:
         built = _view(text, start, end, sorted(notes))
         if built is None:
             continue
         # A heading is listed ahead of the running text it sits inside, the way
         # the page reads: the heading, then "(a) No person …".
-        around = [item[0] for item in found if item[1] == "text" and item[3][0] <= start < item[3][1]]
-        found.append((min(around, default=built[0]), "heading", owner, built))
+        around = [item[0] for item in found if item[1] == "text" and item[4][0] <= start < item[4][1]]
+        found.append((min(around, default=built[0]), "heading", owner, (start, end), built))
     found.sort(key=lambda item: (item[0], item[1] != "heading"))
 
     segments: list[Segment] = []
     counts = {"text": 0, "heading": 0}
-    for _, role, owner, built in found:
+    for _, role, owner, extent, built in found:
         counts[role] += 1
         key = f"{'S' if role == 'text' else 'H'}{counts[role]}"
         seg_start, seg_end, view, starts, ends, plain, plain_starts, plain_ends = built
         inside = tuple(
-            (max(a, seg_start), min(b, seg_end))
+            (max(a, extent[0]), min(b, extent[1]))
             for a, b, _mode, _key in (holes if role == "text" else notes)
-            if a < seg_end and b > seg_start
+            if a < extent[1] and b > extent[0]
         )
         segments.append(
-            Segment(key, role, owner, seg_start, seg_end, inside, view, starts, ends, plain, plain_starts, plain_ends)
+            Segment(key, role, owner, seg_start, seg_end, extent, inside, view, starts, ends, plain, plain_starts, plain_ends)
         )
     return SectionText(identifier, text, tuple(blocks), tuple(segments), footnotes, number)
 

@@ -169,3 +169,34 @@ def params(packet: Packet, *, model: str = MODEL, effort: str | None = None) -> 
         "messages": [{"role": "user", "content": render(packet)}],
         "output_config": output,
     }
+
+
+def revise_params(
+    packet: Packet,
+    previous: str,
+    findings: list[str],
+    *,
+    model: str = MODEL,
+    effort: str | None = None,
+) -> dict[str, Any]:
+    """The one return to step 2: the same request with the earlier answer and
+    what the checks or the review found in it, as a single turn."""
+    request = params(packet, model=model, effort=effort)
+    listed = "\n".join(f"- {finding}" for finding in findings)
+    request["messages"] = [
+        {
+            "role": "user",
+            "content": (
+                render(packet)
+                + "\nPREVIOUS ANSWER\n"
+                + previous.strip()
+                + "\n\nFINDINGS\n"
+                + listed
+                + "\n\nAn earlier answer to this section is above, with what a check or a reviewer "
+                "found in it. Return the complete answer again. Correct what a finding shows to be "
+                "wrong, keep what the findings do not touch, and keep your answer where a finding "
+                "is itself wrong under the method.\n"
+            ),
+        }
+    ]
+    return request

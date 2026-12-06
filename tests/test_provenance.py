@@ -1,0 +1,405 @@
+"""The layer pipeline (ADR-0101), offline.
+
+Everything here runs from `tests/fixtures/layers`: the two sites' answers for
+20 U.S.C. 1681 as the collector cached them, a hand-written answer in the form
+the model returns, the layer that answer builds, and the hand attribution of
+the same section from the Title IX report the feature is modelled on.
+"""
+
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+from ingest.parser import parser_for_fragment
+from ingest.records import utf16_length
+from provenance import attribute, batches, check, review
+from provenance import layer as layer_format
+from provenance.__main__ import command_run, slug
+from provenance.collect import EDITORS, collect, law_label, law_of, source_id
+from provenance.cost import Usage
+from provenance.http import Fetcher, NotCached, quote
+from provenance.packet import Offsets, QuoteError, fold, section_text, subtract
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "layers"
+NS = 'xmlns="http://xml.house.gov/schemas/uslm/1.0"'
+
+
+@pytest.fixture(scope="module")
+def packet():
+    return collect("20 U.S.C. 1681", Fetcher(FIXTURES / "cache", offline=True))
+
+
+@pytest.fixture(scope="module")
+def answer():
+    return json.loads((FIXTURES / "t20-s1681.answer.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def golden():
+    return json.loads((FIXTURES / "t20-s1681.layer.json").read_text(encoding="utf-8"))
+
+
+def text_of(xml: str):
+    return section_text("/us/usc/t0/s1", parser_for_fragment(xml).text_stream(xml))
+
+
+# ------------------------------------------------------------------ segments
+
+SECTION = (
+    f'<section {NS} identifier="/us/usc/t0/s1"><num>§ 1.</num><heading> Name</heading>\n'
+    f'<subsection identifier="/us/usc/t0/s1/a"><num>(a)</num><heading> Rule</heading>'
+    f"<content>The  Secretary\nshall act, and the Secretary may wait "
+    f'<ref class="footnoteRef" idref="fn1">1</ref><note type="footnote" id="fn1"><num>1</num> So in original.</note> here.</content>'
+    f"</subsection>\n"
+    f'<subsection identifier="/us/usc/t0/s1/b"><num>(b)</num><content> Second.</content></subsection>'
+    f"</section>"
+)
+
+
+def test_segments_are_the_stream_cut_by_provision_with_headings_apart():
+    text = text_of(SECTION)
+    assert [(s.key, s.role, text.short(s.block), s.view) for s in text.segments] == [
+        ("H1", "heading", ".", "Name"),
+        ("H2", "heading", "a", "Rule"),
+        ("S1", "text", "a", "(a) The Secretary shall act, and the Secretary may wait [^F1] here."),
+        ("S2", "text", "b", "(b) Second."),
+    ]
+    assert text.text[text.number[0] : text.number[1]] == "§ 1."
+    assert [(f.key, f.text) for f in text.footnotes] == [("F1", "1 So in original.")]
+
+
+def test_a_quotation_becomes_a_range_of_the_stream():
+    text = text_of(SECTION)
+    segment = text.segment("S1")
+    start, end = segment.locate("shall act")
+    assert text.text[start:end] == "shall act"
+    # Whitespace is one space in the view and whatever it is in the stream.
+    start, end = segment.locate("The Secretary shall")
+    assert text.text[start:end] == "The  Secretary\nshall"
+
+
+def test_a_quotation_has_to_name_one_place():
+    segment = text_of(SECTION).segment("S1")
+    with pytest.raises(QuoteError, match="more than once"):
+        segment.locate("Secretary")
+    with pytest.raises(QuoteError, match="not in the segment"):
+        segment.locate("Commissioner")
+    start, end = segment.locate("Secretary", within="the Secretary may wait")
+    assert text_of(SECTION).text[start:end] == "Secretary"
+    with pytest.raises(QuoteError, match="`within` is not in the segment"):
+        segment.locate("Secretary", within="the Secretary might")
+
+
+def test_a_quotation_typed_with_plain_quotes_and_dashes_still_matches():
+    xml = f'<section {NS} identifier="/us/usc/t0/s1"><content>the term “park” means—</content></section>'
+    text = text_of(xml)
+    start, end = text.segments[0].locate('"park" means-')
+    assert text.text[start:end] == "“park” means—"
+    assert fold("“a” –") == '"a" -'
+
+
+def test_a_quotation_across_a_footnote_covers_it_and_the_hole_is_cut_out():
+    text = text_of(SECTION)
+    segment = text.segment("S1")
+    for quote in ("may wait [^F1] here", "may wait here"):
+        span = segment.locate(quote)
+        pieces = subtract(span, segment.holes)
+        assert [text.text[a:b] for a, b in pieces] == ["may wait ", " here"]
+
+
+def test_offsets_convert_between_code_points_and_utf16():
+    offsets = Offsets("a\U0001d7d8b")
+    assert [offsets.to_utf16(i) for i in range(4)] == [0, 1, 3, 4]
+    assert [offsets.to_index(u) for u in (0, 1, 3, 4)] == [0, 1, 2, 3]
+
+
+# ------------------------------------------------------------------ collect
+
+
+def test_law_identifiers():
+    assert law_of("/us/pl/92/318/tIX/s901") == "/us/pl/92/318"
+    assert law_of("/us/act/1890-07-02/ch647/s1") == "/us/act/1890-07-02/ch647"
+    assert law_of("/us/stat/86/373") is None
+    assert law_of("/us/usc/t20/s1681") is None
+    assert source_id("/us/pl/92/318") == "pl-92-318"
+    assert law_label("/us/pl/92/318") == "Pub. L. 92–318"
+    assert law_label("/us/act/1890-07-02/ch647") == "Act of July 2, 1890, ch. 647"
+
+
+def test_a_url_carries_an_en_dash_percent_encoded():
+    assert quote("https://example.org/api/v1", "/us/usc/t42/s2000d–1").endswith("/us/usc/t42/s2000d%E2%80%931")
+    with pytest.raises(ValueError):
+        quote("http://example.org", "/x")
+
+
+def test_an_offline_fetcher_refuses_what_it_does_not_hold():
+    with pytest.raises(NotCached):
+        Fetcher(FIXTURES / "cache", offline=True).get("https://uscode.linkedlegislation.org/api/v1/us/usc/t20/s9999")
+
+
+def test_the_packet_for_section_1681(packet):
+    assert packet.identifier == "/us/usc/t20/s1681"
+    assert packet.citation == "20 U.S.C. 1681"
+    assert packet.content_hash == "c89cfff4912f8a90c039c46e62bef549aaaa8f937c13ffef1c03f1e828b2e8a9"
+    assert [s.id for s in packet.sources] == [
+        "pl-92-318", "pl-93-568", "pl-94-482", "pl-96-88", "pl-99-514", EDITORS,
+    ]  # fmt: skip
+    first = packet.sources[0]
+    assert (first.label, first.enacted, first.title) == ("Pub. L. 92–318", "1972-06-23", "Education Amendments of 1972")
+    # Volume 86 is a conversion of the scanned page.
+    assert {t.kind for s in packet.sources for t in s.texts} == {"ocr"}
+    assert first.texts[0].text.startswith("sex discrimination prohibited Sec. 901. (a) No person")
+    # A cited subsection is that subsection, without the margin's note.
+    assert packet.sources[1].texts[0].text.startswith("(a) Section 901(a) of the Education Amendments of 1972 is amended")
+    assert "20 USC 1681" not in packet.sources[1].texts[0].text
+
+
+def test_notes_that_bear_on_origin_go_in_full_and_the_rest_by_heading(packet):
+    full = {note.heading for note in packet.notes if note.full and note.paragraphs}
+    assert full == {"References in Text", "Amendments", "Transfer of Functions"}
+    assert packet.note_paragraph("N3.3") == "1974—Subsec. (a)(6). Pub. L. 93–568 added par. (6)."
+    assert packet.note_paragraph("N3.9") is None
+    rendered = attribute.render(packet)
+    assert "N3.2 | 1976—Subsec. (a)(6) to (9)." in rendered
+    assert "Other notes, by heading only: " in rendered
+    assert "Effective Date of 1976 Amendment" in rendered
+    assert "shall take effect upon the date of enactment" not in rendered
+
+
+def test_the_request_is_the_instructions_then_the_packet(packet):
+    request = attribute.params(packet)
+    assert request["model"] == "claude-opus-5-5"
+    assert request["system"][0]["cache_control"] == {"type": "ephemeral"}
+    assert "{method}" not in request["system"][0]["text"]
+    assert request["messages"][0]["content"].startswith("SECTION: 20 U.S.C. 1681. Sex\n")
+    assert request["output_config"]["format"]["schema"]["additionalProperties"] is False
+    assert batches.digest(request) == batches.digest(attribute.params(packet))
+
+
+# -------------------------------------------------------------------- check
+
+
+def test_the_hand_answer_builds_the_golden_layer(packet, answer, golden):
+    built = check.build(packet, answer, built={"prompt": "hand", "model": "none"})
+    assert built.faults == []
+    assert layer_format.canonical(built.layer) == layer_format.canonical(golden)
+
+
+def test_the_golden_layer_is_the_text_stream_and_nothing_else(packet, golden):
+    stream = parser_for_fragment(packet.xml).text_stream(packet.xml)
+    assert layer_format.validate(golden, stream.text) == []
+    assert layer_format.text_of(golden) == stream.text
+    assert golden["text_length"] == utf16_length(stream.text)
+    assert [(b["id"], b["o"], b["o"] + b["n"]) for b in golden["blocks"]] == [
+        (b.identifier, b.start, b.end) for b in stream.blocks
+    ]
+
+
+def test_the_golden_layer_agrees_with_the_hand_attribution(golden):
+    """Character for character, the source of every character is the one the
+    Title IX report shades it as. The two runs that differ are "of Education":
+    the report shades "Secretary of Education", and the Code's note says that
+    "Secretary" was substituted for "Commissioner"."""
+    hand = json.loads((FIXTURES / "t20-s1681.hand.json").read_text(encoding="utf-8"))["runs"]
+
+    def characters(pairs):
+        return [(ch, source) for source, text in pairs for ch in text if not ch.isspace()]
+
+    by_hand = characters(hand)
+    by_layer = characters((span["s"], span["t"]) for span in golden["spans"])
+    assert [ch for ch, _ in by_hand] == [ch for ch, _ in by_layer]
+    differing = [i for i, (a, b) in enumerate(zip(by_hand, by_layer)) if a != b]
+    assert "".join(by_hand[i][0] for i in differing) == "ofEducation" * 2
+    assert {(by_hand[i][1], by_layer[i][1]) for i in differing} == {("pl-96-88", "pl-92-318")}
+
+
+def test_what_the_golden_layer_says(golden):
+    spans = golden["spans"]
+    assert spans[0] == {"t": "§ 1681.", "s": "ed", "k": "editorial", "b": "form"}
+    title_26 = next(span for span in spans if span["t"] == "title 26")
+    assert title_26 == {
+        "t": "title 26", "s": "ed", "k": "editorial", "b": "note", "ref": "N3.1",
+        "orig": "the Internal Revenue Code of 1954",
+    }  # fmt: skip
+    secretary = [span for span in spans if span["t"] == "Secretary"]
+    assert len(secretary) == 2 and secretary[0]["k"] == "editorial-under-law" and secretary[0]["s"] == "pl-96-88"
+    assert golden["refs"]["N9.1"]["topic"] == "transferOfFunctions"
+    assert golden["refs"]["N3.3"]["text"] == "1974—Subsec. (a)(6). Pub. L. 93–568 added par. (6)."
+
+
+@pytest.mark.parametrize(
+    "change, fault",
+    [
+        (lambda a: a["bases"].pop(0), "no base is given for the section"),
+        (lambda a: a["bases"][2].update(source="pl-1-1"), "'pl-1-1' is not on the list of sources"),
+        (lambda a: a["bases"][2].update(at="a/66"), "'a/66' is not a provision of this section"),
+        (lambda a: a["bases"][2].update(note="N3.9"), "N3.9 is not a note paragraph of this section"),
+        (lambda a: a["bases"][2].update(note=""), "rests on a note and names none"),
+        (lambda a: a["bases"][0].update(source="ed"), "a provision cannot have the editors as its base"),
+        (lambda a: a["marks"][0].update(within=""), "occurs more than once"),
+        (lambda a: a["marks"][6].update(quote="title 27"), "quotation is not in the segment"),
+        (lambda a: a["marks"][6].update(seg="S99"), "'S99' is not a segment of this section"),
+        (lambda a: a["marks"][6].update(source="pl-99-514"), "an editorial change has source 'pl-99-514'"),
+        (lambda a: a["marks"].append(dict(a["marks"][6])), "overlaps another mark"),
+        (lambda a: a["errors"].append({"seg": "S1", "quote": "No person", "within": "", "ref": "F1"}), "F1 is not a footnote"),
+    ],
+)
+def test_an_answer_that_does_not_hold_up_builds_nothing(packet, answer, change, fault):
+    broken = copy.deepcopy(answer)
+    change(broken)
+    built = check.build(packet, broken)
+    assert built.layer is None
+    assert any(fault in line for line in built.faults), built.faults
+
+
+def test_an_open_mark_names_no_source(packet, answer):
+    opened = copy.deepcopy(answer)
+    opened["marks"][6].update(kind="open", source="", basis="statute", note="", why="no note gives the source")
+    built = check.build(packet, opened)
+    assert built.faults == []
+    span = next(span for span in built.layer["spans"] if span["t"] == "title 26")
+    assert span["s"] is None and span["k"] == "open"
+
+
+def test_a_noted_error_is_a_second_mark_that_keeps_the_source():
+    xml = (
+        f'<section {NS} identifier="/us/usc/t0/s1"><num>§ 1.</num><content>as defined in section section '
+        f'<ref class="footnoteRef" idref="fn1">1</ref><note type="footnote" id="fn1"><num>1</num> So in original.</note>'
+        f" 7801 of this title</content><sourceCredit>(<ref href=\"/us/pl/92/318/s1\">Pub. L. 92–318, § 1</ref>.)</sourceCredit></section>"
+    )
+    from provenance.collect import Packet, Source
+
+    text = text_of(xml)
+    packet = Packet(
+        identifier="/us/usc/t0/s1", citation="0 U.S.C. 1", heading="", release="119-1", content_hash="0" * 64,
+        status=None, xml=xml, section=text, credit="(Pub. L. 92–318, § 1.)",
+        sources=(Source("pl-92-318", "law", "Pub. L. 92–318", href="/us/pl/92/318"), Source(EDITORS, "editors", "Code editors")),
+        notes=(),
+    )  # fmt: skip
+    built = check.build(
+        packet,
+        {
+            "bases": [{"at": ".", "source": "pl-92-318", "basis": "credit", "note": ""}],
+            "marks": [],
+            "errors": [{"seg": "S1", "quote": "section section", "within": "", "ref": "F1"}],
+            "differences": [],
+        },
+    )
+    assert built.faults == []
+    assert [(s["t"], s["s"], s.get("sic"), s.get("ref")) for s in built.layer["spans"]] == [
+        ("§ 1.", "ed", None, None),
+        ("as defined in ", "pl-92-318", None, None),
+        ("section section", "pl-92-318", "F1", None),
+        (" ", "pl-92-318", None, None),
+        ("11 So in original.", "ed", None, "F1"),
+        (" 7801 of this title", "pl-92-318", None, None),
+    ]
+    assert built.layer["refs"] == {"F1": {"kind": "footnote", "text": "1 So in original."}}
+
+
+def test_the_share_of_attributed_words_found_in_the_statute_text(packet, golden):
+    shares = check.statute_match(packet, golden)
+    assert set(shares) == {"pl-92-318", "pl-93-568", "pl-94-482"}
+    assert all(share > 0.95 for share in shares.values())
+
+
+# -------------------------------------------------------------------- layer
+
+
+def test_one_byte_form(golden):
+    data = layer_format.canonical(golden)
+    assert data == layer_format.canonical(json.loads(data))
+    assert data.endswith(b"}\n") and b", " not in data[:200]
+    assert layer_format.gzip_bytes(data) == layer_format.gzip_bytes(data)
+    assert len(layer_format.gzip_bytes(data)) < 5_000
+
+
+@pytest.mark.parametrize(
+    "change, problem",
+    [
+        (lambda l: l["spans"][5].update(t=l["spans"][5]["t"] + "x"), "text_length is not the length of the spans"),
+        (lambda l: l["spans"][5].update(s="pl-0-0"), "names source 'pl-0-0', which is not listed"),
+        (lambda l: l["spans"][5].update(k="amended"), "has kind 'amended'"),
+        (lambda l: l["spans"][0].update(ref="N9.9"), "points to 'N9.9', which is not in refs"),
+        (lambda l: l["spans"].insert(1, dict(l["spans"][0])), "repeats the span before it"),
+        (lambda l: l["blocks"][3].update(n=10**6), "lies outside the text"),
+        (lambda l: l.update(format="usc-layer/0"), "format is not 'usc-layer/1'"),
+    ],
+)
+def test_a_layer_that_departs_from_the_format_is_refused(golden, change, problem):
+    broken = copy.deepcopy(golden)
+    change(broken)
+    assert any(problem in line for line in layer_format.validate(broken)), layer_format.validate(broken)
+
+
+def test_a_layer_is_refused_against_a_different_text(golden):
+    assert layer_format.validate(golden, layer_format.text_of(golden) + " ") == [
+        "the spans are not the section's text stream"
+    ]
+
+
+# ------------------------------------------------------------------- review
+
+
+def test_the_review_reads_the_packet_and_the_entries(packet, answer):
+    built = check.build(packet, answer)
+    request = review.params(packet, built.entries)
+    content = request["messages"][0]["content"]
+    assert "\nATTRIBUTION\nB1 | base | . | pl-92-318 | credit\n" in content
+    assert "M7 | mark | S8 | 'title 26' | ed | editorial | note N3.1 | orig 'the Internal Revenue Code of 1954'" in content
+    confirmed = {"verdicts": [{"id": e["id"], "verdict": "confirm", "reason": ""} for e in built.entries], "missed": []}
+    assert review.outcome(built.entries, confirmed).passed
+    disputed = copy.deepcopy(confirmed)
+    disputed["verdicts"][3].update(verdict="dispute", reason="N3.2 says otherwise")
+    result = review.outcome(built.entries, disputed)
+    assert not result.passed and result.disputed == [{"id": "B4", "reason": "N3.2 says otherwise"}]
+    assert not review.outcome(built.entries, {"verdicts": confirmed["verdicts"][1:], "missed": []}).passed
+    assert not review.outcome(built.entries, {**confirmed, "missed": [{"seg": "S1"}]}).passed
+
+
+# ---------------------------------------------------------------------- run
+
+
+def test_cost_is_the_usage_at_the_batch_price():
+    usage = Usage()
+    usage.add({"input_tokens": 1_000_000, "output_tokens": 100_000, "cache_read_input_tokens": 2_000_000, "cache_creation_input_tokens": 0})
+    assert usage.dollars(batch=True) == pytest.approx(2.00 + 1.00 + 0.20)
+    assert usage.dollars(batch=False) == pytest.approx(4.00 + 2.00 + 0.40)
+
+
+def test_a_run_from_stored_answers_makes_no_call_and_writes_the_layer(packet, answer, golden, tmp_path, monkeypatch, capsys):
+    """Both passes answered from the store: the run needs no key, sends
+    nothing, and the layer it writes is the golden one but for `built`."""
+    import provenance.__main__ as cli
+
+    monkeypatch.setattr(cli, "DATA", tmp_path)
+    monkeypatch.delenv(batches.KEY_VARIABLE, raising=False)
+    (tmp_path / "cache").parent.mkdir(parents=True, exist_ok=True)
+    import shutil
+
+    shutil.copytree(FIXTURES / "cache", tmp_path / "cache")
+    store = batches.Store(tmp_path / "model")
+    usage = {"input_tokens": 5000, "output_tokens": 2000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+    store.put(
+        attribute.params(packet, model=attribute.MODEL, effort=None),
+        {"stop_reason": "end_turn", "text": json.dumps(answer), "usage": usage, "model": attribute.MODEL},
+    )
+    entries = check.build(packet, answer).entries
+    verdicts = {"verdicts": [{"id": e["id"], "verdict": "confirm", "reason": ""} for e in entries], "missed": []}
+    store.put(
+        review.params(packet, entries, model=attribute.MODEL, effort=None),
+        {"stop_reason": "end_turn", "text": json.dumps(verdicts), "usage": usage, "model": attribute.MODEL},
+    )
+
+    args = type("Args", (), dict(citation=["20 U.S.C. 1681"], set=None, offline=True, model=attribute.MODEL, effort=None, direct=False, count_stored=True))()
+    command_run(args)
+
+    report = json.loads((tmp_path / "sets" / "adhoc" / "report.json").read_text(encoding="utf-8"))
+    assert (report["passed"], report["held"]) == (1, 0)
+    assert report["total"]["input_tokens"] == 10_000 and report["total"]["output_tokens"] == 4_000
+    assert report["total"]["dollars"] == pytest.approx((10_000 * 2 + 4_000 * 10) / 1_000_000)
+    written = json.loads((tmp_path / "sets" / "adhoc" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
+    assert written["built"] == {"pipeline": "layers-1", "prompt": "attribute-1+review-1", "model": "claude-opus-5-5"}
+    assert {**written, "built": golden["built"]} == golden

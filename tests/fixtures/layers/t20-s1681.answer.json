@@ -1,0 +1,24 @@
+{
+  "bases": [
+    {"at": ".", "source": "pl-92-318", "basis": "credit", "note": ""},
+    {"at": "H*", "source": "ed", "basis": "statute", "note": ""},
+    {"at": "a/6", "source": "pl-93-568", "basis": "note", "note": "N3.3"},
+    {"at": "a/7", "source": "pl-94-482", "basis": "note", "note": "N3.2"},
+    {"at": "a/8", "source": "pl-94-482", "basis": "note", "note": "N3.2"},
+    {"at": "a/9", "source": "pl-94-482", "basis": "note", "note": "N3.2"}
+  ],
+  "marks": [
+    {"seg": "S3", "quote": "June 23, 1972", "within": "for one year from June 23, 1972", "source": "ed", "kind": "editorial", "basis": "statute", "note": "", "orig": "the date of enactment of this Act", "why": ""},
+    {"seg": "S3", "quote": "June 23, 1972", "within": "nor for six years after June 23, 1972", "source": "ed", "kind": "editorial", "basis": "statute", "note": "", "orig": "the date of enactment of this Act", "why": ""},
+    {"seg": "S3", "quote": "Secretary", "within": "approved by the Secretary of Education or (B)", "source": "pl-96-88", "kind": "editorial-under-law", "basis": "note", "note": "N9.1", "orig": "Commissioner", "why": ""},
+    {"seg": "S3", "quote": "Secretary", "within": "approved by the Secretary of Education, whichever", "source": "pl-96-88", "kind": "editorial-under-law", "basis": "note", "note": "N9.1", "orig": "Commissioner", "why": ""},
+    {"seg": "S6", "quote": ";", "within": "", "source": "pl-93-568", "kind": "amendment", "basis": "statute", "note": "", "orig": ".", "why": ""},
+    {"seg": "S7", "quote": "t", "within": "(6) t", "source": "pl-94-482", "kind": "amendment", "basis": "note", "note": "N3.2", "orig": "T", "why": ""},
+    {"seg": "S8", "quote": "title 26", "within": "", "source": "ed", "kind": "editorial", "basis": "note", "note": "N3.1", "orig": "the Internal Revenue Code of 1954", "why": ""},
+    {"seg": "S9", "quote": ";", "within": "", "source": "pl-94-482", "kind": "amendment", "basis": "statute", "note": "", "orig": ".", "why": ""},
+    {"seg": "S17", "quote": "chapter", "within": "", "source": "ed", "kind": "editorial", "basis": "note", "note": "N2.1", "orig": "title", "why": ""},
+    {"seg": "S18", "quote": "chapter", "within": "", "source": "ed", "kind": "editorial", "basis": "note", "note": "N2.1", "orig": "title", "why": ""}
+  ],
+  "errors": [],
+  "differences": []
+}
