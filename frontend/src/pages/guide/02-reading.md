@@ -172,8 +172,11 @@ steps:
     caption: Menu opens the rest over the page.
   - expect: { selector: '.usa-nav__primary a[href="/app/provisions"]', visible: true }
     caption: Titles and My Provisions lead the sheet.
+  - expect: { selector: ".navsub:nth-of-type(1) > summary", visible: true }
+    caption: Reference, Help, Developers and Site follow.
+  - click: .navsub:nth-of-type(1) > summary
   - expect: { selector: '.navdrop a[href="/app/releases"]', visible: true }
-    caption: Release points, the guide and the API reference follow, in the open.
+    caption: Reference opens in the sheet, with Release points under it.
   - expect: { selector: ".navdrop__list .density-toggle", visible: true }
     caption: The display switches are the last group.
 ```
