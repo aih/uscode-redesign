@@ -47,7 +47,9 @@ sources have been published for that text. Sections that have them:
 - Title 24, the sections in force, from
   [24 U.S.C. 6](/app/us/usc/t24/s6?view=sources) to 423;
 - Title 52, the sections in force other than 20301 and 30111, from
-  [52 U.S.C. 10101](/app/us/usc/t52/s10101?view=sources) to 30146.
+  [52 U.S.C. 10101](/app/us/usc/t52/s10101?view=sources) to 30146;
+- Title 45, the sections in force other than 231a, 362 and 744, from
+  [45 U.S.C. 51](/app/us/usc/t45/s51?view=sources) to 1347.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
