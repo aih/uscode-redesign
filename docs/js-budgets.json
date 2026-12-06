@@ -7,6 +7,7 @@
     "/app/404": 23000,
     "/app/429": 23000,
     "/app/about": 23000,
+    "/app/accessibility": 23000,
     "/app/classification": 40500,
     "/app/classification/[congress]": 40500,
     "/app/classification/ecct": 23000,

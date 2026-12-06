@@ -149,7 +149,13 @@ function assertNoNewViolations(routeId: string, where: string, findings: Finding
 
 /** Run axe, shard the result, and gate on it. */
 async function scan(page: Page, routeId: string, where: string, key: string): Promise<void> {
-  const result = await new AxeBuilder({ page }).withTags(MATRIX.axeTags).analyze();
+  const enabled = Object.fromEntries(
+    ((MATRIX.enableRules ?? []) as string[]).map((rule) => [rule, { enabled: true }]),
+  );
+  const result = await new AxeBuilder({ page })
+    .options({ rules: enabled })
+    .withTags(MATRIX.axeTags)
+    .analyze();
 
   const findings: Finding[] = result.violations.map((v) => ({
     id: v.id,

@@ -366,7 +366,7 @@ test("at desktop the menus are rows of links with no hamburger", async ({ page }
   await expect(page.locator(".footmenu__summary")).toBeHidden();
 });
 
-test("the footer's eleven links are in four named groups (ADR-0063)", async ({ page }) => {
+test("the footer's twelve links are in four named groups (ADR-0063)", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/app/");
 
@@ -395,6 +395,7 @@ test("the footer's eleven links are in four named groups (ADR-0063)", async ({ p
     "/app/design",
     "/app/data/version-changes",
     "/app/about",
+    "/app/accessibility",
   ]);
 
   // Each label names the list under it, so the groups are navigable structure
