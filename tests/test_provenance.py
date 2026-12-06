@@ -407,6 +407,20 @@ def test_the_review_is_shown_which_occurrence_a_mark_is_about(packet, answer):
     assert "the occurrence within" in attribute.prompt(review.PROMPT)
 
 
+def test_a_prompt_names_its_method_and_an_earlier_one_reads_as_it_did():
+    first = attribute.prompt("attribute-1")
+    second = attribute.prompt(attribute.PROMPT)
+    assert attribute.PROMPT == "attribute-2" and review.PROMPT == "review-2"
+    assert '"this chapter" or "this subchapter" where the Act says "this title"' in first
+    assert "{method" not in first and "{method" not in second
+    # The second method marks the word that changed and not the words beside it.
+    assert 'the mark is "chapter" and `orig` is "title"' in second
+    assert 'the mark is "chapter" and `orig` is "title"' in attribute.prompt(review.PROMPT)
+    assert "`ed` is a base only for headings" in second
+    assert "The `note` field holds one id" in second
+    assert 'the mark is "chapter" and `orig` is "title"' not in first
+
+
 def test_the_token_counter_is_given_the_schema_of_the_answer(monkeypatch, packet):
     seen = {}
 
@@ -464,7 +478,7 @@ def test_a_run_from_stored_answers_makes_no_call_and_writes_the_layer(packet, an
     assert report["total"]["input_tokens"] == 10_000 and report["total"]["output_tokens"] == 4_000
     assert report["total"]["dollars"] == pytest.approx((10_000 * 2 + 4_000 * 10) / 1_000_000)
     written = json.loads((tmp_path / "sets" / "adhoc" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
-    assert written["built"] == {"pipeline": "layers-1", "prompt": "attribute-1+review-2", "model": "claude-opus-5-5"}
+    assert written["built"] == {"pipeline": "layers-1", "prompt": "attribute-2+review-2", "model": "claude-opus-5-5"}
     assert {**written, "built": golden["built"]} == golden
 
 

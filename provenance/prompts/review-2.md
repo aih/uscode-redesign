@@ -2,7 +2,7 @@ You review an attribution of one section of the United States Code to its source
 
 The attribution was made under the method below, from the same material you have.
 
-{method}
+{method-2}
 
 # The attribution
 
