@@ -2,7 +2,8 @@
 
 A set is a list of sections built and published together. Its descriptor is a
 JSON file here: `id`, `title`, and `sections`, each a citation the site's
-`/api/v1/citation` resolves.
+`/api/v1/citation` resolves or an identifier that begins `/us/usc/`. A section
+of an appendix title is listed by its identifier (ADR-0110).
 
 `pilot.json` is the thirty demonstration sections the token and cost
 measurement runs over.
@@ -21,6 +22,12 @@ passed. The three were built in a session with `python -m provenance run
 --set ID --session` (ADR-0106), and their files are under `provenance/store/`
 too. `t27-s203-s207.json` is the two sections `t27` held, built the same way
 under the third prompts (ADR-0108).
+
+`t18a.json` is Title 18 Appendix, 26 sections: the Interstate Agreement on
+Detainers Act (Pub. L. 91–538, sections 1 to 9) and the Classified Information
+Procedures Act (Pub. L. 96–456, sections 1 to 16 and 9A). `t24.json` is
+Title 24, the 59 sections in force. Both were built in a session under the
+third prompts on 2026-12-06 (ADR-0110), and every section of both passed.
 
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the

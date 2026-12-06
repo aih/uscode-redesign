@@ -283,7 +283,8 @@ def build(packet: Packet, answer: dict[str, Any], *, built: dict[str, str] | Non
         if source.kind == "law":
             kinds = {t.kind for t in source.texts}
             entry["text"] = "gpo" if "gpo" in kinds else "ocr" if "ocr" in kinds else "none"
-            entry["href"] = source.href
+            if source.href:
+                entry["href"] = source.href
             entry["in_credit"] = source.in_credit
             entry["cited"] = list(source.cited)
             for key, value in (("enacted", source.enacted), ("title", source.title), ("stat", source.stat)):

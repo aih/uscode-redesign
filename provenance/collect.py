@@ -44,9 +44,21 @@ FIRST_GPO_VOLUME = 117
 
 EDITORS = "ed"
 
+#: The Revised Statutes, where a source credit cites them: `R.S. § 4807`,
+#: `R.S. §§ 2289, 2290`. Congress enacted them on June 22, 1874. The Code
+#: prints the citation as words, with no reference to follow, and the Statutes
+#: at Large site serves no text of them.
+REVISED_STATUTES = "rs"
+REVISED_STATUTES_ENACTED = "1874-06-22"
+_REVISED = re.compile(r"R\.S\. §§? ?\d+[A-Za-z]?(?:(?:, and |, | and | to |–|-)\d+[A-Za-z]?)*")
+
 _LAW = re.compile(r"^/us/(?:pl/\d+/\d+|act/\d{4}-\d{2}-\d{2}/ch\d+[a-z]?)(?=/|$)", re.IGNORECASE)
 _PAGE = re.compile(r"^/us/stat/(\d+[A-Za-z]?)/([A-Za-z]?\d+(?:-[A-Za-z]?\d+)?)$")
 _SECTION = re.compile(r"/s[^/]+")
+#: A section of an appendix title: the title, then the law it is a section of.
+_APPENDIX = re.compile(
+    r"^/us/usc/t(\d+)a/(pl/\d+/\d+|act/\d{4}-\d{2}-\d{2}/ch\d+[a-z]?)/s[^/]+$", re.IGNORECASE
+)
 _MONTHS = "Jan. Feb. Mar. Apr. May June July Aug. Sept. Oct. Nov. Dec.".split()
 
 
@@ -168,6 +180,17 @@ def law_label(law: str) -> str:
     return f"Act of {_MONTHS[enacted.month - 1]} {enacted.day}, {enacted.year}, ch. {parts[4][2:]}"
 
 
+def citation_of(identifier: str, title: str, num: str | None) -> str:
+    """`20 U.S.C. 1681`. An appendix title numbers the sections of each of its
+    laws from 1, so a section there is cited by its law:
+    `Pub. L. 96–456, § 1 (18 U.S.C. App.)`."""
+    number = squeeze(num or "").strip("§. ")
+    appendix = _APPENDIX.match(identifier)
+    if appendix:
+        return f"{law_label('/us/' + appendix.group(2))}, § {number} ({appendix.group(1)} U.S.C. App.)"
+    return f"{title} U.S.C. {number}"
+
+
 def collect(citation_or_identifier: str, fetcher: Fetcher) -> Packet:
     identifier = _resolve(citation_or_identifier, fetcher)
     answer = fetcher.get(quote(CODE_API, identifier))
@@ -196,7 +219,7 @@ def collect(citation_or_identifier: str, fetcher: Fetcher) -> Packet:
     served = section.get("served_from") or section.get("release") or {}
     return Packet(
         identifier=section["identifier"],
-        citation=f"{section['title_num']} U.S.C. {squeeze(section.get('num') or '').strip('§. ')}",
+        citation=citation_of(section["identifier"], section["title_num"], section.get("num")),
         heading=squeeze(section.get("heading") or ""),
         release=served.get("label", ""),
         content_hash=section["content_hash"],
@@ -231,8 +254,9 @@ def _query(text: str) -> str:
 
 
 def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tuple[Source, ...]:
-    """The closed list: each law the credit names, each further law an
-    amendment note names, and the Code's editors."""
+    """The closed list: each law the credit names, the Revised Statutes when it
+    cites them, each further law an amendment note names, and the Code's
+    editors."""
     order: list[str] = []
     cited: dict[str, list[Reference]] = {}
     pages: dict[str, list[str]] = {}
@@ -291,8 +315,44 @@ def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tup
                 texts=tuple(texts),
             )
         )
+    revised = _revised_statutes(apparatus.credit)
+    if revised:
+        # In the credit's order: before the first law the credit names after it.
+        at = apparatus.credit.find(revised.label)
+        later = [
+            n
+            for n, source in enumerate(sources)
+            if source.in_credit and any(apparatus.credit.find(text) > at for text in source.cited)
+        ]
+        sources.insert(later[0] if later else len(sources), revised)
     sources.append(Source(id=EDITORS, kind="editors", label="Code editors"))
     return tuple(sources)
+
+
+def _revised_statutes(credit: str) -> Source | None:
+    """The Revised Statutes as a source, when the credit cites them."""
+    found = list(dict.fromkeys(match.group(0) for match in _REVISED.finditer(credit)))
+    if not found:
+        return None
+    return Source(
+        id=REVISED_STATUTES,
+        kind="law",
+        label=found[0],
+        enacted=REVISED_STATUTES_ENACTED,
+        title="Revised Statutes",
+        in_credit=True,
+        cited=tuple(found),
+        texts=(
+            StatuteText(
+                href="",
+                served=None,
+                label=found[0],
+                kind="none",
+                text="",
+                why="the Statutes at Large site serves no text of the Revised Statutes",
+            ),
+        ),
+    )
 
 
 def _act_date(law: str) -> str | None:

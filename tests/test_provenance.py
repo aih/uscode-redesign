@@ -13,11 +13,11 @@ from pathlib import Path
 import pytest
 
 from ingest.parser import parser_for_fragment
-from ingest.records import utf16_length
+from ingest.records import Apparatus, Reference, utf16_length
 from provenance import attribute, batches, check, review
 from provenance import layer as layer_format
 from provenance.__main__ import command_run, slug
-from provenance.collect import EDITORS, collect, law_label, law_of, source_id
+from provenance.collect import EDITORS, _sources, citation_of, collect, law_label, law_of, source_id
 from provenance.cost import Usage
 from provenance.http import Fetcher, NotCached, quote
 from provenance.packet import Offsets, QuoteError, fold, section_text, subtract
@@ -160,6 +160,35 @@ def test_a_refreshed_address_is_asked_for_once_and_its_cached_answer_replaced(tm
     assert asked == [f"{code}/us/usc/t20/s1681"]
     # The next process reads what this one fetched.
     assert Fetcher(tmp_path, offline=True).get(f"{code}/us/usc/t20/s1681").body == {"text": "as served now"}
+
+
+def test_a_section_of_an_appendix_title_is_cited_by_its_law():
+    assert citation_of("/us/usc/t20/s1681", "20", "§ 1681.") == "20 U.S.C. 1681"
+    assert citation_of("/us/usc/t42/s2000d–1", "42", "§ 2000d–1.") == "42 U.S.C. 2000d–1"
+    # Title 18 Appendix holds two laws, and each has a section 1.
+    assert citation_of("/us/usc/t18a/pl/96/456/s1", "18a", "§ 1.") == "Pub. L. 96–456, § 1 (18 U.S.C. App.)"
+    assert citation_of("/us/usc/t18a/pl/91/538/s1", "18a", "§ 1.") == "Pub. L. 91–538, § 1 (18 U.S.C. App.)"
+    assert (
+        citation_of("/us/usc/t50a/act/1917-05-18/ch15/s212", "50a", "§ 212.")
+        == "Act of May 18, 1917, ch. 15, § 212 (50 U.S.C. App.)"
+    )
+
+
+def test_the_revised_statutes_are_a_source_where_the_credit_cites_them(tmp_path):
+    fetcher = Fetcher(tmp_path, offline=True)
+    # The credit prints the citation as words, with no reference to follow.
+    alone = _sources(Apparatus(credit="(R.S. § 4807.)", credit_refs=(), notes=()), fetcher, [])
+    assert [s.id for s in alone] == ["rs", EDITORS]
+    revised = alone[0]
+    assert (revised.kind, revised.label, revised.title, revised.enacted) == (
+        "law", "R.S. § 4807", "Revised Statutes", "1874-06-22",
+    )  # fmt: skip
+    assert revised.href is None and revised.in_credit and revised.cited == ("R.S. § 4807",)
+    assert [(t.kind, t.label) for t in revised.texts] == [("none", "R.S. § 4807")]
+
+    several = _sources(Apparatus(credit="(R.S. §§ 2289, 2290 and 2291.)", credit_refs=(), notes=()), fetcher, [])
+    assert several[0].cited == ("R.S. §§ 2289, 2290 and 2291",)
+    assert [s.id for s in _sources(Apparatus(credit="(Pub. L. 1–1.)", credit_refs=(), notes=()), fetcher, [])] == [EDITORS]
 
 
 def test_the_packet_for_section_1681(packet):
