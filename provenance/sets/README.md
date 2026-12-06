@@ -45,6 +45,10 @@ on 2026-12-06, and 210 passed. Its `findings` are for 45 U.S.C. 231a, 231f,
 same way on 2026-12-06, and all 269 passed. Its `findings` are for 8 U.S.C.
 1284, 1306, 1451 and 1455, which went back a second time and passed.
 
+`t8-2.json` is those thirteen sections, built on 2026-12-06 with the collector
+of ADR-0114. Ten passed. Its `findings` are for 8 U.S.C. 1201, 1255 and 1356,
+which went back a second time, and all three are held.
+
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
 table of contents. A part ends at a chapter boundary, or at a subchapter
