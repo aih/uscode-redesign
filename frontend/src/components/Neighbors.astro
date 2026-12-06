@@ -15,14 +15,22 @@ interface Props {
   previous?: Entry | null;
   next?: Entry | null;
   release?: string | null;
+  /** The landmark's accessible name, for a page that renders more than one
+   *  (`/app/design`). */
+  landmarkLabel?: string;
 }
 
-const { previous = null, next = null, release = null } = Astro.props;
+const {
+  previous = null,
+  next = null,
+  release = null,
+  landmarkLabel = "Previous and next section",
+} = Astro.props;
 ---
 
 {
   (previous || next) && (
-    <nav class="neighbors" aria-label="Previous and next section">
+    <nav class="neighbors" aria-label={landmarkLabel}>
       <div>
         {previous && (
           <a href={appHref(previous.identifier, release)} rel="prev">

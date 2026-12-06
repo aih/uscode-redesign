@@ -330,7 +330,13 @@ const currentCrumb: Entry | null = after
                 it as{" "}
                 <a href={apiDiffHref(identifier, from ?? "", to ?? "")}>JSON from the API</a>.
               </p>
-              <div class="diff-view diff-view--source" set:html={source.html} />
+              <div
+                class="diff-view diff-view--source"
+                tabindex="0"
+                role="region"
+                aria-label="Source XML redline"
+                set:html={source.html}
+              />
             </>
           )}
         </section>

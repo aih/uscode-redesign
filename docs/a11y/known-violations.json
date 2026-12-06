@@ -4,7 +4,7 @@
     "",
     "A violation whose (route, rule) pair is listed here passes; anything else fails the build.",
     "Serious and critical violations fail even when listed, unless the entry names that exact",
-    "impact in `waiveSeverity` \u2014 so a rule that was moderate when it was recorded and has since",
+    "impact in `waiveSeverity` — so a rule that was moderate when it was recorded and has since",
     "become critical still turns the build red.",
     "",
     "Every entry carries the task that owns the fix. This file is empty by the end of Phase 2;",
@@ -17,7 +17,7 @@
   "baseline": "docs/verification/a11y.json",
   "_reflowComment": [
     "The same ratchet, applied to the horizontal-overflow assertion in",
-    "frontend/scripts/screenshots.mjs \u2014 WCAG 1.4.10 Reflow and 1.4.4 Resize text, measured by",
+    "frontend/scripts/screenshots.mjs — WCAG 1.4.10 Reflow and 1.4.4 Resize text, measured by",
     "`make shots`. `page` is the label in that script's PAGES list and `view` its width label.",
     "A pair listed here is reported and allowed; anything else fails. A pair that has stopped",
     "overflowing also fails, so a fixed bug cannot go on looking like a bug."
@@ -47,17 +47,6 @@
       "reason": "Swagger UI's and ReDoc's own palettes, in the 2.4 MB of vendored assets ADR-0032 commits. Not fixable without forking or restyling the vendor bundle, so it is a published exception rather than a repair."
     },
     {
-      "rule": "scrollable-region-focusable",
-      "routes": [
-        "docs",
-        "diff"
-      ],
-      "owner": "A4",
-      "recorded": "2026-08-03",
-      "waiveSeverity": "serious",
-      "reason": "Horizontally scrollable regions with no keyboard route into them: the per-endpoint parameter tables on /app/docs at 320px and 375px, and the source-XML redline pane on /app/diff. A keyboard user cannot scroll either."
-    },
-    {
       "rule": "nested-interactive",
       "routes": [
         "apidocs-swagger"
@@ -68,17 +57,6 @@
       "reason": "Swagger UI nests controls inside its operation summaries. Vendored (ADR-0032); a published exception rather than a repair."
     },
     {
-      "rule": "html-has-lang",
-      "routes": [
-        "apidocs-swagger",
-        "apidocs-redoc"
-      ],
-      "owner": "A4",
-      "recorded": "2026-08-03",
-      "waiveSeverity": "serious",
-      "reason": "The <html> element on /docs and /redoc has no lang attribute. This one is ours rather than the vendor's \u2014 the shells come from get_swagger_ui_html and get_redoc_html in main.py."
-    },
-    {
       "rule": "select-name",
       "routes": [
         "apidocs-redoc"
@@ -87,6 +65,17 @@
       "recorded": "2026-08-03",
       "waiveSeverity": "critical",
       "reason": "ReDoc's response-schema picker is a <select> with no accessible name. Vendored (ADR-0032); a published exception rather than a repair."
+    },
+    {
+      "rule": "target-size",
+      "routes": [
+        "apidocs-swagger",
+        "apidocs-redoc"
+      ],
+      "owner": "A10",
+      "recorded": "2026-12-06",
+      "waiveSeverity": "serious",
+      "reason": "WCAG 2.2 2.5.8, which the scan reads from 2026-12-06 (wcag22aa). Swagger UI's and ReDoc's own controls, in the vendored bundles (ADR-0032); a published exception rather than a repair."
     }
   ]
 }

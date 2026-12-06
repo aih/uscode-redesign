@@ -128,7 +128,12 @@ const groups = schema ? groupByTag(schema) : [];
                   )}
 
                   {params.length > 0 && (
-                    <div class="table-scroll">
+                    <div
+                      class="table-scroll"
+                      tabindex="0"
+                      role="region"
+                      aria-label={`Parameters for ${endpoint.method.toUpperCase()} ${endpoint.path}`}
+                    >
                       <table class="endpoint__params">
                         <caption class="usa-sr-only">
                           Parameters for {endpoint.method.toUpperCase()} {endpoint.path}
