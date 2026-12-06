@@ -36,13 +36,24 @@ interface Props {
   entries: Entry[];
   /** Identifier of the section being read, marked `aria-current`. */
   current: string;
+  /** The release point the text on the page is from, named in the note. */
   release?: string | null;
+  /** The release point the rail's links carry: null on a page whose address
+   *  named neither a release point nor a date (ADR-0109). */
+  linkRelease?: string | null;
   /** False when an older release point is being read, which is when the
    *  unversioned structure can disagree with the text on screen. */
   isNewest?: boolean;
 }
 
-const { parent, entries, current, release = null, isNewest = true } = Astro.props;
+const {
+  parent,
+  entries,
+  current,
+  release = null,
+  linkRelease = null,
+  isNewest = true,
+} = Astro.props;
 
 /** `SUBCHAPTER VI—` → `SUBCHAPTER VI`. The trailing dash joins a number to its
  * heading in print and has nothing after it here. */
@@ -54,7 +65,7 @@ const parentLabel =
   entries.length > 0 && (
     <nav class="rail" aria-label={`Sections in ${parentLabel}`}>
       <p class="toc-group rail__title">
-        <a class="rail__parent" href={appHref(parent.identifier, release)}>
+        <a class="rail__parent" href={appHref(parent.identifier, linkRelease)}>
           {parentLabel}
         </a>
       </p>
@@ -67,7 +78,7 @@ const parentLabel =
             <li class={here ? "rail__item rail__item--here" : "rail__item"}>
               <a
                 class="rail__link"
-                href={appHref(entry.identifier, release)}
+                href={appHref(entry.identifier, linkRelease)}
                 aria-current={here ? "true" : undefined}
               >
                 <span class="rail__num">{trimNum(entry.num)}</span>

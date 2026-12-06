@@ -25,6 +25,7 @@ import type { APIRoute } from "astro";
 
 import { ApiError, fetchIdentifier, fetchLabels, releaseParams } from "../../lib/api";
 import { REVALIDATE, cacheControl } from "../../lib/cache";
+import { linkRelease } from "../../lib/pinned";
 import { truncateFragment } from "../../lib/preview";
 import { citedIdentifiers } from "../../lib/refs";
 import type { Section } from "../../lib/types";
@@ -92,7 +93,11 @@ export const GET: APIRoute = async ({ params, url }) => {
         section.served_from.label,
       ).catch(() => ({}));
       const cut = truncateFragment(
-        render(fragment, { target: null, release: section.served_from.label, labels }),
+        render(fragment, {
+          target: null,
+          release: linkRelease(search, section.served_from.label),
+          labels,
+        }),
       );
 
       body =
@@ -113,7 +118,9 @@ export const GET: APIRoute = async ({ params, url }) => {
     body = note(error.detail);
   }
 
-  return new Response(body + foot(identifier, search.release ?? servedFrom), {
+  // A card asked for at a release point or a date links to the section there;
+  // a card that named neither links to the address that names neither (ADR-0109).
+  return new Response(body + foot(identifier, search.release ?? linkRelease(search, servedFrom)), {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",

@@ -356,6 +356,22 @@ describe("printable reference URLs", () => {
     expect(html).toContain('data-print-url="/us/usc/t16/s1?release=119-99"');
   });
 
+  it("prints the page's release point where the link on screen carries none", () => {
+    // A page that follows the newest release point links to addresses that
+    // follow it (ADR-0109); the printed reference still names the text printed.
+    const xml = `<section ${NS}><p><ref href="/us/usc/t16/s1">§ 1</ref></p></section>`;
+    const html = render(parseFragment(xml), {
+      target: null,
+      release: null,
+      printRelease: "119-102not101",
+      labels: {},
+    });
+
+    expect(html).toContain('href="/app/us/usc/t16/s1"');
+    expect(html).toContain('data-preview="/app/preview/us/usc/t16/s1"');
+    expect(html).toContain('data-print-url="/us/usc/t16/s1?release=119-102not101"');
+  });
+
   it("prints a govinfo link as the URL it already is", () => {
     const xml = `<section ${NS}><p><ref href="/us/stat/100/1">100 Stat. 1</ref></p></section>`;
     const html = render(parseFragment(xml), { target: null, release: null, labels: {} });

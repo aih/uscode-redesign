@@ -328,7 +328,12 @@ const SKIP_TAGS = new Set([
 export interface RenderOptions {
   /** The identifier the URL actually named — highlighted with `.target`. */
   target: string | null;
+  /** The release point cross references and their previews carry: null on a
+   *  page whose address named neither a release point nor a date (ADR-0109). */
   release: string | null;
+  /** The release point a printed cross reference carries (ADR-0054), where it
+   *  is not `release`: the one the page's text is from. */
+  printRelease?: string | null;
   labels: Labels;
   /**
    * Name the section's own source credit and notes blocks, so the in-section
@@ -553,7 +558,7 @@ function renderRef(el: UslmElement, opts: RenderOptions): string {
   // to the same vintage as the page it was printed from. An external reference
   // already has a whole URL in its href and keeps it.
   const printUrl = resolved.identifier
-    ? citationHref(resolved.identifier, opts.release)
+    ? citationHref(resolved.identifier, opts.printRelease ?? opts.release)
     : resolved.href;
   return (
     `<a href="${escapeAttr(resolved.href)}"${title}${rel}${cite}` +

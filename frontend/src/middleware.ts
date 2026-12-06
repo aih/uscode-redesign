@@ -47,7 +47,7 @@
 
 import { defineMiddleware } from "astro:middleware";
 
-import { isPinnedReaderRequest, pinnedBudget } from "./lib/pinned";
+import { NewestReleases, isPinnedReaderRequest, pinnedBudget } from "./lib/pinned";
 import { RateLimiter } from "./lib/ratelimit";
 
 /**
@@ -91,6 +91,10 @@ const LIMITED: ReadonlyArray<readonly [(url: URL) => boolean, RateLimiter]> = [
  * release point keep the capacity. The deployment sets `USC_PINNED_BUDGET=120/2`,
  * about 7,200 an hour, against the 3,000 to 4,000 an hour these pages drew
  * before the crawl of 2026-11-30. Unset, there is no shared budget.
+ *
+ * A page whose `?release=` names the newest release point its title is loaded
+ * at is the page its unpinned address shows, and stays outside the budget
+ * (ADR-0109).
  */
 const PINNED_SHARED = "pinned-shared";
 const budget = pinnedBudget(process.env.USC_PINNED_BUDGET);
@@ -98,6 +102,7 @@ const pinnedShared = budget
   ? new RateLimiter(PINNED_SHARED, budget.capacity, budget.refillPerSecond)
   : null;
 const SHARED_KEY = "*";
+const newestReleases = new NewestReleases();
 
 /**
  * The parameters that mean "a moment in time", and are meaningless empty.
@@ -136,7 +141,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const match = LIMITED.find(([applies]) => applies(context.url));
-  const shared = pinnedShared !== null && isPinnedReaderRequest(context.url);
+  const shared =
+    pinnedShared !== null &&
+    isPinnedReaderRequest(context.url) &&
+    !(await newestReleases.isNewestPin(context.url));
   if (!match && !shared) return next();
 
   let retryAfter: number | null = null;
