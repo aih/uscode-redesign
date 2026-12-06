@@ -219,6 +219,8 @@ const targets = {
         case "palette":
           document.dispatchEvent(new CustomEvent("usc:palette"));
           return true;
+        case "sources":
+          return !document.dispatchEvent(new CustomEvent("usc:layer", { detail: action, cancelable: true }));
         default:
           // A neighbour this page does not have, or `Escape`, which the dialog
           // and the hover card handle themselves.

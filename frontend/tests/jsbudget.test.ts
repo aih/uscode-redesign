@@ -7,12 +7,18 @@
  *
  * ## Why the bytes are counted from source rather than from a page
  *
- * There is no bundle to weigh. `astro build` emits **no client JavaScript at
- * all** for this site — `dist/client/_astro/` holds only CSS — because every
- * island is `<script is:inline>`, which Astro passes through into the HTML
- * untouched and never bundles. So the thing to measure is the inline script
- * bytes each route's component graph can ship, and those are in the `.astro`
- * files.
+ * There is no bundle a page load weighs. Every island is `<script is:inline>`,
+ * which Astro passes through into the HTML untouched and never bundles. So the
+ * thing to measure is the inline script bytes each route's component graph can
+ * ship, and those are in the `.astro` files.
+ *
+ * The one bundle `astro build` emits is the code of the layer views
+ * (`src/layers/`, ADR-0103). No page load fetches it: a section page holds its
+ * script tag inside a `<template>` and a reader who opens a layer's control
+ * fetches it then. It has its own ceiling, `on_demand.layers` in
+ * `docs/js-budgets.json`, over the minified bytes of the files in that
+ * directory, each minified alone. That is a little more than the bundle,
+ * which drops what nothing imports.
  *
  * Counting from source is also what lets this run in Vitest with no server and
  * no build, which is the requirement: a budget that needs a running stack is a
@@ -36,6 +42,7 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transformWithEsbuild } from "vite";
 import { describe, expect, it } from "vitest";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -136,8 +143,27 @@ function measure(): RouteBytes[] {
   return [...byRoute.values()].sort((a, b) => a.route.localeCompare(b.route));
 }
 
+/** The minified bytes of the layer views' code, file by file. */
+async function onDemandBytes(): Promise<{ bytes: number; files: Record<string, number> }> {
+  const dir = join(SRC, "layers");
+  const files: Record<string, number> = {};
+  for (const name of readdirSync(dir).sort()) {
+    if (!name.endsWith(".ts")) continue;
+    const path = join(dir, name);
+    const out = await transformWithEsbuild(readFileSync(path, "utf8"), path, {
+      minify: true,
+      legalComments: "none",
+      sourcemap: false,
+    });
+    files[name] = Buffer.byteLength(out.code, "utf8");
+  }
+  return { bytes: Object.values(files).reduce((sum, size) => sum + size, 0), files };
+}
+
 const measured = measure();
-const budgets: Record<string, number> = JSON.parse(readFileSync(BUDGETS, "utf8")).budgets;
+const declared = JSON.parse(readFileSync(BUDGETS, "utf8"));
+const budgets: Record<string, number> = declared.budgets;
+const onDemand = await onDemandBytes();
 
 describe("per-route JavaScript byte budget", () => {
   it("every route has a budget, and every budget has a route", () => {
@@ -156,6 +182,16 @@ describe("per-route JavaScript byte budget", () => {
     ).toBeLessThanOrEqual(budget);
   });
 
+  it("the layer views' code, fetched when a control is opened, is within its ceiling", () => {
+    const ceiling: number = declared.on_demand.layers;
+    expect(
+      onDemand.bytes,
+      `src/layers minifies to ${onDemand.bytes} bytes against a ceiling of ${ceiling}.\n` +
+        `If the growth is intended, raise on_demand.layers in docs/js-budgets.json in the same ` +
+        `commit and say why in the build log.`,
+    ).toBeLessThanOrEqual(ceiling);
+  });
+
   it("writes the measured artifact", () => {
     const total = measured.reduce((sum, row) => sum + row.bytes, 0);
     writeFileSync(
@@ -171,8 +207,15 @@ describe("per-route JavaScript byte budget", () => {
             "CopyColumn's <script type=\"application/json\" data-copy-targets> — its size is the " +
             "section's provision list rather than code, so it varies per URL and is measured nowhere.",
           client_bundles:
-            "None. `astro build` emits no client JavaScript for this site; dist/client/_astro holds " +
-            "only CSS, because every island is is:inline and Astro never bundles those.",
+            "One, which no page load fetches: the layer views' code (src/layers, ADR-0103). A " +
+            "section page holds its script tag inside a <template>, and opening a layer's control " +
+            "fetches it. Every other script is is:inline and Astro never bundles those.",
+          on_demand: {
+            counts:
+              "The minified bytes of each file in src/layers, minified alone. The bundle is a " +
+              "little smaller: it drops what nothing imports.",
+            layers: onDemand,
+          },
           validated_against:
             "The rendered page — see docs/adr/0046 for the comparison against a live /app/us/usc/… response.",
           total_bytes: total,

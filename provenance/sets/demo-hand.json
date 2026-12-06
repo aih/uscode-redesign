@@ -1,0 +1,21 @@
+{
+ "id": "demo-hand",
+ "title": "Demonstration sections attributed by hand",
+ "sections": [
+  "16 U.S.C. 1241",
+  "20 U.S.C. 1681"
+ ],
+ "published": {
+  "manifest": "sets/demo-hand/manifest.json.gz",
+  "sha256": "35b0f0b84b2bb62ff146fd36c528f0b3200c1afee6678f9e7ac3b029ca6e477a",
+  "sections": 2,
+  "bytes": 5976,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "hand",
+    "model": "none"
+   }
+  ]
+ }
+}

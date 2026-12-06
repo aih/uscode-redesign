@@ -1,0 +1,20 @@
+---
+/**
+ * The overlay's script tag, held where the browser neither fetches nor runs it
+ * (ADR-0103): inside a `<template>`.
+ *
+ * `LayerCode` is the component whose processed `<script>` Astro bundles. Astro
+ * writes a processed script's tag at the start of the slot its component is
+ * rendered in, not where the component stands, so a `<template>` written
+ * around the component ends up empty and the tag is live on the page. Here the
+ * slot is rendered to a string, which carries the tag, and the string is the
+ * template's content.
+ *
+ * `LayerControl`'s inline script copies the tag into the document when its
+ * control is first opened. `tests/e2e/sources.spec.ts` holds that a page load
+ * asks for neither the overlay's code nor a layer.
+ */
+const held = await Astro.slots.render("default");
+---
+
+<template data-layer-code set:html={held} />

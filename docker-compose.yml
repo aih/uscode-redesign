@@ -100,6 +100,9 @@ services:
       # first boot, so verification cannot succeed against the dev stack. Every
       # other environment leaves this at its default of true.
       SEARCH_VERIFY_CERTS: "false"
+      # Layer files (ADR-0102), under the bind mount below. `make ci-layers`
+      # fills the directory; without it the site has no layers.
+      LAYERS_DIR: /app/data/layers/live
     expose:
       - "8001"
     volumes:

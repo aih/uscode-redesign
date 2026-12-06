@@ -12,12 +12,16 @@
 # directory read-only at /app/data/layers and looks at live.json every few
 # seconds, so a set is served without a restart.
 #
-# With no published set it fetches nothing and reads no bucket.
+# A file is taken from provenance/store in this checkout when it is there, the
+# sets whose files are in the repository (ADR-0103), and from the S3 prefix
+# otherwise. With no published set, or only sets the repository holds, it
+# reads no bucket.
 #
 # Credentials: the instance role's `s3:GetObject` and `s3:ListBucket` on the
 # mirror bucket (deploy/admin-grant.sh, Sid S3Mirror).
 #
-# LAYERS_SOURCE names another source, an s3://bucket/prefix or a directory.
+# LAYERS_SOURCE names another second source, an s3://bucket/prefix or a
+# directory.
 
 set -euo pipefail
 
@@ -41,4 +45,4 @@ if [[ ! -w "$DEST" ]]; then
   sudo chown "$(id -un):$(id -gn)" "$DEST"
 fi
 
-exec python3 -I deploy/layers_sync.py --root "$DEST" --from "$SOURCE" "$@"
+exec python3 -I deploy/layers_sync.py --root "$DEST" --from provenance/store --from "$SOURCE" "$@"

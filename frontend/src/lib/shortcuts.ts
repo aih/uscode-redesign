@@ -14,6 +14,8 @@
  * `ArrowLeft`, `Esc` is `Escape`.
  */
 
+import { SOURCES_ENABLED } from "./features";
+
 export interface Shortcut {
   /** What the island does. One `switch` arm each, in `KeyboardNav.astro`. */
   action: string;
@@ -103,6 +105,17 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
         codes: ["n"],
         what: "Notes",
       },
+      // The Sources view (ADR-0103). `s` is the source credit, so this is `o`.
+      ...(SOURCES_ENABLED
+        ? [
+            {
+              action: "sources",
+              keys: ["o"],
+              codes: ["o"],
+              what: "Show or hide the sources of the text, where a section has them",
+            },
+          ]
+        : []),
     ],
   },
   {

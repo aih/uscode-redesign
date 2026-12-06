@@ -1,0 +1,18 @@
+---
+/**
+ * The overlay's code, as a script the page holds and does not run (ADR-0103).
+ *
+ * `LayerControl.astro` renders this inside a `<template>`, where a script is
+ * neither fetched nor run. Its inline script copies the tag into the document
+ * when a reader opens a layer's control, and the browser fetches the bundle
+ * then.
+ *
+ * This is the one processed `<script>` in the reader: Astro bundles
+ * `src/layers/` into a file under `/app/_astro/` and writes the tag that names
+ * it. Every other script is `is:inline` (ADR-0046).
+ */
+---
+
+<script>
+  import "../layers/index";
+</script>

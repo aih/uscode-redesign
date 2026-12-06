@@ -1,0 +1,176 @@
+---
+layout: ../../layouts/GuideLayout.astro
+title: Sources of the text
+order: 11
+summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
+covers:
+  routes: []
+  adrs: [101, 103]
+---
+
+The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
+Code's editors. The **Sources** view marks each passage of a section's text with the one it comes
+from.
+
+## Showing the sources
+
+A section that has sources carries a **Sources** control under its heading, beside _Compare with…_.
+Opening it marks the text and lists the sources in a panel under the control. Closing it returns the
+page to the text alone.
+
+```scenario
+id: sources-open
+title: Mark a section's text with its sources
+steps:
+  - goto: /app/us/usc/t16/s1241
+  - click: .lyrctl__summary
+  - expect: { selector: "article.section-body mark.lyr--t1", contains: "the preservation of," }
+  - expect: { selector: ".lyrctl__status", contains: "Sources shown: 4 sources of 16 U.S.C. 1241." }
+```
+
+The control is on a section page when the page shows the newest release point of its title and
+sources have been published for that text. The first sections that have them are
+[16 U.S.C. 1241](/app/us/usc/t16/s1241?view=sources) and
+[20 U.S.C. 1681](/app/us/usc/t20/s1681?view=sources).
+
+The sources are fetched when the control is first opened. The panel says _Loading sources…_ until
+they arrive. If they do not arrive it says so and offers **Try again**.
+
+<kbd>o</kbd> opens and closes the view from the keyboard. `?view=sources` in a page's address opens
+it on arrival, and the address gains or loses that parameter as the view is opened and closed.
+
+```scenario
+id: sources-key
+title: Open the Sources view from the keyboard
+steps:
+  - goto: /app/us/usc/t16/s1241
+  - press: o
+  - expect: { url: "view=sources" }
+  - expect: { selector: "article.section-body mark.lyr--t1", visible: true }
+```
+
+The text on the page is the same with the view open or closed. The view checks the text against the
+one its sources were prepared for, and when they differ it marks nothing and says _Sources are not
+available for this version of the text._
+
+## The marks
+
+| Mark | Words |
+| --- | --- |
+| A tint and an underline. Each amending Act has its own tint and its own line: solid, double, dashed, and heavier forms of the three | Words a later Act supplied: inserted, substituted, added as a provision, or restated |
+| A thin grey underline with no tint, shown when **Mark the words of** the enacting Act is ticked | Words of the Act that enacted the section |
+| A grey tint and a dotted underline | Words the Code's editors supplied: the section number, headings an Act did not write, and references in the Code's form, such as "this chapter" where the Act says "this Act" |
+| An Act's tint and a dotted underline | A change the editors made to carry out a law that did not amend the text, such as a transfer of functions |
+| A dashed outline | Words whose source the Code's notes do not settle |
+| A wavy red underline | Words at which the Code records an error in the statute, such as a footnote reading "So in original." |
+
+A section amended by more than six Acts repeats the six pairs of tint and line, and each Act keeps
+a key of its own. The marks keep their lines in a forced-colours mode and on paper.
+
+**Print each source's key in the text** puts a short key before each passage: `’78` for an Act of
+1978, `Ed.` for the editors. The browser keeps that choice.
+
+```scenario
+id: sources-keys
+title: Print each source's key before its passages
+steps:
+  - goto: /app/us/usc/t16/s1241?view=sources
+  - click: '.srcs__option:has-text("key") input'
+  - expect: { selector: "article.section-body.lyr-keys", visible: true }
+```
+
+## The list of sources
+
+The panel lists the Act that enacted the section, each Act that amended it in order of date, and
+the editors. A row gives the source's key and mark, its name, its date and Statutes at Large
+citation, and its part of the section's present text. **The Act** opens that Act on the
+[Statutes at Large site](https://statutes.linkedlegislation.org).
+
+An Act named in the source credit that none of the present words come from is listed last, with the
+note that says what it did.
+
+Pressing a source's name marks that source alone. Pressing it again marks every source.
+
+```scenario
+id: sources-one
+title: Mark one Act's words alone
+steps:
+  - goto: /app/us/usc/t16/s1241?view=sources
+  - click: ".srcs__item[data-source='pl-98-11'] .srcs__name"
+  - expect: { selector: ".lyrctl__status", contains: "Marking Pub. L. 98–11 alone: 4 passages." }
+  - expect: { selector: "article.section-body mark.lyr--t1", count: 0 }
+```
+
+The arrows beside a source's count of passages step through its passages. Each step scrolls to the
+passage and opens its card.
+
+**Sources by provision**, at the foot of the panel, opens a table after the text: one row for each
+provision of the section, with the sources of its words and the notes they rest on.
+
+```scenario
+id: sources-table
+title: Read the sources provision by provision
+steps:
+  - goto: /app/us/usc/t16/s1241?view=sources
+  - click: .srcs__tablelink
+  - expect: { selector: "#sources-by-provision tbody tr", count: 4 }
+```
+
+## The card over a passage
+
+Resting the pointer on a marked passage opens a card. Clicking or tapping the passage keeps the
+card open until it is closed. On a narrow screen the card is a sheet at the foot of the window.
+
+The card gives:
+
+- the source, and for an Act its title, date and Statutes at Large citation;
+- what the words are: the enacting Act's, a later Act's, or the editors';
+- for the editors' words, the Act's words they stand in place of, where the editors replaced some;
+- the paragraph of the section's notes that the attribution rests on, quoted, with a link to the
+  notes;
+- for a noted error, the footnote or note that records it;
+- the passage's place among its source's passages, with **Previous** and **Next**.
+
+```scenario
+id: sources-card
+title: Read where a passage comes from
+steps:
+  - goto: /app/us/usc/t16/s1241?view=sources
+  - hover: article.section-body mark.lyr--t1
+  - expect: { selector: ".lyrcard", contains: "National Parks and Recreation Act of 1978" }
+  - expect: { selector: ".lyrcard__quote", contains: "inserted “the preservation of,”" }
+```
+
+The pointer can move from the passage into the card. <kbd>Esc</kbd> closes the card, and returns
+the keyboard to the control that opened it. A cross reference inside a marked passage keeps its own
+preview.
+
+## How the sources are found
+
+1. The text attributed is the text of the newest release point.
+2. A passage goes to the Act whose words it now is. A provision that a later Act restated in full,
+   by an amendment "generally" or one "to read as follows", goes to the restating Act for all of
+   its words, including words the earlier text also had.
+3. The section's source credit and the Code's notes decide each attribution. The text of an Act is
+   used to find a passage and to recognise the editors' words.
+4. The Act's text is treated as authoritative when it comes from GPO's public law files, which
+   begin with the 113th Congress, or from volume 117 of the Statutes at Large or later. Earlier
+   text on the Statutes at Large site is read from page images, and a difference between it and
+   the Code is not recorded as a change.
+5. A heading is the Act's where the Act's text carries it and the editors' otherwise. The section
+   number is the editors'.
+6. Where the Code notes an error in the statute, the words keep their source and carry the
+   error mark.
+7. Words whose source the notes do not settle are marked as not determined.
+
+The view does not test the Code's editorial decisions.
+
+The sources are prepared for one text of a section. When a release point changes a section, its
+sources are prepared again for the new text, and the control is absent from the page until they
+are published.
+
+## The data
+
+A section's sources are one file, a _layer_ over its text: the spans of the text in order, each
+with its source, and the notes they point to. The API serves it, and
+[chapter 8](/app/guide/08-api#layers) describes the routes.

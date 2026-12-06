@@ -1,6 +1,7 @@
 # ADR-0102 — Layer files: published in sets, copied to the box, served at `/api/v1/layers`
 
-**Status:** accepted (2026-12-06)
+**Status:** accepted (2026-12-06); sections 3 and 7 amended by ADR-0103, which gives the sync more
+than one source and switches the Sources view on
 
 **Related:** ADR-0101 (the layer file), ADR-0007 (the content hash), ADR-0013 (the S3 mirror),
 ADR-0018 (cache policy), ADR-0029 (per-caller limits), ADR-0034 (a feature built and switched off),

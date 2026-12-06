@@ -34,6 +34,7 @@ export const STATIC_PAGES: readonly string[] = [
   "/app/guide/08-api",
   "/app/guide/09-checking-this-site",
   "/app/guide/10-classification-tables",
+  "/app/guide/11-sources-of-the-text",
   "/app/login",
   "/app/offline",
   "/app/provisions",

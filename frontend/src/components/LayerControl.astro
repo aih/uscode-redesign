@@ -1,0 +1,144 @@
+---
+/**
+ * A layer's control on a section page (ADR-0103): a `<details>` whose open
+ * state is the view's. Open, the section's text is marked from the layer and
+ * the panel holds the legend. Closed, the text is as the server sent it.
+ *
+ * The page carries the control, this component's inline script and an inert
+ * copy of the overlay's script tag (`LayerCode`). The layer file and the
+ * overlay's code are fetched when the control is first opened, together.
+ * `?view={name}` on the address opens it on arrival, and opening or closing it
+ * writes or removes that parameter.
+ *
+ * The script says what is happening in the panel's live region: loading, a
+ * failure with a control to try again, and a 429 by name. A layer built over
+ * another text marks nothing, which the view itself says (`layers/view.ts`).
+ *
+ * `usc:layer` with the layer's name as `detail` toggles the control, and the
+ * control cancels the event to say it did. That is how `KeyboardNav` binds its
+ * key without knowing whether the control is on the page: an event nobody
+ * cancelled leaves the key to the browser.
+ *
+ * `data-state` on the control is what the stylesheet reads: the status line
+ * is on screen while `loading` and after `failed`, and for assistive
+ * technology alone once the view has drawn its own.
+ */
+import LayerCode from "./LayerCode.astro";
+import LayerCodeHeld from "./LayerCodeHeld.astro";
+import type { LayerOffer } from "../lib/layers";
+
+interface Props {
+  offer: LayerOffer;
+}
+
+const { offer } = Astro.props;
+const { layer, href } = offer;
+---
+
+<details
+  class="lyrctl"
+  data-layer-control
+  data-layer={layer.name}
+  data-href={href}
+  data-guide={layer.guide}
+  data-loading={layer.loading}
+  data-failed={layer.failed}
+  data-busy={layer.busy}
+>
+  <summary class="lyrctl__summary">{layer.label}</summary>
+  <div class="lyrctl__panel">
+    <p class="lyrctl__status" role="status" data-layer-status></p>
+    <button type="button" class="usa-button usa-button--outline lyrctl__retry" data-layer-retry hidden>
+      Try again
+    </button>
+    <div data-layer-panel></div>
+  </div>
+</details>
+
+<LayerCodeHeld><LayerCode /></LayerCodeHeld>
+
+<script is:inline>
+  {
+    const start = () => {
+      const control = document.querySelector("details[data-layer-control]");
+      const article = document.querySelector("article.section-body");
+      if (!control || !article) return;
+      const name = control.dataset.layer;
+      const status = control.querySelector("[data-layer-status]");
+      const retry = control.querySelector("[data-layer-retry]");
+      const mount = {
+        article,
+        panel: control.querySelector("[data-layer-panel]"),
+        status,
+        table: document.querySelector("[data-layer-table]"),
+        guide: control.dataset.guide || null,
+      };
+      let view = null;
+      let pending = null;
+
+      const code = () =>
+        new Promise((resolve, reject) => {
+          if (window.uscLayers) return resolve();
+          const held = document.querySelector("template[data-layer-code]").content.querySelector("script");
+          const live = document.createElement("script");
+          live.type = "module";
+          document.addEventListener("usc:layers-code", resolve, { once: true });
+          live.addEventListener("error", () => reject(new Error("code")));
+          if (held.src) live.src = held.src;
+          else live.textContent = held.textContent;
+          document.head.append(live);
+        });
+
+      const file = () =>
+        fetch(control.dataset.href, { headers: { Accept: "application/json" } }).then((answer) => {
+          if (!answer.ok) throw Object.assign(new Error("layer"), { status: answer.status });
+          return answer.json();
+        });
+
+      const load = () => {
+        status.textContent = control.dataset.loading;
+        control.dataset.state = "loading";
+        control.setAttribute("aria-busy", "true");
+        retry.hidden = true;
+        pending = Promise.all([file(), code()])
+          .then(([layer]) => {
+            view = window.uscLayers.start(name, mount, layer);
+            if (!view) throw new Error("view");
+            control.dataset.state = "ready";
+            if (control.open) view.show();
+          })
+          .catch((error) => {
+            status.textContent = error.status === 429 ? control.dataset.busy : control.dataset.failed;
+            control.dataset.state = "failed";
+            retry.hidden = false;
+          })
+          .finally(() => {
+            control.removeAttribute("aria-busy");
+            pending = null;
+          });
+      };
+
+      control.addEventListener("toggle", () => {
+        const url = new URL(location.href);
+        if (control.open) url.searchParams.set("view", name);
+        else url.searchParams.delete("view");
+        history.replaceState(history.state, "", url);
+        if (view) control.open ? view.show() : view.hide();
+        else if (control.open && !pending) load();
+      });
+      retry.addEventListener("click", () => {
+        if (!pending) load();
+      });
+      document.addEventListener("usc:layer", (event) => {
+        if (event.detail !== name) return;
+        event.preventDefault();
+        control.open = !control.open;
+        if (control.open) control.scrollIntoView({ block: "nearest" });
+      });
+      if (new URLSearchParams(location.search).get("view") === name) control.open = true;
+    };
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+    else start();
+  }
+</script>

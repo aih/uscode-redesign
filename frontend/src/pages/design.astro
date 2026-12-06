@@ -692,6 +692,24 @@ const TOKENS = [
   ...new Set(COLOR_PAIRS.pairs.flatMap((pair) => [pair.foreground, pair.background])),
 ];
 
+/** The marks the Sources view puts over a section's text (ADR-0103), one
+ *  specimen for each class `layers/sources.ts` gives a span. `key` is what the
+ *  view prints before a passage when keys are switched on. */
+const SOURCE_MARKS = [
+  { cls: "lyr--t1", key: "’74", words: "words of the first Act to amend the section" },
+  { cls: "lyr--t2", key: "’76", words: "words of the second" },
+  { cls: "lyr--t3", key: "’79", words: "words of the third" },
+  { cls: "lyr--t4", key: "’86", words: "words of the fourth" },
+  { cls: "lyr--t5", key: "’94", words: "words of the fifth" },
+  { cls: "lyr--t6", key: "’98", words: "words of the sixth" },
+  { cls: "lyr--base", key: "’72", words: "words of the Act that enacted the section, when they are marked" },
+  { cls: "lyr--ed", key: "Ed.", words: "words the Code’s editors supplied" },
+  { cls: "lyr--t3 lyr--under", key: "’79", words: "words the editors changed to carry out a law" },
+  { cls: "lyr--open", key: "?", words: "words no source was found for" },
+  { cls: "lyr--t1 lyr--sic", key: "’74 sic", words: "words the Code notes as an error in the statute" },
+  { cls: "lyr--t2 lyr--at", key: "’76", words: "the passage whose card is open" },
+];
+
 /** The reader's own type roles, each shown in the class the site sets it with.
  *  Sizes are not restated here — the specimen is the size. */
 const TYPE_ROLES = [
@@ -736,6 +754,7 @@ const TYPE_ROLES = [
     <p class="apidocs__contents-item"><a href="#keyboard">Keyboard navigation</a></p>
     <p class="apidocs__contents-item"><a href="#versions">Versions and redlines</a></p>
     <p class="apidocs__contents-item"><a href="#text">Statutory text and the copy control</a></p>
+    <p class="apidocs__contents-item"><a href="#sources">Marks for the sources of the text</a></p>
     <p class="apidocs__contents-item"><a href="#density">Reading density</a></p>
     <p class="apidocs__contents-item"><a href="#print">Print</a></p>
     <p class="apidocs__contents-item"><a href="#search">Search results</a></p>
@@ -1239,6 +1258,57 @@ const TYPE_ROLES = [
 
   <article class="section-body" set:html={specimenHtml} />
   <ApparatusDisclosure />
+
+  {/* --------------------------------------------------------------- sources */}
+  <h2 class="toc-group" id="sources">Marks for the sources of the text</h2>
+
+  <p>
+    The Sources view marks each passage of a section with the Act its words come from. A mark is
+    a tint behind the words and a line under them. Six Acts have a tint and a line style of
+    their own: solid, double, dashed, and the same three drawn heavier. The Code’s editors’
+    words have a grey tint and a dotted line, and a change the editors made to carry out a law
+    has that law’s tint under the editors’ dotted line. The Act that enacted the section has a
+    line and no tint. Words the Code notes as an error in the statute have a wavy line. The
+    passage whose card is open has a heavy amber line.
+  </p>
+
+  <p>
+    The tints and lines are the <code>--mark-*</code> tokens in the table of colour pairs above.
+    The second specimen is the same marks with keys switched on: the key is generated content
+    before the first word of a passage, and the text itself is unchanged.
+  </p>
+
+  <div class="spec">
+    <p class="spec__marks">
+      {
+        SOURCE_MARKS.map((mark) => (
+          <>
+            <mark class={`lyr ${mark.cls}`}>{mark.words}</mark>{"; "}
+          </>
+        ))
+      }
+      and words that are not marked.
+    </p>
+  </div>
+
+  <div class="spec">
+    <p class="spec__marks lyr-keys">
+      {
+        SOURCE_MARKS.map((mark) => (
+          <>
+            <mark class={`lyr ${mark.cls}`} data-key={mark.key}>{mark.words}</mark>{"; "}
+          </>
+        ))
+      }
+      and words that are not marked.
+    </p>
+  </div>
+
+  <p class="doc-meta">
+    The control, its legend, the card over a passage and the table of sources by provision are
+    drawn in the browser from a section’s layer, so they are not on this page. The browser suite
+    runs them over 16 U.S.C. 1241.
+  </p>
 
   {/* --------------------------------------------------------------- density */}
   <h2 class="toc-group" id="density">Reading density</h2>

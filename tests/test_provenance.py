@@ -187,6 +187,32 @@ def test_the_hand_answer_builds_the_golden_layer(packet, answer, golden):
     assert layer_format.canonical(built.layer) == layer_format.canonical(golden)
 
 
+def test_the_title_16_fixture_is_built_from_its_hand_answer():
+    """16 U.S.C. 1241 is a section of the corpus the tests load, so the
+    reader's view runs over it in the browser suite. Its layer is what the same
+    build makes of the hand answer beside it."""
+    name = "t16-s1241"
+    section = collect("16 U.S.C. 1241", Fetcher(FIXTURES / "cache", offline=True))
+    hand = json.loads((FIXTURES / f"{name}.answer.json").read_text(encoding="utf-8"))
+    held = json.loads((FIXTURES / f"{name}.layer.json").read_text(encoding="utf-8"))
+
+    built = check.build(section, hand, built={"prompt": "hand", "model": "none"})
+
+    assert built.faults == []
+    assert layer_format.canonical(built.layer) == layer_format.canonical(held)
+    stream = parser_for_fragment(section.xml).text_stream(section.xml)
+    assert layer_format.validate(held, stream.text) == []
+    by_source: dict[str, str] = {}
+    for span in held["spans"]:
+        if span["k"] in ("amendment", "editorial") and span.get("ref", "").startswith("N"):
+            by_source.setdefault(span["s"], span["ref"])
+    # Each amending Act's words rest on the paragraph of the Amendments note
+    # that names the Act.
+    for source, ref in by_source.items():
+        label = next(item["label"] for item in held["sources"] if item["id"] == source)
+        assert label in held["refs"][ref]["text"]
+
+
 def test_the_golden_layer_is_the_text_stream_and_nothing_else(packet, golden):
     stream = parser_for_fragment(packet.xml).text_stream(packet.xml)
     assert layer_format.validate(golden, stream.text) == []
@@ -221,8 +247,12 @@ def test_what_the_golden_layer_says(golden):
     title_26 = next(span for span in spans if span["t"] == "title 26")
     assert title_26 == {
         "t": "title 26", "s": "ed", "k": "editorial", "b": "note", "ref": "N3.1",
-        "orig": "the Internal Revenue Code of 1954",
+        "orig": "the Internal Revenue Code of 1986",
     }  # fmt: skip
+    # The Act says "from the date of enactment of this Act, nor for six years
+    # after such date": each date in the Code stands in place of its own words.
+    dates = [span["orig"] for span in spans if span["t"] == "June 23, 1972" and "orig" in span]
+    assert dates[:2] == ["the date of enactment of this Act", "such date"]
     secretary = [span for span in spans if span["t"] == "Secretary"]
     assert len(secretary) == 2 and secretary[0]["k"] == "editorial-under-law" and secretary[0]["s"] == "pl-96-88"
     assert golden["refs"]["N9.1"]["topic"] == "transferOfFunctions"
@@ -348,7 +378,7 @@ def test_the_review_reads_the_packet_and_the_entries(packet, answer):
     request = review.params(packet, built.entries)
     content = request["messages"][0]["content"]
     assert "\nATTRIBUTION\nB1 | base | . | pl-92-318 | credit\n" in content
-    assert "M7 | mark | S8 | 'title 26' | ed | editorial | note N3.1 | orig 'the Internal Revenue Code of 1954'" in content
+    assert "M7 | mark | S8 | 'title 26' | ed | editorial | note N3.1 | orig 'the Internal Revenue Code of 1986'" in content
     confirmed = {"verdicts": [{"id": e["id"], "verdict": "confirm", "reason": ""} for e in built.entries], "missed": []}
     assert review.outcome(built.entries, confirmed).passed
     disputed = copy.deepcopy(confirmed)
