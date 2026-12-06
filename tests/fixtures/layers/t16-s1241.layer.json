@@ -1,0 +1,286 @@
+{
+ "format": "usc-layer/1",
+ "layer": "sources",
+ "identifier": "/us/usc/t16/s1241",
+ "citation": "16 U.S.C. 1241",
+ "content_hash": "10bed58158fdb6b1785da84a3828a7fd9293988fdc384b17fa9bf3ec04d465d9",
+ "release": "119-149",
+ "text_length": 1459,
+ "text_sha256": "d842b9862079f59d756a2ee540bf2e35e7e7758790e8620ba0faf7d43bcb236d",
+ "sources": [
+  {
+   "id": "pl-90-543",
+   "kind": "law",
+   "label": "Pub. L. 90–543",
+   "text": "ocr",
+   "href": "/us/pl/90/543",
+   "in_credit": true,
+   "cited": [
+    "Pub. L. 90–543, § 2"
+   ],
+   "enacted": "1968-10-02",
+   "title": "National Trails System Act",
+   "stat": "82 Stat. 919"
+  },
+  {
+   "id": "pl-95-625",
+   "kind": "law",
+   "label": "Pub. L. 95–625",
+   "text": "none",
+   "href": "/us/pl/95/625",
+   "in_credit": true,
+   "cited": [
+    "Pub. L. 95–625, title V, § 551(1)",
+    "Pub. L. 95–625, § 551(1)",
+    "Pub. L. 95–625, § 551(3)"
+   ],
+   "enacted": "1978-11-10",
+   "title": "National Parks and Recreation Act of 1978",
+   "stat": "92 Stat. 3467"
+  },
+  {
+   "id": "pl-98-11",
+   "kind": "law",
+   "label": "Pub. L. 98–11",
+   "text": "ocr",
+   "href": "/us/pl/98/11",
+   "in_credit": true,
+   "cited": [
+    "Pub. L. 98–11, title II, § 202",
+    "Pub. L. 98–11, § 202(1)",
+    "Pub. L. 98–11, § 202(2)"
+   ],
+   "enacted": "1983-03-28",
+   "stat": "97 Stat. 42"
+  },
+  {
+   "id": "ed",
+   "kind": "editors",
+   "label": "Code editors"
+  }
+ ],
+ "refs": {
+  "N2.1": {
+   "kind": "note",
+   "note": 2,
+   "p": 1,
+   "topic": "amendments",
+   "heading": "Amendments",
+   "text": "1983—Subsec. (b). Pub. L. 98–11, § 202(1), substituted “The” for “the” before “purpose”.",
+   "sha256": "1c2f76b0d268f1456209ed72969da1789c35cebce614ad25c7df97e780ae5e43"
+  },
+  "N2.2": {
+   "kind": "note",
+   "note": 2,
+   "p": 2,
+   "topic": "amendments",
+   "heading": "Amendments",
+   "text": "Subsec. (c). Pub. L. 98–11, § 202(2), added subsec. (c).",
+   "sha256": "6db3f201471631df9f0d7eca66595b828141b3b466aa3f0fe985d4be2dd7d7c3"
+  },
+  "N2.3": {
+   "kind": "note",
+   "note": 2,
+   "p": 3,
+   "topic": "amendments",
+   "heading": "Amendments",
+   "text": "1978—Subsec. (a). Pub. L. 95–625, § 551(1), (2), inserted “the preservation of,” and “and historic resources” after “promote” and “outdoor areas” and substituted “within scenic areas and along historic travel routes of the Nation, which are often more remotely located” for “within established scenic areas more remotely located”.",
+   "sha256": "cb3411e3a926e571baa5a2022104e8be5e166bd992460f05eebe96edcfa40691"
+  },
+  "N2.4": {
+   "kind": "note",
+   "note": 2,
+   "p": 4,
+   "topic": "amendments",
+   "heading": "Amendments",
+   "text": "Subsec. (b). Pub. L. 95–625, § 551(3), substituted “, scenic and historic” for “and scenic”.",
+   "sha256": "87fc1e0f72637f84663093b55d64a4754c0485ae360f4d547483a96889b1f589"
+  }
+ },
+ "blocks": [
+  {
+   "id": "/us/usc/t16/s1241",
+   "o": 0,
+   "n": 1459
+  },
+  {
+   "id": "/us/usc/t16/s1241/a",
+   "o": 68,
+   "n": 542
+  },
+  {
+   "id": "/us/usc/t16/s1241/b",
+   "o": 611,
+   "n": 414
+  },
+  {
+   "id": "/us/usc/t16/s1241/c",
+   "o": 1026,
+   "n": 430
+  }
+ ],
+ "spans": [
+  {
+   "t": "§ 1241.",
+   "s": "ed",
+   "k": "editorial",
+   "b": "form"
+  },
+  {
+   "t": " Congressional statement of policy and declaration of purpose",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "(a)",
+   "s": "pl-90-543",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": " Considerations for determining establishment of trails",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "In order to provide for the ever-increasing outdoor recreation needs of an expanding population and in order to promote ",
+   "s": "pl-90-543",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "the preservation of,",
+   "s": "pl-95-625",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N2.3"
+  },
+  {
+   "t": " public access to, travel within, and enjoyment and appreciation of the open-air, outdoor areas ",
+   "s": "pl-90-543",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "and historic resources",
+   "s": "pl-95-625",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N2.3"
+  },
+  {
+   "t": " of the Nation, trails should be established (i) primarily, near the urban areas of the Nation, and (ii) secondarily, ",
+   "s": "pl-90-543",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "within scenic areas and along historic travel routes of the Nation, which are often more remotely located",
+   "s": "pl-95-625",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N2.3",
+   "orig": "within established scenic areas more remotely located"
+  },
+  {
+   "t": ".\n\n\n(b)",
+   "s": "pl-90-543",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": " Initial components",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "T",
+   "s": "pl-98-11",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N2.1",
+   "orig": "t"
+  },
+  {
+   "t": "he purpose of this ",
+   "s": "pl-90-543",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "chapter",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute",
+   "orig": "Act"
+  },
+  {
+   "t": " is to provide the means for attaining these objectives by instituting a national system of recreation",
+   "s": "pl-90-543",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": ", scenic and historic",
+   "s": "pl-95-625",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N2.4",
+   "orig": "and scenic"
+  },
+  {
+   "t": " trails, by designating the Appalachian Trail and the Pacific Crest Trail as the initial components of that system, and by prescribing the methods by which, and standards according to which, additional components may be added to the system.\n\n\n",
+   "s": "pl-90-543",
+   "k": "enacted",
+   "b": "credit"
+  },
+  {
+   "t": "(c)",
+   "s": "pl-98-11",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N2.2"
+  },
+  {
+   "t": " Volunteer citizen involvement",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute"
+  },
+  {
+   "t": "The Congress recognizes the valuable contributions that volunteers and private, nonprofit trail groups have made to the development and maintenance of the Nation’s trails. In recognition of these contributions, it is further the purpose of this ",
+   "s": "pl-98-11",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N2.2"
+  },
+  {
+   "t": "chapter",
+   "s": "ed",
+   "k": "editorial",
+   "b": "statute",
+   "orig": "Act"
+  },
+  {
+   "t": " to encourage and assist volunteer citizen involvement in the planning, development, maintenance, and management, where appropriate, of trails.\n\n",
+   "s": "pl-98-11",
+   "k": "amendment",
+   "b": "note",
+   "ref": "N2.2"
+  },
+  {
+   "t": "\n\n\n",
+   "s": "pl-90-543",
+   "k": "enacted",
+   "b": "credit"
+  }
+ ],
+ "built": {
+  "pipeline": "layers-1",
+  "prompt": "hand",
+  "model": "none"
+ }
+}

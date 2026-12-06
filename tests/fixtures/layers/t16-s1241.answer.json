@@ -1,0 +1,103 @@
+{
+ "bases": [
+  {
+   "at": ".",
+   "source": "pl-90-543",
+   "basis": "credit",
+   "note": ""
+  },
+  {
+   "at": "H*",
+   "source": "ed",
+   "basis": "statute",
+   "note": ""
+  },
+  {
+   "at": "c",
+   "source": "pl-98-11",
+   "basis": "note",
+   "note": "N2.2"
+  }
+ ],
+ "marks": [
+  {
+   "seg": "S1",
+   "quote": "the preservation of,",
+   "within": "",
+   "source": "pl-95-625",
+   "kind": "amendment",
+   "basis": "note",
+   "note": "N2.3",
+   "orig": "",
+   "why": ""
+  },
+  {
+   "seg": "S1",
+   "quote": "and historic resources",
+   "within": "",
+   "source": "pl-95-625",
+   "kind": "amendment",
+   "basis": "note",
+   "note": "N2.3",
+   "orig": "",
+   "why": ""
+  },
+  {
+   "seg": "S1",
+   "quote": "within scenic areas and along historic travel routes of the Nation, which are often more remotely located",
+   "within": "",
+   "source": "pl-95-625",
+   "kind": "amendment",
+   "basis": "note",
+   "note": "N2.3",
+   "orig": "within established scenic areas more remotely located",
+   "why": ""
+  },
+  {
+   "seg": "S2",
+   "quote": "T",
+   "within": "(b) T",
+   "source": "pl-98-11",
+   "kind": "amendment",
+   "basis": "note",
+   "note": "N2.1",
+   "orig": "t",
+   "why": ""
+  },
+  {
+   "seg": "S2",
+   "quote": "chapter",
+   "within": "",
+   "source": "ed",
+   "kind": "editorial",
+   "basis": "statute",
+   "note": "",
+   "orig": "Act",
+   "why": ""
+  },
+  {
+   "seg": "S2",
+   "quote": ", scenic and historic",
+   "within": "",
+   "source": "pl-95-625",
+   "kind": "amendment",
+   "basis": "note",
+   "note": "N2.4",
+   "orig": "and scenic",
+   "why": ""
+  },
+  {
+   "seg": "S3",
+   "quote": "chapter",
+   "within": "",
+   "source": "ed",
+   "kind": "editorial",
+   "basis": "statute",
+   "note": "",
+   "orig": "Act",
+   "why": ""
+  }
+ ],
+ "errors": [],
+ "differences": []
+}
