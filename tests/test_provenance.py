@@ -247,8 +247,12 @@ def test_what_the_golden_layer_says(golden):
     title_26 = next(span for span in spans if span["t"] == "title 26")
     assert title_26 == {
         "t": "title 26", "s": "ed", "k": "editorial", "b": "note", "ref": "N3.1",
-        "orig": "the Internal Revenue Code of 1954",
+        "orig": "the Internal Revenue Code of 1986",
     }  # fmt: skip
+    # The Act says "from the date of enactment of this Act, nor for six years
+    # after such date": each date in the Code stands in place of its own words.
+    dates = [span["orig"] for span in spans if span["t"] == "June 23, 1972" and "orig" in span]
+    assert dates[:2] == ["the date of enactment of this Act", "such date"]
     secretary = [span for span in spans if span["t"] == "Secretary"]
     assert len(secretary) == 2 and secretary[0]["k"] == "editorial-under-law" and secretary[0]["s"] == "pl-96-88"
     assert golden["refs"]["N9.1"]["topic"] == "transferOfFunctions"
@@ -374,7 +378,7 @@ def test_the_review_reads_the_packet_and_the_entries(packet, answer):
     request = review.params(packet, built.entries)
     content = request["messages"][0]["content"]
     assert "\nATTRIBUTION\nB1 | base | . | pl-92-318 | credit\n" in content
-    assert "M7 | mark | S8 | 'title 26' | ed | editorial | note N3.1 | orig 'the Internal Revenue Code of 1954'" in content
+    assert "M7 | mark | S8 | 'title 26' | ed | editorial | note N3.1 | orig 'the Internal Revenue Code of 1986'" in content
     confirmed = {"verdicts": [{"id": e["id"], "verdict": "confirm", "reason": ""} for e in built.entries], "missed": []}
     assert review.outcome(built.entries, confirmed).passed
     disputed = copy.deepcopy(confirmed)

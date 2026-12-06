@@ -206,7 +206,7 @@ case in `KeyboardNav.astro`, the block "layers over the text" and the `--mark-*`
   passage's card is the legend's step buttons.
 - Printing from the dark theme prints the dark tokens, for the marks as for the rest of the page:
   the print block's `:root` tokens lose to `:root[data-theme="dark"]`. Not changed here.
-- The repository holds layer files for one set, 5,968 bytes. Every other set is in S3.
+- The repository holds layer files for one set, 5,976 bytes. Every other set is in S3.
 
 ## Verification
 

@@ -7,9 +7,9 @@
  ],
  "published": {
   "manifest": "sets/demo-hand/manifest.json.gz",
-  "sha256": "069381e26794004945e01a95887530b3b186740dae67ed9c21033bd5a065d407",
+  "sha256": "35b0f0b84b2bb62ff146fd36c528f0b3200c1afee6678f9e7ac3b029ca6e477a",
   "sections": 2,
-  "bytes": 5968,
+  "bytes": 5976,
   "built": [
    {
     "pipeline": "layers-1",
