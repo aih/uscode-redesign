@@ -745,6 +745,8 @@ const TYPE_ROLES = [
   </p>
 
   <nav class="apidocs__contents" aria-label="On this page">
+    <p class="apidocs__contents-item"><a href="#uswds">Relationship to USWDS</a></p>
+    <p class="apidocs__contents-item"><a href="#accessibility">Accessibility</a></p>
     <p class="apidocs__contents-item"><a href="#type">Type</a></p>
     <p class="apidocs__contents-item"><a href="#measure">The reading measure</a></p>
     <p class="apidocs__contents-item"><a href="#colour">Colour</a></p>
@@ -762,6 +764,98 @@ const TYPE_ROLES = [
     <p class="apidocs__contents-item"><a href="#paging">Sorting and paging</a></p>
     <p class="apidocs__contents-item"><a href="#messages">Messages</a></p>
   </nav>
+
+  {/* ----------------------------------------------------------------- uswds */}
+  <h2 class="toc-group" id="uswds">Relationship to USWDS</h2>
+
+  <p>
+    The reader is built on the <a href="https://designsystem.digital.gov/">U.S. Web Design
+    System</a>, version 3.13.0, as a Sass dependency. <code>frontend/src/styles/site.scss</code>
+    configures <code>uswds-core</code> and forwards 23 of its component packages: global styles,
+    the layout grid, header, nav, site title, skip link, breadcrumb, button, select, label, form,
+    radio, checkbox, tag, link, list, table, footer, identifier, summary box, alert, icon and
+    prose. Pages use the <code>usa-</code> classes for those components.
+  </p>
+
+  <ul>
+    <li>
+      <strong>Taken from USWDS:</strong> the component styles above, the spacing and type scale,
+      the <code>gray-warm</code> neutral ramp, the focus ring, the skip link and the icon sprite.
+    </li>
+    <li>
+      <strong>Overridden through USWDS's theme settings:</strong> the typefaces (Spectral and
+      Archivo, with cap heights measured from the font files), and the primary, secondary, error,
+      warning, info and success colours. USWDS's own components paint from these values.
+    </li>
+    <li>
+      <strong>Not taken from USWDS:</strong> its JavaScript, which no page loads. The header
+      menus, the release switcher and the Source and Notes disclosures are native
+      <code>&lt;details&gt;</code> elements, and the hover preview, command palette and copy
+      control are the site's own scripts. The <code>@font-face</code> rules, the dark theme,
+      the reading measure, the subsection ladder, the print stylesheet and every component on this
+      page without a <code>usa-</code> class are the site's own.
+    </li>
+  </ul>
+
+  <p>
+    The dark theme is a set of custom properties; the USWDS components it repaints are named in
+    its block in <code>site.scss</code>. The decisions are ADR-0011 (USWDS as the base), ADR-0022
+    (no client framework) and ADR-0052 (the brand as token overrides).
+  </p>
+
+  {/* --------------------------------------------------------- accessibility */}
+  <h2 class="toc-group" id="accessibility">Accessibility</h2>
+
+  <p>
+    The reader is tested against WCAG 2.2 Level AA. Section 508 incorporates WCAG 2.0 Level AA,
+    which 2.2 AA contains. The site does not yet publish a conformance statement.
+  </p>
+
+  <ul>
+    <li>
+      <strong>Automated scan.</strong> axe-core runs on every push over 41 route entries at 320,
+      375 and 1280 px, in both themes, once with forced colours, and in 16 interactive states.
+      A violation not listed in <code>docs/a11y/known-violations.json</code> fails the
+      build. The results are <code>docs/verification/a11y.json</code>.
+    </li>
+    <li>
+      <strong>Contrast.</strong> Every colour pair the design declares is computed in both themes
+      from the stylesheet (55 pairs, 110 checks, 0 failures) and again in the browser in the
+      table under <a href="#colour">Colour</a>. Text is held to 4.5:1, controls and the focus ring
+      to 3:1.
+    </li>
+    <li>
+      <strong>Reflow and zoom.</strong> No page scrolls sideways at 320 CSS px or at 1280 px
+      zoomed to 200%.
+    </li>
+    <li>
+      <strong>Keyboard.</strong> Every control is reachable by Tab and draws the focus ring.
+      A browser test walks a section page and a chapter's contents backward with Shift+Tab and
+      fails if a focused control is hidden under the sticky header. Dialogs return focus on
+      Escape. The hover preview opens from the keyboard. The site's
+      shortcuts are listed under <a href="#keyboard">Keyboard navigation</a>.
+    </li>
+    <li>
+      <strong>Not by colour alone.</strong> Status badges carry their word and a distinct border;
+      redlines mark insertions and deletions with <code>&lt;ins&gt;</code> and
+      <code>&lt;del&gt;</code>. The site honours forced colours and reduced motion.
+    </li>
+  </ul>
+
+  <p>
+    VA.gov holds its sites to WCAG 2.2 AA and tests with screen readers, voice control and real
+    mobile devices. An audit on 2026-12-06 against that standard found two WCAG 2.2 AA failures
+    in the reader's own markup, focus hidden under the sticky header on Shift+Tab (2.4.11) and
+    targets under 24 px (2.5.8), and both are fixed (ADR-0111). The known exceptions are the
+    vendored Swagger UI and ReDoc pages. No screen reader or voice-control testing has been
+    recorded.
+  </p>
+
+  <p class="doc-meta">
+    The findings and the plan to reach WCAG 2.2 AA with VA's assistive-technology testing are in
+    <a href="https://github.com/aih/uscode-redesign/blob/main/docs/a11y/remediation-plan.md"><code>docs/a11y/remediation-plan.md</code></a>.
+    How the checks work is in <a href={`${APP}/guide/09-checking-this-site#accessibility`}>Checking this site</a>.
+  </p>
 
   {/* ------------------------------------------------------------------ type */}
   <h2 class="toc-group" id="type">Type</h2>

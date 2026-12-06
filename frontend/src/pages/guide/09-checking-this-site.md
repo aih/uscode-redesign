@@ -81,7 +81,9 @@ agree.
 
 ## The design system page
 
-[/app/design](/app/design) shows every part the reader is built from on one page: the two
+[/app/design](/app/design) opens with how the design system relates to the U.S. Web Design
+System and how the reader is tested for accessibility, then shows every part the reader is built
+from on one page: the two
 typefaces and the roles they are used in, the reading measure, the colour palette, the focus ring,
 the status badges, the navigation chrome — breadcrumb, chapter rail, section bar, neighbour cards,
 release switcher and release context band — the section contents panel and the keyboard shortcut
