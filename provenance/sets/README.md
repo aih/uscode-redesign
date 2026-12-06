@@ -34,6 +34,30 @@ third prompts on 2026-12-06 (ADR-0110), and every section of both passed.
 passed. Its `findings` are for 52 U.S.C. 20301, 30111 and 30113, which went
 back a second time: 30113 passed, and 20301 and 30111 are held.
 
+`t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
+sections in force at 119-149, listed by identifier in the order of the site's
+table of contents. A part ends at a chapter boundary, or at a subchapter
+boundary in chapters 6A and 7, and has 1,000 sections or fewer. None has
+`published`; each is built with `deploy/layers-build.sh`.
+
+| Set | Sections | Chapters | Sections, first to last |
+|---|---|---|---|
+| `t42-01` | 79 | Chapter 1 to chapter 6A, subchapter I | 26 to 239l–3 |
+| `t42-02` | 813 | Chapter 6A, subchapters II to IX | 241 to 300c–22 |
+| `t42-03` | 560 | Chapter 6A, subchapter X to chapter 7, subchapter III | 300d to 506 |
+| `t42-04` | 300 | Chapter 7, subchapters IV to XVII | 601 to 1394 |
+| `t42-05` | 339 | Chapter 7, subchapter XVIII to chapter 8C | 1395 to 1490v |
+| `t42-06` | 984 | Chapters 9 to 42 | 1501 to 3402 |
+| `t42-07` | 901 | Chapters 43 to 81 | 3501 to 6892 |
+| `t42-08` | 954 | Chapters 82 to 107 | 6901 to 10008 |
+| `t42-09` | 940 | Chapters 108 to 148 | 10101 to 15707 |
+| `t42-10` | 768 | Chapters 149 to 165 | 15801 to 19531 |
+
+The parts leave out the ten sections `demo-sections` holds (42 U.S.C. 2000d to
+2000d–7 and 2000e–2) and the 25 sections whose text is over 12,000 words: 42
+U.S.C. 402, 405, 1383, 1395i–3, 1395l, 1395m, 1395u, 1395w–4, 1395w–23, 1395w–104, 1395x, 1395ss, 1395ww, 1396a, 1396b, 1396d, 1396n, 1396r, 1396r–8, 1397dd, 1437f, 1786, 6295, 7412 and 7545. An answer is at most
+32,000 tokens (`MAX_TOKENS` in `provenance/attribute.py`).
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).

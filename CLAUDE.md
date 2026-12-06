@@ -692,7 +692,8 @@ each set's manifest `sha256` and serves `/api/v1/layers/sets/{id}/manifest` and 
 `python -m provenance record --set ID --write` reads a staged set from the site into its
 descriptor. A build uses the prompts `attribute-3`, `review-3` and `method-3` (ADR-0108); a changed prompt
 gets a new number. `run --refresh` reads the Code's sections again whatever the cache holds. The
-script refuses a set whose descriptor has `published`.
+script refuses a set whose descriptor has `published`. `provenance/sets/t42-01.json` to `t42-10.json` are
+Title 42 in ten parts for that script, none built yet.
 
 **A run can take its answers from the session that runs it** (ADR-0106). `python -m provenance
 run --set ID --session` writes each request under `{LAYERS_WORK_DIR}/session/{set}/`
