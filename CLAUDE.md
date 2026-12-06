@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,282** Python tests; `make test-web` = **597** frontend tests; `make test-e2e` = **812**
+`make test` = **1,282** Python tests; `make test-web` = **597** frontend tests; `make test-e2e` = **818**
 Playwright tests, 381 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(110 ADRs, numbered to 0112 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(111 ADRs, numbered to 0115 — there is no ADR-0048, and 0077, 0113 and 0114 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -796,6 +796,15 @@ search box is also a ⌘K command palette (ADR-0062); the footer's nine links ar
 (ADR-0063). `--sticky-h` drops with the header — 23rem → 18rem in the 40–64em band, 19rem → 15rem
 above it, each measured against a stack of 225px and 168px. **B9 — the mobile chrome — landed as
 ADR-0064**, described above, which completes the spec.
+
+**More's links are in four sub-menus, and the header holds every footer link** (ADR-0115, amending
+ADR-0061 and ADR-0064). Reference, Help, Developers and Site are `<details class="navsub"
+data-navmenu>` in More's panel, closed until activated and in the panel's flow at every width;
+Display and Accounts stay rows of the panel. `SiteHeader`'s script covers them through
+`data-navmenu`: one sub-menu open at a time, Escape closes the sub-menu before More. The sheet
+below 64em lists the four summaries. `chrome.spec.ts` asserts every `.footnav` href is in
+`.usa-nav__primary`. The accessibility matrix keeps sixteen states: `more-menu-open` opens
+Developers and `menus-open` opens Reference.
 
 **Workstream B is complete.** B5, B6 and B11 landed together (ADR-0065, ADR-0066); state and
 standing decisions are in `claude-code/WORKSTREAM-B-STATE.md`.

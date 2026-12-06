@@ -299,11 +299,11 @@
     },
     {
       "id": "menus-open",
-      "name": "the header and footer menus open at a phone width (ADR-0058)"
+      "name": "the header and footer menus open at a phone width, with the Reference sub-menu open in the sheet (ADR-0058, ADR-0115)"
     },
     {
       "id": "more-menu-open",
-      "name": "the navbar's More menu open, with its group labels, display switches and account row (ADR-0061)"
+      "name": "the navbar's More menu open with its Developers sub-menu open, its display switches and account row (ADR-0061, ADR-0115)"
     },
     {
       "id": "titles-menu-open",

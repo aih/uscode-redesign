@@ -282,6 +282,7 @@ test.describe("the shortcut list", () => {
     // the bottom of the document.
     await page.goto(SECTION);
     await page.locator(".navdrop--more > summary").click();
+    await page.locator(".navsub > summary", { hasText: "Help" }).click();
     const row = page.locator(".navdrop__list [data-shortcuts-open]");
     await expect(row).toBeVisible();
     await expect(row).toContainText("Keyboard shortcuts");

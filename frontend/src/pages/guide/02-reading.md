@@ -5,7 +5,7 @@ order: 2
 summary: Going to a provision by its citation, moving around it and inside it from the keyboard, and reading what the badges and notes on it mean.
 covers:
   routes: ["/app/us/usc", "/us/usc"]
-  adrs: [9, 10, 21, 25, 40, 43, 50, 52, 54, 55, 56, 58, 59, 60, 61, 63, 64, 79, 80, 81]
+  adrs: [9, 10, 21, 25, 40, 43, 50, 52, 54, 55, 56, 58, 59, 60, 61, 63, 64, 79, 80, 81, 115]
 ---
 
 ## The address of a provision
@@ -63,22 +63,29 @@ From a script, the same address answers with JSON — `curl -L` follows the redi
 **The site menus.** The top of every page shows four items: **Titles**, **My Provisions**, the
 search box, and **More**.
 
-Titles opens a short list of titles and a link to all of them. More holds the rest of the site under
-four headings — Reference (Release points, Classification tables, Downloads), Help (User guide, API
-docs, Keyboard shortcuts, About), Display (the reading-density and theme switches), and Accounts.
+Titles opens a short list of titles and a link to all of them. More holds the rest of the site: four
+sub-menus, then Display (the reading-density and theme switches) and Accounts.
 
-Both menus open over the page rather than pushing it down, and one is open at a time: opening either
-closes the other. **Esc** closes the open menu and puts the keyboard back on the button that opened
-it. So does clicking anywhere outside it.
+- **Reference** — Release points, Classification tables, Downloads
+- **Help** — User guide, Search guide, Keyboard shortcuts
+- **Developers** — API documentation, Source XML (OLRC), Design system, Version-change data
+- **Site** — About, Accessibility
+
+A sub-menu opens inside More, under its own name, and one is open at a time. Every link at the foot
+of the page is also in More or in Titles.
+
+Titles and More open over the page rather than pushing it down, and one is open at a time: opening
+either closes the other. **Esc** closes the open sub-menu, or the open menu when no sub-menu is open,
+and puts the keyboard back on the button that opened it. Clicking anywhere outside closes both.
 
 On a window narrower than 1024 pixels the page carries a bar instead: **Menu**, the site's name, and
 the light/dark switch, with the search box on its own row underneath. The search box is on screen
 without opening anything. The foot of the page collapses behind **Site links**; the disclaimer under
 the footer menu stays on screen either way.
 
-Menu opens a sheet under the bar. It lists Titles, then My Provisions, then everything More holds at
-a wider window — Reference, Help and Display — in the open, one heading after another, with the
-Accounts row last. There is no second menu to open inside it.
+Menu opens a sheet under the bar. It lists Titles, then My Provisions, then the four sub-menus —
+Reference, Help, Developers and Site — then the Display switches, with the Accounts row last. A
+sub-menu opens in the sheet under its own name.
 
 ```scenario
 id: header-more-menu
@@ -88,9 +95,16 @@ steps:
   - expect: { selector: '.navdrop--more .navdrop__panel', visible: false }
     caption: The top of the page carries Titles, My Provisions, the search box and More.
   - click: .navdrop--more > summary
-    caption: More holds the release points, the guide, the API reference and the display switches.
+    caption: More holds four sub-menus and the display switches.
+  - expect: { selector: '.navdrop a[href="/app/releases"]', visible: false }
+  - click: .navsub:nth-of-type(1) > summary
+    caption: Reference opens inside More.
   - expect: { selector: '.navdrop a[href="/app/releases"]', visible: true }
     caption: Release points is under Reference.
+  - click: .navsub:nth-of-type(3) > summary
+    caption: Opening Developers closes Reference.
+  - expect: { selector: '.navdrop a[href="/app/design"]', visible: true }
+  - expect: { selector: '.navdrop a[href="/app/releases"]', visible: false }
   - expect: { selector: ".navdrop__list .theme-toggle", visible: true }
     caption: The theme and reading-density switches are under Display.
 ```
@@ -305,6 +319,7 @@ title: Open the shortcut list from the Help menu
 steps:
   - goto: /app/us/usc/t16/s45f
   - click: .navdrop--more > summary
+  - click: .navsub:nth-of-type(2) > summary
   - click: .navdrop__list [data-shortcuts-open]
   - expect: { selector: "#shortcuts", visible: true }
 ```
@@ -529,10 +544,10 @@ reading, search and navigation are the same as in a browser tab.
 - **Chrome on Android** — the browser menu (⋮ › *Add to Home screen* › *Install*).
 - **macOS Safari** — **File › Add to Dock**.
 - **iOS and iPadOS Safari** — **Share › Add to Home Screen**. On those devices the **More › Help**
-  group carries a link to this section.
+  sub-menu carries a link to this section.
 
 While Chrome or Edge is offering installation — on a computer or on Android — the site's
-**More › Help** group carries an **Install this app** row that opens the same prompt. Firefox on a
+**More › Help** sub-menu carries an **Install this app** row that opens the same prompt. Firefox on a
 computer does not offer installation; the site works there as a browser tab.
 
 The installed app and the browser tab are the same site: an address works in both. In Chrome and

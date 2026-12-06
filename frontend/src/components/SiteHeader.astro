@@ -42,6 +42,17 @@
  * — in the stylesheet — and it is asked at each event rather than once at
  * parse, because a window can be resized across it.
  *
+ * ## More's sub-menus (ADR-0115)
+ *
+ * More holds every link the footer holds. Reference, Help, Developers and Site
+ * are `<details class="navsub">` inside More's panel, each closed until its
+ * summary is activated, at every width; Display and the Accounts row are rows
+ * of the panel itself. A sub-menu carries `data-navmenu`, so the script below
+ * applies to it: opening one closes the other three, Escape closes an open
+ * sub-menu before More and returns focus to its summary, and opening More or
+ * the sheet starts with all four closed. The footer's "Titles" is the Titles
+ * menu's "All titles".
+ *
  * ## Why More is in the list rather than at the far right
  *
  * The proposal put a spacer between the search box and More. That needs either
@@ -104,7 +115,7 @@ import {
   DOWNLOADS_ENABLED,
   DOWNLOADS_NOTICE,
 } from "../lib/features";
-import { APP, appHref, classificationHref } from "../lib/url";
+import { APP, appHref, classificationHref, syntaxHref, versionDataHref } from "../lib/url";
 import { NAV_TITLES } from "../data/nav-titles";
 import type { Dateline as DatelineFacts } from "../lib/sitecurrency";
 
@@ -213,80 +224,108 @@ const wordmark = "United States Code";
                 <span class="navdrop__caret" aria-hidden="true">▾</span>
               </summary>
               <div class="navdrop__panel navdrop__panel--more">
-                <p class="navdrop__group" id="navmore-reference">Reference</p>
-                <ul class="navdrop__list" aria-labelledby="navmore-reference">
-                  <li>
-                    <a class="navdrop__item" href={`${APP}/releases`}>Release points</a>
-                  </li>
-                  {/* OLRC's classification tables (ADR-0067): which provision of
-                      which public law was classified where. Reference rather
-                      than Browse, because it is a finding aid over the Code
-                      rather than a way through it. */}
-                  <li>
-                    <a class="navdrop__item" href={classificationHref()}>Classification tables</a>
-                  </li>
-                  {/* Not a link, because there is nothing to link to yet — it
-                      explains itself instead of 404ing. See `ComingSoon` for
-                      why it is not `<button disabled>`. */}
-                  {!DOWNLOADS_ENABLED && (
+                <details class="navsub" data-navmenu>
+                  <summary class="navsub__summary">
+                    <span id="navmore-reference">Reference</span>
+                    <span class="navdrop__caret" aria-hidden="true">▾</span>
+                  </summary>
+                  <ul class="navdrop__list navsub__list" aria-labelledby="navmore-reference">
                     <li>
-                      <ComingSoon
-                        id="downloads"
-                        label="Downloads"
-                        heading={DOWNLOADS_NOTICE.heading}
-                        lead={DOWNLOADS_NOTICE.lead}
-                        detail={DOWNLOADS_NOTICE.detail}
-                      >
-                        <p class="soon__detail">
-                          <a
-                            class="usa-link usa-link--external"
-                            rel="noopener"
-                            href="https://uscode.house.gov/download.html">
-                            Release-point downloads at the OLRC
-                          </a>
-                        </p>
-                      </ComingSoon>
+                      <a class="navdrop__item" href={`${APP}/releases`}>Release points</a>
                     </li>
-                  )}
-                </ul>
-
-                <p class="navdrop__group" id="navmore-help">Help</p>
-                <ul class="navdrop__list" aria-labelledby="navmore-help">
-                  {/* The guide (ADR-0038), ahead of the API reference because
-                      it is the one thing here written for a reader who does not
-                      already know what the site does. */}
-                  <li><a class="navdrop__item" href={`${APP}/guide`}>User guide</a></li>
-                  {/* `/app/docs`, not FastAPI's `/docs`. The bare Swagger page
-                      is a different site — no navbar, no footer, no way back. */}
-                  <li><a class="navdrop__item" href={`${APP}/docs`}>API docs</a></li>
-                  {/* The same progressive-enhancement shape the footer's copy
-                      uses: an `<a>` to the chapter that lists the keys in prose,
-                      which `KeyboardNav` intercepts to open the dialog instead.
-                      Here as well as in the footer because the footer is the
-                      bottom of the document — a reader who has not scrolled
-                      there has never been told the keys exist, which is the
-                      whole of the debt this row settles. */}
-                  <li>
-                    <a
-                      class="navdrop__item"
-                      href={`${APP}/guide/02-reading#keyboard-shortcuts`}
-                      data-shortcuts-open
-                    >
-                      Keyboard shortcuts <kbd class="navdrop__kbd">?</kbd>
-                    </a>
-                  </li>
-                  {/* The disclaimer this site carries in the footer — "a
-                      conceptual redesign … not an official publication" — is the
-                      single most important sentence on the page for anyone who
-                      lands on a provision from a search engine. It has a page,
-                      and this is the way in. */}
-                  <li><a class="navdrop__item" href={`${APP}/about`}>About</a></li>
-                  {/* A whole hidden <li> until its island proves there is
-                      something to do: a prompt button where the browser
-                      offers one, a link to the guide's install section on
-                      iOS Safari, nothing in an installed window (ADR-0081). */}
-                  <InstallApp />
-                </ul>
+                    {/* OLRC's classification tables (ADR-0067): which provision
+                        of which public law was classified where. */}
+                    <li>
+                      <a class="navdrop__item" href={classificationHref()}>Classification tables</a>
+                    </li>
+                    {/* Not a link, because there is nothing to link to yet — it
+                        explains itself instead of 404ing. See `ComingSoon` for
+                        why it is not `<button disabled>`. */}
+                    {!DOWNLOADS_ENABLED && (
+                      <li>
+                        <ComingSoon
+                          id="downloads"
+                          label="Downloads"
+                          heading={DOWNLOADS_NOTICE.heading}
+                          lead={DOWNLOADS_NOTICE.lead}
+                          detail={DOWNLOADS_NOTICE.detail}
+                        >
+                          <p class="soon__detail">
+                            <a
+                              class="usa-link usa-link--external"
+                              rel="noopener"
+                              href="https://uscode.house.gov/download.html">
+                              Release-point downloads at the OLRC
+                            </a>
+                          </p>
+                        </ComingSoon>
+                      </li>
+                    )}
+                  </ul>
+                </details>
+                <details class="navsub" data-navmenu>
+                  <summary class="navsub__summary">
+                    <span id="navmore-help">Help</span>
+                    <span class="navdrop__caret" aria-hidden="true">▾</span>
+                  </summary>
+                  <ul class="navdrop__list navsub__list" aria-labelledby="navmore-help">
+                    <li><a class="navdrop__item" href={`${APP}/guide`}>User guide</a></li>
+                    <li><a class="navdrop__item" href={syntaxHref()}>Search guide</a></li>
+                    {/* The same progressive-enhancement shape the footer's copy
+                        uses: an `<a>` to the chapter that lists the keys in
+                        prose, which `KeyboardNav` intercepts to open the dialog
+                        instead. */}
+                    <li>
+                      <a
+                        class="navdrop__item"
+                        href={`${APP}/guide/02-reading#keyboard-shortcuts`}
+                        data-shortcuts-open
+                      >
+                        Keyboard shortcuts <kbd class="navdrop__kbd">?</kbd>
+                      </a>
+                    </li>
+                    {/* A whole hidden <li> until its island proves there is
+                        something to do: a prompt button where the browser
+                        offers one, a link to the guide's install section on
+                        iOS Safari, nothing in an installed window (ADR-0081). */}
+                    <InstallApp />
+                  </ul>
+                </details>
+                <details class="navsub" data-navmenu>
+                  <summary class="navsub__summary">
+                    <span id="navmore-developers">Developers</span>
+                    <span class="navdrop__caret" aria-hidden="true">▾</span>
+                  </summary>
+                  <ul class="navdrop__list navsub__list" aria-labelledby="navmore-developers">
+                    {/* `/app/docs`, not FastAPI's `/docs`. The bare Swagger
+                        page is a different site — no navbar, no footer, no way
+                        back. */}
+                    <li><a class="navdrop__item" href={`${APP}/docs`}>API documentation</a></li>
+                    <li>
+                      <a
+                        class="navdrop__item usa-link usa-link--external"
+                        rel="noopener"
+                        href="https://uscode.house.gov/download.html">Source XML (OLRC)</a
+                      >
+                    </li>
+                    <li><a class="navdrop__item" href={`${APP}/design`}>Design system</a></li>
+                    <li>
+                      <a class="navdrop__item" href={versionDataHref()}>Version-change data</a>
+                    </li>
+                  </ul>
+                </details>
+                <details class="navsub" data-navmenu>
+                  <summary class="navsub__summary">
+                    <span id="navmore-site">Site</span>
+                    <span class="navdrop__caret" aria-hidden="true">▾</span>
+                  </summary>
+                  <ul class="navdrop__list navsub__list" aria-labelledby="navmore-site">
+                    <li><a class="navdrop__item" href={`${APP}/about`}>About</a></li>
+                    <li>
+                      <a class="navdrop__item" href={`${APP}/accessibility`}>Accessibility</a>
+                    </li>
+                  </ul>
+                </details>
 
                 <p class="navdrop__group" id="navmore-display">Display</p>
                 <ul class="navdrop__list" aria-labelledby="navmore-display">
