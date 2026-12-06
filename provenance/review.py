@@ -16,7 +16,7 @@ from provenance import attribute
 from provenance.attribute import BASES, KINDS, MAX_TOKENS, MODEL, _TEXT, _object
 from provenance.collect import Packet
 
-PROMPT = "review-2"
+PROMPT = "review-3"
 
 REVIEW_SCHEMA: dict[str, Any] = _object(
     {

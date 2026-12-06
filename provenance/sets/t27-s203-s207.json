@@ -1,0 +1,21 @@
+{
+ "id": "t27-s203-s207",
+ "title": "Title 27, sections 203 and 207",
+ "sections": [
+  "27 U.S.C. 203",
+  "27 U.S.C. 207"
+ ],
+ "published": {
+  "manifest": "sets/t27-s203-s207/manifest.json.gz",
+  "sha256": "68f1ddd0dbb772195bd76e54005ab3570aa90b43a27969bc06ba607c59b035cd",
+  "sections": 2,
+  "bytes": 4361,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

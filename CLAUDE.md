@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(105 ADRs, numbered to 0107 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(106 ADRs, numbered to 0108 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -690,7 +690,7 @@ the work directory is `$DATA_ROOT/layers-build/run` (`LAYERS_WORK_DIR`). The key
 (`sets/{id}/report.json.gz`), the sync checks the report like a member, and `/api/v1/layers` lists
 each set's manifest `sha256` and serves `/api/v1/layers/sets/{id}/manifest` and `/report`.
 `python -m provenance record --set ID --write` reads a staged set from the site into its
-descriptor. A build uses the prompts `attribute-2`, `review-2` and `method-2`; a changed prompt
+descriptor. A build uses the prompts `attribute-3`, `review-3` and `method-3` (ADR-0108); a changed prompt
 gets a new number. `run --refresh` reads the Code's sections again whatever the cache holds. The
 script refuses a set whose descriptor has `published`.
 
@@ -701,10 +701,10 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds four sets: `demo-hand`,
-`t20-ch38` (9 sections), `demo-sections` (21) and `t27` (20 of Title 27's 22 in force; 203 and 207
-held), the last three built on 2026-12-06 by `claude-opus-5-5` workers of a Claude Code session,
-whose briefs are in `provenance/session/`. `scripts/layer_fixture.py` replaces `demo-hand`'s files
+section the next review disputes is held. `provenance/store` holds five sets: `demo-hand`,
+`t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force) and
+`t27-s203-s207` (the other 2, ADR-0108), the last four built on 2026-12-06 by `claude-opus-5-5`
+workers of a Claude Code session, whose briefs are in `provenance/session/`. `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
 
 **The Sources card links its Act by name and a key is a full year** (ADR-0107, amending
@@ -712,6 +712,15 @@ ADR-0103). A source's key is `1974`, or `1976a` and `1976b` for two Acts of one 
 label is the link to the Act on the statutes site, and the card has a sentence on a passage's kind
 only for the enacting Act's words and for a change the editors made under a law. No share of the
 text is computed.
+
+**A note's list of changes governs a provision an Act reprinted** (ADR-0108, amending ADR-0101's
+method). Where the Code's note lists the separate changes an Act made, the provision keeps its
+base and each change is a mark, although the Act's text says "amended to read as follows"; the
+restating Act is the base where the note says "amended generally" or no note describes the change.
+A note that says an Act substituted one Code word for another gives the word to that Act. The
+smallest run that changed can be part of a word or a date ("July" in "July 1, 1936"), and a word
+the Code uses in place of the Act's word is marked whole ("subchapter", not "sub"). These are
+`method-3`, `attribute-3` and `review-3`; the 50 layers built under `attribute-2` stay as published.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.

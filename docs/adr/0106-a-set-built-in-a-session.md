@@ -118,6 +118,8 @@ sorts last (ADR-0102), which is the built one.
 
 ## Questions the run left for the next prompt number
 
+ADR-0108 settles the three.
+
 1. **A note that states an Act's change in the Code's words.** Pub. L. 100–690 struck "this Act"
    and inserted "this title" in six sections of the Federal Alcohol Administration Act. The Code's
    notes say it "substituted 'subchapter' for 'chapter'". Workers marked the word as the editors'

@@ -721,8 +721,13 @@ the repository holds, `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681): a deploy 
 them from the checkout with no bucket read. After it,
 `curl -s https://uscode.linkedlegislation.org/api/v1/layers | jq -r '.sets[] | "\(.id) \(.live) \(.sections)"'`
 should list `demo-hand true 2`, `demo-sections true 21`, `t20-ch38 true 9` and `t27 true 20`, and
-`/app/us/usc/t27/s204?view=sources` should open with the text marked. 27 U.S.C. 203 and 207 are
-held and have no control.
+`/app/us/usc/t27/s204?view=sources` should open with the text marked. 27 U.S.C. 203 and 207 were
+held in that build.
+
+**27 U.S.C. 203 and 207 (ADR-0108).** `t27-s203-s207` is in `provenance/store` with a `published`
+descriptor, built under `attribute-3` and `review-3`. After the deploy that carries it,
+`/api/v1/layers` should also list `t27-s203-s207 true 2`, and `/app/us/usc/t27/s203?view=sources`
+should open with the text marked.
 
 **The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
 box, none of which a deploy does:
