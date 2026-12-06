@@ -61,43 +61,45 @@ function changedTitles(release: Release): { num: string; held: boolean }[] {
 
   <SourceCurrency status={status} />
 
-  <table class="usa-table usa-table--striped">
-    <caption>Release points, newest first</caption>
-    <thead>
-      <tr>
-        <th scope="col">Release point</th>
-        <th scope="col">Current through</th>
-        <th scope="col">Titles changed</th>
-      </tr>
-    </thead>
-    <tbody>
-      {
-        releases.map((release) => (
-          <tr>
-            <th scope="row">{release.label}</th>
-            <td>
-              {usDate(release.currency_date)}
-              {release.is_partial && <span class="doc-meta"> — {release.caveat}</span>}
-            </td>
-            <td>
-              <ul class="titles-affected">
-                {changedTitles(release).map(({ num, held }) => (
-                  <li>
-                    {held ? (
-                      <a href={appHref(`/us/usc/t${num}`, release.label)}>{num}</a>
-                    ) : (
-                      <span class="titles-affected__missing" title="Not loaded in this database">
-                        {num}†
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              {release.titles_affected.length === 0 && <span class="doc-meta">—</span>}
-            </td>
-          </tr>
-        ))
-      }
-    </tbody>
-  </table>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Release points">
+    <table class="usa-table usa-table--striped">
+      <caption>Release points, newest first</caption>
+      <thead>
+        <tr>
+          <th scope="col">Release point</th>
+          <th scope="col">Current through</th>
+          <th scope="col">Titles changed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          releases.map((release) => (
+            <tr>
+              <th scope="row">{release.label}</th>
+              <td>
+                {usDate(release.currency_date)}
+                {release.is_partial && <span class="doc-meta"> — {release.caveat}</span>}
+              </td>
+              <td>
+                <ul class="titles-affected">
+                  {changedTitles(release).map(({ num, held }) => (
+                    <li>
+                      {held ? (
+                        <a href={appHref(`/us/usc/t${num}`, release.label)}>{num}</a>
+                      ) : (
+                        <span class="titles-affected__missing" title="Not loaded in this database">
+                          {num}†
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {release.titles_affected.length === 0 && <span class="doc-meta">—</span>}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
 </Base>
