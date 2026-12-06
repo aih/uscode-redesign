@@ -73,6 +73,13 @@ docker compose -f docker-compose.prod.yml run --rm --no-deps api uv run alembic 
 echo "=== fetching the demo video, if one is published ==="
 bash deploy/publish-demo.sh --fetch || echo "(no demo video; continuing)"
 
+# The layer sets this checkout publishes (ADR-0102), from S3 to the directory
+# the api container mounts at /app/data/layers. Never fatal: a set whose files
+# could not all be checked stays out of live.json, and the sections it covers
+# are served as sections without a layer.
+echo "=== syncing the layer sets ==="
+bash deploy/layers-sync.sh || echo "(a layer set could not be made live; continuing)"
+
 # Google's and Bing's crawler ranges for the landing-page exemption
 # (ADR-0098). Never fatal: on a failed fetch the file from the last deploy
 # stays, and with no file at all the exemption matches nobody, which is the

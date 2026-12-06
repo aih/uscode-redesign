@@ -486,6 +486,56 @@ def test_the_descriptors_in_the_repository_are_ones_the_sync_reads(tmp_path):
         assert store._SET_ID.fullmatch(set_id) and store._HASH.fullmatch(sha256)
 
 
+def test_a_source_that_cannot_be_read_leaves_the_set_out(tmp_path, golden, monkeypatch, capsys):
+    """An S3 source is read with `aws s3 cp`. With the command failing, or
+    absent, the set is not live and the sync says which file it could not get."""
+    source, descriptors = tmp_path / "s3", tmp_path / "sets"
+    descriptor(descriptors, "t20-s1681", publish.write_set(source, "t20-s1681", "S", [golden]))
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    aws = bin_dir / "aws"
+    aws.write_text("#!/bin/sh\necho 'fatal error: An error occurred (403)' >&2\nexit 1\n", encoding="utf-8")
+    aws.chmod(0o755)
+
+    monkeypatch.setenv("PATH", str(bin_dir))
+    assert run_sync(tmp_path / "box", "s3://bucket/usc/layers/v1", descriptors) == 1
+    assert "sets/t20-s1681/manifest.json.gz: fatal error: An error occurred (403)" in capsys.readouterr().err
+    assert json.loads((tmp_path / "box" / "live.json").read_text()) == {"sets": []}
+
+    monkeypatch.setenv("PATH", str(tmp_path / "nowhere"))
+    assert run_sync(tmp_path / "box2", "s3://bucket/usc/layers/v1", descriptors) == 1
+    assert "t20-s1681: not live" in capsys.readouterr().err
+
+
+def test_an_s3_source_is_read_one_key_at_a_time(tmp_path, golden, monkeypatch):
+    """A stand-in `aws` that copies from a directory: the sync asks for the
+    manifest and each object by its full address under the prefix."""
+    source, descriptors = tmp_path / "s3", tmp_path / "sets"
+    descriptor(descriptors, "t20-s1681", publish.write_set(source, "t20-s1681", "S", [golden]))
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    aws = bin_dir / "aws"
+    aws.write_text(
+        "#!/bin/sh\n"
+        'echo "$@" >> "$CALLS"\n'
+        'key="${4#s3://bucket/usc/layers/v1/}"\n'
+        'exec /bin/cp "$SOURCE/$key" "$5"\n',
+        encoding="utf-8",
+    )
+    aws.chmod(0o755)
+    monkeypatch.setenv("PATH", str(bin_dir))
+    monkeypatch.setenv("SOURCE", str(source))
+    monkeypatch.setenv("CALLS", str(tmp_path / "calls"))
+
+    assert run_sync(tmp_path / "box", "s3://bucket/usc/layers/v1/", descriptors) == 0
+
+    calls = (tmp_path / "calls").read_text().splitlines()
+    assert len(calls) == 2
+    assert calls[0].startswith("s3 cp --only-show-errors s3://bucket/usc/layers/v1/sets/t20-s1681/manifest.json.gz ")
+    assert "s3://bucket/usc/layers/v1/objects/sources/" in calls[1]
+    assert DirectoryLayers(tmp_path / "box").get("sources", golden["content_hash"]) is not None
+
+
 # ------------------------------------------------- the routes, no database
 
 

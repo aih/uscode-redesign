@@ -50,6 +50,15 @@ export const ACCOUNTS_ENABLED = false;
 export const DOWNLOADS_ENABLED = false;
 
 /**
+ * The source view: each passage of a section marked with the Act it comes
+ * from, read from the section's `sources` layer (ADR-0101, ADR-0102).
+ *
+ * Off: the API serves layers and names them on a section answer
+ * (`Section.layers`), and no page reads them yet.
+ */
+export const SOURCES_ENABLED = false;
+
+/**
  * What the account control says when someone asks why it is greyed out.
  *
  * Kept here, next to the flag, rather than in each of the four places that show

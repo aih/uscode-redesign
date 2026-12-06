@@ -87,6 +87,16 @@ export interface DuplicateOccurrence {
   source_credit: string | null;
 }
 
+/** A layer published for a section's text (ADR-0102): data laid over the
+ *  text, fetched from `href` when a reader asks for it. */
+export interface LayerRef {
+  /** The kind of layer: `sources`. */
+  name: string;
+  /** The first 16 hexadecimal digits of the layer file's SHA-256. */
+  version: string;
+  href: string;
+}
+
 export interface Section {
   identifier: string;
   title_num: string;
@@ -118,6 +128,9 @@ export interface Section {
   /** Hex sha256 of the guid-stripped content: two sections with one hash are
    *  one text. Optional: an API older than the field omits it. */
   content_hash?: string;
+  /** The layers published for this text. Optional: an API older than the
+   *  field omits it. */
+  layers?: LayerRef[];
   is_exact: boolean;
   note: string | null;
 }

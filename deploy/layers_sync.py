@@ -60,13 +60,18 @@ def fetch(source: str, key: str, target: Path) -> None:
     partial = Path(name)
     try:
         if source.startswith("s3://"):
-            done = subprocess.run(
-                ["aws", "s3", "cp", "--only-show-errors", f"{source.rstrip('/')}/{key}", str(partial)],
-                capture_output=True,
-                text=True,
-            )
+            try:
+                done = subprocess.run(
+                    ["aws", "s3", "cp", "--only-show-errors", f"{source.rstrip('/')}/{key}", str(partial)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+            except OSError as error:
+                raise Failed(f"{key}: {error}") from error
             if done.returncode != 0:
-                raise Failed(f"{key}: {(done.stderr or done.stdout).strip().splitlines()[-1:] or ['aws s3 cp failed']}")
+                said = (done.stderr or done.stdout).strip().splitlines()
+                raise Failed(f"{key}: {said[-1] if said else 'aws s3 cp failed'}")
         else:
             try:
                 shutil.copyfile(Path(source) / key, partial)

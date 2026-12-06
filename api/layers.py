@@ -18,6 +18,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
+from api.routes import _limit_pinned
 from api.schemas import ErrorOut, LayerSetOut, LayersOut
 from params import (
     IMMUTABLE,
@@ -122,9 +123,12 @@ def layer_by_hash(
 
 @router.get(
     "/{name}/us/usc/{identifier:path}",
-    dependencies=[Depends(_limit_layers)],
+    # A pinned request also draws on the budget every outside caller shares
+    # (ADR-0088), as the section route's does: it is the same lookup.
+    dependencies=[Depends(_limit_layers), Depends(_limit_pinned)],
     summary="A section's layer by identifier",
     response_model=None,
+    # 409 is an ambiguous `?release=` label, as on the section route.
     responses={**_FILE_RESPONSES, 409: {"model": ErrorOut}},
 )
 def layer_by_identifier(
