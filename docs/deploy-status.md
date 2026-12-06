@@ -747,6 +747,19 @@ box, none of which a deploy does:
 2. `sudo bash deploy/install-crons.sh`, which writes the line that continues a waiting build.
 3. `bash deploy/layers-build.sh SET` as `ec2-user`, for a set whose descriptor has no `published`.
 
+Ari reported step 1 done on 2026-12-06. The sets waiting for a build are `t42-01` to `t42-10`,
+Title 42 in ten parts (`provenance/sets/README.md`); `t42-01` has 79 sections and is the first.
+Started with `nohup`, a build goes on after the SSM session ends:
+
+```bash
+cd /home/ec2-user/uscode-redesign
+nohup bash deploy/layers-build.sh t42-01 > /dev/null 2>&1 &
+tail -f /var/lib/uscode/layers-build/state/logs/t42-01.log
+```
+
+The set's report (`/api/v1/layers/sets/t42-01/report`) has the tokens and the dollars of the
+build.
+
 The build writes with the instance role's `s3:PutObject` on `usc/*`. When it has finished,
 `curl -s https://uscode.linkedlegislation.org/api/v1/layers | jq '.sets[] | select(.id=="SET")'`
 shows the set with `"live": false`, and a section page with `?view=sources&set=SET` shows a
