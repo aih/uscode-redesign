@@ -89,8 +89,8 @@
  "refs": {
   "N2.1": {
    "kind": "note",
-   "note": 1,
-   "p": 0,
+   "note": 2,
+   "p": 1,
    "topic": "referencesInText",
    "heading": "References in Text",
    "text": "This chapter, referred to in subsecs. (b) and (c), was in the original “this title”, meaning title IX of Pub. L. 92–318 which enacted this chapter and amended sections 203 and 213 of Title 29, Labor, and sections 2000c, 2000c–6, 2000c–9, and 2000h–2 of Title 42, The Public Health and Welfare. For complete classification of title IX to the Code, see Short Title note below and Tables.",
@@ -98,8 +98,8 @@
   },
   "N3.1": {
    "kind": "note",
-   "note": 2,
-   "p": 0,
+   "note": 3,
+   "p": 1,
    "topic": "amendments",
    "heading": "Amendments",
    "text": "1986—Subsec. (a)(6)(A). Pub. L. 99–514 substituted “Internal Revenue Code of 1986” for “Internal Revenue Code of 1954”, which for purposes of codification was translated as “title 26” thus requiring no change in text.",
@@ -107,8 +107,8 @@
   },
   "N3.2": {
    "kind": "note",
-   "note": 2,
-   "p": 1,
+   "note": 3,
+   "p": 2,
    "topic": "amendments",
    "heading": "Amendments",
    "text": "1976—Subsec. (a)(6) to (9). Pub. L. 94–482 substituted “this” for “This” in par. (6) and added pars. (7) to (9).",
@@ -116,8 +116,8 @@
   },
   "N3.3": {
    "kind": "note",
-   "note": 2,
-   "p": 2,
+   "note": 3,
+   "p": 3,
    "topic": "amendments",
    "heading": "Amendments",
    "text": "1974—Subsec. (a)(6). Pub. L. 93–568 added par. (6).",
@@ -125,8 +125,8 @@
   },
   "N9.1": {
    "kind": "note",
-   "note": 8,
-   "p": 0,
+   "note": 9,
+   "p": 1,
    "topic": "transferOfFunctions",
    "heading": "Transfer of Functions",
    "text": "“Secretary” substituted for “Commissioner” in subsec. (a)(2) pursuant to sections 301(a)(1) and 507 of Pub. L. 96–88, which are classified to sections 3441(a)(1) and 3507 of this title and which transferred functions of Commissioner of Education to Secretary of Education.",

@@ -403,3 +403,90 @@ def test_a_run_from_stored_answers_makes_no_call_and_writes_the_layer(packet, an
     written = json.loads((tmp_path / "sets" / "adhoc" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
     assert written["built"] == {"pipeline": "layers-1", "prompt": "attribute-1+review-1", "model": "claude-opus-5-5"}
     assert {**written, "built": golden["built"]} == golden
+
+
+TWICE = (
+    '<section xmlns="http://xml.house.gov/schemas/uslm/1.0" identifier="/us/usc/t0/s2">'
+    "<num>§ 2.</num><heading> Two of one letter</heading>"
+    '<subsection identifier="/us/usc/t0/s2/j"><num>(j)</num><heading> First</heading>'
+    "<content> One.</content></subsection>"
+    '<subsection identifier="/us/usc/t0/s2/j"><num>(j)</num><heading> Second</heading>'
+    '<paragraph identifier="/us/usc/t0/s2/j/1"><num>(1)</num><content> Two.</content></paragraph>'
+    "</subsection></section>"
+)
+
+
+def test_a_second_provision_under_one_identifier_has_its_own_name():
+    """16 U.S.C. 460cc–2 has two subsections (j); 7 of Title 16's 5,095
+    sections repeat an identifier inside themselves."""
+    section = section_text("/us/usc/t0/s2", parser_for_fragment(TWICE).text_stream(TWICE))
+
+    assert [(b.key.removeprefix("/us/usc/t0/s2"), section.short(b.key), b.parent) for b in section.blocks] == [
+        ("", ".", None),
+        ("/j", "j", "/us/usc/t0/s2"),
+        ("/j~2", "j~2", "/us/usc/t0/s2"),
+        ("/j/1", "j/1", "/us/usc/t0/s2/j~2"),
+    ]
+    assert {b.identifier for b in section.blocks} == {
+        "/us/usc/t0/s2",
+        "/us/usc/t0/s2/j",
+        "/us/usc/t0/s2/j/1",
+    }
+    by_view = {s.view: section.short(s.block) for s in section.segments}
+    assert by_view["First"] == "j"
+    assert by_view["Second"] == "j~2"
+    assert by_view["(j)"] == "j~2"
+    assert by_view["(j) One."] == "j"
+    assert section.block_named("j~2").start > section.block_named("j").start
+
+
+SCHEMA = Path(layer_format.__file__).resolve().parent / "schema" / "usc-layer-1.schema.json"
+
+
+@pytest.fixture(scope="module")
+def schema():
+    import jsonschema
+
+    document = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator.check_schema(document)
+    return jsonschema.Draft202012Validator(document)
+
+
+def test_the_schema_file_and_the_module_name_the_same_values(schema):
+    definitions = schema.schema["$defs"]
+    assert set(schema.schema["properties"]) == set(schema.schema["required"]) == layer_format.MEMBERS
+    assert schema.schema["properties"]["format"]["const"] == layer_format.FORMAT
+    assert schema.schema["properties"]["layer"]["const"] == layer_format.LAYER
+    assert tuple(definitions["span"]["properties"]["k"]["enum"]) == layer_format.KINDS
+    assert tuple(definitions["span"]["properties"]["b"]["enum"]) == layer_format.BASES
+    assert tuple(definitions["source"]["properties"]["kind"]["enum"]) == layer_format.SOURCE_KINDS
+    assert tuple(definitions["source"]["properties"]["text"]["enum"]) == layer_format.TEXT_KINDS
+
+
+def test_the_golden_layer_conforms_to_the_schema_file(schema, golden):
+    assert [error.message for error in schema.iter_errors(golden)] == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda l: l["spans"][5].update(k="amended"),
+        lambda l: l["spans"][5].update(b="guess"),
+        lambda l: l["spans"][5].update(found=True),
+        lambda l: l["spans"][5].update(s=None),
+        lambda l: l["spans"][5].update(k="open"),
+        lambda l: l["spans"][0].update(b="note"),
+        lambda l: l["blocks"][3].pop("n"),
+        lambda l: l["sources"][0].pop("text"),
+        lambda l: l["refs"].update(note3={"kind": "note", "text": "x"}),
+        lambda l: l["refs"]["N2.1"].pop("sha256"),
+        lambda l: l.update(format="usc-layer/0"),
+        lambda l: l.update(extra=1),
+        lambda l: l.pop("built"),
+    ],
+)
+def test_the_schema_file_refuses_what_it_can_state(schema, golden, change):
+    broken = copy.deepcopy(golden)
+    change(broken)
+    assert list(schema.iter_errors(broken)) != []
+    assert layer_format.validate(broken) != []

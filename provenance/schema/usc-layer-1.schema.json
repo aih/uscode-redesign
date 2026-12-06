@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uscode.linkedlegislation.org/schema/usc-layer-1.schema.json",
+  "title": "usc-layer/1",
+  "description": "One layer over the text of one section of the United States Code at one release point. The spans tile the section's text stream: their `t` members, joined in order, are the stream. Offsets and lengths are UTF-16 code units. Rules a schema cannot state (the tiling, the digests, pointers into `sources` and `refs`) are checked by provenance.layer.validate.",
+  "type": "object",
+  "required": [
+    "format",
+    "layer",
+    "identifier",
+    "citation",
+    "content_hash",
+    "release",
+    "text_length",
+    "text_sha256",
+    "sources",
+    "refs",
+    "blocks",
+    "spans",
+    "built"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "usc-layer/1" },
+    "layer": {
+      "description": "The name of the layer. `sources` is the first.",
+      "const": "sources"
+    },
+    "identifier": {
+      "description": "The section's USLM identifier.",
+      "type": "string",
+      "pattern": "^/us/usc/t[0-9]+a?/"
+    },
+    "citation": { "type": "string", "minLength": 1 },
+    "content_hash": {
+      "description": "The site's hash of the section version the layer was built over.",
+      "type": "string",
+      "minLength": 1
+    },
+    "release": {
+      "description": "The release point the section was read at.",
+      "type": "string",
+      "minLength": 1
+    },
+    "text_length": {
+      "description": "The length of the text stream.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "text_sha256": {
+      "description": "SHA-256 of the text stream as UTF-8, in hexadecimal.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "refs": {
+      "description": "The note paragraphs and footnotes that spans point to, by key: `N3.2` is paragraph 2 of the section's third note, `F1` its first footnote.",
+      "type": "object",
+      "propertyNames": { "pattern": "^(N[0-9]+\\.[0-9]+|F[0-9]+)$" },
+      "additionalProperties": { "$ref": "#/$defs/ref" }
+    },
+    "blocks": {
+      "description": "The section and each identified provision inside it, in document order, as ranges of the text stream. An identifier repeats where the section holds two provisions under it.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/block" }
+    },
+    "spans": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/span" }
+    },
+    "built": {
+      "type": "object",
+      "required": ["pipeline", "prompt", "model"],
+      "additionalProperties": false,
+      "properties": {
+        "pipeline": { "type": "string", "minLength": 1 },
+        "prompt": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "required": ["id", "kind", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "`pl-92-318`, `act-1890-07-02-ch647`, or `ed` for the Code's editors.",
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": { "enum": ["law", "editors"] },
+        "label": { "type": "string", "minLength": 1 },
+        "text": {
+          "description": "What text of the law the build had: GPO's own, a conversion of scanned pages, or none.",
+          "enum": ["gpo", "ocr", "none"]
+        },
+        "href": {
+          "description": "The law's identifier on the statutes site.",
+          "type": "string"
+        },
+        "in_credit": {
+          "description": "Whether the section's source credit names the law.",
+          "type": "boolean"
+        },
+        "cited": {
+          "description": "The provisions of the law that the Code cites for this section.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "enacted": { "type": "string" },
+        "title": { "type": "string" },
+        "stat": { "type": "string" }
+      },
+      "if": { "properties": { "kind": { "const": "law" } } },
+      "then": { "required": ["text"] }
+    },
+    "ref": {
+      "type": "object",
+      "required": ["kind", "text"],
+      "properties": {
+        "kind": { "enum": ["note", "footnote"] },
+        "text": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "kind": { "const": "note" } } },
+      "then": {
+        "required": ["note", "p", "topic", "heading", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": true,
+          "text": true,
+          "note": { "description": "The note's position among the section's notes, from 1.", "type": "integer", "minimum": 1 },
+          "p": { "description": "The paragraph's position in the note, from 1.", "type": "integer", "minimum": 1 },
+          "topic": { "type": "string" },
+          "heading": { "type": "string" },
+          "sha256": {
+            "description": "SHA-256 of the paragraph's text as UTF-8.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "else": {
+        "additionalProperties": false,
+        "properties": { "kind": true, "text": true }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["id", "o", "n"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "o": { "description": "Offset in the text stream.", "type": "integer", "minimum": 0 },
+        "n": { "description": "Length.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "span": {
+      "type": "object",
+      "required": ["t", "s", "k", "b"],
+      "additionalProperties": false,
+      "properties": {
+        "t": { "description": "The span's text, exactly as the stream has it.", "type": "string", "minLength": 1 },
+        "s": { "description": "The id of its source; null when the span is open.", "type": ["string", "null"] },
+        "k": { "enum": ["enacted", "amendment", "editorial", "editorial-under-law", "open"] },
+        "b": {
+          "description": "What the attribution rests on.",
+          "enum": ["credit", "note", "footnote", "statute", "form"]
+        },
+        "ref": { "description": "The key in `refs` of the note paragraph or footnote that states it.", "type": "string" },
+        "orig": { "description": "The Act's words that these words stand in place of.", "type": "string" },
+        "sic": { "description": "The key in `refs` of a footnote or note recording an error in the statute at these words.", "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "k": { "const": "open" } } },
+          "then": { "properties": { "s": { "type": "null" } } },
+          "else": { "properties": { "s": { "type": "string", "minLength": 1 } } }
+        },
+        {
+          "if": { "properties": { "b": { "enum": ["note", "footnote"] } } },
+          "then": { "required": ["ref"] }
+        }
+      ]
+    }
+  }
+}

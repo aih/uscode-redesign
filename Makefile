@@ -167,6 +167,7 @@ demo-video:
 
 fixtures:
 	uv run python scripts/extract_fixture.py
+	uv run python scripts/layer_fixture.py
 
 # Copy the verification artifacts the reader renders into frontend/src/data/.
 # `docker-compose.prod.yml` builds the reader with `build: ./frontend`, so

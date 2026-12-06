@@ -13,6 +13,7 @@ import gzip
 import hashlib
 import io
 import json
+import re
 from typing import Any
 
 from ingest.records import utf16_length
@@ -24,6 +25,23 @@ KINDS = ("enacted", "amendment", "editorial", "editorial-under-law", "open")
 BASES = ("credit", "note", "footnote", "statute", "form")
 SOURCE_KINDS = ("law", "editors")
 TEXT_KINDS = ("gpo", "ocr", "none")
+MEMBERS = frozenset(
+    {
+        "format",
+        "layer",
+        "identifier",
+        "citation",
+        "content_hash",
+        "release",
+        "text_length",
+        "text_sha256",
+        "sources",
+        "refs",
+        "blocks",
+        "spans",
+        "built",
+    }
+)
 
 
 def canonical(layer: dict[str, Any]) -> bytes:
@@ -58,6 +76,8 @@ def validate(layer: dict[str, Any], stream: str | None = None) -> list[str]:
         if not condition:
             problems.append(message)
 
+    unknown = set(layer) - MEMBERS
+    need(not unknown, f"unknown members {sorted(unknown)}")
     need(layer.get("format") == FORMAT, f"format is not {FORMAT!r}")
     need(layer.get("layer") == LAYER, f"layer is not {LAYER!r}")
     for key in ("identifier", "citation", "content_hash", "release", "text_sha256"):
@@ -83,8 +103,18 @@ def validate(layer: dict[str, Any], stream: str | None = None) -> list[str]:
 
     refs = layer["refs"]
     for key, ref in refs.items():
-        need(isinstance(ref.get("text"), str) and bool(ref.get("text")), f"ref {key!r} has no text")
-        need(ref.get("kind") in ("note", "footnote"), f"ref {key!r} has kind {ref.get('kind')!r}")
+        body = ref.get("text")
+        need(isinstance(body, str) and bool(body), f"ref {key!r} has no text")
+        kind = ref.get("kind")
+        need(kind in ("note", "footnote"), f"ref {key!r} has kind {kind!r}")
+        if kind == "note":
+            need(key == f"N{ref.get('note')}.{ref.get('p')}", f"ref {key!r} is not note {ref.get('note')!r}, paragraph {ref.get('p')!r}")
+            need(
+                isinstance(body, str) and ref.get("sha256") == text_digest(body),
+                f"ref {key!r} has a sha256 that is not the digest of its text",
+            )
+        elif kind == "footnote":
+            need(re.fullmatch(r"F[0-9]+", key) is not None, f"ref {key!r} is not named as a footnote")
 
     text = text_of(layer)
     previous: tuple[Any, ...] | None = None
@@ -120,12 +150,14 @@ def validate(layer: dict[str, Any], stream: str | None = None) -> list[str]:
         need(text == stream, "the spans are not the section's text stream")
 
     length = layer["text_length"]
-    seen: set[str] = set()
+    before = 0
     for block in layer["blocks"]:
         identifier = block.get("id")
-        need(isinstance(identifier, str) and identifier not in seen, f"block {identifier!r} is listed twice")
-        seen.add(str(identifier))
+        need(isinstance(identifier, str) and bool(identifier), "a block has no id")
         offset, count = block.get("o"), block.get("n")
+        if isinstance(offset, int):
+            need(offset >= before, f"block {identifier!r} is out of document order")
+            before = offset
         need(
             isinstance(offset, int) and isinstance(count, int) and 0 <= offset and offset + count <= length,
             f"block {identifier!r} lies outside the text",

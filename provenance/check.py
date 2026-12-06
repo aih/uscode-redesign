@@ -108,11 +108,11 @@ def build(packet: Packet, answer: dict[str, Any], *, built: dict[str, str] | Non
             elif kind == "editorial":
                 faults.append(f"{where}: a provision cannot have the editors as its base")
             else:
-                by_block[block.identifier] = claim
+                by_block[block.key] = claim
     if packet.identifier not in by_block:
         faults.append("no base is given for the section (`.`)")
 
-    parents = {block.identifier: block.parent for block in section.blocks}
+    parents = {block.key: block.parent for block in section.blocks}
 
     def base_of(block: str | None) -> Claim | None:
         while block is not None:
@@ -207,7 +207,7 @@ def build(packet: Packet, answer: dict[str, Any], *, built: dict[str, str] | Non
         owner = packet.identifier
         for block in section.blocks:
             if block.start <= index < block.end:
-                owner = block.identifier
+                owner = block.key
         found = base_of(owner)
         if found is not None:
             claims[index] = found
@@ -250,8 +250,8 @@ def build(packet: Packet, answer: dict[str, Any], *, built: dict[str, str] | Non
             body = source_note.paragraphs[paragraph - 1]
             refs[key] = {
                 "kind": "note",
-                "note": source_note.index,
-                "p": paragraph - 1,
+                "note": number,
+                "p": paragraph,
                 "topic": source_note.topic,
                 "heading": source_note.heading,
                 "text": body,

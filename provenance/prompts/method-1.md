@@ -1,6 +1,6 @@
 # What you are given
 
-1. TEXT: the section's current text, cut into segments. A segment whose id starts with `S` is running text; one whose id starts with `H` is a heading. Each line is `id | provision | text`, where the provision is a path such as `a/6/A` and `.` is the section itself. `[^F1]` marks where a footnote is printed.
+1. TEXT: the section's current text, cut into segments. A segment whose id starts with `S` is running text; one whose id starts with `H` is a heading. Each line is `id | provision | text`, where the provision is a path such as `a/6/A` and `.` is the section itself. Where a section has two provisions with one designation, the second has `~2` after its path (`j~2`). `[^F1]` marks where a footnote is printed.
 2. FOOTNOTES: the footnotes the Code prints in the text.
 3. SOURCE CREDIT: the Code's list of the Acts that make up the section.
 4. SOURCES: the closed list of sources you may name. Each law has an id such as `pl-92-318`. `ed` is the Code's editors.

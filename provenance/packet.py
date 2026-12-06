@@ -78,7 +78,7 @@ class Segment:
     """`text` or `heading`."""
 
     block: str
-    """The `@identifier` of the innermost provision holding the segment."""
+    """The `key` of the innermost provision holding the segment."""
 
     start: int
     end: int
@@ -145,10 +145,16 @@ def _find_once(haystack: str, wanted: str, frame: str | None) -> int:
 
 @dataclass(frozen=True)
 class Block:
+    key: str
+    """The name the block has in this section: its `@identifier`, or
+    `…/j~2` for the second provision the section holds under one
+    identifier (16 U.S.C. 460cc–2 has two subsections (j))."""
+
     identifier: str
     start: int
     end: int
     parent: str | None
+    """The `key` of the block around this one."""
 
 
 @dataclass(frozen=True)
@@ -173,7 +179,7 @@ class SectionText:
     def block_named(self, short: str) -> Block | None:
         wanted = self.identifier if short in (".", "") else f"{self.identifier}/{short.strip('/')}"
         for block in self.blocks:
-            if block.identifier == wanted:
+            if block.key == wanted:
                 return block
         return None
 
@@ -216,19 +222,34 @@ def subtract(span: tuple[int, int], holes) -> list[tuple[int, int]]:  # type: ig
 def section_text(identifier: str, stream: TextStream) -> SectionText:
     text = stream.text
     offsets = Offsets(text)
-    spans = [
-        (block.identifier, offsets.to_index(block.start), offsets.to_index(block.end))
-        for block in stream.blocks
-    ]
+    # A section can hold two provisions under one identifier; the second is
+    # named `…~2` here so that each can be given its own source.
+    times: dict[str, int] = {}
+    spans: list[tuple[str, int, int]] = []
+    named: list[str] = []
+    for block in stream.blocks:
+        times[block.identifier] = times.get(block.identifier, 0) + 1
+        count = times[block.identifier]
+        key = block.identifier if count == 1 else f"{block.identifier}~{count}"
+        spans.append((key, offsets.to_index(block.start), offsets.to_index(block.end)))
+        named.append(block.identifier)
 
     # Parents, by nesting: blocks arrive in document order.
     blocks: list[Block] = []
     stack: list[tuple[str, int, int]] = []
-    for name, start, end in spans:
+    for (name, start, end), original in zip(spans, named):
         while stack and not (stack[-1][1] <= start and end <= stack[-1][2]):
             stack.pop()
-        blocks.append(Block(name, start, end, stack[-1][0] if stack else None))
+        blocks.append(Block(name, original, start, end, stack[-1][0] if stack else None))
         stack.append((name, start, end))
+
+    def holder(original: str, start: int, end: int) -> str:
+        """The key of the innermost block with this identifier around a range."""
+        found = original
+        for block in blocks:
+            if block.identifier == original and block.start <= start and end <= block.end:
+                found = block.key
+        return found
 
     # Footnotes: one per id, with every mark and the body. Headings, and the
     # section's own number.
@@ -247,7 +268,7 @@ def section_text(identifier: str, stream: TextStream) -> SectionText:
                 bodies[part.ref] = squeeze(text[start:end])
             notes.append((start, end, "marker" if part.kind == "footnote-ref" else "skip", key))
         elif part.kind == "heading" and end > start:
-            headings.append((start, end, part.ref))
+            headings.append((start, end, holder(part.ref, start, end)))
         elif part.kind == "num" and part.ref == identifier and number is None:
             number = (start, end)
     footnotes = tuple(
