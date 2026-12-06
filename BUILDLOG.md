@@ -3734,7 +3734,16 @@ is unchanged at 20,412 against 21,000, since none of the four ships script.
 - **Verified:** `uv run pytest tests/test_grafana.py` (12 passed); the "Reader errors" expression run against the live Loki for the 24 hours to 11:30 UTC on 2026-11-24 (half-hour shares 0.003–0.079; over 5% at 15:00, 02:00, 05:30, 09:00, 09:30 and 10:30). The rules reach Grafana when the Grafana workflow runs after merge.
 
 
-## 128 — 2026-12-06 — The source layer: text stream, layer format, method and pipeline (ADR-0101)
+## 128 — 2026-12-01 — A pinned page's currency line, and what the reader's 5xx are
+
+- **Tool/model:** Claude Code (project thread), Opus 5.5.
+- **Asked:** Ari: the site is not up to date with uscode.house.gov; then, it showed a law from October an hour earlier and is now current, and the site reports errors, one right after the Cloudflare check.
+- **Found:** the source and the site both stood at 119-149 (11/23/2026), and every release point and changed title matched; the 11/30 weekly sweep found nothing new. The October date matches a page pinned to a release point: those are `immutable` for a year and carry the header's dateline and the footer's currency as rendered (ADR-0085's recorded consequence). The edge log (a temporary workflow on a scratch branch queried Loki with Ari's approval) shows reader pages served rising from about 9,600 an hour to about 30,000 from 23:00 UTC on 11/30, 28,627 of one hour's from a single User-Agent (`Chrome/154.0.0.0` on Windows) across residential networks at up to 15 requests per address, and reader 5xx of 500 (5–13 s), 503 (immediate) and 504 (the edge's 30 s header timeout) at up to 1,313 an hour.
+- **Decided:** ADR-0085 addendum: an `immutable` page reads `/api/v1/status` in the browser and rewrites the currency elements. The load is left to a separate decision.
+- **Produced:** `frontend/src/components/CurrencyRefresh.astro`, `data-currency-*` marks in `Dateline.astro` and `FooterCurrency.astro`, `Base.astro`, two tests in `frontend/tests/e2e/currency.spec.ts`, guide chapter 03, `docs/js-budgets.json` (23 ceilings raised for the 1,186-byte script), ADR-0085 addendum.
+- **Verified:** `npx vitest run` (529 passed); `astro build`. The two new Playwright tests run in CI; `make test-e2e` was not run here.
+
+## 129 — 2026-12-06 — The source layer: text stream, layer format, method and pipeline (ADR-0101)
 
 - **Tool/model:** Claude Code (project thread), Fable 5.2.
 - **Asked:** Ari: a view that highlights each passage of a section and shows where the text originated, as the hand report for 20 U.S.C. 1681 in Crowther-vii-v-ix does, for the whole Code starting with the non-positive law titles; data loaded on request and stored outside Git; the page's text unchanged. After the plan was approved: run the reviews of the demonstration sections first, to re-estimate the cost.

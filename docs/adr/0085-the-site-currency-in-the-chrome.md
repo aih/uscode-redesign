@@ -84,3 +84,17 @@ sight at 320px (104 + 84px of text in 162px) and from 64em (147 + 87px in 238px)
 `currency.spec.ts` failed in CI and passed locally. The 22.5em rule and the 0.72rem desktop size
 above are the fix, and the spec now substitutes `119-102not101` into the rendered line at each
 width, so it checks the same label on either corpus.
+
+## Addendum (2026-12-01): a pinned page refreshes its currency in the browser
+
+The second consequence above showed up as a defect: a page pinned to a release point is served
+`immutable` for a year, so a browser reopened one fetched in October and showed "Current through
+10/22/2026 · 119-136" when the site held 119-149. `Base` now reads the response's `Cache-Control`
+after the page's frontmatter has set it, and on an `immutable` page renders `CurrencyRefresh`: an
+inline script that reads `/api/v1/status` (`max-age=300`) after the page is parsed and rewrites the
+elements marked `data-currency-label`, `data-currency-date` and `data-currency-checked` in the
+header's dateline and the footer. A failed or malformed answer leaves the served text. Pages that
+revalidate (`max-age=300`) do not carry the script. The footer's warning headline is not recomputed
+in the browser, and `ReleaseContext`'s "newest" badge still states what was true when served. The
+script is counted in every route's budget in `docs/js-budgets.json`, since the budget counts what a
+route's component graph can ship.
