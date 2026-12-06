@@ -58,6 +58,84 @@ class NoteText:
     text: str
 
 
+def utf16_length(text: str) -> int:
+    """The number of UTF-16 code units in `text` — what JavaScript calls its
+    `length`. A character outside the Basic Multilingual Plane counts two."""
+    return len(text.encode("utf-16-le")) // 2
+
+
+@dataclass(frozen=True, slots=True)
+class TextBlock:
+    """One element of a section that carries an `@identifier`, as a range of the
+    section's text stream. Offsets count UTF-16 code units, the unit a browser's
+    `Range` uses; `end` is exclusive."""
+
+    identifier: str
+    start: int
+    end: int
+
+
+@dataclass(frozen=True, slots=True)
+class TextAside:
+    """A footnote inside the text stream: its reference mark (`kind="ref"`) or its
+    body (`kind="body"`), with the footnote's id. Same offsets as `TextBlock`."""
+
+    kind: str
+    ref: str
+    start: int
+    end: int
+
+
+@dataclass(frozen=True, slots=True)
+class TextStream:
+    """A section's text nodes in document order, with nothing normalized
+    (ADR-0101): every text node outside the source credit and the notes, exactly
+    as the source writes it. The reader's HTML carries the same characters in the
+    same order, which is what lets a layer address the page by offset."""
+
+    text: str
+    blocks: tuple[TextBlock, ...]
+    asides: tuple[TextAside, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Reference:
+    """A cross-reference with a machine-readable target, e.g. the `Pub. L.
+    92–318, title IX, § 901` of a source credit and `/us/pl/92/318/tIX/s901`."""
+
+    href: str
+    text: str
+
+
+@dataclass(frozen=True, slots=True)
+class ApparatusParagraph:
+    """One paragraph of a note, as plain text with the references it carries."""
+
+    text: str
+    refs: tuple[Reference, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ApparatusNote:
+    """One note of a section, paragraph by paragraph. `index` is its position
+    among the section's notes, the order `notes_text()` reports them in."""
+
+    index: int
+    topic: str | None
+    role: str | None
+    heading: str | None
+    paragraphs: tuple[ApparatusParagraph, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Apparatus:
+    """What the Code says about a section's text: the source credit and the notes."""
+
+    credit: str
+    credit_refs: tuple[Reference, ...]
+    notes: tuple[ApparatusNote, ...]
+
+
 def squash(value: str | None) -> str:
     """`value` with all whitespace removed, `None` as the empty string.
 

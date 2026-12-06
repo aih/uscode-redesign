@@ -18,14 +18,22 @@ from lxml import etree
 
 from ingest.detect import UslmVersion, XmlSource, open_source, sniff_schema
 from ingest.records import (
+    Apparatus,
+    ApparatusNote,
+    ApparatusParagraph,
     DocumentMeta,
     GuidRef,
     NoteRecord,
     NoteText,
+    Reference,
     SectionRecord,
     StructureRecord,
+    TextAside,
+    TextBlock,
+    TextStream,
     notes_hash_of,
     text_hash_of,
+    utf16_length,
 )
 
 DC_NAMESPACE = "http://purl.org/dc/elements/1.1/"
@@ -78,6 +86,11 @@ class ElementNames:
     """Local names whose text joins the line with a space on either side:
     `num`, `heading`, table cells. Never the mid-word inline elements —
     `460<i>l</i>–3` must stay one word."""
+
+    ref: str
+    """The cross-reference element. Its `@href` is the machine-readable target
+    a source credit names a law by; with `@idref` and the class
+    `footnoteRef` it is a footnote's reference mark."""
 
 
 @dataclass(slots=True)
@@ -319,13 +332,197 @@ class StreamingSectionParser:
                 )
         return tuple(collected)
 
+    def text_stream(self, fragment: str | etree._Element) -> TextStream:
+        """The text nodes of a stored section fragment in document order (ADR-0101).
+
+        Every text node outside `<sourceCredit>` and `<notes>`, concatenated with
+        nothing normalized: no whitespace collapsed, no line breaks added. The
+        reader renders the same nodes in the same order, so an offset into this
+        string is a position on the page. `plain_text()` is the reading text;
+        this is the addressing text, and the two differ in whitespace and in
+        that a footnote's body stays here where the source writes it.
+
+        `blocks` are the elements carrying an `@identifier`, the section first,
+        in document order; `asides` are the footnote marks and bodies.
+        """
+        root = etree.fromstring(fragment) if isinstance(fragment, str) else fragment
+        skip = self._stream_skip_locals()
+        parts: list[str] = []
+        blocks: list[list[object]] = []
+        asides: list[TextAside] = []
+        position = 0
+
+        def emit(text: str | None) -> None:
+            nonlocal position
+            if text:
+                parts.append(text)
+                position += utf16_length(text)
+
+        def walk(element: etree._Element) -> None:
+            local = self._local_name(element)
+            if local is None or local in skip:
+                return
+            identifier = element.get("identifier")
+            block: list[object] | None = None
+            if identifier:
+                block = [identifier, position, position]
+                blocks.append(block)
+            start = position
+            emit(element.text)
+            for child in element:
+                walk(child)
+                emit(child.tail)
+            if block is not None:
+                block[2] = position
+            aside = self._aside_of(element, local)
+            if aside is not None:
+                asides.append(TextAside(aside[0], aside[1], start, position))
+
+        walk(root)
+        return TextStream(
+            text="".join(parts),
+            blocks=tuple(TextBlock(str(b[0]), int(b[1]), int(b[2])) for b in blocks),  # type: ignore[call-overload]
+            asides=tuple(asides),
+        )
+
+    def apparatus(self, fragment: str | etree._Element) -> Apparatus:
+        """A section's source credit and notes, with their references (ADR-0101).
+
+        The notes are the ones `notes_text()` reports, in the same order, and a
+        note's paragraphs are the lines of its `text` there, so a pointer of
+        (note index, paragraph index) names the same words in both.
+        """
+        root = etree.fromstring(fragment) if isinstance(fragment, str) else fragment
+        credit = root.find(self._q(self.elements.source_credit))
+        notes: list[ApparatusNote] = []
+        for index, note in enumerate(self._note_elements(root)):
+            notes.append(
+                ApparatusNote(
+                    index=index,
+                    topic=note.get("topic"),
+                    role=note.get("role"),
+                    heading=self._normalize(note.find(self._q(self.elements.heading))),
+                    paragraphs=self._note_paragraphs(note),
+                )
+            )
+        return Apparatus(
+            credit=self._normalize(credit) or "",
+            credit_refs=self._references(credit),
+            notes=tuple(notes),
+        )
+
     # ----------------------------------------------------------------- hooks
 
     def _meta_extras(self, meta: etree._Element | None) -> dict[str, object]:
         """Schema-specific `<meta>` fields. Overridden by each implementation."""
         return {}
 
+    def _is_footnote(self, element: etree._Element, local: str) -> bool:
+        """Whether `element` is a footnote's body. Each generation writes it
+        differently, so each implementation answers."""
+        return False
+
     # --------------------------------------------------------------- internals
+
+    def _stream_skip_locals(self) -> frozenset[str]:
+        # Unlike `_text_skip_locals`, `note` is absent: a footnote, and a note
+        # the source sets among the provisions, are on the page where they sit.
+        return frozenset(
+            (
+                self.elements.source_credit,
+                self.elements.notes,
+                self.elements.meta,
+                self.elements.toc,
+                self.elements.doc_number,
+                self.elements.doc_publication_name,
+            )
+        )
+
+    def _aside_of(self, element: etree._Element, local: str) -> tuple[str, str] | None:
+        if self._is_footnote(element, local):
+            return ("body", element.get("id") or "")
+        if (
+            local == self.elements.ref
+            and element.get("idref")
+            and "footnoteRef" in (element.get("class") or "").split()
+        ):
+            return ("ref", element.get("idref") or "")
+        return None
+
+    def _note_elements(self, root: etree._Element) -> list[etree._Element]:
+        """The notes of a section, in the order `_collect_notes` walks them."""
+        note_tag = self._q(self.elements.note)
+        notes_tag = self._q(self.elements.notes)
+        found: list[etree._Element] = []
+        for child in root:
+            if child.tag == note_tag:
+                found.append(child)
+            elif child.tag == notes_tag:
+                found.extend(note for note in child if note.tag == note_tag)
+        return found
+
+    def _references(self, element: etree._Element | None) -> tuple[Reference, ...]:
+        if element is None:
+            return ()
+        return tuple(
+            Reference(href=ref.get("href") or "", text=" ".join("".join(ref.itertext()).split()))
+            for ref in element.iter(self._q(self.elements.ref))
+            if ref.get("href")
+        )
+
+    def _note_paragraphs(self, note: etree._Element) -> tuple[ApparatusParagraph, ...]:
+        """The lines of `_note_text(note).text`, each with the references in it."""
+        skip = frozenset((self.elements.toc,))
+        blocks = self._text_block_locals()
+        heading_tag = self._q(self.elements.heading)
+        ref_tag = self._q(self.elements.ref)
+        parts: list[str] = []
+        marks: list[tuple[int, Reference]] = []
+        if note.text:
+            parts.append(note.text)
+        for child in note:
+            if child.tag != heading_tag:
+                # One child at a time, so each reference can be placed on the
+                # line it falls in: the references of a child whose text all
+                # lands on one line belong to that line, and a child that
+                # spans several is walked reference by reference.
+                before = len(parts)
+                self._emit_text(child, parts, skip, blocks)
+                emitted = "".join(parts[before:])
+                refs = [r for r in child.iter(ref_tag) if r.get("href")]
+                if refs:
+                    offset = len("".join(parts[:before]))
+                    cursor = 0
+                    for ref in refs:
+                        text = "".join(ref.itertext())
+                        found = emitted.find(text, cursor) if text else -1
+                        at = found if found >= 0 else cursor
+                        cursor = at + len(text) if found >= 0 else cursor
+                        marks.append(
+                            (
+                                offset + at,
+                                Reference(href=ref.get("href") or "", text=" ".join(text.split())),
+                            )
+                        )
+            if child.tail:
+                parts.append(child.tail)
+        raw = "".join(parts)
+        paragraphs: list[tuple[str, list[Reference]]] = []
+        line_of: dict[int, int] = {}
+        for number, line in enumerate(raw.split("\n")):
+            collapsed = " ".join(line.split())
+            if collapsed:
+                line_of[number] = len(paragraphs)
+                paragraphs.append((collapsed, []))
+        for offset, reference in marks:
+            raw_line = raw.count("\n", 0, offset)
+            # A reference whose own line came out empty goes to the next line
+            # that did not (there is always its own text, so this is a guard).
+            while raw_line not in line_of and raw_line < len(raw):
+                raw_line += 1
+            if raw_line in line_of:
+                paragraphs[line_of[raw_line]][1].append(reference)
+        return tuple(ApparatusParagraph(text, tuple(refs)) for text, refs in paragraphs)
 
     def _q(self, local_name: str, namespace: str | None = None) -> str:
         return f"{{{namespace or self.namespace}}}{local_name}"

@@ -85,7 +85,11 @@ class Uslm1Parser(StreamingSectionParser):
         ),
         text_run_on=("chapeau", "content", "continuation", "proviso", "p"),
         text_spaced=("num", "heading", "td", "th"),
+        ref="ref",
     )
+
+    def _is_footnote(self, element: etree._Element, local: str) -> bool:
+        return local == self.elements.note and element.get("type") == "footnote"
 
     def _meta_extras(self, meta: etree._Element | None) -> dict[str, object]:
         if meta is None:
