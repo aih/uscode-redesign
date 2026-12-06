@@ -36,12 +36,12 @@ Playwright test, and (when flagged `demo: true`) a captioned scene of `make demo
 ratchet refuses a reader route or an ADR that no chapter accounts for. See Documentation duties 6.
 
 **Accessibility is a ratchet in the browser suite** (ADR-0039). `frontend/tests/e2e/a11y.spec.ts`
-runs axe-core over the route matrix in `docs/a11y/routes.json` — 41 route entries (one expanding to
+runs axe-core over the route matrix in `docs/a11y/routes.json` — 42 route entries (one expanding to
 every guide chapter on disk), three viewports, both themes, one `forced-colors: active` pass and
 seventeen interactive states — among them the compact reading density (ADR-0054), the open shortcut dialog
 (ADR-0055), the open release switcher (ADR-0056) and both site menus open at a phone width
 (ADR-0058), both navbar dropdowns (ADR-0061), the command palette (ADR-0062), the open
-classification lookup (ADR-0067), the Sources view's card and keys (ADR-0103) and an open footnote (ADR-0113) — **374 scans**,
+classification lookup (ADR-0067), the Sources view's card and keys (ADR-0103) and an open footnote (ADR-0113) — **381 scans**,
 against `wcag2a`/`wcag2aa`/`wcag21a`/`wcag21aa`/`wcag22aa` (ADR-0111). A
 violation whose (route, rule) pair is not in `docs/a11y/known-violations.json` fails the build, and a
 serious or critical one fails **even when listed** unless its entry names that exact impact in
@@ -473,8 +473,8 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,296** Python tests; `make test-web` = **615** frontend tests; `make test-e2e` = **807**
-Playwright tests, 375 of which are the accessibility scan (**all three are required** — reader
+`make test` = **1,296** Python tests; `make test-web` = **616** frontend tests; `make test-e2e` = **836**
+Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
 fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job can't go green having run

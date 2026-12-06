@@ -4,7 +4,7 @@ title: Checking this site
 order: 9
 summary: How to verify that what you are reading is what the OLRC published, and what this site does not guarantee.
 covers:
-  routes: ["/app/design", "/app/data/version-changes"]
+  routes: ["/app/design", "/app/data/version-changes", "/app/accessibility"]
   adrs: [7, 13, 39, 42, 53, 76, 111]
 ---
 
@@ -75,9 +75,18 @@ system's high-contrast and reduced-motion settings.
 Two further checks run at the same time: every page in the screenshot set must lay out without
 scrolling sideways at 320 pixels, and again at 1280 pixels with the page zoomed to 200%.
 
+A text-spacing check sets the line height to 1.5, letter spacing to 0.12 em, word spacing to 0.16
+em and paragraph spacing to 2 em on eleven pages at 320 and 1280 pixels, and fails if a page then
+scrolls sideways or cuts off text. The scan also compares each control's visible label with its
+accessible name.
+
 Automated scanning answers about half of WCAG 2.2 AA. It does not see focus order, reading
-sequence, whether a live region announces, or whether a visible label and its accessible name
-agree.
+sequence, or whether a live region announces. Those are checked by people using screen readers,
+voice control and magnification, following a written protocol of five tasks in the repository's
+`docs/a11y/manual-protocol.md`.
+
+The [accessibility statement](/app/accessibility) says which standard the site meets, how it is
+tested, the known exceptions, and how to report a barrier. It is linked from the footer.
 
 ## The design system page
 

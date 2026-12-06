@@ -39,6 +39,14 @@
     "wcag21aa",
     "wcag22aa"
   ],
+  "_enableRulesComment": [
+    "Rules axe-core marks experimental, and so leaves out of a tag scan, run here by name.",
+    "label-content-name-mismatch is WCAG 2.5.3 Label in Name: a control's visible text is part of",
+    "its accessible name, which is what a voice-control user says to operate it."
+  ],
+  "enableRules": [
+    "label-content-name-mismatch"
+  ],
   "routes": [
     {
       "id": "home",
@@ -51,6 +59,11 @@
       "name": "about"
     },
     {
+      "id": "accessibility",
+      "path": "/app/accessibility",
+      "name": "accessibility statement (A10)"
+    },
+    {
       "id": "demo",
       "path": "/app/demo",
       "name": "demo video"
@@ -58,7 +71,7 @@
     {
       "id": "design",
       "path": "/app/design",
-      "name": "design system \u2014 every component, both themes, and the states no corpus-driven route renders (ADR-0053)"
+      "name": "design system — every component, both themes, and the states no corpus-driven route renders (ADR-0053)"
     },
     {
       "id": "docs",
@@ -98,7 +111,7 @@
     {
       "id": "search-filtered",
       "path": "/app/search?q=conservation+title%3A16&sort=citation",
-      "name": "search results with a filter and a sort applied \u2014 the filled facet and sort pills, which no other route renders"
+      "name": "search results with a filter and a sort applied — the filled facet and sort pills, which no other route renders"
     },
     {
       "id": "classification",
@@ -253,7 +266,7 @@
   "_statesComment": [
     "Interactive states. The id is the contract: a.11y.spec.ts maps each id to a setup function and",
     "fails if one declared here has no setup, so a state cannot be listed and quietly not scanned.",
-    "Scanned at 1280x900, light theme \u2014 the state, not the theme, is what these add."
+    "Scanned at 1280x900, light theme — the state, not the theme, is what these add."
   ],
   "states": [
     {
@@ -329,7 +342,7 @@
   "excluded": [
     {
       "path": "/app/us/usc",
-      "reason": "answers 400 by design \u2014 the route needs an identifier"
+      "reason": "answers 400 by design — the route needs an identifier"
     },
     {
       "path": "/app/us/usc/t5a/s3",
@@ -337,19 +350,15 @@
     },
     {
       "path": "/app/healthz",
-      "reason": "not a page \u2014 a health endpoint"
+      "reason": "not a page — a health endpoint"
     },
     {
       "path": "/app/preview/*",
-      "reason": "not a page \u2014 the fragment endpoint behind the hover preview; covered by the preview-focus state"
+      "reason": "not a page — the fragment endpoint behind the hover preview; covered by the preview-focus state"
     },
     {
       "path": "/static/apidocs/",
       "reason": "an asset directory, not a page. The pages those assets render are /docs and /redoc, both in the matrix"
-    },
-    {
-      "path": "/app/accessibility",
-      "reason": "not built yet \u2014 task A10; add to this matrix in the same commit that adds the page"
     }
   ],
   "_notScannedComment": [

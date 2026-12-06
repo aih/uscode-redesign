@@ -112,12 +112,12 @@ steps:
     caption: Esc closes the open menu.
 ```
 
-**The foot of the page** carries eleven links under four headings:
+**The foot of the page** carries twelve links under four headings:
 
 - **Browse** — Titles, Release points, Classification tables
 - **Learn** — User guide, Search guide, Keyboard shortcuts
 - **Developers** — API documentation, Source XML (OLRC), Design system, Version-change data
-- **Site** — About
+- **Site** — About, Accessibility
 
 They are four columns on a window 640 pixels or wider, two from 400 pixels, and one below that.
 Each heading names the list beneath it, so a screen reader can move between the four groups.
@@ -130,11 +130,11 @@ id: footer-groups
 title: The site's own links are grouped at the foot of the page
 steps:
   - goto: /app/us/usc/t16/s45f
-    caption: Every page carries the same eleven links at its foot.
+    caption: Every page carries the same twelve links at its foot.
   - expect: { selector: ".footnav__label", count: 4 }
     caption: Browse, Learn, Developers, Site.
-  - expect: { selector: ".footnav a", count: 11 }
-    caption: Eleven links across the four.
+  - expect: { selector: ".footnav a", count: 12 }
+    caption: Twelve links across the four.
   - expect: { selector: '.footnav ul[aria-labelledby="footnav-developers"]', contains: "API documentation" }
     caption: The API reference is under Developers.
   - expect: { selector: ".doc-meta--byline", contains: "Ari Hershowitz" }

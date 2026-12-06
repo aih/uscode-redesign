@@ -1,0 +1,124 @@
+---
+/**
+ * `/app/accessibility` — the accessibility statement (task A10).
+ *
+ * What the site is tested against, how, when it was last checked, and what is
+ * known not to conform. The facts here are the ones `docs/a11y/` and
+ * `docs/verification/` record; this page states them and links there. A change
+ * to the standard, the method or the exceptions changes this page in the same
+ * commit.
+ */
+import Base from "../layouts/Base.astro";
+import { setPublicCache } from "../lib/cache";
+import { APP } from "../lib/url";
+
+setPublicCache(Astro.response.headers, null, false);
+
+const REPO = "https://github.com/aih/uscode-redesign";
+const ISSUES = `${REPO}/issues/new?title=Accessibility%3A%20`;
+const LAST_AUTOMATED = "December 6, 2026";
+---
+
+<Base title="Accessibility · U.S. Code">
+  <h1 class="doc-title">Accessibility</h1>
+
+  <p class="lede">
+    This site is built to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at Level AA,
+    the standard VA.gov holds its sites to. Section 508 incorporates WCAG 2.0 Level AA, which
+    2.2 AA contains.
+  </p>
+
+  <h2 class="toc-group" id="status">Conformance status</h2>
+
+  <p>
+    <strong>Partially conformant.</strong> The reader's own pages pass every automated check
+    listed below. Two pages the site serves from vendored code do not, and testing with screen
+    readers and voice control has not yet been recorded, so the site does not claim full
+    conformance.
+  </p>
+
+  <h2 class="toc-group" id="testing">How it is tested</h2>
+
+  <p>Last automated audit: {LAST_AUTOMATED}. These run on every change to the site:</p>
+
+  <ul>
+    <li>
+      <strong>axe-core</strong> against WCAG 2.0, 2.1 and 2.2 Level A and AA, plus the Label in
+      Name rule (2.5.3), over every page type at 320, 375 and 1280 pixels wide, in the light and
+      dark themes, once with forced colours, and in seventeen interactive states such as an open
+      dialog or menu.
+    </li>
+    <li>
+      <strong>Colour contrast</strong> for every colour pair the design declares, computed in both
+      themes: 4.5:1 for text, 3:1 for controls and the focus ring.
+    </li>
+    <li>
+      <strong>Reflow and zoom:</strong> no page scrolls sideways at 320 CSS pixels, or at 1280
+      pixels zoomed to 200%.
+    </li>
+    <li>
+      <strong>Text spacing:</strong> with line height 1.5, paragraph spacing 2em, letter spacing
+      0.12em and word spacing 0.16em applied, no page scrolls sideways and no content is cut off,
+      apart from the two items under Known exceptions.
+    </li>
+    <li>
+      <strong>Focus not obscured:</strong> moving backward through a section page and a chapter's
+      contents with Shift+Tab, no focused control is hidden under the sticky header.
+    </li>
+    <li>
+      <strong>Keyboard behaviour:</strong> the citation preview opens from the keyboard and closes
+      with Escape, returning focus to the reference; the shortcut list and the command palette
+      are modal dialogs; the <a href={`${APP}/guide/02-reading#keyboard-shortcuts`}>keyboard
+      shortcuts</a> are exercised in the browser tests.
+    </li>
+  </ul>
+
+  <p>
+    Testing with assistive technology follows the protocol in
+    <a href={`${REPO}/blob/main/docs/a11y/manual-protocol.md`}><code>docs/a11y/manual-protocol.md</code></a>:
+    VoiceOver with Safari on macOS and iOS, JAWS with Chrome and NVDA with Edge on Windows,
+    TalkBack with Chrome on Android, and macOS Voice Control. No run has been recorded yet.
+  </p>
+
+  <h2 class="toc-group" id="exceptions">Known exceptions</h2>
+
+  <ul>
+    <li>
+      <strong><a href="/docs">Swagger UI</a> and <a href="/redoc">ReDoc</a></strong>, the two
+      interactive API explorers, are third-party bundles served as published. They fail colour
+      contrast, target size, and, in Swagger UI, nested controls and, in ReDoc, an unnamed
+      selector. Recorded August 3, 2026 (target size December 6, 2026). The
+      <a href={`${APP}/docs`}>API reference</a> in the site's own pages carries the same
+      information and passes.
+    </li>
+    <li>
+      <strong>The date under the site's name</strong> is one line in a fixed-height header. With
+      wide text spacing on a narrow screen its release-point label is cut off; screen readers
+      still read it. The same date and release point are in the page footer and, on a section
+      page, in the release band above the text. Recorded December 6, 2026.
+    </li>
+    <li>
+      <strong>The section bar</strong> on a section page is one row. With wide text spacing at 320
+      pixels, a repealed or omitted section's status badge in that row is cut off. The heading at
+      the top of the page carries the same badge. Recorded December 6, 2026.
+    </li>
+  </ul>
+
+  <h2 class="toc-group" id="report">Reporting a barrier</h2>
+
+  <p>
+    If something on this site is hard or impossible to use with the way you read, navigate or
+    operate a computer, <a href={ISSUES}>open an issue on GitHub</a> with the page address and
+    what happened. The records behind this statement are in the repository:
+    <a href={`${REPO}/tree/main/docs/a11y`}><code>docs/a11y/</code></a> for the pages tested and
+    the exceptions, and
+    <a href={`${REPO}/blob/main/docs/verification/a11y.json`}><code>docs/verification/a11y.json</code></a>
+    for the last scan's results.
+  </p>
+
+  <p class="doc-meta">
+    How the checks work is in <a href={`${APP}/guide/09-checking-this-site#accessibility`}>Checking
+    this site</a>. How the design system relates to the U.S. Web Design System is on the
+    <a href={`${APP}/design#uswds`}>design system page</a>.
+  </p>
+</Base>
