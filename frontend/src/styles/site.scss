@@ -3663,6 +3663,14 @@ main[id] {
   text-decoration: underline;
 }
 
+/* The marker of an open note stays drawn as under the pointer while the
+ * pointer is on the note's card (`FootnoteHover`). The note follows its first
+ * marker in the markup. */
+.fnref:has(+ .fn:popover-open) > button {
+  background: var(--field);
+  text-decoration: underline;
+}
+
 .fnref > :focus-visible {
   outline: 0.2rem solid var(--target-edge);
   outline-offset: 1px;
@@ -3745,6 +3753,14 @@ main[id] {
       font-size: 0.88rem;
     }
   }
+}
+
+/* The note's own number, set as a provision's is. Stated here for the note of
+ * a footnote on the section's heading, which is in the `<h1>` and so outside
+ * `.section-body`. */
+.fn .uslm-num {
+  font-weight: 700;
+  margin-right: 0.4em;
 }
 
 /* With the Sources view on (ADR-0103), a layer's marks reach inside a marker

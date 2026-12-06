@@ -1,0 +1,93 @@
+---
+/**
+ * A footnote's note opens when a mouse rests on its number (ADR-0111).
+ *
+ * `lib/uslm.ts` writes each footnote as a `<button popovertarget>` and the
+ * note it opens, a `<span popover>`. The browser opens and closes that note on
+ * a click, a tap, `Enter` and `Escape` with no script. This adds the pointer:
+ * 300 ms on a marker opens its note, the same card a click opens, and 250 ms
+ * off both the marker and the card closes it. The two delays are
+ * `CitePreview`'s.
+ *
+ * WCAG 2.1 SC 1.4.13, as `tests/e2e/footnotes.spec.ts` holds it:
+ *
+ *   - Dismissible: the note is `popover="auto"`, so `Escape` closes it with
+ *     the pointer where it is. It opens again only after the pointer has left
+ *     the marker and come back.
+ *   - Hoverable: the close waits 250 ms and is cancelled when the pointer
+ *     reaches the card.
+ *   - Persistent: the card stays while the pointer is on the marker or on it.
+ *
+ * A click on the marker keeps the note the pointer opened: the click's own
+ * toggle is cancelled, which would have closed it, and the note then stays
+ * until `Escape`, a click elsewhere or a second click on the marker.
+ *
+ * `showPopover({ source })` makes the marker the note's invoker, which is what
+ * the card's CSS anchors to (Chrome 137, Firefox 144, Safari 26).
+ *
+ * The marker's `title` is the note's text for a browser where this does not
+ * run. Here it would draw the browser's tooltip over the card, so it comes off
+ * a marker the pointer reaches; `aria-describedby` still names the note.
+ *
+ * Behind `(hover: hover) and (pointer: fine)`, as `CitePreview` is: a finger
+ * taps the marker and gets the sheet. A tap on a screen that also has a mouse
+ * sends the mouse's events after it; the tap's own click has opened the note
+ * by the time the delay ends, and an open note is left as it is.
+ *
+ * Rendered once by a page that prints `render()`'s output with `anchors`. The
+ * comments are here and not in the script, whose bytes every section page
+ * carries (`docs/js-budgets.json`).
+ */
+---
+
+<script is:inline>
+  {
+    if (
+      "popover" in HTMLElement.prototype &&
+      matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      const marker = (node) => node.closest?.(".fnref > button");
+      const noteOf = (button) => document.getElementById(button.getAttribute("popovertarget"));
+      const onNote = (node) => hot && noteOf(hot)?.contains(node);
+      let hot = null;
+      let timer;
+      const shut = () => {
+        const note = hot && noteOf(hot);
+        hot = null;
+        if (note?.matches(":popover-open")) note.hidePopover();
+      };
+      document.addEventListener("mouseover", ({ target }) => {
+        const button = marker(target);
+        if (button) {
+          button.removeAttribute("title");
+          clearTimeout(timer);
+          if (button === hot) return;
+          timer = setTimeout(() => {
+            const note = noteOf(button);
+            if (!note || note.matches(":popover-open")) return;
+            shut();
+            note.showPopover({ source: button });
+            hot = button;
+          }, 300);
+        } else if (onNote(target)) {
+          clearTimeout(timer);
+        }
+      });
+      document.addEventListener("mouseout", ({ target }) => {
+        if (marker(target) || onNote(target)) {
+          clearTimeout(timer);
+          timer = setTimeout(shut, 250);
+        }
+      });
+      document.addEventListener(
+        "click",
+        (event) => {
+          if (!hot || marker(event.target) !== hot) return;
+          if (noteOf(hot)?.matches(":popover-open")) event.preventDefault();
+          hot = null;
+        },
+        true,
+      );
+    }
+  }
+</script>

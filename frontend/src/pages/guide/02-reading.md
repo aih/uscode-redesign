@@ -443,15 +443,25 @@ steps:
 **Footnotes.** A footnote in the text is a small raised number. A click, a tap or
 <kbd>Enter</kbd> on the number opens its note: in a card under the number on a window wider than
 640 pixels, and in a sheet along the bottom of the screen below that. <kbd>Esc</kbd>, a click
-anywhere else or a second press on the number closes it. Resting the pointer on the number shows
-the note as a tooltip, and a screen reader announces the number as "Footnote 1" with the note as
-its description.
+anywhere else or a second press on the number closes it. A screen reader announces the number as
+"Footnote 1" with the note as its description.
+
+With a mouse, resting the pointer on the number for a third of a second opens the same card. It
+stays open while the pointer is on the number or on the card and closes a quarter of a second
+after the pointer leaves both. <kbd>Esc</kbd> closes it with the pointer where it is. A click on
+the number keeps the card open after the pointer leaves.
 
 A section with footnotes lists them under a **Footnotes** button after the text, above **Source**.
 Each row ends with a ↩ link back to its number in the text; a note with several numbers has one
 link for each, lettered a, b, c. A footnote inside a note is listed at the end of the notes. A
-footnote on a section's heading is a link to the list. In a browser without popovers the number
-opens nothing and the note is read in the list.
+footnote on a section's heading has its number on the page's heading, and the number opens the
+note there. In a browser without popovers the number opens nothing and the note is read in the
+list.
+
+A heading is printed without its footnote everywhere else it appears: in a table of contents, in
+the list of neighbouring sections beside the text, on the previous and next links, under **In
+this section**, in a hover preview and in a search result. The API's `heading` field is the same
+text.
 
 ```scenario
 id: footnote-open
@@ -463,7 +473,7 @@ steps:
     caption: The note is out of the sentence until it is asked for.
   - click: .section-body .fnref button
     caption: The raised number opens it.
-  - expect: { selector: ".section-body .fn", contains: "So in original" }
+  - expect: { selector: ".section-body .fn", visible: true }
     caption: The note, beside the word it is about.
   - press: Escape
     caption: Escape closes it.
@@ -471,6 +481,35 @@ steps:
   - click: .contents__link[href="#section-footnotes"]
     caption: The same note is listed after the text.
   - expect: { selector: "#footnote-1", contains: "So in original" }
+```
+
+```scenario
+id: footnote-hover
+title: Rest the pointer on a footnote's number
+steps:
+  - goto: /app/us/usc/t16/s45a
+  - hover: .section-body .fnref button
+    caption: The pointer rests on the raised number.
+  - expect: { selector: ".section-body .fn", visible: true }
+    caption: The note opens in a card under it.
+  - press: Escape
+    caption: Escape closes it with the pointer still there.
+  - expect: { selector: ".section-body .fn", visible: false }
+```
+
+```scenario
+id: footnote-heading-contents
+title: A footnoted heading in a table of contents
+steps:
+  - goto: /app/us/usc/t16/ch1/schLIX–FFF
+    caption: The subchapter whose first section has a footnote on its heading.
+  - expect: { selector: "main", contains: "Establishment of Jimmy Carter National Historic Site" }
+    caption: The row is the heading's words.
+  - goto: /app/us/usc/t16/s410hhhh
+    caption: On the section's page the footnote's number is on the heading.
+  - click: h1 .fnref button
+    caption: It opens the note.
+  - expect: { selector: "h1 .fn", visible: true }
 ```
 
 Dates inside a note read as part of the sentence they sit in. The source marks every date as its

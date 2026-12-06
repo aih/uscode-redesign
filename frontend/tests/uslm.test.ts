@@ -623,8 +623,9 @@ describe("footnotes (ADR-0111)", () => {
 
       expect(html).toContain(
         `<sup class="fnref"><button type="button" id="footnote-1-ref" popovertarget="footnote-1-text"` +
-          ` aria-label="Footnote 1" title="So in original. Probably should be “Fork”.">1</button></sup>` +
-          `<span class="fn" id="footnote-1-text" popover role="note" aria-label="Footnote 1">`,
+          ` aria-label="Footnote 1" aria-describedby="footnote-1-text"` +
+          ` title="So in original. Probably should be “Fork”.">1</button></sup>` +
+          `<span class="fn" id="footnote-1-text" popover role="note">`,
       );
       // No box in the sentence, whichever element the source used.
       expect(html).not.toMatch(/class="uslm-(note|footnote)\b/u);
@@ -687,7 +688,9 @@ describe("footnotes (ADR-0111)", () => {
       `<note type="footnote" id="fn9"><num>1</num> Another.</note>`;
     const html = render(parseFragment(section(`${V1} ${second}`)), { ...OPTS, anchors: true });
 
-    expect(html).toContain(`popovertarget="footnote-2-text" aria-label="Footnote 1" title="Another."`);
+    expect(html).toContain(
+      `popovertarget="footnote-2-text" aria-label="Footnote 1" aria-describedby="footnote-2-text" title="Another."`,
+    );
     expect(html).toContain(`<li class="fnlist__item" id="footnote-2">`);
   });
 
@@ -714,6 +717,24 @@ describe("footnotes (ADR-0111)", () => {
     expect(outline(parseFragment(xml)).map((entry) => entry.num)).toEqual(["Notes"]);
   });
 
+  it("prints a contents row without the footnote set in its number or heading", () => {
+    const xml =
+      `<section ${NS} identifier="/us/usc/t0/s1"><num>§ 1.</num><heading>Specimen</heading>` +
+      `<subsection identifier="/us/usc/t0/s1/a"><num>(a)</num><heading> Regulations ${V1}</heading>` +
+      `<content>Text.</content></subsection>` +
+      `<subsection identifier="/us/usc/t0/s1/b"><num>(b) ${V2}</num><heading> Fees</heading>` +
+      `<content>Text.</content></subsection></section>`;
+
+    expect(
+      outline(parseFragment(xml))
+        .filter((entry) => entry.anchor.startsWith("/"))
+        .map((entry) => [entry.num, entry.heading]),
+    ).toEqual([
+      ["(a)", "Regulations"],
+      ["(b)", "Fees"],
+    ]);
+  });
+
   it("offers the list in the section's contents", () => {
     const xml = section(V1, `<sourceCredit>(Pub. L. 1–1.)</sourceCredit>`);
     expect(outline(parseFragment(xml)).map((entry) => [entry.anchor, entry.num])).toEqual([
@@ -727,15 +748,38 @@ describe("footnotes (ADR-0111)", () => {
       `<section ${NS} identifier="/us/usc/t0/s1"><num>§ 1.</num>` +
       `<heading> Establishment of the Historic Site ${V1}</heading><content>Text.</content></section>`;
 
-    it("gives the page the heading's words and a marker that leads to the list", () => {
-      const heading = sectionHeading(parseFragment(xml));
+    it("gives the page the heading's words, and the marker with the note it opens", () => {
+      const heading = sectionHeading(parseFragment(xml), { ...OPTS, anchors: true });
 
       expect(heading?.text).toBe("Establishment of the Historic Site");
       expect(heading?.html).toBe(
-        `Establishment of the Historic Site <sup class="fnref"><a href="#section-footnotes"` +
-          ` id="footnote-1-ref" aria-label="Footnote 1"` +
-          ` title="So in original. Probably should be “Fork”.">1</a></sup>`,
+        `Establishment of the Historic Site <sup class="fnref"><button type="button"` +
+          ` id="footnote-1-ref" popovertarget="footnote-1-text" aria-label="Footnote 1"` +
+          ` aria-describedby="footnote-1-text"` +
+          ` title="So in original. Probably should be “Fork”.">1</button></sup>` +
+          `<span class="fn" id="footnote-1-text" popover role="note">` +
+          `<span class="uslm-num">1</span> So in original. Probably should be “Fork”.</span>`,
       );
+    });
+
+    it("gives the words alone to a caller that prints no heading", () => {
+      const heading = sectionHeading(parseFragment(xml));
+
+      expect(heading?.text).toBe("Establishment of the Historic Site");
+      expect(heading?.html).not.toMatch(/id=|popover/u);
+    });
+
+    it("has a later marker of the heading's note open the note on the heading", () => {
+      const again =
+        `<section ${NS} identifier="/us/usc/t0/s1"><num>§ 1.</num>` +
+        `<heading> Establishment of the Historic Site ${V1}</heading>` +
+        `<content>The Site <ref class="footnoteRef" idref="fn002001">1</ref> is established.</content></section>`;
+      const fragment = parseFragment(again);
+      const options = { ...OPTS, anchors: true };
+      const page = sectionHeading(fragment, options)!.html + render(fragment, options);
+
+      expect(page.match(/id="footnote-1-text"/gu)).toHaveLength(1);
+      expect(page).toContain(`id="footnote-1-ref-2" popovertarget="footnote-1-text"`);
     });
 
     it("leaves the id to the page's marker: the copy in the text is hidden", () => {

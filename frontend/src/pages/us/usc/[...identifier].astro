@@ -12,6 +12,7 @@
  */
 import Base from "../../../layouts/Base.astro";
 import ErrorPage from "../../../components/ErrorPage.astro";
+import FootnoteHover from "../../../components/FootnoteHover.astro";
 import ApparatusDisclosure from "../../../components/ApparatusDisclosure.astro";
 import ChapterRail from "../../../components/ChapterRail.astro";
 import CitePreview from "../../../components/CitePreview.astro";
@@ -229,7 +230,7 @@ if (body && isToc(body)) {
   duplicateHtml = dupFragments.map((f) => render(f, renderOptions));
   copyTargets = copyableIdentifiers(fragment);
   contents = outline(fragment);
-  noted = sectionHeading(fragment);
+  noted = sectionHeading(fragment, { ...renderOptions, anchors: true });
   title = `${trimNum(section.num)} ${noted?.text ?? section.heading ?? ""} · ${selected} · U.S. Code`;
 }
 
@@ -523,6 +524,9 @@ const releaseContext = served
         <ApparatusDisclosure />
 
         <CitePreview />
+
+        {/* A footnote's note on hover (ADR-0111). */}
+        <FootnoteHover />
 
         <p class="formats">
           <a href={apiHref(section.identifier, { release: linked, format: "xml" })}>

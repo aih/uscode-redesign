@@ -18,7 +18,7 @@
     }
   },
   "validated_against": "The rendered page — see docs/adr/0046 for the comparison against a live /app/us/usc/… response.",
-  "total_bytes": 621829,
+  "total_bytes": 625059,
   "routes": [
     {
       "route": "/app/",
@@ -180,8 +180,8 @@
     {
       "route": "/app/design",
       "page": "pages/design.astro",
-      "bytes": 44100,
-      "scripts": 15,
+      "bytes": 45715,
+      "scripts": 16,
       "components": [
         "ApparatusDisclosure.astro",
         "AuthNav.astro",
@@ -190,6 +190,7 @@
         "CopyColumn.astro",
         "CurrencyRefresh.astro",
         "DensityToggle.astro",
+        "FootnoteHover.astro",
         "InstallApp.astro",
         "KeyboardNav.astro",
         "SiteHeader.astro",
@@ -402,8 +403,8 @@
     {
       "route": "/app/us/usc",
       "page": "pages/us/usc/[...identifier].astro",
-      "bytes": 51757,
-      "scripts": 17,
+      "bytes": 53372,
+      "scripts": 18,
       "components": [
         "ApparatusDisclosure.astro",
         "AuthNav.astro",
@@ -412,6 +413,7 @@
         "CopyColumn.astro",
         "CurrencyRefresh.astro",
         "DensityToggle.astro",
+        "FootnoteHover.astro",
         "InstallApp.astro",
         "KeyboardNav.astro",
         "LayerControl.astro",

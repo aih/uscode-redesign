@@ -45,6 +45,7 @@
  */
 import Base from "../layouts/Base.astro";
 import ApparatusDisclosure from "../components/ApparatusDisclosure.astro";
+import FootnoteHover from "../components/FootnoteHover.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import ChapterRail from "../components/ChapterRail.astro";
 import CitationNotFound from "../components/CitationNotFound.astro";
@@ -1254,9 +1255,9 @@ const TYPE_ROLES = [
   <p>
     A <strong>footnote</strong> is a raised number in the sentence, at (c)(1)(B)(i) below. The
     number is a button: it opens the note in a card under it, or in a sheet at the foot of the
-    window below 40em, and <kbd>Esc</kbd> or a press anywhere else closes it. The notes are
-    listed again after the text under <strong>Footnotes</strong>, each with a link back to its
-    number.
+    window below 40em, and <kbd>Esc</kbd> or a press anywhere else closes it. A mouse resting on
+    the number opens the same card. The notes are listed again after the text under
+    <strong>Footnotes</strong>, each with a link back to its number.
   </p>
 
   <p>
@@ -1269,6 +1270,7 @@ const TYPE_ROLES = [
 
   <article class="section-body" set:html={specimenHtml} />
   <ApparatusDisclosure />
+  <FootnoteHover />
 
   {/* --------------------------------------------------------------- sources */}
   <h2 class="toc-group" id="sources">Marks for the sources of the text</h2>

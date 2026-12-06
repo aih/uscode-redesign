@@ -4,7 +4,9 @@
  * What a browser has to answer: that a footnote is a raised number and its note
  * takes no room in the sentence, that the number opens the note for a pointer
  * and for a keyboard and `Escape` closes it, where the note is drawn at a wide
- * and at a narrow window, and that the list after the text leads back.
+ * and at a narrow window, that a mouse resting on the number opens the same
+ * card (WCAG 1.4.13's three clauses), and that the list after the text leads
+ * back.
  *
  * Three sections of the fixture corpus: 16 U.S.C. 45a has one footnote; 21b has
  * one that four markers name; 410hhhh has one in its own heading.
@@ -32,6 +34,9 @@ test.describe("a footnote in the text", () => {
     await expect(marker).toHaveCount(1);
     await expect(marker).toHaveText("1");
     await expect(marker).toHaveAttribute("aria-label", "Footnote 1");
+    // The note is the marker's description, and its tooltip where no script runs.
+    await expect(marker).toHaveAttribute("aria-describedby", "footnote-1-text");
+    await expect(marker).toHaveAccessibleDescription(`1 ${WORDS}`);
     await expect(marker).toHaveAttribute("title", WORDS);
     await expect(page.locator(NOTE)).toBeHidden();
 
@@ -105,6 +110,107 @@ test.describe("a footnote in the text", () => {
     const from = await box(page, MARKER);
     const card = await box(page, NOTE);
     expect(card.y + card.height).toBeLessThanOrEqual(from.y);
+  });
+});
+
+test.describe("a mouse resting on the number", () => {
+  /** The pointer on the marker, by the route a hand takes: from the text. */
+  async function rest(page: Page, selector = MARKER) {
+    const marker = page.locator(selector).first();
+    await marker.scrollIntoViewIfNeeded();
+    const at = await box(page, selector);
+    await page.mouse.move(at.x - 60, at.y + at.height / 2);
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2, { steps: 4 });
+    return at;
+  }
+
+  test("opens the note's card under the marker, and takes the browser's tooltip off", async ({ page }) => {
+    await page.goto(SECTION);
+    const note = page.locator(NOTE);
+
+    const from = await rest(page);
+    // Not at once: a pointer crossing the line opens nothing.
+    await expect(note).toBeHidden();
+    await expect(note).toBeVisible();
+    await expect(note).toHaveText(`1 ${WORDS}`);
+
+    const card = await box(page, NOTE);
+    expect(card.y).toBeGreaterThanOrEqual(from.y + from.height);
+    expect(card.y - (from.y + from.height)).toBeLessThan(16);
+    // One card, not the card and a tooltip over it.
+    await expect(page.locator(MARKER)).not.toHaveAttribute("title");
+    await expect(page.locator(MARKER)).toHaveAccessibleDescription(`1 ${WORDS}`);
+    // Nothing took the focus.
+    await expect(page.locator(MARKER)).not.toBeFocused();
+  });
+
+  test("a pointer that only crosses the marker opens nothing", async ({ page }) => {
+    await page.goto(SECTION);
+    const at = await rest(page);
+    await page.mouse.move(at.x + 200, at.y + 80, { steps: 4 });
+    await page.waitForTimeout(500);
+    await expect(page.locator(NOTE)).toBeHidden();
+  });
+
+  test("hoverable: the pointer can move onto the card", async ({ page }) => {
+    await page.goto(SECTION);
+    await rest(page);
+    await expect(page.locator(NOTE)).toBeVisible();
+
+    const card = await box(page, NOTE);
+    await page.mouse.move(card.x + card.width / 2, card.y + card.height / 2, { steps: 6 });
+    await page.waitForTimeout(600);
+    await expect(page.locator(NOTE)).toBeVisible();
+  });
+
+  test("persistent: it stays while the pointer rests, and closes when it leaves both", async ({ page }) => {
+    await page.goto(SECTION);
+    const at = await rest(page);
+    await expect(page.locator(NOTE)).toBeVisible();
+    await page.waitForTimeout(1200);
+    await expect(page.locator(NOTE)).toBeVisible();
+
+    await page.mouse.move(at.x - 300, at.y - 120, { steps: 6 });
+    await expect(page.locator(NOTE)).toBeHidden();
+  });
+
+  test("dismissible: Escape closes it with the pointer still, and it stays closed", async ({ page }) => {
+    await page.goto(SECTION);
+    await rest(page);
+    await expect(page.locator(NOTE)).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator(NOTE)).toBeHidden();
+    await page.waitForTimeout(600);
+    await expect(page.locator(NOTE)).toBeHidden();
+  });
+
+  test("a click keeps the card the pointer opened", async ({ page }) => {
+    await page.goto(SECTION);
+    const at = await rest(page);
+    await expect(page.locator(NOTE)).toBeVisible();
+
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.locator(NOTE)).toBeVisible();
+    // Kept: the pointer leaving no longer closes it, and a second click does.
+    await page.mouse.move(at.x - 300, at.y - 120, { steps: 6 });
+    await page.waitForTimeout(600);
+    await expect(page.locator(NOTE)).toBeVisible();
+    await page.locator(MARKER).click();
+    await expect(page.locator(NOTE)).toBeHidden();
+  });
+
+  test("a click after Escape opens the note again", async ({ page }) => {
+    await page.goto(SECTION);
+    await rest(page);
+    await expect(page.locator(NOTE)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(NOTE)).toBeHidden();
+
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.locator(NOTE)).toBeVisible();
   });
 });
 
@@ -187,20 +293,41 @@ test.describe("a footnote in a section's heading", () => {
 
     const title = page.locator("h1.doc-title");
     await expect(title).toContainText(HEADING);
-    await expect(title).not.toContainText("So in original");
+    // The note is in the heading's markup, closed: what is drawn has no word of it.
+    await expect(title).not.toContainText("So in original", { useInnerText: true });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+      /^§ 410hhhh\. Establishment of Jimmy Carter National Historic Site\s*(Footnote 1)?$/u,
+    );
     await expect(page.locator(".sectionbar")).not.toContainText("So in original");
-    await expect(page.locator(".rail [aria-current]")).not.toContainText("So in original");
+    await expect(page.locator(".rail")).not.toContainText("So in original");
     expect(await page.title()).toMatch(new RegExp(`^§ 410hhhh ${HEADING} · `, "u"));
 
-    const marker = title.locator(".fnref a");
+    // The same marker as in the text: it opens the note, under itself.
+    const marker = title.locator(".fnref button");
+    const note = title.locator(".fn");
     await expect(marker).toHaveAttribute("aria-label", "Footnote 1");
     await marker.click();
-    await expect(page).toHaveURL(/#section-footnotes$/u);
-    await expect(page.locator("#section-footnotes .fnlist__item").first()).toBeInViewport();
+    await expect(note).toBeVisible();
+    await expect(note).toContainText("Probably should be “Historical Park”.");
+    const from = (await marker.boundingBox())!;
+    const card = (await note.boundingBox())!;
+    expect(card.y).toBeGreaterThanOrEqual(from.y + from.height);
+    // In the interface face at the card's size, not the heading's.
+    expect(await note.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeLessThan(16);
+    await page.keyboard.press("Escape");
+    await expect(note).toBeHidden();
 
-    // And back, to the marker on the heading.
+    // The list leads back to the marker on the heading.
     await page.locator("#footnote-1 .fnlist__back").click();
+    await expect(page).toHaveURL(/#footnote-1-ref$/u);
     await expect(marker).toBeInViewport();
+  });
+
+  test("its words are in no row of a table of contents", async ({ page }) => {
+    await page.goto("/app/us/usc/t16/ch1/schLIX–FFF");
+    const row = page.locator("main li, main tr", { hasText: "§ 410hhhh" }).first();
+    await expect(row).toContainText(HEADING);
+    await expect(page.locator("main")).not.toContainText("So in original");
   });
 });
 

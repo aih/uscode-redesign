@@ -198,9 +198,30 @@ function childText(el: UslmElement, tag: string): string {
     const node = el.childNodes[i];
     if (node.nodeType !== ELEMENT_NODE) continue;
     const child = node as UslmElement;
-    if (tagOf(child) === tag) return inlineText(child);
+    if (tagOf(child) === tag) return labelText(child);
   }
   return "";
+}
+
+/** `inlineText` without the footnotes set in the element: neither a reference
+ * mark nor a note's own text, which the source writes beside its first mark
+ * (ADR-0111). What a contents row prints for a designator or a heading; the
+ * parser layer's `_label` reads the same text for the API's `heading`. */
+function labelText(el: UslmElement): string {
+  let out = "";
+  for (let i = 0; i < el.childNodes.length; i++) {
+    const node = el.childNodes[i];
+    if (node.nodeType === TEXT_NODE) {
+      out += node.nodeValue ?? "";
+    } else if (node.nodeType === ELEMENT_NODE) {
+      const child = node as UslmElement;
+      const tag = tagOf(child);
+      if (tag.includes(":") || SKIP_TAGS.has(tag)) continue;
+      if (isFootnote(child) || isFootnoteRef(child)) continue;
+      out += labelText(child);
+    }
+  }
+  return out;
 }
 
 function tagOf(el: UslmElement): string {
@@ -690,11 +711,16 @@ function renderFootnoteRef(el: UslmElement, opts: RenderContext): string {
     return `<sup class="${FOOTNOTE_CLASSES.marker}">${text}</sup>`;
   }
   const ordinal = opts.footnotes.ordinal.get(el) ?? 1;
+  // The note is the button's description, so a screen reader that says
+  // "Footnote 1, button" goes on to read it. `title` is the same text for a
+  // pointer in a browser where `FootnoteHover`'s script does not run; the
+  // script takes it off the marker it opens a card for.
   const title = note.text ? ` title="${escapeAttr(note.text)}"` : "";
   return (
     `<sup class="${FOOTNOTE_CLASSES.marker}"><button type="button"` +
     ` id="${footnoteIds.marker(note, ordinal)}" popovertarget="${footnoteIds.note(note)}"` +
-    ` aria-label="${escapeAttr(footnoteName(note, inlineText(el)))}"${title}>${text}</button></sup>`
+    ` aria-label="${escapeAttr(footnoteName(note, inlineText(el)))}"` +
+    ` aria-describedby="${footnoteIds.note(note)}"${title}>${text}</button></sup>`
   );
 }
 
@@ -704,9 +730,11 @@ function renderFootnote(el: UslmElement, opts: RenderContext, depth: number): st
   if (!note || !opts.anchors || opts.inRootHeading || note.markers === 0) {
     return `<span class="${FOOTNOTE_CLASSES.note}" hidden>${inner}</span>`;
   }
+  // No `aria-label`: the markers name this element as their description, and
+  // a label would be read in place of the note's words.
   return (
-    `<span class="${FOOTNOTE_CLASSES.note}" id="${footnoteIds.note(note)}" popover role="note"` +
-    ` aria-label="${escapeAttr(footnoteName(note, ""))}">${inner}</span>`
+    `<span class="${FOOTNOTE_CLASSES.note}" id="${footnoteIds.note(note)}" popover role="note">` +
+    `${inner}</span>`
   );
 }
 
@@ -754,7 +782,7 @@ function footnotesDisclosure(opts: RenderContext, depth: number): string {
 export interface SectionHeading {
   /** The heading's words, without the marker or the note. */
   text: string;
-  /** The same words as HTML, each marker a link to the list under the text. */
+  /** The same words as HTML, with each marker and the note it opens. */
   html: string;
 }
 
@@ -762,16 +790,26 @@ export interface SectionHeading {
  * The heading of a section whose heading carries a footnote, or null where it
  * carries none.
  *
- * The API's `heading` is the element's whole text, the marker and the note
- * run in with the words (`Establishment of Jimmy Carter National Historic
- * Site 11 So in original. …`). A section page prints this in its place. The
- * markers take the ids `render` leaves off the hidden copy of the heading, so
- * the list's links back arrive here.
+ * `text` is the heading's words alone, which is also what the API's `heading`
+ * holds (the parser layer's `_label`). `html` is what a section page prints as
+ * its `<h1>`: the words, and each footnote as `render` writes one in the text,
+ * a marker that opens the note beside it. The marker and the note take the
+ * ids `render` leaves off the hidden copy of the heading, so the list's links
+ * back and a later marker of the same note arrive here. Pass the options
+ * `render` was given; without `anchors` a marker is the number alone.
  */
-export function sectionHeading(fragment: UslmElement): SectionHeading | null {
+export function sectionHeading(
+  fragment: UslmElement,
+  opts: RenderOptions = { target: null, release: null, labels: {} },
+): SectionHeading | null {
   const heading = firstChild(fragment, "heading");
   if (!heading) return null;
-  const footnotes = collectFootnotes(fragment);
+  const context: RenderContext = {
+    ...opts,
+    root: fragment,
+    footnotes: collectFootnotes(fragment),
+    inRootHeading: false,
+  };
   let found = false;
   let text = "";
   let html = "";
@@ -789,24 +827,13 @@ export function sectionHeading(fragment: UslmElement): SectionHeading | null {
       if (tag.includes(":") || SKIP_TAGS.has(tag)) continue;
       if (isFootnote(child)) {
         found = true;
-        continue;
-      }
-      if (!isFootnoteRef(child)) {
+        html += renderFootnote(child, context, 0);
+      } else if (isFootnoteRef(child)) {
+        found = true;
+        html += renderFootnoteRef(child, context);
+      } else {
         visit(child);
-        continue;
       }
-      found = true;
-      const marker = escapeText(inlineText(child));
-      const note = footnotes.of.get(child);
-      if (!note) {
-        html += `<sup class="${FOOTNOTE_CLASSES.marker}">${marker}</sup>`;
-        continue;
-      }
-      const title = note.text ? ` title="${escapeAttr(note.text)}"` : "";
-      html +=
-        `<sup class="${FOOTNOTE_CLASSES.marker}"><a href="#${FOOTNOTES_ANCHOR}"` +
-        ` id="${footnoteIds.marker(note, footnotes.ordinal.get(child) ?? 1)}"` +
-        ` aria-label="${escapeAttr(footnoteName(note, inlineText(child)))}"${title}>${marker}</a></sup>`;
     }
   };
   visit(heading);
