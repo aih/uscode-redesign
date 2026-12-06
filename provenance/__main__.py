@@ -285,6 +285,8 @@ def command_publish(args: argparse.Namespace) -> None:
     ran = json.loads(report.read_text(encoding="utf-8")) if report.exists() else None
     record = publish.write_set(target, descriptor["id"], descriptor["title"], layers, ran)
     print(json.dumps(record, indent=1))
+    if not args.layers:
+        (source / "published.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     print(
         f"{record['sections']} of the set's {len(descriptor['sections'])} sections under {target}"
         + (f"; held: {', '.join(held)}" if held else ""),
