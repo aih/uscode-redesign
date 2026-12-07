@@ -41,7 +41,7 @@ capped at `100vh - 8rem`.
 4. **The sheet below 64em lists the four summaries** where it listed More's rows: Titles, My
    Provisions, Reference, Help, Developers, Site, the Display switches, Accounts. This replaces
    ADR-0064's sheet, in which More's rows were in the open.
-5. **The accessibility matrix keeps its sixteen states.** `more-menu-open` opens the Developers
+5. **The accessibility matrix gains no state.** `more-menu-open` opens the Developers
    sub-menu and `menus-open` opens Reference in the sheet, since a closed sub-menu's rows are not
    rendered.
 

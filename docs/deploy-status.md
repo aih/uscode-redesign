@@ -709,6 +709,30 @@ ADR-0082 is deployed, that load of title 42 is the same kill again and the same 
 
 ## Still owed
 
+**The stored headings without their footnotes (ADR-0113).** The deploy that carries ADR-0113 runs
+`python -m ingest headings` once, after the search index step: it reads every stored section
+version's designator and heading again from its XML, and each title's chapters and other levels
+from the title's newest file under `$DATA_ROOT/releases`, and writes the ones that held a footnote.
+It is bounded at 15 minutes and never fails the deploy. It has not run on the box, and how long it
+takes over 489,738 versions is not measured. After that deploy:
+
+```bash
+cat /var/lib/uscode/headings-footnotes.done        # the time it finished; absent if it did not
+grep -A6 'reading the stored headings' /var/lib/uscode/logs/deploy.log | tail -8   # the counts
+less /var/lib/uscode/logs/headings-footnotes.log   # every row changed, before and after
+curl -s https://uscode.linkedlegislation.org/api/v1/us/usc/t16/s410hhhh | jq -r .heading
+```
+
+The last should print `Establishment of Jimmy Carter National Historic Site`. Without the file the
+next deploy runs it again. By hand, with `--dry-run` first to list what would change:
+
+```bash
+docker compose -f docker-compose.prod.yml exec -T api uv run python -m ingest headings --dry-run
+docker compose -f docker-compose.prod.yml exec -T api uv run python -m ingest headings
+```
+
+Record here what it changed and how long it took.
+
 **The layer store in S3 (ADR-0102, ADR-0103, ADR-0105).** The Sources view is live for the set
 the repository holds, `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681): a deploy syncs
 `provenance/store` to `$DATA_ROOT/layers` and reads no bucket. Nothing is under
@@ -744,6 +768,19 @@ list `t52 true 168`, and `/app/us/usc/t52/s30101?view=sources` should open with 
 under `attribute-3` and `review-3`. After the deploy that carries it, `/api/v1/layers` should also
 list `t45 true 210`, and `/app/us/usc/t45/s51?view=sources` should open with the text marked.
 45 U.S.C. 231a, 362 and 744 are held and have no layer.
+
+**Title 8.** `t8` (269 sections) is in `provenance/store` with a `published` descriptor, built
+under `attribute-3` and `review-3`. After the deploy that carries it, `/api/v1/layers` should also
+list `t8 true 269`, and `/app/us/usc/t8/s1158?view=sources` should open with the text marked.
+`t8-2` (10 sections) is in the store as well, built with the collector of ADR-0114:
+`/api/v1/layers` should list `t8-2 true 10`, and `/app/us/usc/t8/s1231?view=sources` should open
+with the text marked. 8 U.S.C. 1201, 1255 and 1356 are held and have no layer.
+8 U.S.C. 1101, 1153, 1182 and 1184 are in no set.
+
+**Title 47.** `t47` (402 sections) is in `provenance/store` with a `published` descriptor, built
+under `attribute-3` and `review-3`. After the deploy that carries it, `/api/v1/layers` should also
+list `t47 true 402`, and `/app/us/usc/t47/s230?view=sources` should open with the text marked.
+47 U.S.C. 504 is held and has no layer.
 
 **The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
 box, none of which a deploy does:

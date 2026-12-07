@@ -5,7 +5,7 @@ order: 2
 summary: Going to a provision by its citation, moving around it and inside it from the keyboard, and reading what the badges and notes on it mean.
 covers:
   routes: ["/app/us/usc", "/us/usc"]
-  adrs: [9, 10, 21, 25, 40, 43, 50, 52, 54, 55, 56, 58, 59, 60, 61, 63, 64, 79, 80, 81, 115]
+  adrs: [9, 10, 21, 25, 40, 43, 50, 52, 54, 55, 56, 58, 59, 60, 61, 63, 64, 79, 80, 81, 113, 115]
 ---
 
 ## The address of a provision
@@ -280,7 +280,7 @@ the chapter rail, with a badge saying what happened to them.
 ## Moving around inside a section
 
 Above the text of a section is **In this section** — its top-level provisions with their headings,
-then its source credit and its notes. Each row is a link to that block. Past about nine rows the
+then its footnotes where it has any, its source credit and its notes. Each row is a link to that block. Past about nine rows the
 list scrolls inside itself.
 
 ```scenario
@@ -458,6 +458,78 @@ steps:
     caption: The notes, open again.
 ```
 
+**Footnotes.** A footnote in the text is a small raised number. A click, a tap or
+<kbd>Enter</kbd> on the number opens its note: in a card under the number on a window wider than
+640 pixels, and in a sheet along the bottom of the screen below that. <kbd>Esc</kbd>, a click
+anywhere else or a second press on the number closes it. A screen reader announces the number as
+"Footnote 1" with the note as its description.
+
+With a mouse, resting the pointer on the number for a third of a second opens the same card. It
+stays open while the pointer is on the number or on the card and closes a quarter of a second
+after the pointer leaves both. <kbd>Esc</kbd> closes it with the pointer where it is. A click on
+the number keeps the card open after the pointer leaves.
+
+A section with footnotes lists them under a **Footnotes** button after the text, above **Source**.
+Each row ends with a ↩ link back to its number in the text; a note with several numbers has one
+link for each, lettered a, b, c. A footnote inside a note is listed at the end of the notes. A
+footnote on a section's heading has its number on the page's heading, and the number opens the
+note there. In a browser without popovers the number opens nothing and the note is read in the
+list.
+
+A heading is printed without its footnote everywhere else it appears: in a table of contents, in
+the list of neighbouring sections beside the text, on the previous and next links, under **In
+this section**, in a hover preview and in a search result. The API's `heading` field is the same
+text.
+
+```scenario
+id: footnote-open
+title: Open a footnote from its number
+steps:
+  - goto: /app/us/usc/t16/s45a
+    caption: A section whose text carries one footnote.
+  - expect: { selector: ".section-body .fn", visible: false }
+    caption: The note is out of the sentence until it is asked for.
+  - click: .section-body .fnref button
+    caption: The raised number opens it.
+  - expect: { selector: ".section-body .fn", visible: true }
+    caption: The note, beside the word it is about.
+  - press: Escape
+    caption: Escape closes it.
+  - expect: { selector: ".section-body .fn", visible: false }
+  - click: .contents__link[href="#section-footnotes"]
+    caption: The same note is listed after the text.
+  - expect: { selector: "#footnote-1", contains: "So in original" }
+```
+
+```scenario
+id: footnote-hover
+title: Rest the pointer on a footnote's number
+steps:
+  - goto: /app/us/usc/t16/s45a
+  - hover: .section-body .fnref button
+    caption: The pointer rests on the raised number.
+  - expect: { selector: ".section-body .fn", visible: true }
+    caption: The note opens in a card under it.
+  - press: Escape
+    caption: Escape closes it with the pointer still there.
+  - expect: { selector: ".section-body .fn", visible: false }
+```
+
+```scenario
+id: footnote-heading-contents
+title: A footnoted heading in a table of contents
+steps:
+  - goto: /app/us/usc/t16/ch1/schLIX–FFF
+    caption: The subchapter whose first section has a footnote on its heading.
+  - expect: { selector: "main", contains: "Establishment of Jimmy Carter National Historic Site" }
+    caption: The row is the heading's words.
+  - goto: /app/us/usc/t16/s410hhhh
+    caption: On the section's page the footnote's number is on the heading.
+  - click: h1 .fnref button
+    caption: It opens the note.
+  - expect: { selector: "h1 .fn", visible: true }
+```
+
 Dates inside a note read as part of the sentence they sit in. The source marks every date as its
 own element, and the amendment histories are largely made of them — "Pub. L. 95–625 struck out
 subsec. (c) effective November 10, 1978" is one sentence, and it is read as one.
@@ -524,6 +596,7 @@ The deepest provision in the Code is seven levels down. 91.8% of sections stop a
 | Operative text       | Spectral, the reading face                       |
 | Quoted amending text | Spectral, on a tinted panel labelled **Quoted**  |
 | Editorial notes      | Archivo, behind a pale left rule                 |
+| Footnotes            | Archivo, in a card at the number and in a list   |
 | Source credit        | Archivo, under a rule at the foot of the section |
 | Tables               | Archivo, with figures aligned in columns         |
 
@@ -580,7 +653,8 @@ tied to an account — sign in, sign up, My Provisions, settings — are never s
 Printing a section gives you just the text of the document. Application features are left off the printed page: navigation, the search box, the copy column, the
 chapter rail, the release picker, the **In this section** panel, the previous/next cards and the
 footer. The notes and the source credit are printed in whatever state
-(open/closed) they were in on screen. The page is black on white whether
+(open/closed) they were in on screen. A footnote prints as its number in the text and its note in
+the **Footnotes** list. The page is black on white whether
 or not you were reading in night mode.
 
 Every printed sheet carries a running header with the citation, the release point, and the address

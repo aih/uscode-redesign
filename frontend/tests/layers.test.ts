@@ -106,6 +106,34 @@ describe("the page's text", () => {
     expect(pageText(page()).text).not.toContain("Amendments");
   });
 
+  it("holds a footnote's marker and note where the source has them, and not the list after the text", () => {
+    // ADR-0113: the marker is a button, the note a popover beside it, and the
+    // notes are listed again in a third disclosure.
+    const ns = 'xmlns="http://xml.house.gov/schemas/uslm/1.0"';
+    const noted = parseFragment(
+      `<section ${ns} identifier="/us/usc/t0/s1"><num>§ 1.</num><content>South Fort ` +
+        `<ref class="footnoteRef" idref="fn1">1</ref>` +
+        `<note type="footnote" id="fn1"><num>1</num> So in original.</note>` +
+        ` Kaweah River.</content><sourceCredit>(Pub. L. 1–1.)</sourceCredit></section>`,
+    );
+    const rendered = render(noted, { target: null, release: null, labels: {}, anchors: true });
+    const root = new DOMParser().parseFromString(`<article>${rendered}</article>`, "text/html")
+      .documentElement!;
+    const text = pageText(root);
+    expect(rendered).toContain(`class="${APPARATUS_CLASS} uslm-footnotes"`);
+    expect(text.text).toBe("§ 1.South Fort 11 So in original. Kaweah River.");
+    expect(text.text).toBe(textStream(noted).text);
+
+    const start = text.text.indexOf("11 So");
+    const applied = applyMarks(text, [
+      { start, end: start + "11 So in original.".length, attributes: { class: "lyr" } },
+    ]);
+    expect(serialize(root)).toContain('<mark class="lyr">1</mark></button>');
+    expect(pageText(root).text).toBe(text.text);
+    applied.remove();
+    expect(pageText(root).nodes).toEqual(text.nodes);
+  });
+
   it("does not match a layer for another text", () => {
     const text = pageText(page());
     expect(matches(text, { ...golden, text_length: golden.text_length + 1 })).toBe(false);

@@ -2139,7 +2139,7 @@ html {
  * page's own heading. */
 .releaseblock {
   margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
+  padding: 1rem 0;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -3708,18 +3708,228 @@ html {
   margin-right: 0.4em;
 }
 
-/* The source parks editorial footnote bodies *inside* the number they annotate
- * — `<num>(d) <ref class="footnoteRef">1</ref><footnote>So in original. Two
- * subsecs. (d) have been enacted.</footnote></num>`, 39 of them across the
- * committed samples (`docs/verification/ladder.json`). Bolded with the rest of
- * the `<num>`, a 55-character editorial aside reads as part of the designator.
- * The marker stays bold; the body is a note and is set like one. */
-.section-body .uslm-num .uslm-note,
-.section-body .uslm-num .uslm-footnote {
-  font-weight: 400;
+/* ---------------------------------------------------------------- footnotes
+ *
+ * A footnote of the Code (ADR-0113): a raised marker in the sentence, and the
+ * note in a popover the marker opens. `uslm.ts` writes the note where the
+ * source has it, after its first marker, and lists the notes again after the
+ * text, in `.uslm-footnotes`.
+ *
+ * The marker is raised by position: `vertical-align: super` adds to the height
+ * of the line it is on. Its face, weight and size are stated, since the source
+ * puts markers in headings and inside a provision's bold number
+ * (`<num>(d) <ref class="footnoteRef">1</ref><footnote>…</footnote></num>`,
+ * 39 of them across the committed samples). */
+.fnref {
+  position: relative;
+  top: -0.5em;
+  vertical-align: baseline;
   font-family: var(--ui);
-  font-size: 0.85em;
+  font-size: 0.72em;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.fnref > button,
+.fnref > a {
+  position: relative;
+  appearance: none;
+  margin: 0;
+  padding: 0 0.2em;
+  border: 0;
+  border-radius: 0.15rem;
+  background: none;
+  font: inherit;
+  color: var(--link);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The pointer and touch target, larger than the figure and drawn nowhere. */
+.fnref > button::after,
+.fnref > a::after {
+  content: "";
+  position: absolute;
+  inset: -0.75em -0.4em;
+}
+
+.fnref > button:hover,
+.fnref > a:hover {
+  background: var(--field);
+  text-decoration: underline;
+}
+
+/* The marker of an open note stays drawn as under the pointer while the
+ * pointer is on the note's card (`FootnoteHover`). The note follows its first
+ * marker in the markup. */
+.fnref:has(+ .fn:popover-open) > button {
+  background: var(--field);
+  text-decoration: underline;
+}
+
+.fnref > :focus-visible {
+  outline: 0.2rem solid var(--target-edge);
+  outline-offset: 1px;
+}
+
+/* A marker a pointer or a finger pressed keeps the focus while its note is
+ * open, and is drawn filled for as long. USWDS rings every focused button. */
+.fnref > button:focus:not(:focus-visible) {
+  outline: 0;
+  background: var(--link);
+  color: var(--page);
+  text-decoration: none;
+}
+
+/* The marker a link in the list of footnotes leads back to. */
+.fnref > :target {
+  background: var(--target);
+}
+
+/* The note. Closed it takes no room, and it stays closed in a browser with no
+ * `popover`, where the list after the text is the way to it. */
+.fn {
+  display: none;
+}
+
+/* Open, a sheet at the foot of the window: the form below 40em, where a card
+ * beside the marker would cover the sentence, and the form at any width in a
+ * browser without anchor positioning. The type is stated whole, since the note
+ * is a child of whatever holds its marker: a heading, a bold number, a
+ * provision with a hanging indent. */
+@supports selector(:popover-open) {
+  .fn:popover-open {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    max-height: 50vh;
+    margin: 0;
+    padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: solid var(--edge);
+    border-width: 1px 0 0;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: var(--page);
+    color: var(--ink);
+    box-shadow: 0 -0.25rem 1.25rem rgb(0 0 0 / 22%);
+    font: 400 0.92rem / 1.5 var(--ui);
+    letter-spacing: normal;
+    text-align: start;
+    text-indent: 0;
+    text-transform: none;
+    white-space: normal;
+  }
+}
+
+/* From 40em, a card under the marker that opened it, or above it where the
+ * window has no room below. The marker is the popover's implicit anchor. Still
+ * `position: fixed`: the window is then what the card has to fit in, and an
+ * absolutely positioned one is measured against the whole page, which always
+ * has room. */
+@supports (selector(:popover-open)) and (anchor-name: --x) {
+  @media (min-width: 40em) {
+    .fn:popover-open {
+      inset: auto;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      width: max-content;
+      max-width: min(24rem, calc(100vw - 2rem));
+      max-height: min(20rem, 70vh);
+      /* Under the marker's line of text, not under the raised marker: the
+       * figure's box ends above the baseline. A flip swaps the two margins. */
+      margin: 0.8rem 0 0.3rem;
+      padding: 0.6rem 0.8rem;
+      border-width: 1px;
+      border-radius: 0.25rem;
+      box-shadow: 0 0.25rem 1.25rem rgb(0 0 0 / 18%);
+      font-size: 0.88rem;
+    }
+  }
+}
+
+/* The note's own number, set as a provision's is. Stated here for the note of
+ * a footnote on the section's heading, which is in the `<h1>` and so outside
+ * `.section-body`. */
+.fn .uslm-num {
+  font-weight: 700;
+  margin-right: 0.4em;
+}
+
+/* With the Sources view on (ADR-0103), a layer's marks reach inside a marker
+ * and its note. There they are drawn as plain text, take no pointer and have
+ * no key printed before them. The passage whose card is open keeps its line
+ * under the marker. */
+.fnref mark.lyr:not(.lyr--at),
+.fn mark.lyr {
+  background: none;
+  text-decoration: none;
+  outline: 0;
+}
+
+.fnref mark.lyr,
+.fn mark.lyr {
+  pointer-events: none;
+}
+
+.lyr-keys .fnref mark.lyr[data-key]::before,
+.lyr-keys .fn mark.lyr[data-key]::before {
+  content: none;
+}
+
+/* On paper: the figure in the text and the list after it. */
+@media print {
+  .fn:popover-open,
+  .fnlist__back,
+  .fnlist__backs {
+    display: none;
+  }
+}
+
+/* The footnotes of the text, listed after it: the third disclosure of a
+ * section, set like the source credit under it. */
+.uslm-footnotes {
+  font-family: var(--ui);
+  font-size: 0.9rem;
+  line-height: 1.45;
   color: var(--muted);
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 0.5rem;
+}
+
+.fnlist {
+  list-style: none;
+  max-width: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.fnlist__item {
+  max-width: none;
+  margin: 0.3rem 0;
+}
+
+/* The same list at the end of the source credit or the notes, for a footnote
+ * inside one of them. */
+.fnlist__label {
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Underlined: a link in a line of text is told from the text by more than its
+ * colour (WCAG 1.4.1). */
+.fnlist__back {
+  margin: 0 0.15em;
+  color: var(--link);
+  text-decoration: underline;
 }
 
 .section-body p {

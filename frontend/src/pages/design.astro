@@ -45,6 +45,7 @@
  */
 import Base from "../layouts/Base.astro";
 import ApparatusDisclosure from "../components/ApparatusDisclosure.astro";
+import FootnoteHover from "../components/FootnoteHover.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import ChapterRail from "../components/ChapterRail.astro";
 import CitationNotFound from "../components/CitationNotFound.astro";
@@ -137,7 +138,9 @@ const SPECIMEN_BEFORE = `<section xmlns="http://xml.house.gov/schemas/uslm/1.0"
         <num value="B">(B)</num>
         <clause identifier="/us/usc/t0/s1/c/1/B/i">
           <num value="i">(i)</num>
-          <content>the date on which the specimen was prepared, and</content>
+          <content>the date on which the specimen was prepared, and<ref class="footnoteRef"
+          idref="fn000001">1</ref><note type="footnote" id="fn000001"><num>1</num> So in
+          original. Probably should be “or”.</note></content>
         </clause>
         <clause identifier="/us/usc/t0/s1/c/1/B/ii">
           <num value="ii">(ii)</num>
@@ -210,7 +213,8 @@ const specimenHtml = render(specimen, {
 const copyTargets = copyableIdentifiers(specimen);
 /** The contents rows, from the same `outline()` the section page calls, over
  *  the same fragment the text below is rendered from — so the four subsections,
- *  the source credit and the notes in the list are the ones on the page. */
+ *  the footnotes, the source credit and the notes in the list are the ones on
+ *  the page. */
 const CONTENTS = outline(specimen);
 
 const redline = documentDiff(
@@ -813,8 +817,8 @@ const TYPE_ROLES = [
 
   <ul>
     <li>
-      <strong>Automated scan.</strong> axe-core runs on every push over 41 route entries at 320,
-      375 and 1280 px, in both themes, once with forced colours, and in 16 interactive states.
+      <strong>Automated scan.</strong> axe-core runs on every push over 42 route entries at 320,
+      375 and 1280 px, in both themes, once with forced colours, and in 17 interactive states.
       A violation not listed in <code>docs/a11y/known-violations.json</code> fails the
       build. The results are <code>docs/verification/a11y.json</code>.
     </li>
@@ -1354,6 +1358,14 @@ const TYPE_ROLES = [
   </p>
 
   <p>
+    A <strong>footnote</strong> is a raised number in the sentence, at (c)(1)(B)(i) below. The
+    number is a button: it opens the note in a card under it, or in a sheet at the foot of the
+    window below 40em, and <kbd>Esc</kbd> or a press anywhere else closes it. A mouse resting on
+    the number opens the same card. The notes are listed again after the text under
+    <strong>Footnotes</strong>, each with a link back to its number.
+  </p>
+
+  <p>
     The copy control sits above the text with a button in the gutter beside every provision.
     The controls appear only when scripting is available, since there is no other way to write
     to a clipboard. Subsection (b)(1) is highlighted the way a provision named in the URL is.
@@ -1363,6 +1375,7 @@ const TYPE_ROLES = [
 
   <article class="section-body" set:html={specimenHtml} />
   <ApparatusDisclosure />
+  <FootnoteHover />
 
   {/* --------------------------------------------------------------- sources */}
   <h2 class="toc-group" id="sources">Marks for the sources of the text</h2>

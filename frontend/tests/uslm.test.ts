@@ -9,6 +9,8 @@ import {
   outline,
   parseFragment,
   render,
+  sectionHeading,
+  textStream,
 } from "../src/lib/uslm";
 import type { Labels } from "../src/lib/types";
 
@@ -594,5 +596,204 @@ describe("elements that occur in running prose render inline", () => {
         "INLINE_TAGS or CONTEXTUAL_TAGS in src/lib/uslm.ts, or to DELIBERATE_BLOCKS here " +
         "with the ratio that justifies it",
     ).toEqual([]);
+  });
+});
+
+describe("footnotes (ADR-0113)", () => {
+  const OPTS = { target: null, release: null, labels: {} };
+  /** The two forms the source writes: USLM 1.x, then 2.x. */
+  const V1 =
+    `<ref class="footnoteRef" idref="fn002001">1</ref>` +
+    `<note type="footnote" id="fn002001"><num>1</num> So in original. Probably should be “Fork”.</note>`;
+  const V2 =
+    `<ref class="footnoteRef" idref="fn002001">1</ref>` +
+    `<footnote id="fn002001"><num><sup>1</sup></num> So in original. Probably should be “Fork”.</footnote>`;
+  const section = (body: string, rest = ""): string =>
+    `<section ${NS} identifier="/us/usc/t0/s1"><num>§ 1.</num><heading>Specimen</heading>` +
+    `<content>South Fort ${body} Kaweah River.</content>${rest}</section>`;
+
+  /** The text of the HTML outside its disclosures: what the text stream holds. */
+  const pageText = (html: string): string =>
+    html
+      .replace(/<details[\s\S]*?<\/details>/gu, "")
+      .replace(/<[^>]+>/gu, "")
+      .replace(/&amp;/gu, "&");
+
+  for (const [version, body] of [["1.x", V1], ["2.x", V2]] as const) {
+    it(`USLM ${version}: the marker is a button that opens the note where the source has it`, () => {
+      const html = render(parseFragment(section(body)), { ...OPTS, anchors: true });
+
+      expect(html).toContain(
+        `<sup class="fnref"><button type="button" id="footnote-1-ref" popovertarget="footnote-1-text"` +
+          ` aria-label="Footnote 1" aria-describedby="footnote-1-text"` +
+          ` title="So in original. Probably should be “Fork”.">1</button></sup>` +
+          `<span class="fn" id="footnote-1-text" popover role="note">`,
+      );
+      // No box in the sentence, whichever element the source used.
+      expect(html).not.toMatch(/class="uslm-(note|footnote)\b/u);
+    });
+
+    it(`USLM ${version}: the page's text is the text stream`, () => {
+      const fragment = parseFragment(section(body));
+      for (const anchors of [true, false]) {
+        expect(pageText(render(fragment, { ...OPTS, anchors }))).toBe(textStream(fragment).text);
+      }
+    });
+  }
+
+  it("lists the text's footnotes after the text, before the source credit", () => {
+    const xml = section(V1, `<sourceCredit>(Pub. L. 1–1.)</sourceCredit><notes><note>N.</note></notes>`);
+    const html = render(parseFragment(xml), { ...OPTS, anchors: true });
+
+    expect(html).toContain(
+      `<details class="uslm-details uslm-footnotes" id="section-footnotes"><summary>Footnotes</summary>` +
+        `<ul class="fnlist" role="list"><li class="fnlist__item" id="footnote-1">` +
+        `<span class="uslm-num">1</span> So in original. Probably should be “Fork”.` +
+        ` <a class="fnlist__back" href="#footnote-1-ref" aria-label="Back to footnote 1 in the text">↩</a></li></ul></details>`,
+    );
+    expect(html.indexOf("Kaweah River.")).toBeLessThan(html.indexOf("uslm-footnotes"));
+    expect(html.indexOf("uslm-footnotes")).toBeLessThan(html.indexOf("uslm-sourceCredit"));
+  });
+
+  it("lists them last in a section with no source credit and no notes", () => {
+    const html = render(parseFragment(section(V1)), OPTS);
+    expect(html).toMatch(/<\/ul><\/details><\/div>$/u);
+  });
+
+  it("writes no id and no button without `anchors`", () => {
+    const html = render(parseFragment(section(V1)), OPTS);
+
+    expect(html).toContain(`<sup class="fnref">1</sup><span class="fn" hidden>`);
+    expect(html).toContain(`<details class="uslm-details uslm-footnotes"><summary>Footnotes</summary>`);
+    expect(html).not.toMatch(/id="footnote|popover|fnlist__back/u);
+  });
+
+  it("gives every marker of one note a button, and the list a link back to each", () => {
+    const again = `<ref class="footnoteRef" idref="fn002001">1</ref>`;
+    const html = render(parseFragment(section(`${V1} and ${again} and ${again}`)), {
+      ...OPTS,
+      anchors: true,
+    });
+
+    expect(html.match(/popovertarget="footnote-1-text"/gu)).toHaveLength(3);
+    expect(html.match(/<span class="fn"/gu)).toHaveLength(1);
+    expect(html).toContain(`id="footnote-1-ref-2"`);
+    expect(html).toContain(
+      `<a class="fnlist__back" href="#footnote-1-ref-3"` +
+        ` aria-label="Back to footnote 1 in the text, marker 3 of 3">c</a>`,
+    );
+  });
+
+  it("numbers the page's ids by position, whatever the source's ids and numbers are", () => {
+    const second =
+      `<ref class="footnoteRef" idref="fn9">1</ref>` +
+      `<note type="footnote" id="fn9"><num>1</num> Another.</note>`;
+    const html = render(parseFragment(section(`${V1} ${second}`)), { ...OPTS, anchors: true });
+
+    expect(html).toContain(
+      `popovertarget="footnote-2-text" aria-label="Footnote 1" aria-describedby="footnote-2-text" title="Another."`,
+    );
+    expect(html).toContain(`<li class="fnlist__item" id="footnote-2">`);
+  });
+
+  it("leaves a marker that names no note as the number alone", () => {
+    const html = render(
+      parseFragment(section(`<ref class="footnoteRef" idref="fn404">3</ref>`)),
+      { ...OPTS, anchors: true },
+    );
+
+    expect(html).toContain(`<sup class="fnref">3</sup>`);
+    expect(html).not.toContain("uslm-footnotes");
+  });
+
+  it("lists a footnote of the notes inside the notes", () => {
+    const xml =
+      `<section ${NS} identifier="/us/usc/t0/s1"><content>Text.</content>` +
+      `<notes><note><p>A table ${V1} of fees.</p></note></notes></section>`;
+    const html = render(parseFragment(xml), { ...OPTS, anchors: true });
+
+    expect(html).not.toContain("uslm-footnotes");
+    expect(html).toMatch(
+      /<p class="fnlist__label">Footnotes<\/p><ul class="fnlist" role="list">.*<\/ul><\/details>/u,
+    );
+    expect(outline(parseFragment(xml)).map((entry) => entry.num)).toEqual(["Notes"]);
+  });
+
+  it("prints a contents row without the footnote set in its number or heading", () => {
+    const xml =
+      `<section ${NS} identifier="/us/usc/t0/s1"><num>§ 1.</num><heading>Specimen</heading>` +
+      `<subsection identifier="/us/usc/t0/s1/a"><num>(a)</num><heading> Regulations ${V1}</heading>` +
+      `<content>Text.</content></subsection>` +
+      `<subsection identifier="/us/usc/t0/s1/b"><num>(b) ${V2}</num><heading> Fees</heading>` +
+      `<content>Text.</content></subsection></section>`;
+
+    expect(
+      outline(parseFragment(xml))
+        .filter((entry) => entry.anchor.startsWith("/"))
+        .map((entry) => [entry.num, entry.heading]),
+    ).toEqual([
+      ["(a)", "Regulations"],
+      ["(b)", "Fees"],
+    ]);
+  });
+
+  it("offers the list in the section's contents", () => {
+    const xml = section(V1, `<sourceCredit>(Pub. L. 1–1.)</sourceCredit>`);
+    expect(outline(parseFragment(xml)).map((entry) => [entry.anchor, entry.num])).toEqual([
+      ["section-footnotes", "Footnotes"],
+      ["section-source", "Source credit"],
+    ]);
+  });
+
+  describe("a footnote in the section's own heading", () => {
+    const xml =
+      `<section ${NS} identifier="/us/usc/t0/s1"><num>§ 1.</num>` +
+      `<heading> Establishment of the Historic Site ${V1}</heading><content>Text.</content></section>`;
+
+    it("gives the page the heading's words, and the marker with the note it opens", () => {
+      const heading = sectionHeading(parseFragment(xml), { ...OPTS, anchors: true });
+
+      expect(heading?.text).toBe("Establishment of the Historic Site");
+      expect(heading?.html).toBe(
+        `Establishment of the Historic Site <sup class="fnref"><button type="button"` +
+          ` id="footnote-1-ref" popovertarget="footnote-1-text" aria-label="Footnote 1"` +
+          ` aria-describedby="footnote-1-text"` +
+          ` title="So in original. Probably should be “Fork”.">1</button></sup>` +
+          `<span class="fn" id="footnote-1-text" popover role="note">` +
+          `<span class="uslm-num">1</span> So in original. Probably should be “Fork”.</span>`,
+      );
+    });
+
+    it("gives the words alone to a caller that prints no heading", () => {
+      const heading = sectionHeading(parseFragment(xml));
+
+      expect(heading?.text).toBe("Establishment of the Historic Site");
+      expect(heading?.html).not.toMatch(/id=|popover/u);
+    });
+
+    it("has a later marker of the heading's note open the note on the heading", () => {
+      const again =
+        `<section ${NS} identifier="/us/usc/t0/s1"><num>§ 1.</num>` +
+        `<heading> Establishment of the Historic Site ${V1}</heading>` +
+        `<content>The Site <ref class="footnoteRef" idref="fn002001">1</ref> is established.</content></section>`;
+      const fragment = parseFragment(again);
+      const options = { ...OPTS, anchors: true };
+      const page = sectionHeading(fragment, options)!.html + render(fragment, options);
+
+      expect(page.match(/id="footnote-1-text"/gu)).toHaveLength(1);
+      expect(page).toContain(`id="footnote-1-ref-2" popovertarget="footnote-1-text"`);
+    });
+
+    it("leaves the id to the page's marker: the copy in the text is hidden", () => {
+      const html = render(parseFragment(xml), { ...OPTS, anchors: true });
+
+      expect(html).toContain(`<sup class="fnref">1</sup><span class="fn" hidden>`);
+      expect(html.match(/id="footnote-1-ref"/gu)).toBeNull();
+      expect(html).toContain(`href="#footnote-1-ref"`);
+    });
+
+    it("is null for a heading with no footnote", () => {
+      expect(sectionHeading(parseFragment(section(V1)))).toBeNull();
+    });
   });
 });
