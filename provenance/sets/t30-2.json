@@ -28,5 +28,26 @@
   "/us/usc/t30/s1265",
   "/us/usc/t30/s1606",
   "/us/usc/t30/s1724"
- ]
+ ],
+ "findings": {
+  "30 U.S.C. 226": [
+   "B9 stands: the heading of subsec. (o), H20, is the heading Pub. L. 102–486 gave it (base at H20, source pl-102-486, basis statute). The statute text of that Act in this request is ocr and lacks the word “deposits”; a difference from ocr text that no note states does not make a heading the editors'. Add an entry to `differences` for the word “deposits” in H20, saying that the ocr text of the Act lacks it and that it is not marked."
+  ],
+  "30 U.S.C. 1232": [
+   "M35: remove it. N4.31 says Pub. L. 109–432 substituted “paragraph (5)” for “paragraphs (2) and (5)”; the word stood in the earlier text, and what an amendment took out leaves nothing to mark. M60: the mark is “made available”; “under paragraph (3) or” stood in the earlier text. M99 to M106: the text of Pub. L. 109–432, § 202(d), in this request reaches subsections (h)(5)(B) and (i)(1)(A), so each has basis statute and the Act's words in orig: “the date of enactment of this subsection” for M99, “the date of enactment of the Surface Mining Control and Reclamation Act Amendments of 2006” for M100, “the date of enactment of that Act” for M101, and “the Internal Revenue Code of 1986” for M102 to M106."
+  ]
+ },
+ "published": {
+  "manifest": "sets/t30-2/manifest.json.gz",
+  "sha256": "0892bcf20914162bead7182707930346cf16e40928d30a53502c1df8380c51dd",
+  "sections": 23,
+  "bytes": 102553,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }

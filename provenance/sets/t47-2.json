@@ -93,5 +93,26 @@
   "/us/usc/t47/s1724",
   "/us/usc/t47/s1741",
   "/us/usc/t47/s1752"
- ]
+ ],
+ "findings": {
+  "47 U.S.C. 396": [
+   "M1, M3 and M26: remove them. N4.83 and N4.87 list the changes Pub. L. 95–567 made to subsecs. (a) and (h) and name none of the three, and each rests on a difference from ocr statute text. M9 and M12: each mark is “public telecommunications”; no note states a change to “services”."
+  ],
+  "47 U.S.C. 646": [
+   "M2 and M3 stand as they are. “subchapter” is the editors' word for the Act's “title” inside the words Pub. L. 117–58 substituted, and N2.1 does not say that Act substituted one Code word for another. Say so in the why of M3, and add no amendment mark for the word."
+  ]
+ },
+ "published": {
+  "manifest": "sets/t47-2/manifest.json.gz",
+  "sha256": "44c8983e7bf0685991a73d4d535da579e6cbff1d7ee7bd052b189cf400d96aee",
+  "sections": 91,
+  "bytes": 393950,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }
