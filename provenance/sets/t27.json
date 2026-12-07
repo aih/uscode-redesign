@@ -39,9 +39,9 @@
  },
  "published": {
   "manifest": "sets/t27/manifest.json.gz",
-  "sha256": "10ff7ad18e6b35103ee94b5b7881bba2cc529b411e19a8b6e15dbeed0c5dfc53",
+  "sha256": "723e9e36f67c41e14fd08eda2231741d01316ae6aad94c4be5836f0107d4f2c6",
   "sections": 20,
-  "bytes": 38490,
+  "bytes": 38387,
   "built": [
    {
     "pipeline": "layers-1",

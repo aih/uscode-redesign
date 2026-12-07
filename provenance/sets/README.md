@@ -131,6 +131,11 @@ it to S3 and stages it (ADR-0105). `python -m provenance record --set ID
 the descriptor here. The script refuses a set whose descriptor has
 `published`.
 
+`python -m provenance names --write` gives each law in the store's layers the
+name the collector reads for it now, writes the sets that change, and records
+each new manifest in its descriptor (ADR-0117). It was run on 2026-12-07 and
+wrote 16 of the 19 sets.
+
 A descriptor with a `published` member is live on the site after the deploy
 that carries it. The sync reads `provenance/store/` first and the S3 prefix
 second, so every other set's files are in S3.
