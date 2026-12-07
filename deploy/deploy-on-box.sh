@@ -186,6 +186,15 @@ else
     fi
 fi
 
+# Whether each title is enacted as positive law, read again from the <meta> of
+# its newest file under $DATA_ROOT/releases. The flag used to be written only
+# when a title's row was created. Every deploy, since a run reads 58 file
+# headers and writes only the titles that differ; never fatal.
+echo "=== reading each title's positive-law flag from its newest file ==="
+timeout 300 docker compose -f docker-compose.prod.yml run --rm --no-deps api \
+    uv run python -m ingest positive-law \
+    || echo "(the positive-law pass did not finish; the stored flags are unchanged)"
+
 echo "=== pruning old images ==="
 # `docker image prune -f` removes only *dangling* images, and every deploy tags
 # what it pulls with a sha — so the image each previous deploy ran stays tagged,

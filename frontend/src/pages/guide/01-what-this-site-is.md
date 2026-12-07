@@ -5,7 +5,7 @@ order: 1
 summary: A reader for the United States Code where every provision has an address, at every point in time it has existed.
 covers:
   routes: ["/app/", "/app/about", "/app/demo"]
-  adrs: [37, 38, 65, 69, 73, 98, 99]
+  adrs: [37, 38, 65, 69, 73, 98, 99, 118]
 ---
 
 This is a conceptual redesign of the [Office of the Law Revision Counsel](https://uscode.house.gov/)'s
@@ -92,6 +92,22 @@ steps:
     caption: Every provision of the US Code has an address — at every point in time it has existed.
   - expect: { selector: ".toc", contains: "Title 16" }
     caption: The front page lists the titles that are loaded.
+```
+
+A title enacted as positive law has an asterisk after its number. The legend between the list's
+heading and the list reads "\* This title has been enacted as positive law. However, any Appendix to
+this title has not been enacted as part of the title." A screen reader reads "(enacted as positive
+law)" after a marked title's number. The flag comes from the title's newest loaded file. The legend is
+shown only when a title in the list is marked.
+
+```scenario
+id: front-page-positive-law
+title: A title enacted as positive law is marked with an asterisk
+data: corpus
+steps:
+  - goto: /app/
+  - expect: { selector: "[data-positive-law-legend]", contains: "This title has been enacted as positive law." }
+  - expect: { selector: ".toc li:first-child[data-positive-law] .toc__num", contains: "Title 1*" }
 ```
 
 The **Titles** menu at the top of every page lists a few selected titles and ends

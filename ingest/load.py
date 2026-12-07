@@ -309,6 +309,10 @@ def load_release(
         )
     )
     is_newest_for_title = newest_loaded_seq is None or release.seq >= newest_loaded_seq
+    # The positive-law flag follows the title's newest file: a title enacted as
+    # positive law after its first loaded release point says so only from then on.
+    if is_newest_for_title and meta.is_positive_law is not None:
+        title.is_positive_law = meta.is_positive_law
 
     # Captured before the loop: `session.commit()` expires the instance, and
     # re-reading these off `release` per section would re-SELECT it after every

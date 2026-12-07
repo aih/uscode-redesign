@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(115 ADRs, numbered to 0117 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(116 ADRs, numbered to 0118 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -872,6 +872,14 @@ the sets that change with their reports, records each manifest in its descriptor
 objects no manifest names (`publish.prune`). Of the 693 laws that had a title in
 `provenance/store`, 549 keep it, 66 have another and 78 have none; 981 of 3,508 layers in 16 of
 the 19 sets were written again on 2026-12-07.
+
+**A title enacted as positive law carries an asterisk** (ADR-0118). `TitleList.astro` on the
+front page puts an `aria-hidden` `*` and the visually hidden words "(enacted as positive law)" after
+a marked title's number, and uscode.house.gov's legend between the list's heading and the list when
+a title in it is marked; `/app/design` renders it with specimen titles 0 and 0a. The flag is
+`titles.is_positive_law`, which `load_release` now takes from a title's newest file, and
+`python -m ingest positive-law` reads again from each title's newest file on every deploy. CI's
+Title 16 is not positive law, so the mark is checked on `/app/design`.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.

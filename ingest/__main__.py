@@ -338,6 +338,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     headings_parser.add_argument("--quiet", action="store_true")
 
+    positive_law_parser = subparsers.add_parser(
+        "positive-law",
+        help="Read whether each title is enacted as positive law from its newest "
+        "loaded file under data/releases, and write the titles whose stored flag differs",
+    )
+    positive_law_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="List what would change and write nothing",
+    )
+    positive_law_parser.add_argument("--quiet", action="store_true")
+
     sections_update_parser = subparsers.add_parser(
         "sections-update",
         help="Update a release point section by section: the classification "
@@ -497,6 +509,7 @@ def main(argv: list[str] | None = None) -> int:
         "version-changes": _cmd_version_changes,
         "sections-update": _cmd_sections_update,
         "headings": _cmd_headings,
+        "positive-law": _cmd_positive_law,
         "hf-export": _cmd_hf_export,
         "hf-upload": _cmd_hf_upload,
         "load": _cmd_load,
@@ -1119,6 +1132,18 @@ def _cmd_headings(args: argparse.Namespace) -> int:
         f"{verb} {stats.versions_changed:,} section versions and "
         f"{stats.nodes_changed:,} structure nodes"
     )
+    return 0
+
+
+def _cmd_positive_law(args: argparse.Namespace) -> int:
+    from ingest import positive_law
+
+    with SessionLocal() as session:
+        stats = positive_law.run(
+            session, dry_run=args.dry_run, on_event=None if args.quiet else print
+        )
+    verb = "would change" if args.dry_run else "changed"
+    print(f"read {stats.titles_read} titles; {verb} {len(stats.changed)}")
     return 0
 
 
