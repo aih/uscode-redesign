@@ -68,9 +68,9 @@ class Response:
 
 
 class Fetcher:
-    """GET JSON through an on-disk cache. `offline=True` never touches the
-    network. A URL that begins with one of `refresh` is fetched once whatever
-    the cache holds."""
+    """GET JSON through an on-disk cache, and with `text` a body that is not
+    JSON. `offline=True` never touches the network. A URL that begins with
+    one of `refresh` is fetched once whatever the cache holds."""
 
     def __init__(
         self,
@@ -95,6 +95,15 @@ class Fetcher:
         return self.cache_dir / digest[:2] / f"{digest}.json"
 
     def get(self, url: str) -> Response:
+        return self._get(url, parse=True)
+
+    def text(self, url: str) -> Response:
+        """GET a body that is not JSON, a section's XML, through the same
+        cache. The body is the text as served, or `None` where it is not
+        UTF-8."""
+        return self._get(url, parse=False)
+
+    def _get(self, url: str, *, parse: bool) -> Response:
         path = self.path_for(url)
         again = (
             bool(self.refresh)
@@ -107,7 +116,7 @@ class Fetcher:
             return Response(url, stored["status"], stored["body"], cached=True)
         if self.offline:
             raise NotCached(url)
-        status, body = self._fetch(url)
+        status, body = self._fetch(url) if parse else self._fetch(url, parse=False)
         self._refreshed.add(url)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
@@ -116,14 +125,15 @@ class Fetcher:
         )
         return Response(url, status, body, cached=False)
 
-    def _fetch(self, url: str) -> tuple[int, Any]:
+    def _fetch(self, url: str, *, parse: bool = True) -> tuple[int, Any]:
         tries = len(self.backoff) + 1
         problem = "no answer"
         for attempt in range(tries):
             status, raw, later = self._once(url)
             if status is not None and status not in TRANSIENT:
                 try:
-                    return status, json.loads(raw.decode("utf-8"))
+                    body = raw.decode("utf-8")
+                    return status, json.loads(body) if parse else body
                 except (UnicodeDecodeError, json.JSONDecodeError):
                     return status, None
             problem = "no answer" if status is None else f"answered {status}"
