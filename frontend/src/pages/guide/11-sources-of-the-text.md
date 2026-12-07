@@ -51,7 +51,9 @@ sources have been published for that text. Sections that have them:
 - Title 45, the sections in force other than 231a, 362 and 744, from
   [45 U.S.C. 51](/app/us/usc/t45/s51?view=sources) to 1347;
 - Title 8, the sections in force other than 1101, 1153, 1182, 1184, 1201, 1255 and 1356, from
-  [8 U.S.C. 1102](/app/us/usc/t8/s1102?view=sources) to 1815.
+  [8 U.S.C. 1102](/app/us/usc/t8/s1102?view=sources) to 1815;
+- Title 47, the sections in force other than 504, from
+  [47 U.S.C. 9](/app/us/usc/t47/s9?view=sources) to 1754.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 

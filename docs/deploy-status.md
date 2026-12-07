@@ -753,6 +753,11 @@ list `t8 true 269`, and `/app/us/usc/t8/s1158?view=sources` should open with the
 with the text marked. 8 U.S.C. 1201, 1255 and 1356 are held and have no layer.
 8 U.S.C. 1101, 1153, 1182 and 1184 are in no set.
 
+**Title 47.** `t47` (402 sections) is in `provenance/store` with a `published` descriptor, built
+under `attribute-3` and `review-3`. After the deploy that carries it, `/api/v1/layers` should also
+list `t47 true 402`, and `/app/us/usc/t47/s230?view=sources` should open with the text marked.
+47 U.S.C. 504 is held and has no layer.
+
 **The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
 box, none of which a deploy does:
 

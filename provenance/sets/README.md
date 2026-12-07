@@ -49,6 +49,11 @@ same way on 2026-12-06, and all 269 passed. Its `findings` are for 8 U.S.C.
 of ADR-0114. Ten passed. Its `findings` are for 8 U.S.C. 1201, 1255 and 1356,
 which went back a second time, and all three are held.
 
+`t47.json` is Title 47, the 403 sections in force at 119-136. It was built the
+same way on 2026-12-07, and 402 passed. Its `findings` are for 47 U.S.C. 152,
+312, 319, 504, 556 and 923, which went back a second time: five passed, and
+504 is held.
+
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
 table of contents. A part ends at a chapter boundary, or at a subchapter
