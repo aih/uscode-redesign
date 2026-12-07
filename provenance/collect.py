@@ -759,8 +759,9 @@ def _section_xml(fetcher: Fetcher, identifier: str | None) -> str | None:
 def _set_out_in(xml: str | None, numbers: tuple[str, ...]) -> tuple[str, str] | None:
     """The section a provision sets out in quoted text under one of `numbers`:
     its number as the Act prints it, and the provision's words before the
-    quotation followed by the section's. `numbers` are tried in order, and a
-    number the provision sets out two sections under gives nothing."""
+    quotation followed by the section's, with the heading the Act prints above
+    the section's number. `numbers` are tried in order, and a number the
+    provision sets out two sections under gives nothing."""
     if not xml:
         return None
     try:
@@ -780,10 +781,24 @@ def _set_out_in(xml: str | None, numbers: tuple[str, ...]) -> tuple[str, str] | 
         if len(held) > 1:
             return None
         section, within, number = held[0]
-        text = _words(section)
+        text = f"{_heading_above(section)} {_words(section)}"
         _drop_from(within, root)
         return number, squeeze(f"{_words(root)} {text}")
     return None
+
+
+def _heading_above(section: etree._Element) -> str:
+    """The heading an Act prints on the line above a quoted section's number,
+    where its XML has the heading beside the section, in a wrapper that holds
+    the two alone (`<level><heading/><section/></level>`). Nothing where the
+    section has a heading of its own."""
+    if section.find(f"{{*}}{ACT.heading}") is not None:
+        return ""
+    parent = section.getparent()
+    beside = [child for child in parent if isinstance(child.tag, str)] if parent is not None else []
+    if len(beside) == 2 and beside[1] is section and _local(beside[0]) == ACT.heading:
+        return _words(beside[0])
+    return ""
 
 
 def _set_out_by(body: dict[str, Any], number: str, fetcher: Fetcher) -> tuple[str, str] | None:

@@ -138,3 +138,27 @@ cut at `STATUTE_CHARS`; a section read at its former number; a section a one-sec
 and a law of five sections not searched; and a body that is not JSON fetched and cached as text.
 The packet of 20 U.S.C. 1681 gains the text of `Pub. L. 96–88, title V, § 507`, which its credit
 prints as words, and the two golden layers are unchanged.
+
+## Addendum (2026-12-07): the heading an Act prints above a quoted section's number
+
+Pub. L. 105–220, title IV, §§ 403, 405, 407 and 409, set out sections of the Rehabilitation Act
+of 1973 in quoted text, and the site's XML has each section's heading beside the section, in a
+wrapper that holds the two alone: `<level><heading class="centered">…</heading><section>…
+</section></level>`. `_set_out_in` read the `<section>` element, so the text it gave began at
+`Sec. 14.` and left the heading out. The cache holds 42 quoted sections of that form, all in those
+four provisions.
+
+`_heading_above` returns the heading of such a wrapper, and `_set_out_in` puts it before the
+section's words: `“transfer of funds “Sec. 14. (a) Except as provided…`. A section with a
+heading of its own, and a wrapper that holds a third element, give none.
+
+The requests of 34 sections of Title 29 change, and no other request in the cache: 29 U.S.C. 701
+to 716, 718, 760 to 765, 780 to 785, 795g, 795h, 795j, 795k and 795m. `provenance/sets/t29-2.json`
+is those sections built again on 2026-12-07; all 34 passed, 29 U.S.C. 705, 713, 714 and 715 among
+them, which `t29` holds back. In 19 of the sections `t29` supplied, the heading is now the Act's:
+17 had it as the editors' (702 to 704, 706 to 708, 710 to 712, 760, 763 and 780 to 785), and 765
+and 795g had it as Pub. L. 105–277's. `t29-2` sorts after `t29` and supplies the 34.
+
+`tests/test_provenance.py` holds the case: a heading in a wrapper beside each of two quoted
+sections is read with the section the credit names, and a wrapper with a third element gives the
+section's words alone.

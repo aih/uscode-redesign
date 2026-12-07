@@ -707,6 +707,41 @@ def test_a_whole_section_that_sets_out_the_section_is_read_from_its_xml():
         assert (text.label, len(text.text), text.truncated) == ("Pub. L. 98–549, § 2", 30_008, False)
 
 
+def test_a_heading_printed_above_a_quoted_section_s_number_is_read_with_the_section():
+    # 29 U.S.C. 713: Pub. L. 105–220, § 403, sets out sections 1 to 19 of the Rehabilitation Act, each in a
+    # wrapper that holds its heading and the section, the heading on the line above “Sec. 14.”
+    def above(number, heading, words):
+        return (
+            f'<level>\n<heading class="centered">“<inline class="smallCaps">{heading}</inline></heading>\n'
+            f'<section>\n<num value="{number}">“Sec. {number}. </num><content>{words}</content></section>\n</level>\n'
+        )
+
+    xml = (
+        f"<section {USLM}><num>Sec. 403. </num><content>The Rehabilitation Act of 1973 is amended to read as "
+        f"follows:<quotedContent>{above('13', 'information clearinghouse', 'x' * 20_000)}"
+        f"{above('14', 'transfer of funds', 'No funds may be used for another purpose.')}</quotedContent></content></section>"
+    )
+    held = {"/us/pl/105/220/tIV/s403": _section("/us/pl/105/220/tIV/s403", "Sec. 403. " + "x" * 30_000)}
+    credit = "(Pub. L. 93–112, § 14, as added Pub. L. 105–220, title IV, § 403, Aug. 7, 1998, 112 Stat. 1122.)"
+    refs = (
+        Reference("/us/pl/93/112", "Pub. L. 93–112"),
+        Reference("/us/pl/105/220/tIV/s403", "Pub. L. 105–220, title IV, § 403"),
+    )
+    site = _Statutes(held, {"/us/pl/105/220/tIV/s403": xml})
+    (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), site, [])[1].texts
+    assert text.label == "Pub. L. 105–220, title IV, § 403, the section it sets out as section 14"
+    assert text.text == (
+        "Sec. 403. The Rehabilitation Act of 1973 is amended to read as follows: "
+        "“transfer of funds “Sec. 14. No funds may be used for another purpose."
+    )
+
+    # A heading beside anything more than the one section is not the section's.
+    more = xml.replace("</section>\n</level>\n</quotedContent>", "</section>\n<p>and</p></level>\n</quotedContent>")
+    assert more != xml
+    (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), _Statutes(held, {"/us/pl/105/220/tIV/s403": more}), [])[1].texts
+    assert text.text.endswith("to read as follows: “Sec. 14. No funds may be used for another purpose.")
+
+
 def test_the_section_s_own_law_is_carried_whole():
     held = {
         "/us/pl/91/173/tI/s103": _section("/us/pl/91/173/tI/s103", "Sec. 103. " + "a" * 70_000),
