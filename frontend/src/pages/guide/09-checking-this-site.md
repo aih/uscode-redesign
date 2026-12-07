@@ -50,7 +50,7 @@ identifier at one release point. The reader [shows every occurrence](/app/guide/
 
 The reader is scanned against WCAG 2.2 Level AA on every push. The scan covers every route in a
 declared matrix at three widths — 320, 375 and 1280 pixels — in both themes, once with forced
-colours, and in sixteen interactive states, among them a citation preview opened by keyboard, the
+colours, and in seventeen interactive states, among them a citation preview opened by keyboard, the
 keyboard shortcut list and the command palette open as dialogs, the release switcher and the site
 menus open, and the Sources view with a card open. The results are committed to the repository as
 a file.

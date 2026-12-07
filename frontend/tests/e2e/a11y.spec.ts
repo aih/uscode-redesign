@@ -450,6 +450,17 @@ const STATE_SETUP: Record<string, { routeId: string; setup: (page: Page) => Prom
       await expect(page.locator(".srcs__name[aria-pressed='true']")).toHaveCount(1);
     },
   },
+  "footnote-open": {
+    routeId: "section",
+    setup: async (page) => {
+      // A footnote's note (ADR-0113), opened the way a keyboard opens it. The
+      // section routes of the matrix carry no footnote; 16 U.S.C. 45a has one.
+      await page.goto("/app/us/usc/t16/s45a", { waitUntil: "load" });
+      await page.locator(".section-body .fnref button").focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".section-body .fn")).toBeVisible();
+    },
+  },
 };
 
 test.describe("axe interactive states", () => {

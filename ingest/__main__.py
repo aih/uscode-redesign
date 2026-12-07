@@ -320,6 +320,24 @@ def main(argv: list[str] | None = None) -> int:
     )
     version_changes_parser.add_argument("--quiet", action="store_true")
 
+    headings_parser = subparsers.add_parser(
+        "headings",
+        help="Read each stored designator and heading again, without the "
+        "footnotes set in it, and write the ones that differ (ADR-0113)",
+    )
+    headings_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="List what would change and write nothing",
+    )
+    headings_parser.add_argument(
+        "--no-structure",
+        action="store_true",
+        help="Sections only; leave the chapters and other levels above them, "
+        "which are read from each title's newest loaded file under data/releases",
+    )
+    headings_parser.add_argument("--quiet", action="store_true")
+
     sections_update_parser = subparsers.add_parser(
         "sections-update",
         help="Update a release point section by section: the classification "
@@ -478,6 +496,7 @@ def main(argv: list[str] | None = None) -> int:
         "classification-check": _cmd_classification_check,
         "version-changes": _cmd_version_changes,
         "sections-update": _cmd_sections_update,
+        "headings": _cmd_headings,
         "hf-export": _cmd_hf_export,
         "hf-upload": _cmd_hf_upload,
         "load": _cmd_load,
@@ -1080,6 +1099,26 @@ def _cmd_version_changes(args: argparse.Namespace) -> int:
                 session, directory=args.out or version_changes_mod.VERIFICATION_DIR
             )
         print(f"report: {path}")
+    return 0
+
+
+def _cmd_headings(args: argparse.Namespace) -> int:
+    from ingest import headings as headings_mod
+
+    with SessionLocal() as session:
+        stats = headings_mod.run(
+            session,
+            dry_run=args.dry_run,
+            structure=not args.no_structure,
+            on_event=None if args.quiet else print,
+        )
+    if not args.quiet:
+        headings_mod.print_changes(stats)
+    verb = "would change" if args.dry_run else "changed"
+    print(
+        f"{verb} {stats.versions_changed:,} section versions and "
+        f"{stats.nodes_changed:,} structure nodes"
+    )
     return 0
 
 

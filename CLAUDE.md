@@ -38,10 +38,10 @@ ratchet refuses a reader route or an ADR that no chapter accounts for. See Docum
 **Accessibility is a ratchet in the browser suite** (ADR-0039). `frontend/tests/e2e/a11y.spec.ts`
 runs axe-core over the route matrix in `docs/a11y/routes.json` — 42 route entries (one expanding to
 every guide chapter on disk), three viewports, both themes, one `forced-colors: active` pass and
-sixteen interactive states — among them the compact reading density (ADR-0054), the open shortcut dialog
+seventeen interactive states — among them the compact reading density (ADR-0054), the open shortcut dialog
 (ADR-0055), the open release switcher (ADR-0056) and both site menus open at a phone width
 (ADR-0058), both navbar dropdowns (ADR-0061), the command palette (ADR-0062), the open
-classification lookup (ADR-0067) and the Sources view's card and keys (ADR-0103) — **380 scans**,
+classification lookup (ADR-0067), the Sources view's card and keys (ADR-0103) and an open footnote (ADR-0113) — **381 scans**,
 against `wcag2a`/`wcag2aa`/`wcag21a`/`wcag21aa`/`wcag22aa` (ADR-0111). A
 violation whose (route, rule) pair is not in `docs/a11y/known-violations.json` fails the build, and a
 serious or critical one fails **even when listed** unless its entry names that exact impact in
@@ -473,15 +473,15 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,292** Python tests; `make test-web` = **597** frontend tests; `make test-e2e` = **812**
-Playwright tests, 381 of which are the accessibility scan (**all three are required** — reader
+`make test` = **1,306** Python tests; `make test-web` = **616** frontend tests; `make test-e2e` = **836**
+Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
 fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job can't go green having run
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(111 ADRs, numbered to 0114 — there is no ADR-0048, and 0077 and 0113 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(112 ADRs, numbered to 0114 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -664,7 +664,7 @@ style each, tokens `--mark-1` to `--mark-6` and their `-line` forms in both them
 is `::before` content. The card is `div.lyrcard[role="dialog"]`, a sheet below 40em; the legend is
 in the control's panel; **Sources by provision** is a table after the article.
 `contrast.json` is **55 pairs, 110 checks, 0 failures**. The section route's inline script is
-51,823 bytes (budget 52,000) and the code fetched on opening is 22,995 bytes under its own ceiling,
+53,484 bytes (budget 54,000) and the code fetched on opening is 22,995 bytes under its own ceiling,
 `on_demand.layers` in `docs/js-budgets.json`. `provenance/store/` holds the set
 `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681, the golden fixtures), written by
 `scripts/layer_fixture.py`; `deploy/layers_sync.py` takes `--from` more than once and
@@ -765,6 +765,44 @@ section by a citation `/api/v1/citation` resolves or by an identifier that begin
 kind `law`, the credit's citation as its label, title `Revised Statutes`, enacted `1874-06-22`, no
 `href`, statute text `none`. A layer writes a law's `href` only when it has one, and the reader
 shows that source unlinked under the key `1874`.
+
+**A footnote of the Code is a raised marker, a note the marker opens, and a list after the text**
+(ADR-0113). The source writes the note beside its first marker (`<ref class="footnoteRef">` then
+`<note type="footnote">` in USLM 1.x, `<footnote>` in 2.x); 885 notes in 719 of Title 16's 5,095
+sections. `render()` writes the marker as `<sup class="fnref"><button popovertarget>`, labelled
+"Footnote 1" and described by the note (`aria-describedby`, and the note's text as its `title`),
+and the note where the source has it as `<span class="fn" popover role="note">`, so the text
+stream (ADR-0101) and every published layer are unchanged. The browser opens and closes the note
+on a click, a tap, `Enter` and `Escape`. `FootnoteHover.astro` (1,615 bytes of inline script, on
+the section page and `/app/design`) opens the same card when a mouse rests on the marker for
+300 ms, with `showPopover({ source })`, and closes it 250 ms after the pointer has left both the
+marker and the card; a click keeps it; it takes the `title` off a marker the pointer reaches.
+Open, the note is a
+card at the marker from 40em (CSS anchor positioning, `position: fixed`) and a sheet along the
+bottom of the window below 40em or without anchor positioning; without `popover` it stays hidden.
+The notes are listed in a third disclosure, `details.uslm-footnotes#section-footnotes`, before the
+source credit, each row with a link back to its marker, and **In this section** has a
+**Footnotes** row. Ids are by position (`footnote-N`, `footnote-N-text`, `footnote-N-ref`,
+`footnote-N-ref-K`) and written under `RenderOptions.anchors`; the hover card and a further
+occurrence get a plain `<sup>` and a `hidden` note. `sectionHeading()` gives a section's heading
+without a footnote on it, for the title, the breadcrumb, the section bar and the hover card, and
+the `<h1>`'s markup, in which the footnote is the same button with its popover beside it. The copy
+control leaves out markers, notes and the list. With the Sources view on, the marks inside a
+marker and its note are drawn as plain text and take no pointer.
+
+**A stored `num` and `heading` leave out the footnotes set in them** (ADR-0113, decision 11).
+`_label` in `ingest/base.py` reads a `<num>` or a `<heading>` without a footnote's reference mark
+or its body, for a section record and for the structure pass; `labels(fragment)` is the same pair
+from a stored fragment, and `outline()` in `uslm.ts` reads a provision's the same way. `python -m
+ingest headings [--dry-run] [--no-structure]` (`ingest/headings.py`) reads the stored rows again:
+a section version is parsed only when `footnote` comes before the first `/heading>` in
+`left(xml, 2000)`; the levels above come from each title's newest loaded file under
+`data/releases`, for nodes whose `last_release_id` is that release point. It writes the rows that
+differ, sends their search documents a partial update (`update_section_labels`,
+`update_structure_labels`) and computes the changed sections' version-change rows again. On
+Titles 16 and 27 it parsed 4 of 5,142 versions and changed 4. `deploy/deploy-on-box.sh` runs it
+once, never fatal, under `timeout 900`, and records it in `$DATA_ROOT/headings-footnotes.done`;
+it has not run on the box (`docs/deploy-status.md`).
 
 **A cited section is read in the division the Code names, and a Codification note's "based on" law
 is a source** (ADR-0114, amending ADR-0101's collector). The Statutes at Large site answers a
@@ -1099,7 +1137,7 @@ make test-web   # vitest: the USLM renderer + reading-text extraction, the refer
                 # the document redline, url/cache/preview helpers — and the guide ratchet
                 # (ADR-0038), which fails when a route or an ADR is in no guide chapter
 make test-a11y  # the accessibility scan alone (ADR-0039): axe-core over docs/a11y/routes.json at
-                # three viewports, both themes, forced-colors and sixteen interactive states →
+                # three viewports, both themes, forced-colors and seventeen interactive states →
                 # docs/verification/a11y.json. Fails on any violation not in
                 # docs/a11y/known-violations.json. Needs `make dev-all` running.
 make test-e2e   # playwright: what only a browser can answer — the theme toggle (light default,
