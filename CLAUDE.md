@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,282** Python tests; `make test-web` = **597** frontend tests; `make test-e2e` = **812**
+`make test` = **1,292** Python tests; `make test-web` = **597** frontend tests; `make test-e2e` = **812**
 Playwright tests, 381 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(110 ADRs, numbered to 0112 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(111 ADRs, numbered to 0114 — there is no ADR-0048, and 0077 and 0113 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -704,12 +704,14 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds nine sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds twelve sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
-are held) and `t45` (210 of Title 45's 213 in force; 231a, 362 and 744 are held), the last eight
-built on 2026-12-06 by `claude-opus-5-5`
+are held), `t45` (210 of Title 45's 213 in force; 231a, 362 and 744 are held), `t8` (269 of
+the 286 sections of Title 8 in force), `t8-2` (10 of 13 more, built with ADR-0114's collector;
+1201, 1255 and 1356 are held) and `t47` (402 of Title 47's 403 in force; 504 is held),
+the last eleven built on 2026-12-06 and 2026-12-07 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`. `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
 
@@ -763,6 +765,22 @@ section by a citation `/api/v1/citation` resolves or by an identifier that begin
 kind `law`, the credit's citation as its label, title `Revised Statutes`, enacted `1874-06-22`, no
 `href`, statute text `none`. A layer writes a law's `href` only when it has one, and the reader
 shows that source unlinked under the key `1874`.
+
+**A cited section is read in the division the Code names, and a Codification note's "based on" law
+is a source** (ADR-0114, amending ADR-0101's collector). The Statutes at Large site answers a
+reference by number alone (`/us/pl/104/208/s306/a/1`) with `resolution: "section_number"`: the
+first section of that number in the law, here division A's, where the Code cites division C's.
+`_statute_text` in `provenance/collect.py` takes such a section only when it is in the division
+the Code names for it: the one in the reference's own path (`_above`), else the one the source
+credit lists the section under (`_placed`, which reads the credit's words: `div. C, title III, §§
+305(a)(3), 306(a)(1)`), else the one division the Code names for the law in the section.
+Otherwise `_sections_in` reads the site's `children` lists of the named title, then of its
+division (at most `PARTS_READ`, 120, parts), and takes the one section of that number there; with
+none or several the provision has no statute text and the packet says why. Where the Code names
+no division the section found by number is taken. An identifier the site holds several sections
+under (`occurrences` above 1) gives no text. `_sources` adds a law named in a Codification note's
+paragraph that says what the text was "based on" (8 U.S.C. 1231(i) and Pub. L. 103–322), and a
+law cited more than once without a section has one text. The prompts are unchanged.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.
