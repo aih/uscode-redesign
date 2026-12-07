@@ -355,6 +355,10 @@ const STATE_SETUP: Record<string, { routeId: string; setup: (page: Page) => Prom
       await page.goto(SECTION, { waitUntil: "load" });
       await page.locator(".navmenu__summary").click();
       await expect(page.locator(".navmenu")).toHaveAttribute("open", "");
+      // One of More's sub-menus open in the sheet (ADR-0115): its rows are
+      // not rendered while it is closed.
+      await page.locator(".navsub > summary", { hasText: "Reference" }).click();
+      await expect(page.locator(".navsub[open]")).toHaveCount(1);
       await page.locator(".footmenu__summary").click();
       await expect(page.locator(".footmenu")).toHaveAttribute("open", "");
     },
@@ -372,6 +376,10 @@ const STATE_SETUP: Record<string, { routeId: string; setup: (page: Page) => Prom
       await expect(page.locator(".navdrop--more")).toHaveAttribute("open", "", {
         timeout: 5000,
       });
+      // With the Developers sub-menu open (ADR-0115), the one that holds the
+      // external link.
+      await page.locator(".navsub > summary", { hasText: "Developers" }).click();
+      await expect(page.locator(".navsub[open]")).toHaveCount(1);
     },
   },
   "titles-menu-open": {

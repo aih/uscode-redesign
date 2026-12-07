@@ -119,6 +119,7 @@ test("the disabled Downloads control says what it will do", async ({ page }) => 
   await page.goto("/app/");
 
   await page.locator(".navdrop--more > summary").click();
+  await page.locator(".navsub > summary", { hasText: "Reference" }).click();
   const trigger = page.locator('.navdrop__list .soon__trigger');
   await expect(trigger).toContainText("Downloads");
   // USWDS underlines and blue-links every button inside `.usa-nav__primary`,
@@ -132,6 +133,7 @@ test("the disabled Downloads control says what it will do", async ({ page }) => 
 test("About is in the nav and carries the disclaimer", async ({ page }) => {
   await page.goto("/app/");
   await page.locator(".navdrop--more > summary").click();
+  await page.locator(".navsub > summary", { hasText: "Site" }).click();
   await page.locator('.navdrop a[href="/app/about"]').click();
 
   await expect(page).toHaveURL(/\/app\/about/);
@@ -155,14 +157,15 @@ test.describe("the menus collapse below the desktop breakpoint (ADR-0058)", () =
     await page.locator(".navmenu__summary").click();
     await expect(list).toBeVisible();
     await expect(page.locator('.usa-nav__primary a[href="/app/provisions"]')).toBeVisible();
-    // About is in the sheet itself here, not behind More: below 64em the sheet
-    // *is* the menu, so More's summary is gone and its rows are the sheet's
-    // own (ADR-0064).
+    // Site is a row of the sheet itself here, not behind More: below 64em the
+    // sheet *is* the menu, so More's summary is gone and its rows are the
+    // sheet's own (ADR-0064). About is in the Site sub-menu (ADR-0115).
     await expect(page.locator(".navdrop--more > summary")).toBeHidden();
+    await page.locator(".navsub > summary", { hasText: "Site" }).click();
     await expect(page.locator('.navdrop a[href="/app/about"]')).toBeVisible();
   });
 
-  test("the sheet reads Titles, My Provisions, reference, help, display", async ({
+  test("the sheet reads Titles, My Provisions, the four sub-menus, display", async ({
     page,
   }) => {
     // The order the mobile spec asks for, asserted as an order rather than as a
@@ -175,7 +178,7 @@ test.describe("the menus collapse below the desktop breakpoint (ADR-0058)", () =
       const sheet = document.querySelector(".usa-nav__primary")!;
       return [
         ...sheet.querySelectorAll(
-          "summary.navdrop__summary, a.usa-nav__link, a.navdrop__item, .soon__trigger, .density-toggle, .theme-toggle",
+          "summary.navdrop__summary, summary.navsub__summary, a.usa-nav__link, a.navdrop__item, .soon__trigger, .density-toggle, .theme-toggle",
         ),
       ]
         // The Titles shortlist is behind its own disclosure and is not a row of
@@ -184,6 +187,9 @@ test.describe("the menus collapse below the desktop breakpoint (ADR-0058)", () =
         // More's summary is still in the markup and is `display: none` here,
         // which is the claim — so it must not count as a row.
         .filter((el) => el.getClientRects().length > 0)
+        // The rows of a closed sub-menu keep their boxes under
+        // `content-visibility: hidden`, and are not rows of the sheet.
+        .filter((el) => el.checkVisibility({ contentVisibilityAuto: true }))
         .map((el) =>
           el
             .textContent!
@@ -200,25 +206,21 @@ test.describe("the menus collapse below the desktop breakpoint (ADR-0058)", () =
     expect(rows).toEqual([
       "Titles",
       "My Provisions",
-      "Release points",
-      "Classification tables",
-      "Downloads",
-      "User guide",
-      "API docs",
-      "Keyboard shortcuts ?",
-      "About",
+      "Reference",
+      "Help",
+      "Developers",
+      "Site",
       "Compact",
       "Dark",
       "Accounts",
     ]);
 
-    // The two dividers the spec asks for are the group labels, which name what
-    // is under them rather than only separating it.
-    await expect(page.locator(".navdrop--more .navdrop__group")).toHaveText([
-      "Reference",
-      "Help",
-      "Display",
-    ]);
+    // The rows of a closed sub-menu are not rows of the sheet (ADR-0115).
+    await expect(page.locator('.navdrop a[href="/app/releases"]')).toBeHidden();
+    await page.locator(".navsub > summary", { hasText: "Reference" }).click();
+    await expect(page.locator('.navdrop a[href="/app/releases"]')).toBeVisible();
+
+    await expect(page.locator(".navdrop--more .navdrop__group")).toHaveText(["Display"]);
   });
 
   test("every row of the bar and the sheet is a 44px target", async ({ page }) => {
@@ -483,6 +485,107 @@ test("Escape closes the open menu and gives focus back to its summary", async ({
   await expect(summary).toBeFocused();
 });
 
+test.describe("More's sub-menus (ADR-0115)", () => {
+  const sub = (page: import("@playwright/test").Page, name: string) =>
+    page.locator(".navsub", { has: page.locator("summary", { hasText: name }) });
+
+  test("every footer link is in the header", async ({ page }) => {
+    await page.goto("/app/");
+
+    const missing = await page.evaluate(() => {
+      const hrefs = (root: string) =>
+        [...document.querySelectorAll<HTMLAnchorElement>(`${root} a[href]`)].map((a) =>
+          a.getAttribute("href"),
+        );
+      const header = new Set(hrefs(".usa-nav__primary"));
+      return hrefs(".footnav").filter((href) => !header.has(href));
+    });
+
+    expect(missing).toEqual([]);
+  });
+
+  test("More lists four closed sub-menus, and each opens its own rows", async ({ page }) => {
+    await page.goto("/app/");
+    await page.locator(".navdrop--more > summary").click();
+
+    await expect(page.locator(".navsub > summary")).toHaveText([
+      /Reference/,
+      /Help/,
+      /Developers/,
+      /Site/,
+    ]);
+    await expect(page.locator(".navsub[open]")).toHaveCount(0);
+
+    await sub(page, "Developers").locator("summary").click();
+    await expect(sub(page, "Developers").locator("a.navdrop__item")).toHaveText([
+      "API documentation",
+      "Source XML (OLRC)",
+      "Design system",
+      "Version-change data",
+    ]);
+    await sub(page, "Site").locator("summary").click();
+    await expect(sub(page, "Site").locator("a.navdrop__item")).toHaveText([
+      "About",
+      "Accessibility",
+    ]);
+  });
+
+  test("opening one sub-menu closes the other and leaves More open", async ({ page }) => {
+    await page.goto("/app/");
+    await page.locator(".navdrop--more > summary").click();
+
+    await sub(page, "Reference").locator("summary").click();
+    await expect(sub(page, "Reference")).toHaveAttribute("open", "");
+    await sub(page, "Help").locator("summary").click();
+    await expect(sub(page, "Help")).toHaveAttribute("open", "");
+    await expect(sub(page, "Reference")).not.toHaveAttribute("open", "");
+    await expect(page.locator(".navdrop--more")).toHaveAttribute("open", "");
+  });
+
+  test("Escape closes the sub-menu first, then More", async ({ page }) => {
+    await page.goto("/app/");
+    await page.locator(".navdrop--more > summary").click();
+    const summary = sub(page, "Help").locator("summary");
+    await summary.click();
+    await expect(sub(page, "Help")).toHaveAttribute("open", "");
+
+    await page.keyboard.press("Escape");
+    await expect(sub(page, "Help")).not.toHaveAttribute("open", "");
+    await expect(page.locator(".navdrop--more")).toHaveAttribute("open", "");
+    await expect(summary).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".navdrop--more")).not.toHaveAttribute("open", "");
+    await expect(page.locator(".navdrop--more > summary")).toBeFocused();
+  });
+
+  test("a sub-menu opens from the keyboard and Tab reaches its rows", async ({ page }) => {
+    await page.goto("/app/");
+    await page.locator(".navdrop--more > summary").focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(sub(page, "Reference").locator("summary")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(sub(page, "Reference")).toHaveAttribute("open", "");
+    await page.keyboard.press("Tab");
+    await expect(page.locator('.navsub a[href="/app/releases"]')).toBeFocused();
+  });
+
+  test("a sub-menu opened in More lengthens the panel and moves nothing under it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/app/us/usc/t16/s45f");
+    const top = () => page.locator("main").evaluate((el) => el.getBoundingClientRect().top);
+    const closed = await top();
+
+    await page.locator(".navdrop--more > summary").click();
+    await sub(page, "Developers").locator("summary").click();
+    await expect(sub(page, "Developers")).toHaveAttribute("open", "");
+    expect(await top()).toBe(closed);
+  });
+});
+
 test("a pointer outside closes it", async ({ page }) => {
   // A menu left open behind the reader halfway down a section is the state a
   // bare `<details>` has no way out of.
@@ -581,6 +684,7 @@ test("the API reference renders inside the site, not as a bare Swagger page", as
 test("the header's API docs link stays inside the site", async ({ page }) => {
   await page.goto("/app/");
   await page.locator(".navdrop--more > summary").click();
+  await page.locator(".navsub > summary", { hasText: "Developers" }).click();
   await page.locator('.navdrop a[href="/app/docs"]').click();
 
   await expect(page).toHaveURL(/\/app\/docs/);

@@ -970,7 +970,8 @@
  * never see the hamburger at all. */
 .navmenu::details-content,
 .footmenu::details-content,
-.navdrop::details-content {
+.navdrop::details-content,
+.navsub::details-content {
   box-sizing: border-box;
 }
 
@@ -1179,7 +1180,8 @@
   font-size: 0.7rem;
 }
 
-[open] > .navdrop__summary .navdrop__caret {
+[open] > .navdrop__summary .navdrop__caret,
+[open] > .navsub__summary .navdrop__caret {
   transform: rotate(180deg);
 }
 
@@ -1320,6 +1322,66 @@
 
 .navdrop__list + .navdrop__group {
   border-top: 1px solid var(--rule);
+}
+
+/* More's sub-menus (ADR-0115): Reference, Help, Developers and Site. Each is
+ * a `<details>` in the flow of More's panel at every width, so an open one
+ * lengthens the panel and covers nothing. The summary has the geometry of a
+ * `.navdrop__item` row with its caret at the far end. `box-sizing` is written
+ * out: a `<summary>` here computes `content-box` (see `.navdrop__summary`
+ * below 64em). */
+.navsub__summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  list-style: none;
+}
+
+.navsub__summary::-webkit-details-marker {
+  display: none;
+}
+
+.navsub__summary:hover {
+  background: var(--rule);
+}
+
+/* One step in from the summary that opened them. */
+.navsub__list .navdrop__item,
+.navdrop .navsub__list .soon--nav .soon__trigger,
+.navdrop .navsub__list .installapp {
+  padding-left: 1.5rem;
+}
+
+.navsub[open] {
+  padding-bottom: 0.25rem;
+}
+
+.navsub + .navdrop__group {
+  border-top: 1px solid var(--rule);
+}
+
+/* The menu row's own ink and no underline at rest: `.usa-link` is on the row
+ * for USWDS's external-link icon alone. */
+.navdrop__item.usa-link,
+.navdrop__item.usa-link:visited {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.navdrop__item.usa-link:hover,
+.navdrop__item.usa-link:focus-visible {
+  text-decoration: underline;
 }
 
 .navdrop__account {
@@ -1481,6 +1543,20 @@
     width: 100%;
     justify-content: space-between;
     padding: 0 1rem;
+  }
+
+  /* The sheet's rows start at 1rem (Titles, My Provisions), and so do these. */
+  .navsub__summary {
+    padding: 0.5rem 1rem;
+  }
+
+  /* The first selector is 0-3-1, USWDS's count for
+   * `.usa-nav__primary a:not(.usa-button):not(.usa-current)`, which sets 1rem
+   * at this width. */
+  .usa-nav__primary .navsub__list a.navdrop__item,
+  .navdrop .navsub__list .soon--nav .soon__trigger,
+  .navdrop .navsub__list .installapp {
+    padding-left: 1.75rem;
   }
 }
 
