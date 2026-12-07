@@ -11,6 +11,11 @@ A request that gets no answer (a dropped connection, a timeout) or one of
 after the time the site's `Retry-After` names or the next of `BACKOFF`. When
 every try fails the fetch raises `FetchError`, and nothing is cached for that
 address.
+
+One failure is kept as an answer. An address that answers 500 at every try,
+on a site that then answers 200 for the last address this run read from it,
+is the site failing on that address and not the site being down: its 500 is
+cached and returned, and `Fetcher.failed` lists it.
 """
 
 from __future__ import annotations
@@ -45,7 +50,12 @@ class NotCached(RuntimeError):
 
 
 class FetchError(RuntimeError):
-    """A URL that gave no answer to keep, after every try."""
+    """A URL that gave no answer to keep, after every try. `statuses` are
+    what the site gave at each try, None where it gave no answer."""
+
+    def __init__(self, message: str, statuses: tuple[int | None, ...] = ()) -> None:
+        super().__init__(message)
+        self.statuses = statuses
 
 
 def _retry_after(value: str | None) -> float | None:
@@ -88,7 +98,10 @@ class Fetcher:
         self.backoff = backoff
         self._refreshed: set[str] = set()
         self._last: dict[str, float] = {}
+        self._answered: dict[str, str] = {}
         self.requests = 0
+        self.failed: dict[str, None] = {}
+        """The addresses read in this run that are kept with a 500."""
 
     def path_for(self, url: str) -> Path:
         digest = hashlib.sha256(url.encode("utf-8")).hexdigest()
@@ -113,10 +126,17 @@ class Fetcher:
         )
         if path.exists() and not again:
             stored = json.loads(path.read_text(encoding="utf-8"))
+            self._note(url, stored["status"])
             return Response(url, stored["status"], stored["body"], cached=True)
         if self.offline:
             raise NotCached(url)
-        status, body = self._fetch(url) if parse else self._fetch(url, parse=False)
+        try:
+            status, body = self._fetch(url) if parse else self._fetch(url, parse=False)
+        except FetchError as error:
+            if set(error.statuses) != {500} or not self._answers(url):
+                raise
+            status, body = 500, None
+        self._note(url, status)
         self._refreshed.add(url)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
@@ -125,11 +145,26 @@ class Fetcher:
         )
         return Response(url, status, body, cached=False)
 
+    def _note(self, url: str, status: int) -> None:
+        if status == 200:
+            self._answered[urllib.parse.urlsplit(url).netloc] = url
+        elif status == 500:
+            self.failed[url] = None
+
+    def _answers(self, url: str) -> bool:
+        """Whether the site that failed on `url` answers now: the last address
+        of that host this run read a 200 for, from the cache or the site, is
+        asked for once more. False where the run has read none."""
+        known = self._answered.get(urllib.parse.urlsplit(url).netloc)
+        return known is not None and known != url and self._once(known)[0] == 200
+
     def _fetch(self, url: str, *, parse: bool = True) -> tuple[int, Any]:
         tries = len(self.backoff) + 1
         problem = "no answer"
+        statuses: list[int | None] = []
         for attempt in range(tries):
             status, raw, later = self._once(url)
+            statuses.append(status)
             if status is not None and status not in TRANSIENT:
                 try:
                     body = raw.decode("utf-8")
@@ -139,7 +174,7 @@ class Fetcher:
             problem = "no answer" if status is None else f"answered {status}"
             if attempt + 1 < tries:
                 time.sleep(min(later if later is not None else self.backoff[attempt], LONGEST_WAIT))
-        raise FetchError(f"{url}: {problem}, {tries} tries")
+        raise FetchError(f"{url}: {problem}, {tries} tries", tuple(statuses))
 
     def _once(self, url: str) -> tuple[int | None, bytes, float | None]:
         """One request: the status and body, or no status where the site gave

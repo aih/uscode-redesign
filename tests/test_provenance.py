@@ -283,6 +283,57 @@ def test_an_address_that_never_answers_raises_and_is_not_cached(tmp_path, monkey
     assert not fetcher.path_for(url).exists()
 
 
+def test_an_address_the_site_fails_on_is_kept_as_a_500(tmp_path, monkeypatch):
+    """A 500 at every try, on a site that answers 200 for the last address
+    the run read from it, is that address's answer."""
+    held, broken = "https://statutes.example/api/v1/us/pl/106/113", "https://statutes.example/api/v1/us/pl/106/113/s1007"
+    asked, _ = _served(
+        monkeypatch,
+        [_Answer(200, {"law": {}}), *[_refusal(broken, 500) for _ in range(4)], _Answer(200, {"law": {}})],
+    )
+    fetcher = Fetcher(tmp_path, delay=0)
+    assert fetcher.get(held).status == 200
+
+    answer = fetcher.get(broken)
+    assert (answer.status, answer.body) == (500, None)
+    assert asked == [held, broken, broken, broken, broken, held]
+    assert list(fetcher.failed) == [broken]
+    # It is read from the cache after that, and an offline run lists it too.
+    offline = Fetcher(tmp_path, offline=True)
+    assert offline.get(broken).status == 500 and list(offline.failed) == [broken]
+
+    # The address the site is asked for again can be one the run read from the cache.
+    other = "https://statutes.example/api/v1/us/pl/106/113/s1008"
+    asked, _ = _served(monkeypatch, [*[_refusal(other, 500) for _ in range(4)], _Answer(200, {"law": {}})])
+    fetcher = Fetcher(tmp_path, delay=0)
+    assert fetcher.get(held).cached and fetcher.get(other).status == 500
+    assert asked == [other, other, other, other, held]
+
+
+def test_a_500_is_not_kept_when_the_site_is_not_answering(tmp_path, monkeypatch):
+    held, broken = "https://statutes.example/api/v1/us/pl/106/113", "https://statutes.example/api/v1/us/pl/106/113/s1007"
+
+    # The run has read no address of the site.
+    _served(monkeypatch, [_refusal(broken, 500) for _ in range(4)])
+    fetcher = Fetcher(tmp_path, delay=0)
+    with pytest.raises(FetchError, match="answered 500, 4 tries"):
+        fetcher.get(broken)
+    assert not fetcher.path_for(broken).exists()
+
+    # The site fails on the address it answered before.
+    _served(monkeypatch, [_Answer(200, {"law": {}}), *[_refusal(broken, 500) for _ in range(4)], _refusal(held, 500)])
+    fetcher = Fetcher(tmp_path, delay=0)
+    fetcher.get(held)
+    with pytest.raises(FetchError):
+        fetcher.get(broken)
+
+    # One of the tries was not a 500.
+    _served(monkeypatch, [_refusal(broken, 500), _refusal(broken, 503), _refusal(broken, 500), _refusal(broken, 500)])
+    with pytest.raises(FetchError):
+        fetcher.get(broken)
+    assert not fetcher.path_for(broken).exists() and not fetcher.failed
+
+
 def test_a_404_is_an_answer_and_is_not_tried_again(tmp_path, monkeypatch):
     url = "https://statutes.example/api/v1/us/pl/1/1/s1"
     asked, waits = _served(monkeypatch, [_refusal(url, 404)])

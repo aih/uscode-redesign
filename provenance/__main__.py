@@ -141,6 +141,8 @@ def command_run(args: argparse.Namespace) -> None:
     out = DATA / "sets" / (args.set or "adhoc")
     out.mkdir(parents=True, exist_ok=True)
     packets = {slug(packet): packet for packet in packets_for(args, fetcher)}
+    for url in fetcher.failed:
+        print(f"answered 500 at every try, read as no answer: {url}", file=sys.stderr)
     options = {"model": args.model, "effort": args.effort}
     wait = getattr(args, "wait", None)
     deadline = None if wait is None else time.monotonic() + wait

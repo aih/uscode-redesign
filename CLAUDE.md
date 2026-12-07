@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,337** Python tests; `make test-web` = **616** frontend tests; `make test-e2e` = **842**
+`make test` = **1,339** Python tests; `make test-web` = **616** frontend tests; `make test-e2e` = **842**
 Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -686,6 +686,10 @@ cron entry (`7,37 * * * *`, `--resume`) runs it again: `batches.Store` keeps eac
 `model/open/`, and a second run sends nothing a second time. A request that did not succeed is
 stored as its answer. The collector tries a request to either site four times when the connection
 drops or the site answers 429 or 5xx, and keeps no such answer in its cache (`provenance/http.py`).
+The exception is an address that answers 500 at every try while the site answers 200 for the last
+address the run read from it: that 500 is cached as the address's answer, `Fetcher.failed` lists
+it, and a reference read that way has no statute text (ADR-0105's addendum;
+`/us/pl/106/113/dB/s1007/a/7/dA/tVIII/s802/d`, which the credit of 19 U.S.C. 2604 cites).
 State is `$DATA_ROOT/layers-build/state/{building,built,stopped}/SET`, and
 the work directory is `$DATA_ROOT/layers-build/run` (`LAYERS_WORK_DIR`). The key is
 `LAYERS_ANTHROPIC_API_KEY` in the box's `.env`. A set's manifest names `built` and its `report`

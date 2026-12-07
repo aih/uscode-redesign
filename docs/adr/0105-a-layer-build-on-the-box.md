@@ -172,3 +172,33 @@ entries show which occurrence of its words a mark is about.
   set are refused; the cron line.
 - Not verified here: a build on the box. The first is 20 U.S.C. chapter 38
   (`provenance/sets/t20-ch38.json`).
+
+## Addendum (2026-12-07): an address the site fails on
+
+**Context.** The collector tries a request four times when the connection drops or the site
+answers 429 or 5xx, and raises `FetchError` when every try fails, with nothing cached
+(`provenance/http.py`). The source credit of 19 U.S.C. 2604 cites `Pub. L. 106–113, div. B,
+§ 1007(a)(7) [div. A, title VIII, § 802(d)]`, where the law has § 1000(a)(7), and the reference
+is `/us/pl/106/113/dB/s1007/a/7/dA/tVIII/s802/d`. The Statutes at Large site answers 500 for that
+address and for `/us/pl/106/113/s1007` at every try, and 200 for `/us/pl/106/113/dB/s1000` and
+for a section number the law does not have (`/us/pl/106/113/dB/s9999`). The collection of Title 19
+stopped there, 575 sections in.
+
+**Decision.** An address that answers 500 at every try is kept as its answer when the site then
+answers 200 for the last address the run read a 200 for from that host, from the cache or the
+site. `Fetcher._answers` asks for that address once more, without the cache. The 500 is cached
+with no body, `Fetcher.failed` lists the address, and `python -m provenance run` prints each on
+standard error. `_statute_text` gives such a reference no text, with `the Statutes at Large site
+answered 500` as the reason in the packet. `FetchError.statuses` holds what each try got. A 429,
+a 502, 503 or 504, a dropped connection, a mixture of them, a site that does not answer the
+second question, and a run that has read no 200 from the host raise `FetchError` as before.
+
+**Costs.** A kept 500 stays in the cache after the site is corrected, until its file is deleted;
+`run --refresh` reads the Code's addresses again and not the Statutes at Large site's. A lookup
+that reads a part's `children` or a law's first section treats a kept 500 as a part the site does
+not hold.
+
+**Verified.** `tests/test_provenance.py`: a 500 at every try is kept when the site answers for an
+address the run read from the site or from the cache, an offline run reads it and lists it, and
+it is not kept when the run has read nothing from the host, when the site fails on the second
+question, or when one try got a 503.
