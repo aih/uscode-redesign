@@ -287,7 +287,7 @@ def build(packet: Packet, answer: dict[str, Any], *, built: dict[str, str] | Non
                 entry["href"] = source.href
             entry["in_credit"] = source.in_credit
             entry["cited"] = list(source.cited)
-            for key, value in (("enacted", source.enacted), ("title", source.title), ("stat", source.stat)):
+            for key, value in (("enacted", source.enacted), ("title", source.name), ("stat", source.stat)):
                 if value:
                     entry[key] = value
         sources.append(entry)

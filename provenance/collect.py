@@ -131,6 +131,13 @@ class Source:
     href: str | None = None
     enacted: str | None = None
     title: str | None = None
+    """The first short title the Statutes at Large site lists for the law, as
+    a request prints it."""
+
+    name: str | None = None
+    """The short title the law gives itself, which a layer writes as the
+    source's `title`. See `_act_name`."""
+
     stat: str | None = None
     in_credit: bool = True
     cited: tuple[str, ...] = ()
@@ -395,6 +402,7 @@ def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tup
                 href=law,
                 enacted=record.get("enacted") or _act_date(law),
                 title=titles[0] if titles else None,
+                name=_act_name(law, titles, fetcher),
                 stat=record.get("citation"),
                 in_credit=law in in_credit,
                 cited=tuple(dict.fromkeys(ref.text for ref in cited[law])),
@@ -414,6 +422,125 @@ def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tup
     return tuple(sources)
 
 
+NAME_DEPTH = 4
+"""How many levels below a law are read to reach its first section or its last."""
+
+NAME_OPENS = 300
+"""How many characters into a law's first section the sentence that names the
+law can begin."""
+
+_CLOSING = re.compile(r"[”\"]")
+_OPENING = re.compile(r"[^“\"]{0,10}?[“\"‘]\s*|\s*(?:the\s+)?")
+_ENDS = re.compile(r"[.,]?[”\"’']|\s*[.;:]|\s*$")
+"""What follows a listed title in the sentence that declares it: its closing
+quotation mark, or the end of the sentence where it has none."""
+_QUOTED = re.compile(r"[^“\"]{0,10}?[“\"]\s*([^“”\"]{3,200}?)[.,]?\s*[“”\"]")
+"""The name a declaring sentence gives between double quotation marks, with
+at most ten characters before the opening mark (`the`, and `I he` in the
+conversion of a scanned page). The closing mark is an opening one in some
+files (`“Geothermal Steam Act Amendments of 1988“`)."""
+_CLOSES = re.compile(r"[.,]?\s*[“”\"’']?\s*[.;:]?\s*$")
+"""What stands between a name and the end of a section the name ends."""
+_DECLARES = re.compile(
+    r"(?:(?:^|[.;:—–()\]”\"’']\s*)[Tt]his|[A-Z]{2,}\s+This|\bThat,?\s+this)\s+"
+    r"(?:A[a-z]t|(?:[Jj]oint\s+)?[Rr]esolution)"
+    r"(?:,[^.;“”\"]{0,200},|\s+(?:with|divided|together)\b[^.;“”\"]{0,200}?)?"
+    r"\s+(?:(?:shall|may)\s+)?(?:be|lie)\s+(?:known|cited)(?:\s+and\s+(?:may\s+be\s+)?(?:known|cited))?\s+as\b"
+)
+"""A sentence in which an Act names itself: `This Act may be cited as` at
+the start of a sentence or a parenthesis, with `That this Act` and `This
+joint resolution`, with `shall be known as`, `may be known as`, `shall be
+known and may be cited as` and `That this Act be cited as`, and with words
+about its table of contents after the subject (`This Act, with the following
+table of contents, may be cited as`). `A[a-z]t` and `lie` take the conversion
+of a scanned page that reads `Art` and `may lie cited`. A
+title's or a division's own sentence (`This title may be cited as`) and one
+about another Act (`the Act of August 29, 1935, as in force prior to the
+enactment of this Act, may be cited as`) are not matched."""
+
+
+def _short_title(listed: str) -> str:
+    """A short title as the site lists it, without what follows its closing
+    quotation mark (`Rehabilitation Act of 1973”:`, `FAST Act” or the`)."""
+    return squeeze(_CLOSING.split(listed, maxsplit=1)[0].strip("“‘'’.,;: "))
+
+
+def _end_section(law: str, fetcher: Fetcher, *, last: bool) -> str | None:
+    """The first section of a law in the order of its text, or the last, read
+    from the site's lists of each part's children. Nothing where a division
+    stands at that end of the law, or no section is reached in `NAME_DEPTH`
+    levels."""
+    at = law
+    for _ in range(NAME_DEPTH):
+        children = [child for child in _answer(fetcher, at).get("children") or () if child.get("identifier")]
+        if not children:
+            return None
+        child = children[-1 if last else 0]
+        at = child["identifier"]
+        if _division(at):
+            return None
+        if child.get("is_section"):
+            return at
+    return None
+
+
+def _named(text: str, at: int, names: list[str]) -> tuple[str, int] | None:
+    """The name a declaring sentence gives after `at`, and where the name
+    ends: the listed title it gives, and otherwise the words it gives between
+    double quotation marks."""
+    rest = text[at:]
+    opening = _OPENING.match(rest).end()
+    for name in names:
+        if rest.startswith(name, opening) and _ENDS.match(rest, opening + len(name)):
+            return name, at + opening + len(name)
+    if quoted := _QUOTED.match(rest):
+        return squeeze(quoted.group(1)), at + quoted.end(1)
+    return None
+
+
+def _act_name(law: str, titles: list[str], fetcher: Fetcher) -> str | None:
+    """The short title a law gives itself, or nothing.
+
+    The site lists the short titles in a law in the order of its text: a
+    title's and a division's among them, and another Act's that the law names.
+    The first is the law's own in most laws and not in an omnibus law, whose
+    first is a part's (`Child Pornography Prevention Act of 1996` for Pub. L.
+    104–208), and the list of some laws lacks the law's own (Pub. L. 109–280
+    lists the name of its title XIV alone).
+
+    The name is read from a sentence `_DECLARES` matches in the law's first
+    section, or in its last where the first gives none. In the first section
+    the sentence begins within `NAME_OPENS` characters of the section's start
+    or its name ends the section; in the last its name ends the section. A
+    sentence elsewhere in a section names an Act the section sets out (Pub. L.
+    98–473, section 101(c), sets out the Department of the Interior and
+    Related Agencies Appropriations Act, 1985). A section inside a division is
+    not read: `This Act` there is the Act the division sets out. A law the
+    site lists no short title for is not read."""
+    names = list(dict.fromkeys(name for name in map(_short_title, titles) if name))
+    if not names:
+        return None
+    read: set[str] = set()
+    for last in (False, True):
+        section = _end_section(law, fetcher, last=last)
+        if not section or section in read:
+            continue
+        read.add(section)
+        text = squeeze(_answer(fetcher, section).get("text") or "")
+        for sentence in _DECLARES.finditer(text):
+            if found := _named(text, sentence.end(), names):
+                name, end = found
+                if (not last and sentence.start() <= NAME_OPENS) or _CLOSES.match(text, end):
+                    return name
+    return None
+
+
+def act_name(law: str, fetcher: Fetcher) -> str | None:
+    """The short title a law gives itself, by the law's identifier."""
+    record = _answer(fetcher, law).get("law") or {}
+    return _act_name(law, record.get("short_titles") or [], fetcher)
+
+
 def _revised_statutes(credit: str) -> Source | None:
     """The Revised Statutes as a source, when the credit cites them."""
     found = list(dict.fromkeys(match.group(0) for match in _REVISED.finditer(credit)))
@@ -425,6 +552,7 @@ def _revised_statutes(credit: str) -> Source | None:
         label=found[0],
         enacted=REVISED_STATUTES_ENACTED,
         title="Revised Statutes",
+        name="Revised Statutes",
         in_credit=True,
         cited=tuple(found),
         texts=(
