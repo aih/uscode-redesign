@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,315** Python tests; `make test-web` = **616** frontend tests; `make test-e2e` = **842**
+`make test` = **1,337** Python tests; `make test-web` = **616** frontend tests; `make test-e2e` = **842**
 Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(114 ADRs, numbered to 0116 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(115 ADRs, numbered to 0117 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -848,6 +848,26 @@ sections built again with this text; 90, 91 and 23 of them passed and are in `pr
 A quoted section's text begins with the heading the Act prints above its number where the Act's
 XML has the heading beside the section in a wrapper of the two (`_heading_above`, the addendum);
 `t29-2.json` is the 34 sections of Title 29 whose requests that changed, and all 34 passed.
+
+**A law's `title` in a layer is the short title the law gives itself** (ADR-0117, amending
+ADR-0101). The Statutes at Large site lists the short titles a law's file marks, at most eight, in
+the order of its text; the first is a part's in an omnibus law (`Child Pornography Prevention Act
+of 1996` for Pub. L. 104–208) and some carry the words after the name (`Rehabilitation Act of
+1973”:`). `_act_name` in `provenance/collect.py` reads `Source.name` from a sentence `_DECLARES`
+matches (`This Act may be cited as`, `That this Act`, `This joint resolution`, `shall be known
+as`) in the law's first section, where the sentence begins within `NAME_OPENS` (300) characters
+or its name ends the section, and otherwise in the law's last section, where its name ends the
+section. `_end_section` finds the two from the site's `children` lists, at most `NAME_DEPTH` (4)
+levels down, and enters no division. The name is the listed title the sentence gives, and
+otherwise the words between its double quotation marks (`Pension Protection Act of 2006`, which
+the site does not list for Pub. L. 109–280). A law with no name has no `title` in a layer, and
+its card shows the citation, date and page. `Source.title` is still the first listed title and a
+request prints it, so requests and stored answers are unchanged. `python -m provenance names
+[--set ID] [--offline] [--write]` gives the laws in a store's layers the names read now, writes
+the sets that change with their reports, records each manifest in its descriptor and deletes the
+objects no manifest names (`publish.prune`). Of the 693 laws that had a title in
+`provenance/store`, 549 keep it, 66 have another and 78 have none; 981 of 3,508 layers in 16 of
+the 19 sets were written again on 2026-12-07.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.
@@ -1217,6 +1237,10 @@ uv run python -m provenance publish --set ID [--layers DIR] [--to DIR] [--write]
 uv run python -m provenance record --set ID [--site URL] [--report PATH] [--write]
                 # a set the site holds, live or staged, as its descriptor records it
                 # (ADR-0105); --report writes the report of its build to a file.
+uv run python -m provenance names [--set ID] [--store DIR] [--offline] [--write]
+                # how many layers of each set in provenance/store change when each law takes
+                # the name the collector reads now (ADR-0117); --write writes those sets,
+                # records their manifests and deletes the objects no manifest names.
 bash deploy/layers-build.sh SET | --resume | --status
                 # on the box: build a set, copy it to S3 and stage it; continue the builds
                 # that are waiting on a batch; list them (ADR-0105).

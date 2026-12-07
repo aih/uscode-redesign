@@ -816,6 +816,14 @@ the same way. After the deploy that carries it, `/api/v1/layers` should also lis
 and `/app/us/usc/t34/s10101?view=sources` should open with the text marked. 34 U.S.C. 20101 is
 held and has no layer.
 
+**The names of laws (ADR-0117).** 981 layers in 16 sets of `provenance/store` are written again
+with each law's name, and each of those sets has a new manifest. After the deploy that carries
+them, the `sha256` that `/api/v1/layers` lists for `t8-3` should be the one in
+`provenance/sets/t8-3.json`, and on `/app/us/usc/t8/s1225?view=sources` the card of a passage of
+Pub. L. 104–208 should show the law's date and page with no title. The files of the earlier
+manifests stay under `$DATA_ROOT/layers`, and no set names them. A build on the box reads each
+law's name from the Statutes at Large site when it collects, and sends no request again.
+
 **The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
 box, none of which a deploy does:
 

@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -175,8 +175,11 @@ card open until it is closed. On a narrow screen the card is a sheet at the foot
 
 The card gives:
 
-- the source, and for an Act its title, date and Statutes at Large citation. The Act's name is a
-  link to the Act on the Statutes at Large site;
+- the source. For an Act that is its citation, which is a link to the Act on the Statutes at Large
+  site, with the Act's short title, date and Statutes at Large page under it. The short title is
+  the one the Act gives itself in its first section or its last ("This Act may be cited as"). An
+  Act that gives itself none there is shown by its citation, date and page: Pub. L. 104–208 on
+  [8 U.S.C. 1225](/app/us/usc/t8/s1225?view=sources);
 - for words of the Act that enacted the section, and for a change the editors made under a law, a
   sentence saying so;
 - for the editors' words, the Act's words they stand in place of, where the editors replaced some;
