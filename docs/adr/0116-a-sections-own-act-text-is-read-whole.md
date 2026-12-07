@@ -102,13 +102,16 @@ packet said "not in this law as enacted".
   it.
 - The requests of the sets already built had a text cut at `STATUTE_CHARS` in 187 sections: 91 of
   Title 47, 27 of Title 30, 25 of `t8` and 2 of `t8-2`, 21 of Title 45, 19 of Title 52 and 1 each
-  of Title 24 and Title 18 Appendix. Three sets hold the sections to build again, none built yet:
+  of Title 24 and Title 18 Appendix. Three sets hold the sections built again:
   `t8-3` (91 sections: the 75 of ADR-0114 whose packets had another division's text from OCR, the
   other 14 of `t8` with a cut text, and 8 U.S.C. 1324b and 1356), `t47-2` (the 91 of Title 47) and
   `t30-2` (26 sections: 18 of the 27 of Title 30, and 30 U.S.C. 3, 5, 6, 665, 666, 668, 1242 and
   1243; the requests of the other nine, 30 U.S.C. 812 to 819 and 821, are unchanged). A set that
   sorts after another supplies a section both hold (`storage/layers.py`). The sections of Titles
   45, 52, 24 and 18 Appendix stay as built.
+- The three sets were built on 2026-12-07. 90 of the 91 sections of `t8-3` passed (8 U.S.C. 1356
+  is held), all 91 of `t47-2`, and 23 of the 26 of `t30-2` (30 U.S.C. 226, 613 and 1232 are held
+  and keep their layers of `t30`).
 - A request for a section with a long text of its own is larger: up to 60,000 characters of that
   text in place of 12,000.
 - The collector asks the Statutes at Large site for more: one request for each listed section, and

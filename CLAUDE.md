@@ -704,16 +704,19 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds thirteen sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds sixteen sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
 are held), `t45` (210 of Title 45's 213 in force; 231a, 362 and 744 are held), `t8` (269 of
 the 286 sections of Title 8 in force), `t8-2` (10 of 13 more, built with ADR-0114's collector;
-1201, 1255 and 1356 are held), `t47` (402 of Title 47's 403 in force; 504 is held) and `t30`
-(579 of Title 30's 580 in force; 39 is held),
-the last twelve built on 2026-12-06 and 2026-12-07 by `claude-opus-5-5`
-workers of a Claude Code session, whose briefs are in `provenance/session/`. `scripts/layer_fixture.py` replaces `demo-hand`'s files
+1201, 1255 and 1356 are held), `t47` (402 of Title 47's 403 in force; 504 is held), `t30`
+(579 of Title 30's 580 in force; 39 is held), and the three built again with ADR-0116's
+collector, `t8-3` (90 of 91; 1356 is held), `t47-2` (91) and `t30-2` (23 of 26; 226, 613 and
+1232 are held and keep their layers of `t30`),
+the last fifteen built on 2026-12-06 and 2026-12-07 by `claude-opus-5-5`
+workers of a Claude Code session, whose briefs are in `provenance/session/`. Where two sets hold
+a section, the set that sorts last supplies it (`storage/layers.py`). `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
 
 **The Sources card links its Act by name and a key is a full year** (ADR-0107, amending
@@ -838,7 +841,7 @@ kept text of the law over that length, or is contained in one, is dropped. The e
 Act's XML are `Uslm2Parser.elements` (`ACT`). The prompts are unchanged. Most packets change, so a
 build that is waiting on a batch when the change is deployed sends its changed requests again.
 `provenance/sets/t8-3.json` (91 sections), `t47-2.json` (91) and `t30-2.json` (26) are the
-sections to build again with this text, none built yet.
+sections built again with this text; 90, 91 and 23 of them passed and are in `provenance/store`.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.

@@ -60,10 +60,19 @@ same way on 2026-12-07, and 579 passed. Its `findings` are for 30 U.S.C. 3, 5,
 back a second time: fourteen passed, and 39 is held.
 
 `t8-3.json`, `t47-2.json` and `t30-2.json` are the sections of Titles 8, 47 and
-30 to build again with the Act text of ADR-0116: 91, 91 and 26 sections,
-listed by identifier. None is built. A set that sorts after another supplies a
-section both hold, so each replaces the layers of `t8` and `t8-2`, `t47` and
-`t30` for the sections it passes.
+30 built again with the Act text of ADR-0116: 91, 91 and 26 sections, listed
+by identifier, built in a session on 2026-12-07. A set that sorts after
+another supplies a section both hold, so each replaces the layers of `t8` and
+`t8-2`, `t47` and `t30` for the sections it passes. A section one of them
+holds back keeps the layer the earlier set published.
+
+In `t8-3`, 90 passed. Its `findings` are for 8 U.S.C. 1154, 1158, 1228, 1321,
+1324b, 1356, 1361 and 1534, which went back a second time: seven passed, and
+1356 is held, as it is in `t8-2`. In `t47-2`, all 91 passed. Its `findings`
+are for 47 U.S.C. 396 and 646, which went back a second time and passed. In
+`t30-2`, 23 passed. Its `findings` are for 30 U.S.C. 226 and 1232, which went
+back a second time and are held, and 613 is held after the review's own
+return; the three keep their layers of `t30`.
 
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's

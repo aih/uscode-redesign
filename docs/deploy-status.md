@@ -789,8 +789,14 @@ list `t30 true 579`, and `/app/us/usc/t30/s1?view=sources` should open with the 
 
 **The collector of ADR-0116 and a build on the box.** The deploy that carries ADR-0116 changes
 most packets. A build that is waiting on a batch at that deploy sends its changed requests again
-on its next run, so `t42-01` is started after that deploy or finished before it. `t8-3`, `t47-2`
-and `t30-2` have descriptors and are not built.
+on its next run, so `t42-01` is started after that deploy or finished before it.
+
+**The sections built again (ADR-0116).** `t8-3` (90 sections), `t47-2` (91) and `t30-2` (23) are
+in `provenance/store` with `published` descriptors, built under `attribute-3` and `review-3` with
+the collector of ADR-0116. After the deploy that carries them, `/api/v1/layers` should also list
+`t8-3 true 90`, `t47-2 true 91` and `t30-2 true 23`. Each supplies its sections in place of `t8`
+and `t8-2`, `t47` and `t30`, which stay in the store. 8 U.S.C. 1356 is held in `t8-3` as in `t8-2`
+and has no layer. 30 U.S.C. 226, 613 and 1232 are held in `t30-2` and keep their layers of `t30`.
 
 **The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
 box, none of which a deploy does:
