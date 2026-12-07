@@ -1,6 +1,6 @@
 ---
 name: ingest-cli
-description: The `python -m ingest` command-line reference for this project — inventory, fetch, backfill, mirror push/pull, load-all, load, reindex_search, verify, verify-downloads, classification, classification-check, version-changes, sections-update, headings — plus scripts/vendor_apidocs.py. Use when running, resuming, or debugging any corpus download, load, search-index, classification-table, or verification job.
+description: The `python -m ingest` command-line reference for this project — inventory, fetch, backfill, mirror push/pull, load-all, load, reindex_search, verify, verify-downloads, classification, classification-check, version-changes, sections-update, headings, positive-law — plus scripts/vendor_apidocs.py. Use when running, resuming, or debugging any corpus download, load, search-index, classification-table, or verification job.
 ---
 
 # `python -m ingest` — command reference
@@ -151,6 +151,14 @@ The `make` targets stay in `CLAUDE.md`; this file covers the module CLI beneath 
   writes nothing. On Titles 16 and 27 (5,142 versions): 4 parsed, 4 changed, under a second.
   `deploy/deploy-on-box.sh` runs it once and records that in
   `$DATA_ROOT/headings-footnotes.done`.
+
+## python -m ingest positive-law [--dry-run] [--quiet]
+  Reads `<property role="is-positive-law">` from the `<meta>` of each title's newest loaded
+  file under `data/releases` (the first 256 KB of the zip's XML member) and writes
+  `titles.is_positive_law` where the stored flag differs, printing each change. A title whose
+  file is not on disk, or whose file states no flag (USLM 2.x), is listed and left as stored.
+  `load` sets the flag from a file that is the title's newest, so this is for rows written
+  before that. `deploy/deploy-on-box.sh` runs it on every deploy.
 
 ## python -m ingest version-changes [--title N]... [--recompute] [--reattribute] [--report] [--out DIR]
   Classifies every version transition — `text` / `notes` / `structure`, `initial` for a

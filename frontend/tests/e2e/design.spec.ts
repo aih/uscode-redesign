@@ -240,3 +240,21 @@ test.describe("the version timeline's two views (ADR-0075)", () => {
     await expect(bar.locator("a.sortbar__option")).toHaveCount(1);
   });
 });
+
+test("a title enacted as positive law carries an asterisk and the list a legend", async ({
+  page,
+}) => {
+  await page.goto(PAGE);
+  const list = page.locator('section[aria-labelledby="spec-titles-heading"]');
+  await expect(list.locator("[data-positive-law-legend]")).toHaveText(
+    "* Titles marked with an asterisk: This title has been enacted as positive law. However, any Appendix to this title has not been enacted as part of the title.",
+  );
+  await expect(list.locator("[data-positive-law-legend] > [aria-hidden]")).toHaveText("*");
+  const marked = list.locator("li[data-positive-law] a");
+  await expect(marked).toHaveCount(1);
+  await expect(marked).toHaveAccessibleName(/^Title 0 \(enacted as positive law\) Specimen Provisions/);
+  await expect(marked.locator(".toc__pl")).toHaveText("*");
+  await expect(marked.locator(".toc__pl")).toHaveAttribute("aria-hidden", "true");
+  const appendix = list.locator("li:not([data-positive-law]) a");
+  await expect(appendix.locator(".toc__num")).toHaveText("Title 0a");
+});

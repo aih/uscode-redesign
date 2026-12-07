@@ -70,6 +70,7 @@ import SortBar from "../components/SortBar.astro";
 import ShortcutsDialog from "../components/ShortcutsDialog.astro";
 import StatusBadge from "../components/StatusBadge.astro";
 import Timeline from "../components/Timeline.astro";
+import TitleList from "../components/TitleList.astro";
 import VersionWindowForm from "../components/VersionWindowForm.astro";
 import VersionWindowResult from "../components/VersionWindowResult.astro";
 import COLOR_PAIRS from "../data/color-pairs.json";
@@ -85,6 +86,7 @@ import type {
   Release,
   SearchResultItem,
   Status,
+  Title,
   VersionEntry,
 } from "../lib/types";
 import { APP, appHref } from "../lib/url";
@@ -308,6 +310,23 @@ const RAIL_PARENT: Entry = {
 
 /** Reading order with the gaps left in it (gotcha 9): a repealed and an omitted
  *  section keep their place, badged, so a reader sees them before clicking. */
+/** The title list's specimen: one title marked as enacted as positive law, and
+ * its appendix, which is not. Title 0 is not published, so the links lead nowhere. */
+const SPECIMEN_TITLES: Title[] = [
+  {
+    num: "0",
+    name: "Specimen Provisions",
+    is_positive_law: true,
+    ingested_releases: ["119-99", "119-102not101"],
+  },
+  {
+    num: "0a",
+    name: "Specimen Provisions—Appendix",
+    is_positive_law: false,
+    ingested_releases: ["119-102not101"],
+  },
+];
+
 const RAIL_ENTRIES: Entry[] = [
   { identifier: "/us/usc/t0/s1", level: "section", num: "§ 1.", heading: "Specimen provision", is_section: true },
   { identifier: "/us/usc/t0/s2", level: "section", num: "§ 2.", heading: "Second specimen", status: "repealed", is_section: true },
@@ -756,6 +775,7 @@ const TYPE_ROLES = [
     <p class="apidocs__contents-item"><a href="#colour">Colour</a></p>
     <p class="apidocs__contents-item"><a href="#focus">Focus</a></p>
     <p class="apidocs__contents-item"><a href="#status">Status badges</a></p>
+    <p class="apidocs__contents-item"><a href="#titles">Title list</a></p>
     <p class="apidocs__contents-item"><a href="#chrome">Navigation chrome</a></p>
     <p class="apidocs__contents-item"><a href="#keyboard">Keyboard navigation</a></p>
     <p class="apidocs__contents-item"><a href="#versions">Versions and redlines</a></p>
@@ -1038,6 +1058,20 @@ const TYPE_ROLES = [
     <code>vacated</code> is not a status this site knows. It is here to show what happens to one
     that arrives anyway.
   </p>
+
+  {/* ---------------------------------------------------------------- titles */}
+  <h2 class="toc-group" id="titles">Title list</h2>
+
+  <p>
+    The front page lists the titles that are loaded. A title enacted as positive law carries an
+    asterisk after its number, and the legend under the list's heading says what the asterisk
+    means. A screen reader hears "enacted as positive law" after the number in place of the
+    asterisk. The legend appears only when a title in the list is marked.
+  </p>
+
+  <div class="spec">
+    <TitleList titles={SPECIMEN_TITLES} heading="Specimen titles" id="spec-titles" />
+  </div>
 
   {/* ---------------------------------------------------------------- chrome */}
   <h2 class="toc-group" id="chrome">Navigation chrome</h2>

@@ -3,10 +3,11 @@
  * and the demo citation. */
 import Base from "../layouts/Base.astro";
 import SiteCurrencyPanel from "../components/SiteCurrencyPanel.astro";
+import TitleList from "../components/TitleList.astro";
 import { fetchTitles } from "../lib/api";
 import { cachedReleases } from "../lib/releasecache";
 import { cachedStatus } from "../lib/sitecurrency";
-import { APP, appHref } from "../lib/url";
+import { APP } from "../lib/url";
 
 const [titles, status] = await Promise.all([fetchTitles(), cachedStatus()]);
 const newest = status?.corpus.latest_release
@@ -15,10 +16,6 @@ const newest = status?.corpus.latest_release
     ) ?? null)
   : null;
 const DEMO = "/us/usc/t16/s45f/c/5?date=07/12/2026";
-
-function releaseCount(n: number): string {
-  return `${n} release point${n === 1 ? "" : "s"}`;
-}
 ---
 
 <Base title="U.S. Code — versioned retrieval">
@@ -49,20 +46,7 @@ function releaseCount(n: number): string {
     <a href={`${APP}/guide`}>user guide</a>.
   </p>
 
-  <p class="toc-group">Titles loaded</p>
-  <ul class="toc">
-    {
-      titles.map((title) => (
-        <li>
-          <a href={appHref(`/us/usc/t${title.num}`)}>
-            <span class="toc__num">Title {title.num}</span>
-            <span class="toc__heading">{title.name}</span>
-            <span class="doc-meta">{releaseCount(title.ingested_releases.length)}</span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  <TitleList titles={titles} heading="Titles loaded" />
 
   {
     titles.length === 0 && (

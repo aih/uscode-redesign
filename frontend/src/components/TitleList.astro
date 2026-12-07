@@ -1,0 +1,57 @@
+---
+/**
+ * A list of titles, each linking to its table of contents. A title enacted as
+ * positive law carries an asterisk after its number, and the list carries the
+ * legend uscode.house.gov uses for that mark (`lib/positivelaw.ts`).
+ *
+ * The asterisk is `aria-hidden`; a screen reader hears "(enacted as positive
+ * law)" after the number instead, and the legend's own asterisk is read as
+ * "Titles marked with an asterisk:". The legend sits between the heading and
+ * the list, and only when a title in the list is marked.
+ */
+import { POSITIVE_LAW_LEGEND, POSITIVE_LAW_SPOKEN, anyPositiveLaw } from "../lib/positivelaw";
+import type { Title } from "../lib/types";
+import { appHref } from "../lib/url";
+
+interface Props {
+  titles: readonly Title[];
+  /** The heading above the list. */
+  heading: string;
+  /** Prefix for the heading's and legend's ids, unique on the page. */
+  id?: string;
+}
+
+const { titles, heading, id = "titles" } = Astro.props;
+const marked = anyPositiveLaw(titles);
+
+function releaseCount(n: number): string {
+  return `${n} release point${n === 1 ? "" : "s"}`;
+}
+---
+
+<section class="titlelist" aria-labelledby={`${id}-heading`}>
+  <h2 class="toc-group" id={`${id}-heading`}>{heading}</h2>
+  {
+    marked && (
+      <p class="toc-legend" id={`${id}-legend`} data-positive-law-legend>
+        <span aria-hidden="true">*</span>
+        <span class="usa-sr-only">Titles marked with an asterisk:</span> {POSITIVE_LAW_LEGEND}
+      </p>
+    )
+  }
+  <ul class="toc">
+    {
+      titles.map((title) => (
+        <li data-positive-law={title.is_positive_law ? "" : undefined}>
+          <a href={appHref(`/us/usc/t${title.num}`)}>
+            <span class="toc__num">
+              {`Title ${title.num}`}{title.is_positive_law && (<><span class="toc__pl" aria-hidden="true">*</span><span class="usa-sr-only">{POSITIVE_LAW_SPOKEN}</span></>)}
+            </span>
+            <span class="toc__heading">{title.name}</span>
+            <span class="doc-meta">{releaseCount(title.ingested_releases.length)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

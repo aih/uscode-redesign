@@ -5139,6 +5139,16 @@ dialog.palette {
   flex: 1 1 12rem;
 }
 
+.toc__pl {
+  margin-left: 0.1em;
+}
+
+.toc-legend {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.25rem 0 0;
+}
+
 .toc-group {
   font-size: 0.75rem;
   text-transform: uppercase;
