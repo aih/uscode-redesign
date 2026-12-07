@@ -54,6 +54,17 @@ same way on 2026-12-07, and 402 passed. Its `findings` are for 47 U.S.C. 152,
 312, 319, 504, 556 and 923, which went back a second time: five passed, and
 504 is held.
 
+`t30.json` is Title 30, the 580 sections in force at 119-134. It was built the
+same way on 2026-12-07, and 579 passed. Its `findings` are for 30 U.S.C. 3, 5,
+6, 7, 39, 201, 541, 802, 814, 816, 902, 924, 1001, 1002 and 1005, which went
+back a second time: fourteen passed, and 39 is held.
+
+`t8-3.json`, `t47-2.json` and `t30-2.json` are the sections of Titles 8, 47 and
+30 to build again with the Act text of ADR-0116: 91, 91 and 26 sections,
+listed by identifier. None is built. A set that sorts after another supplies a
+section both hold, so each replaces the layers of `t8` and `t8-2`, `t47` and
+`t30` for the sections it passes.
+
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
 table of contents. A part ends at a chapter boundary, or at a subchapter

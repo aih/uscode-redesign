@@ -22,6 +22,7 @@ from lxml import etree
 
 from ingest.parser import parser_for_fragment
 from ingest.records import Apparatus, Reference
+from ingest.uslm2 import Uslm2Parser
 from provenance.http import Fetcher, quote
 from provenance.packet import SectionText, section_text, squeeze
 
@@ -36,6 +37,19 @@ NOTE_TOPICS = frozenset(
 
 #: The most characters of one cited provision a packet carries.
 STATUTE_CHARS = 12_000
+
+#: The most characters of the section's own text a packet carries: a provision
+#: of the law the source credit says enacted or added the section, or the
+#: section as a cited provision sets it out in quoted text.
+SECTION_CHARS = 60_000
+
+#: The most sections a law has for the sections it sets out to be read, where
+#: the Code cites a section the law does not have as its own.
+SETTING_OUT = 3
+
+#: The element names of an Act's XML on the Statutes at Large site, which is
+#: USLM 2.x: the parser's vocabulary (architecture rule 2).
+ACT = Uslm2Parser.elements
 
 #: GPO's own text begins with the 113th Congress in the public-law files and
 #: with volume 117 of the Statutes at Large. Earlier volumes are a vendor's
@@ -69,6 +83,14 @@ _CREDIT_TITLE = re.compile(r"title ([IVXLCDM]+|\d+)")
 _CREDIT_SECTIONS = re.compile(r"§§? ?(.+)")
 _CREDIT_NUMBER = re.compile(r"\d+[A-Za-z]*(?:[–-]\d+[A-Za-z]*)?(?=\(|$)")
 _CREDIT_DATE = re.compile(r"(?:Jan|Feb|Mar|Apr|May|June|July|Aug|Sept|Oct|Nov|Dec)\b")
+#: What follows a section's number: `(a)(1)`.
+_CREDIT_BELOW = re.compile(r"(?:\([0-9A-Za-z]+\))*")
+#: The number a section was enacted under: `§ 413, formerly § 412, Aug. 3, 1977`.
+_CREDIT_FORMER = re.compile(r"formerly §§? ?(\d+[A-Za-z]*)((?:\([0-9A-Za-z]+\))*)")
+#: `§ 240, as added Pub. L. 104–208`: the law that follows put the section in.
+_AS_ADDED = re.compile(r"\bas added\b")
+#: The levels of a law above a section, as a source credit prints them.
+_PART_WORDS = (("st", "subtitle"), ("ch", "ch."), ("pt", "part"), ("d", "div."), ("t", "title"))
 
 _LAW = re.compile(r"^/us/(?:pl/\d+/\d+|act/\d{4}-\d{2}-\d{2}/ch\d+[a-z]?)(?=/|$)", re.IGNORECASE)
 _PAGE = re.compile(r"^/us/stat/(\d+[A-Za-z]?)/([A-Za-z]?\d+(?:-[A-Za-z]?\d+)?)$")
@@ -280,7 +302,8 @@ def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tup
     cited: dict[str, list[Reference]] = {}
     pages: dict[str, list[str]] = {}
     in_credit: set[str] = set()
-    placed = _placed(apparatus.credit, apparatus.credit_refs)
+    credit = _read_credit(apparatus.credit, apparatus.credit_refs)
+    placed = credit.placed
 
     current: str | None = None
     for ref in apparatus.credit_refs:
@@ -309,22 +332,58 @@ def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tup
                     cited[law] = []
                 cited[law].append(ref)
 
+    revised = _revised_statutes(apparatus.credit)
+    # The law the section's own text is in: the first the credit cites, or the
+    # one the credit says added the section. A credit that begins with the
+    # Revised Statutes names no such law.
+    first = credit.first
+    if first and revised and 0 <= apparatus.credit.find(revised.label) < apparatus.credit.find(cited[first][0].text):
+        first = None
+    added_by = credit.added_by if first else None
+    own_law = added_by or first
+    own = _own_numbers(credit, first) if first else ()
+
     sources: list[Source] = []
     for law in order:
-        refs = _narrowest(cited[law])
         # The divisions and titles of the law that the Code names, in a
         # reference or in the credit's words: where it gives a section by
         # number alone, the section is looked for in these.
         sections = placed.get(law, {})
         named = [*(_above(ref.href, law) for ref in cited[law]), *sections.values()]
         parts = list(dict.fromkeys(part for part in named if part != law))
+        # The sections the credit prints as words, where no reference names them.
+        referenced = {_section_tail(ref.href, law) for ref in cited[law]}
+        listed = [ref for ref in credit.listed.get(law, ()) if _section_tail(ref.href, law) not in referenced]
         texts: list[StatuteText] = []
         record: dict[str, Any] = {}
-        for ref in refs:
-            text, law_record = _statute_text(ref, law, pages.get(law, []), fetcher, parts, sections)
-            record = record or law_record
-            if not any(t.served and t.served == text.served and t.text == text.text for t in texts):
+        for chosen in (_narrowest([*cited[law], *listed]), _narrowest(cited[law])):
+            for ref in chosen:
+                text, law_record = _statute_text(
+                    credit.former.get(ref.href, ref),
+                    law,
+                    pages.get(law, []),
+                    fetcher,
+                    parts,
+                    sections,
+                    numbers=own,
+                    whole=law == own_law,
+                )
+                record = record or law_record
+                if text.kind == "none" and any(ref is one for one in listed):
+                    continue
+                if any(t.served and t.served == text.served and t.text == text.text for t in texts):
+                    continue
+                # `§ 306(a)(2)` and `§ 306(a)` set out the same section: one long text for the two.
+                if len(text.text) > STATUTE_CHARS and any(
+                    len(t.text) > STATUTE_CHARS and (t.text in text.text or text.text in t.text) for t in texts
+                ):
+                    continue
                 texts.append(text)
+            if texts:
+                break
+        if added_by and law == first:
+            why = f"the credit says {law_label(added_by)} added the section"
+            texts = [StatuteText(href=texts[0].href, served=None, label=texts[0].label, kind="none", text="", why=why)]
         if all(t.kind == "none" for t in texts):
             warnings.append(f"{law}: no statute text ({'; '.join(t.why or '' for t in texts)})")
         titles = record.get("short_titles") or []
@@ -342,7 +401,6 @@ def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tup
                 texts=tuple(texts),
             )
         )
-    revised = _revised_statutes(apparatus.credit)
     if revised:
         # In the credit's order: before the first law the credit names after it.
         at = apparatus.credit.find(revised.label)
@@ -403,10 +461,20 @@ def _statute_text(
     fetcher: Fetcher,
     parts: list[str] | None = None,
     placed: dict[str, str] | None = None,
+    *,
+    numbers: tuple[str, ...] = (),
+    whole: bool = False,
 ) -> tuple[StatuteText, dict[str, Any]]:
     """The text of one cited provision. `parts` are the divisions and titles of
     the law that the Code names, and `placed` is the one the source credit puts
-    each section in, by the section's number."""
+    each section in, by the section's number. `numbers` are the ones the credit
+    gives the Code section in its own Act, and `whole` says the law is the one
+    that enacted or added the section.
+
+    A provision longer than `STATUTE_CHARS` that sets out a section numbered
+    as one of `numbers` in quoted text is read as that section, with the
+    provision's words before the quotation. That text, and a provision of the
+    section's own law, is carried up to `SECTION_CHARS`."""
     answer = fetcher.get(quote(STATUTES_API, ref.href))
     body = answer.body if isinstance(answer.body, dict) else {}
     record = body.get("law") or {}
@@ -429,9 +497,15 @@ def _statute_text(
         listed = (placed or {}).get(number[2:].lower())
         named = [own] if own != law else [listed] if listed else [part for part in parts or [] if part != law]
         if body.get("resolution") == "prefix":
-            body = _answer(fetcher, law + tail[section.start() :])
-            if not body or body.get("resolution") == "prefix":
+            again = _answer(fetcher, law + tail[section.start() :])
+            if not again or again.get("resolution") == "prefix":
+                set_out = _set_out_by(again or body, number[2:], fetcher)
+                if set_out:
+                    served, text = set_out
+                    label = f"{ref.text}, as section {served.rsplit('/s', 1)[-1]} of the Act sets it out"
+                    return _cut(ref.href, served, label, _text_kind(again or body), text, SECTION_CHARS), record
                 return _none(ref, "not in this law as enacted"), record
+            body = again
         divisions = list(dict.fromkeys(d for d in map(_division, named) if d))
         served = body.get("served_identifier") or ""
         if divisions and not (len(divisions) == 1 and served.startswith(divisions[0] + "/")):
@@ -448,14 +522,21 @@ def _statute_text(
     kind = _text_kind(body)
     if body.get("level") == "section":
         provision = body.get("provision") or {}
+        xml: str | None = None
         if provision.get("found") and provision.get("xml"):
-            text = _provision_text(provision["xml"])
+            xml = provision["xml"]
+            text = _provision_text(xml)
             served = provision.get("identifier") or body.get("served_identifier")
         else:
             text = squeeze(body.get("text") or "")
             served = body.get("served_identifier")
         if text:
-            return _cut(ref.href, served, ref.text, kind, text), record
+            if numbers and len(text) > STATUTE_CHARS:
+                set_out = _set_out_in(xml or _section_xml(fetcher, served), numbers)
+                if set_out:
+                    label = f"{ref.text}, the section it sets out as section {set_out[0]}"
+                    return _cut(ref.href, served, label, kind, set_out[1], SECTION_CHARS), record
+            return _cut(ref.href, served, ref.text, kind, text, SECTION_CHARS if whole else STATUTE_CHARS), record
 
     # A whole law, or a title of one: the pages the credit cites, as printed.
     # A law of 1901 to 1957 is listed under its law number, with the chapter
@@ -479,13 +560,40 @@ def _answer(fetcher: Fetcher, identifier: str) -> dict[str, Any]:
     return answer.body if answer.status == 200 and isinstance(answer.body, dict) else {}
 
 
-def _placed(credit: str, refs: tuple[Reference, ...]) -> dict[str, dict[str, str]]:
-    """The division and title the source credit lists each section of a law
-    under, by the section's number: `{"/us/pl/104/208": {"306":
-    "/us/pl/104/208/dC/tIII"}}` from `Pub. L. 104–208, div. C, title III, §§
-    305(a)(3), 306(a)(1)`. The credit prints the sections after the first as
-    words, with no reference."""
+@dataclass(frozen=True)
+class _Credit:
+    """What a source credit says of its laws beyond its references."""
+
+    placed: dict[str, dict[str, str]]
+    """The division and title each section of a law is listed under, by the
+    section's number."""
+
+    listed: dict[str, tuple[Reference, ...]]
+    """The sections of each law that the credit prints as words, as references."""
+
+    former: dict[str, Reference]
+    """For a reference the credit follows with `formerly § 412`, by its target:
+    the section at the number the law enacted it under."""
+
+    first: str | None
+    """The first law the credit cites."""
+
+    added_by: str | None
+    """The law after `as added`, where those words follow the first law."""
+
+
+def _read_credit(credit: str, refs: tuple[Reference, ...]) -> _Credit:
+    """A source credit's words between its references. `Pub. L. 104–208, div.
+    C, title III, §§ 305(a)(3), 306(a)(1)` has a reference for the law and its
+    title and prints the sections as words; `§ 1196(a), (b)` prints the second
+    subsection as words; `§ 413, formerly § 412` gives the number the section
+    was enacted under; `§ 240, as added Pub. L. 104–208` says which law put
+    the section in."""
     placed: dict[str, dict[str, str]] = {}
+    listed: dict[str, list[Reference]] = {}
+    former: dict[str, Reference] = {}
+    first: str | None = None
+    added_by: str | None = None
     found: list[tuple[Reference, int, int]] = []
     at = 0
     for ref in refs:
@@ -497,29 +605,95 @@ def _placed(credit: str, refs: tuple[Reference, ...]) -> dict[str, dict[str, str
         law = law_of(ref.href)
         if not law:
             continue
+        following = found[n + 1] if n + 1 < len(found) else None
+        words = credit[end : following[1] if following else len(credit)]
+        first = first or law
+        if law == first and added_by is None and following and _AS_ADDED.search(words):
+            adder = law_of(following[0].href)
+            added_by = adder if adder and adder != law else None
         sections = placed.setdefault(law, {})
         path = _above(ref.href, law)
         own = _SECTION.search(ref.href[len(law) :])
+        last: str | None = None
         if own:
-            sections.setdefault(own.group(0)[2:].lower(), path)
-        listing = bool(own)
-        words = credit[end : found[n + 1][1] if n + 1 < len(found) else len(credit)]
+            last = own.group(0)[2:]
+            sections.setdefault(last.lower(), path)
+        listing = at_reference = bool(own)
         for token in (token.strip() for token in re.sub(r"\[[^\]]*\]", "", words).split(",")):
             if _CREDIT_DATE.match(token):
                 break
+            was = _CREDIT_FORMER.fullmatch(token)
+            if was:
+                if at_reference:
+                    said = f"{ref.text}, formerly § {was.group(1)}{was.group(2)}"
+                    former[ref.href] = Reference(f"{path}/s{was.group(1)}{_below(was.group(2))}", said)
+                at_reference = False
+                continue
             division, title, cited = (
                 pattern.fullmatch(token) for pattern in (_CREDIT_DIVISION, _CREDIT_TITLE, _CREDIT_SECTIONS)
             )
             if division:
-                path, listing = f"{law}/d{division.group(1)}", False
+                path, listing, at_reference = f"{law}/d{division.group(1)}", False, False
             elif title:
-                path, listing = f"{_division(path) or law}/t{title.group(1)}", False
+                path, listing, at_reference = f"{_division(path) or law}/t{title.group(1)}", False, False
             elif cited or listing:
-                number = _CREDIT_NUMBER.match(cited.group(1) if cited else token)
+                said = cited.group(1) if cited else token
+                number = _CREDIT_NUMBER.match(said)
                 listing = True
                 if number:
-                    sections.setdefault(number.group(0).lower(), path)
-    return placed
+                    last = number.group(0)
+                    sections.setdefault(last.lower(), path)
+                    rest = said[number.end() :]
+                elif last and said.startswith("("):
+                    rest = said
+                else:
+                    continue
+                at_reference = False
+                below = rest if _CREDIT_BELOW.fullmatch(rest) else ""
+                words_for = f"{_path_words(path, law)}, § {last}{below}"
+                listed.setdefault(law, []).append(Reference(f"{path}/s{last}{_below(below)}", words_for))
+    return _Credit(placed, {law: tuple(held) for law, held in listed.items()}, former, first, added_by)
+
+
+def _placed(credit: str, refs: tuple[Reference, ...]) -> dict[str, dict[str, str]]:
+    """The division and title the source credit lists each section of a law
+    under, by the section's number: `{"/us/pl/104/208": {"306":
+    "/us/pl/104/208/dC/tIII"}}` from `Pub. L. 104–208, div. C, title III, §§
+    305(a)(3), 306(a)(1)`."""
+    return _read_credit(credit, refs).placed
+
+
+def _below(designators: str) -> str:
+    """`(a)(1)` as the path below a section: `/a/1`."""
+    return "".join(f"/{part}" for part in re.findall(r"\(([0-9A-Za-z]+)\)", designators))
+
+
+def _path_words(path: str, law: str) -> str:
+    """A law and what stands above a section in it, as a credit prints them:
+    `Pub. L. 104–208, div. C, title III` for `/us/pl/104/208/dC/tIII`."""
+    words = [law_label(law)]
+    for part in path[len(law) :].split("/"):
+        for prefix, word in _PART_WORDS:
+            if part.startswith(prefix) and part[len(prefix) :]:
+                words.append(f"{word} {part[len(prefix) :]}")
+                break
+    return ", ".join(words)
+
+
+def _section_tail(href: str, law: str) -> str:
+    """A reference's section and what it names below it, whatever stands
+    above: `/s308/g/8/d` for `/us/pl/104/208/dC/tIII/s308/g/8/D`. Empty where
+    the reference names no section."""
+    tail = href[len(law) :]
+    section = _SECTION.search(tail)
+    return tail[section.start() :].lower() if section else ""
+
+
+def _own_numbers(credit: _Credit, first: str) -> tuple[str, ...]:
+    """The numbers the credit gives the Code section in the first law it
+    cites, the number a section was enacted under before the one it has now."""
+    was = [_section_tail(ref.href, first).split("/")[1][1:] for ref in credit.former.values() if law_of(ref.href) == first]
+    return tuple(dict.fromkeys([*was, *credit.placed.get(first, {})]))
 
 
 def _above(href: str, law: str) -> str:
@@ -568,9 +742,99 @@ def _none(ref: Reference, why: str) -> StatuteText:
     return StatuteText(href=ref.href, served=None, label=ref.text, kind="none", text="", why=why)
 
 
-def _cut(href: str, served: str | None, label: str, kind: str, text: str) -> StatuteText:
-    truncated = len(text) > STATUTE_CHARS
-    return StatuteText(href, served, label, kind, text[:STATUTE_CHARS], truncated)
+def _cut(
+    href: str, served: str | None, label: str, kind: str, text: str, limit: int = STATUTE_CHARS
+) -> StatuteText:
+    return StatuteText(href, served, label, kind, text[:limit], len(text) > limit)
+
+
+def _section_xml(fetcher: Fetcher, identifier: str | None) -> str | None:
+    """A section of a law as the Statutes at Large site serves its XML."""
+    if not identifier:
+        return None
+    answer = fetcher.text(quote(STATUTES_API, identifier) + "?format=xml")
+    return answer.body if answer.status == 200 and isinstance(answer.body, str) else None
+
+
+def _set_out_in(xml: str | None, numbers: tuple[str, ...]) -> tuple[str, str] | None:
+    """The section a provision sets out in quoted text under one of `numbers`:
+    its number as the Act prints it, and the provision's words before the
+    quotation followed by the section's. `numbers` are tried in order, and a
+    number the provision sets out two sections under gives nothing."""
+    if not xml:
+        return None
+    try:
+        root = etree.fromstring(xml.encode("utf-8"))
+    except etree.XMLSyntaxError:
+        return None
+    quoted: dict[str, list[tuple[etree._Element, etree._Element, str]]] = {}
+    for section in root.iter(f"{{*}}{ACT.section}"):
+        within = next((a for a in section.iterancestors() if _local(a) == ACT.quoted_content), None)
+        number = _quoted_number(section)
+        if within is not None and number:
+            quoted.setdefault(number.lower(), []).append((section, within, number))
+    for wanted in numbers:
+        held = quoted.get(wanted.lower())
+        if not held:
+            continue
+        if len(held) > 1:
+            return None
+        section, within, number = held[0]
+        text = _words(section)
+        _drop_from(within, root)
+        return number, squeeze(f"{_words(root)} {text}")
+    return None
+
+
+def _set_out_by(body: dict[str, Any], number: str, fetcher: Fetcher) -> tuple[str, str] | None:
+    """A section a law does not have as its own, where one of the law's
+    sections sets it out: the Act of Feb. 25, 1913, ch. 72, has one section,
+    which amends the Act of 1910 to read as five quoted sections, and the Code
+    cites the 1913 Act's § 2. `body` is the site's answer for the law: its
+    sections are read where it has at most `SETTING_OUT` and nothing else.
+    The section's identifier and the text, where one section sets it out."""
+    children = body.get("children") or []
+    if not 0 < len(children) <= SETTING_OUT or not all(child.get("is_section") for child in children):
+        return None
+    found: list[tuple[str, str]] = []
+    for child in children:
+        identifier = child.get("identifier") or ""
+        set_out = _set_out_in(_section_xml(fetcher, identifier), (number,))
+        if set_out:
+            found.append((identifier, set_out[1]))
+    return found[0] if len(found) == 1 else None
+
+
+def _local(element: etree._Element) -> str:
+    return etree.QName(element.tag).localname if isinstance(element.tag, str) else ""
+
+
+def _quoted_number(section: etree._Element) -> str:
+    """A quoted section's number: `240A` from `<num value="240A">“Sec. 240A. </num>`."""
+    num = section.find(f"{{*}}{ACT.num}")
+    if num is None:
+        return ""
+    value = (num.get("value") or "").strip().strip(".")
+    if value:
+        return value
+    said = re.search(r"\d+[A-Za-z]*", "".join(num.itertext()))
+    return said.group(0) if said else ""
+
+
+def _drop_from(element: etree._Element, root: etree._Element) -> None:
+    """Take `element` and everything after it out of `root`."""
+    node = element
+    while node is not root:
+        parent = node.getparent()
+        if parent is None:
+            return
+        for later in list(node.itersiblings()):
+            parent.remove(later)
+        if node is element:
+            parent.remove(node)
+        else:
+            node.tail = None
+        node = parent
 
 
 def _text_kind(body: dict[str, Any]) -> str:
@@ -585,7 +849,10 @@ def _text_kind(body: dict[str, Any]) -> str:
 
 def _provision_text(xml: str) -> str:
     """A provision's words, without the printed margin's notes or page marks."""
-    root = etree.fromstring(xml)
+    return _words(etree.fromstring(xml))
+
+
+def _words(root: etree._Element) -> str:
     for element in list(root.iter()):
         if isinstance(element.tag, str) and etree.QName(element.tag).localname in ("sidenote", "page"):
             parent = element.getparent()

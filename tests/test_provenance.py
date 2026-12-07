@@ -25,8 +25,11 @@ from provenance import layer as layer_format
 from provenance.__main__ import command_run, slug
 from provenance.collect import (
     EDITORS,
+    SECTION_CHARS,
+    STATUTE_CHARS,
     STATUTES_API,
     _placed,
+    _read_credit,
     _sources,
     citation_of,
     collect,
@@ -178,6 +181,21 @@ def test_a_refreshed_address_is_asked_for_once_and_its_cached_answer_replaced(tm
     assert Fetcher(tmp_path, offline=True).get(f"{code}/us/usc/t20/s1681").body == {"text": "as served now"}
 
 
+def test_a_body_that_is_not_json_is_fetched_and_cached_as_text(tmp_path, monkeypatch):
+    url = "https://statutes.example/api/v1/us/pl/98/549/s2?format=xml"
+    fetcher = Fetcher(tmp_path, delay=0)
+    asked = []
+
+    def once(asked_url):
+        asked.append(asked_url)
+        return 200, b"<section><num>Sec. 2.</num></section>", None
+
+    monkeypatch.setattr(fetcher, "_once", once)
+    assert fetcher.text(url).body == "<section><num>Sec. 2.</num></section>"
+    assert fetcher.text(url).cached and asked == [url]
+    assert Fetcher(tmp_path, offline=True).text(url).body == "<section><num>Sec. 2.</num></section>"
+
+
 class _Answer:
     """What `urlopen` returns, as far as the fetcher reads it."""
 
@@ -306,8 +324,9 @@ def test_the_revised_statutes_are_a_source_where_the_credit_cites_them(tmp_path)
 class _Statutes:
     """The Statutes at Large site, answering from a table of identifiers."""
 
-    def __init__(self, held):
+    def __init__(self, held, xml=None):
         self.held = held
+        self.xml = xml or {}
         self.asked = []
 
     def get(self, url):
@@ -316,6 +335,13 @@ class _Statutes:
         if identifier is None:
             return Response(url, 404, {"detail": "not found"}, cached=True)
         return Response(url, 200, self.held[identifier], cached=True)
+
+    def text(self, url):
+        identifier = next((i for i in self.xml if quote(STATUTES_API, i) + "?format=xml" == url), None)
+        self.asked.append(f"{identifier}?format=xml" if identifier else url)
+        if identifier is None:
+            return Response(url, 404, None, cached=True)
+        return Response(url, 200, self.xml[identifier], cached=True)
 
 
 LAW = {"identifier": "/us/pl/104/208", "enacted": "1996-09-30", "source": {"package": "STATUTE-110"}}
@@ -518,6 +544,232 @@ def test_a_law_a_codification_note_says_the_text_was_based_on_is_a_source():
     other = _note("codification", "Section was enacted as part of Pub. L. 103–322, and not as part of the Act.", added)
     apparatus = Apparatus(credit="(Pub. L. 104–208, div. C, title III.)", credit_refs=(CREDIT,), notes=(other,))
     assert [s.id for s in _sources(apparatus, _Statutes(held), [])] == ["pl-104-208", EDITORS]
+
+
+# ------------------------------------------------- the section's own text
+
+
+USLM = 'xmlns="http://schemas.gpo.gov/xml/uslm"'
+
+
+def _quoted(number, words):
+    return f'<section>\n<heading>“removal</heading>\n<num value="{number}">“Sec. {number}. </num><content>{words}</content></section>\n'
+
+
+def _inserting(*sections, lead="(3) by inserting after section 238 the following new sections:"):
+    """A provision that sets out sections in quoted text, as the site serves its XML."""
+    quoted = "<page>110 STAT. 3009–589</page>".join(sections)
+    return (
+        f'<paragraph {USLM}><num value="3">(3) </num><content>{lead[4:]}'
+        f"<quotedContent>{quoted}</quotedContent></content></paragraph>"
+    )
+
+
+def test_the_credit_lists_sections_as_words_and_says_what_a_section_was_and_which_law_added_it():
+    credit = (
+        "(June 27, 1952, ch. 477, title II, ch. 4, § 240, as added Pub. L. 104–208, div. C, title III, "
+        "§§ 308(g)(8)(D), 384, Sept. 30, 1996, 110 Stat. 3009–624; Pub. L. 109–162, title XI, § 1196(a), (b), "
+        "(e)–(g), Jan. 5, 2006, 119 Stat. 3130; Pub. L. 95–87, title IV, § 413, formerly § 412, Aug. 3, 1977, "
+        "91 Stat. 466, renumbered § 413, Pub. L. 101–508, title VI, § 6010(1), Nov. 5, 1990, 104 Stat. 1388–296.)"
+    )
+    refs = (
+        Reference("/us/act/1952-06-27/ch477", "June 27, 1952, ch. 477"),
+        Reference("/us/pl/104/208/dC/tIII", "Pub. L. 104–208, div. C, title III"),
+        Reference("/us/stat/110/3009-624", "110 Stat. 3009–624"),
+        Reference("/us/pl/109/162/tXI/s1196/a", "Pub. L. 109–162, title XI, § 1196(a)"),
+        Reference("/us/stat/119/3130", "119 Stat. 3130"),
+        Reference("/us/pl/95/87/tIV/s413", "Pub. L. 95–87, title IV, § 413"),
+        Reference("/us/stat/91/466", "91 Stat. 466"),
+        Reference("/us/pl/101/508/tVI/s6010/1", "Pub. L. 101–508, title VI, § 6010(1)"),
+    )
+    read = _read_credit(credit, refs)
+    assert (read.first, read.added_by) == ("/us/act/1952-06-27/ch477", "/us/pl/104/208")
+    assert {law: [astuple(ref) for ref in listed] for law, listed in read.listed.items()} == {
+        "/us/act/1952-06-27/ch477": [("/us/act/1952-06-27/ch477/tII/s240", "Act of June 27, 1952, ch. 477, title II, § 240")],
+        "/us/pl/104/208": [
+            ("/us/pl/104/208/dC/tIII/s308/g/8/D", "Pub. L. 104–208, div. C, title III, § 308(g)(8)(D)"),
+            ("/us/pl/104/208/dC/tIII/s384", "Pub. L. 104–208, div. C, title III, § 384"),
+        ],
+        # A subsection after a comma is the last section's, and a range of them is the section.
+        "/us/pl/109/162": [
+            ("/us/pl/109/162/tXI/s1196/b", "Pub. L. 109–162, title XI, § 1196(b)"),
+            ("/us/pl/109/162/tXI/s1196", "Pub. L. 109–162, title XI, § 1196"),
+        ],
+    }
+    # What follows the date is not read: the renumbering names the number the reference has.
+    assert {href: astuple(ref) for href, ref in read.former.items()} == {
+        "/us/pl/95/87/tIV/s413": ("/us/pl/95/87/tIV/s412", "Pub. L. 95–87, title IV, § 413, formerly § 412")
+    }
+
+
+def test_a_section_the_credit_prints_as_words_is_read():
+    # 8 U.S.C. 1367: the reference stops at the title, and section 384 enacted the section.
+    held = OMNIBUS | {
+        "/us/pl/104/208/dC/tIII/s384": _section("/us/pl/104/208/dC/tIII/stF/s384", "SEC. 384. PENALTIES FOR DISCLOSURE."),
+        "/us/pl/104/208/dC/tIII/s308/g/8/D": _section(
+            "/us/pl/104/208/dC/tIII/stA/s308",
+            "SEC. 308.",
+            provision={"identifier": "/us/pl/104/208/dC/tIII/stA/s308/g/8/D", "found": True, "xml": "<p>(D) Section 364</p>"},
+        ),
+        "/us/pl/104/208/s308/g/8/D": _section("/us/pl/104/208/dA/tIII/s308", "Sec. 308.", resolution="section_number"),
+    }
+    credit = "(Pub. L. 104–208, div. C, title III, §§ 308(g)(8)(D), 384, 399, Sept. 30, 1996, 110 Stat. 3009–624.)"
+    apparatus = Apparatus(credit=credit, credit_refs=(CREDIT,), notes=())
+    site = _Statutes(held)
+    texts = _sources(apparatus, site, [])[0].texts
+    # Section 399 is in the credit and not in the law: it gives no line.
+    assert [(t.label, t.served, t.text) for t in texts] == [
+        ("Pub. L. 104–208, div. C, title III, § 308(g)(8)(D)", "/us/pl/104/208/dC/tIII/stA/s308/g/8/D", "(D) Section 364"),
+        ("Pub. L. 104–208, div. C, title III, § 384", "/us/pl/104/208/dC/tIII/stF/s384", "SEC. 384. PENALTIES FOR DISCLOSURE."),
+    ]
+
+    # A section a note's reference names is read once, under the reference.
+    by_number = ("/us/pl/104/208/s308/g/8/D", "Pub. L. 104–208, § 308(g)(8)(D)")
+    noted = Apparatus(credit=credit, credit_refs=(CREDIT,), notes=(_note("amendments", "Pub. L. 104–208, § 308(g)(8)(D).", by_number),))
+    held["/us/pl/104/208/dC/tIII/stA"] = _part("/us/pl/104/208/dC/tIII/stA", "subtitle", "/us/pl/104/208/dC/tIII/stA/s308")
+    held["/us/pl/104/208/dC/tIII/stA/s308/g/8/D"] = held["/us/pl/104/208/dC/tIII/s308/g/8/D"]
+    assert [t.label for t in _sources(noted, _Statutes(held), [])[0].texts] == [
+        "Pub. L. 104–208, § 308(g)(8)(D)",
+        "Pub. L. 104–208, div. C, title III, § 384",
+    ]
+
+    # Where no listed section can be read, the law's text is what it was: the pages the credit cites.
+    page = Reference("/us/stat/110/3010", "110 Stat. 3010")
+    none = _Statutes(OMNIBUS | {page.href: {"documents": [{"identifier": "/us/pl/104/208", "text": "As printed."}]}})
+    paged = Apparatus(credit=credit.replace("3009–624", "3010"), credit_refs=(CREDIT, page), notes=())
+    assert [(t.label, t.text) for t in _sources(paged, none, [])[0].texts] == [
+        ("Pub. L. 104–208, div. C, title III (110 Stat. 3010)", "As printed.")
+    ]
+
+
+def test_a_long_provision_that_sets_out_the_section_is_read_as_that_section():
+    # 8 U.S.C. 1229a: section 304(a)(3) sets out sections 239, 240 and 240A of the 1952 Act.
+    long = "An immigration judge shall conduct proceedings. " * 300
+    xml = _inserting(_quoted("239", "Written notice shall be given. " * 100), _quoted("240", long), _quoted("240A", "The Attorney General may cancel removal."))
+    provision = {"identifier": "/us/pl/104/208/dC/tIII/stA/s304/a/3", "found": True, "xml": xml}
+    held = {
+        "/us/act/1952-06-27/ch477/tII/s240": _section("/us/pl/82/414/tII/ch4/s240", "Sec. 240. The Commissioner shall prepare a list."),
+        "/us/pl/104/208/dC/tIII/s304/a/3": _section("/us/pl/104/208/dC/tIII/stA/s304", "SEC. 304.", provision=provision),
+        "/us/pl/109/13/dB/tI/s101/d": _section("/us/pl/109/13/dB/tI/s101", "(d) Other requests. " * 1000),
+    }
+    credit = (
+        "(June 27, 1952, ch. 477, title II, ch. 4, § 240, as added Pub. L. 104–208, div. C, title III, § 304(a)(3), "
+        "Sept. 30, 1996, 110 Stat. 3009–589; amended Pub. L. 109–13, div. B, title I, § 101(d), May 11, 2005, 119 Stat. 304.)"
+    )
+    refs = (
+        Reference("/us/act/1952-06-27/ch477", "June 27, 1952, ch. 477"),
+        Reference("/us/pl/104/208/dC/tIII/s304/a/3", "Pub. L. 104–208, div. C, title III, § 304(a)(3)"),
+        Reference("/us/pl/109/13/dB/tI/s101/d", "Pub. L. 109–13, div. B, title I, § 101(d)"),
+    )
+    warnings = []
+    act, adding, amending, _ = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), _Statutes(held), warnings)
+
+    # The 1952 Act had another section 240, which is not this one's text.
+    assert [(t.kind, t.why) for t in act.texts] == [("none", "the credit says Pub. L. 104–208 added the section")]
+    assert warnings == ["/us/act/1952-06-27/ch477: no statute text (the credit says Pub. L. 104–208 added the section)"]
+
+    (text,) = adding.texts
+    assert text.label == "Pub. L. 104–208, div. C, title III, § 304(a)(3), the section it sets out as section 240"
+    assert text.text.startswith("(3) by inserting after section 238 the following new sections: “removal “Sec. 240. An immigration")
+    assert "Written notice" not in text.text and "cancel removal" not in text.text and "110 STAT." not in text.text
+    assert STATUTE_CHARS < len(text.text) < SECTION_CHARS and not text.truncated
+
+    # A provision of another law that is as long is cut where it was.
+    assert [(len(t.text), t.truncated) for t in amending.texts] == [(STATUTE_CHARS, True)]
+
+
+def test_a_whole_section_that_sets_out_the_section_is_read_from_its_xml():
+    # 47 U.S.C. 531: section 2 of the 1984 Act sets out title VI, and the reference names no provision of it.
+    xml = (
+        f"<section {USLM}><num>Sec. 2. </num><content>The Communications Act of 1934 is amended by inserting the "
+        f"following new title:<quotedContent><title><part>{_quoted('611', 'A franchising authority may establish requirements.')}"
+        f"{_quoted('612', 'x' * 20_000)}</part></title></quotedContent></content></section>"
+    )
+    held = {"/us/pl/98/549/s2": _section("/us/pl/98/549/s2", "Sec. 2. " + "x" * 30_000)}
+    credit = "(June 19, 1934, ch. 652, title VI, § 611, as added Pub. L. 98–549, § 2, Oct. 30, 1984, 98 Stat. 2782.)"
+    refs = (
+        Reference("/us/act/1934-06-19/ch652", "June 19, 1934, ch. 652"),
+        Reference("/us/pl/98/549/s2", "Pub. L. 98–549, § 2"),
+    )
+    site = _Statutes(held, {"/us/pl/98/549/s2": xml})
+    (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), site, [])[1].texts
+    assert text.label == "Pub. L. 98–549, § 2, the section it sets out as section 611"
+    assert text.text == (
+        "Sec. 2. The Communications Act of 1934 is amended by inserting the following new title: "
+        "“removal “Sec. 611. A franchising authority may establish requirements."
+    )
+    assert site.asked[-1] == "/us/pl/98/549/s2?format=xml"
+
+    # Where the provision sets out no section of that number, or two, it is the provision, cut.
+    for other in (xml.replace('"611"', '"613"'), xml.replace('"612"', '"611"')):
+        (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), _Statutes(held, {"/us/pl/98/549/s2": other}), [])[1].texts
+        # The law the credit says added the section is carried further than another law is.
+        assert (text.label, len(text.text), text.truncated) == ("Pub. L. 98–549, § 2", 30_008, False)
+
+
+def test_the_section_s_own_law_is_carried_whole():
+    held = {
+        "/us/pl/91/173/tI/s103": _section("/us/pl/91/173/tI/s103", "Sec. 103. " + "a" * 70_000),
+        "/us/pl/95/164/tII/s201": _section("/us/pl/95/164/tII/s201", "Sec. 201. " + "b" * 70_000),
+    }
+    credit = "(Pub. L. 91–173, title I, § 103, Dec. 30, 1969, 83 Stat. 749; Pub. L. 95–164, title II, § 201, Nov. 9, 1977, 91 Stat. 1297.)"
+    refs = (
+        Reference("/us/pl/91/173/tI/s103", "Pub. L. 91–173, title I, § 103"),
+        Reference("/us/pl/95/164/tII/s201", "Pub. L. 95–164, title II, § 201"),
+    )
+    enacting, amending, _ = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), _Statutes(held), [])
+    assert [(len(t.text), t.truncated) for t in enacting.texts] == [(SECTION_CHARS, True)]
+    assert [(len(t.text), t.truncated) for t in amending.texts] == [(STATUTE_CHARS, True)]
+
+
+def test_a_section_is_read_at_the_number_it_was_enacted_under():
+    # 30 U.S.C. 1242: section 413 as enacted is the section the Code now cites as 414.
+    held = {
+        "/us/pl/95/87/tIV/s413": _section("/us/pl/95/87/tIV/s413", "Sec. 413. Interagency cooperation."),
+        "/us/pl/95/87/tIV/s412": _section("/us/pl/95/87/tIV/s412", "Sec. 412. Miscellaneous powers."),
+    }
+    credit = "(Pub. L. 95–87, title IV, § 413, formerly § 412, Aug. 3, 1977, 91 Stat. 466, renumbered § 413, Pub. L. 101–508.)"
+    refs = (Reference("/us/pl/95/87/tIV/s413", "Pub. L. 95–87, title IV, § 413"),)
+    (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), _Statutes(held), [])[0].texts
+    assert (text.label, text.served, text.text) == (
+        "Pub. L. 95–87, title IV, § 413, formerly § 412",
+        "/us/pl/95/87/tIV/s412",
+        "Sec. 412. Miscellaneous powers.",
+    )
+
+
+def test_a_section_a_small_law_sets_out_is_read_where_the_law_has_no_such_section():
+    # 30 U.S.C. 3: the 1913 Act's one section amends the 1910 Act to read as sections 1 to 6.
+    law = {"identifier": "/us/pl/62/386", "enacted": "1913-02-25", "source": {"package": "STATUTE-37"}}
+    answer = {
+        "served_identifier": "/us/pl/62/386",
+        "resolution": "prefix",
+        "level": "law",
+        "law": law,
+        "children": [{"identifier": "/us/pl/62/386/s1", "is_section": True}],
+    }
+    xml = (
+        f"<section {USLM}><content>That the Act is amended to read as follows:<quotedContent><p>“That there is "
+        f"established a Bureau of Mines.</p>{_quoted('2', 'That it shall be the province of the bureau.')}"
+        f"{_quoted('3', 'That the director shall report.')}</quotedContent></content></section>"
+    )
+    credit = "(Feb. 25, 1913, ch. 72, § 2, 37 Stat. 681.)"
+    refs = (Reference("/us/act/1913-02-25/ch72/s2", "Feb. 25, 1913, ch. 72, § 2"),)
+    site = _Statutes({"/us/act/1913-02-25/ch72/s2": answer}, {"/us/pl/62/386/s1": xml})
+    (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), site, [])[0].texts
+    assert (text.label, text.served, text.kind) == (
+        "Feb. 25, 1913, ch. 72, § 2, as section 1 of the Act sets it out",
+        "/us/pl/62/386/s1",
+        "ocr",
+    )
+    assert text.text == "That the Act is amended to read as follows: “removal “Sec. 2. That it shall be the province of the bureau."
+
+    # A law of more sections is not searched.
+    more = answer | {"children": [{"identifier": f"/us/pl/62/386/s{n}", "is_section": True} for n in range(1, 6)]}
+    site = _Statutes({"/us/act/1913-02-25/ch72/s2": more}, {"/us/pl/62/386/s1": xml})
+    (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), site, [])[0].texts
+    assert (text.kind, text.why) == ("none", "not in this law as enacted")
+    assert not [asked for asked in site.asked if asked.endswith("?format=xml")]
 
 
 def test_a_law_cited_twice_without_a_section_has_one_text():
