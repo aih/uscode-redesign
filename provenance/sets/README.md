@@ -74,6 +74,29 @@ are for 47 U.S.C. 396 and 646, which went back a second time and passed. In
 back a second time and are held, and 613 is held after the review's own
 return; the three keep their layers of `t30`.
 
+`t29.json` is Title 29, the 715 sections in force at 119-134, built in a
+session on 2026-12-07 with the collector of ADR-0116. 708 passed. Its
+`findings` are for 29 U.S.C. 49f, 49l–2, 213, 504, 705, 721, 764, 773, 791,
+792, 796c, 1022, 1053, 1055, 1853, 2611 and 2618, which went back a second
+time: thirteen passed, and 213, 705, 721 and 1055 are held. 713, 714 and 715
+are held after the review's own return: the review gives each heading to the
+editors, and Pub. L. 105–220 prints the heading on the line above “Sec. 14.”,
+“Sec. 15.” and “Sec. 16.”, outside the quoted section the collector read.
+The set holds 29 U.S.C. 206 and supplies it in place of `demo-sections`.
+
+`t29-2.json` is the 34 sections of Title 29 whose requests changed when the
+collector began to read the heading an Act prints above a quoted section's
+number (ADR-0116's addendum): 29 U.S.C. 701 to 716, 718, 760 to 765, 780 to
+785, 795g, 795h, 795j, 795k and 795m. Built in a session on 2026-12-07; all
+34 passed, 705, 713, 714 and 715 among them. Its `findings` are for 29 U.S.C.
+716, which went back a second time and passed. It supplies the 34 in place
+of `t29`.
+
+`t34.json` is Title 34, the 786 sections in force at 119-121, built the same
+way on 2026-12-07. 785 passed. Its `findings` are for 34 U.S.C. 10352, 11202,
+12402 and 20101, which went back a second time: three passed, and 20101 is
+held.
+
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
 table of contents. A part ends at a chapter boundary, or at a subchapter

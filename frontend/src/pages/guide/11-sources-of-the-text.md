@@ -55,7 +55,11 @@ sources have been published for that text. Sections that have them:
 - Title 47, the sections in force other than 504, from
   [47 U.S.C. 9](/app/us/usc/t47/s9?view=sources) to 1754;
 - Title 30, the sections in force other than 39, from
-  [30 U.S.C. 1](/app/us/usc/t30/s1?view=sources) to 2006.
+  [30 U.S.C. 1](/app/us/usc/t30/s1?view=sources) to 2006;
+- Title 29, the sections in force other than 213, 721 and 1055, from
+  [29 U.S.C. 1](/app/us/usc/t29/s1?view=sources) to 3361;
+- Title 34, the sections in force other than 20101, from
+  [34 U.S.C. 10101](/app/us/usc/t34/s10101?view=sources) to 61101.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
@@ -224,7 +228,7 @@ preview.
     the Act is used for it.
 11. The Act text read for a section is the section as the Act enacted or added it. Where one
     provision of an Act sets out several sections in quoted text, the text is the one section the
-    Code section is. Where the source credit gives the number a section had when it was enacted
+    Code section is, with the heading the Act prints above its number. Where the source credit gives the number a section had when it was enacted
     (`§ 413, formerly § 412`), the text is the section of that number. A section the source credit
     names in a list (`§§ 308(g)(8)(D), 384`) is read like the first.
 
