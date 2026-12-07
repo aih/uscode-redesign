@@ -134,3 +134,34 @@ def record_of(manifest: dict[str, Any], sha256: str) -> dict[str, Any]:
 
 def read_manifest(root: Path, set_id: str) -> dict[str, Any]:
     return json.loads(gzip.decompress((root / manifest_key(set_id)).read_bytes()))
+
+
+def read_layers(root: Path, set_id: str) -> list[dict[str, Any]]:
+    """The layers a set's manifest names, read from their objects under `root`."""
+    members = read_manifest(root, set_id)["members"]
+    return [json.loads(gzip.decompress((root / member["key"]).read_bytes())) for member in members]
+
+
+def read_report(root: Path, set_id: str) -> dict[str, Any] | None:
+    """The report of the run that built a set, where the set has one."""
+    held = read_manifest(root, set_id).get("report")
+    return json.loads(gzip.decompress((root / held["key"]).read_bytes())) if held else None
+
+
+def prune(root: Path) -> list[str]:
+    """Delete the objects under `root` that no set's manifest there names, and
+    return their keys. A set written again leaves the objects of the layers
+    that changed; this is for a store kept in Git, and never for the S3
+    prefix, where a staged set's objects are named by no manifest in Git."""
+    named = {
+        member["key"]
+        for manifest in (root / "sets").glob("*/manifest.json.gz")
+        for member in read_manifest(root, manifest.parent.name)["members"]
+    }
+    removed = []
+    for held in sorted((root / "objects").rglob("*.json.gz")):
+        key = held.relative_to(root).as_posix()
+        if key not in named:
+            held.unlink()
+            removed.append(key)
+    return removed

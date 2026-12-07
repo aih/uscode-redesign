@@ -102,13 +102,16 @@ packet said "not in this law as enacted".
   it.
 - The requests of the sets already built had a text cut at `STATUTE_CHARS` in 187 sections: 91 of
   Title 47, 27 of Title 30, 25 of `t8` and 2 of `t8-2`, 21 of Title 45, 19 of Title 52 and 1 each
-  of Title 24 and Title 18 Appendix. Three sets hold the sections to build again, none built yet:
+  of Title 24 and Title 18 Appendix. Three sets hold the sections built again:
   `t8-3` (91 sections: the 75 of ADR-0114 whose packets had another division's text from OCR, the
   other 14 of `t8` with a cut text, and 8 U.S.C. 1324b and 1356), `t47-2` (the 91 of Title 47) and
   `t30-2` (26 sections: 18 of the 27 of Title 30, and 30 U.S.C. 3, 5, 6, 665, 666, 668, 1242 and
   1243; the requests of the other nine, 30 U.S.C. 812 to 819 and 821, are unchanged). A set that
   sorts after another supplies a section both hold (`storage/layers.py`). The sections of Titles
   45, 52, 24 and 18 Appendix stay as built.
+- The three sets were built on 2026-12-07. 90 of the 91 sections of `t8-3` passed (8 U.S.C. 1356
+  is held), all 91 of `t47-2`, and 23 of the 26 of `t30-2` (30 U.S.C. 226, 613 and 1232 are held
+  and keep their layers of `t30`).
 - A request for a section with a long text of its own is larger: up to 60,000 characters of that
   text in place of 12,000.
 - The collector asks the Statutes at Large site for more: one request for each listed section, and
@@ -135,3 +138,27 @@ cut at `STATUTE_CHARS`; a section read at its former number; a section a one-sec
 and a law of five sections not searched; and a body that is not JSON fetched and cached as text.
 The packet of 20 U.S.C. 1681 gains the text of `Pub. L. 96–88, title V, § 507`, which its credit
 prints as words, and the two golden layers are unchanged.
+
+## Addendum (2026-12-07): the heading an Act prints above a quoted section's number
+
+Pub. L. 105–220, title IV, §§ 403, 405, 407 and 409, set out sections of the Rehabilitation Act
+of 1973 in quoted text, and the site's XML has each section's heading beside the section, in a
+wrapper that holds the two alone: `<level><heading class="centered">…</heading><section>…
+</section></level>`. `_set_out_in` read the `<section>` element, so the text it gave began at
+`Sec. 14.` and left the heading out. The cache holds 42 quoted sections of that form, all in those
+four provisions.
+
+`_heading_above` returns the heading of such a wrapper, and `_set_out_in` puts it before the
+section's words: `“transfer of funds “Sec. 14. (a) Except as provided…`. A section with a
+heading of its own, and a wrapper that holds a third element, give none.
+
+The requests of 34 sections of Title 29 change, and no other request in the cache: 29 U.S.C. 701
+to 716, 718, 760 to 765, 780 to 785, 795g, 795h, 795j, 795k and 795m. `provenance/sets/t29-2.json`
+is those sections built again on 2026-12-07; all 34 passed, 29 U.S.C. 705, 713, 714 and 715 among
+them, which `t29` holds back. In 19 of the sections `t29` supplied, the heading is now the Act's:
+17 had it as the editors' (702 to 704, 706 to 708, 710 to 712, 760, 763 and 780 to 785), and 765
+and 795g had it as Pub. L. 105–277's. `t29-2` sorts after `t29` and supplies the 34.
+
+`tests/test_provenance.py` holds the case: a heading in a wrapper beside each of two quoted
+sections is read with the section the credit names, and a wrapper with a third element gives the
+section's words alone.

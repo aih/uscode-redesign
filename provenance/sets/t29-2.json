@@ -1,0 +1,59 @@
+{
+ "id": "t29-2",
+ "title": "Title 29, Labor: sections built again with the heading an Act prints above a quoted section (ADR-0116, addendum)",
+ "sections": [
+  "/us/usc/t29/s701",
+  "/us/usc/t29/s702",
+  "/us/usc/t29/s703",
+  "/us/usc/t29/s704",
+  "/us/usc/t29/s705",
+  "/us/usc/t29/s706",
+  "/us/usc/t29/s707",
+  "/us/usc/t29/s708",
+  "/us/usc/t29/s709",
+  "/us/usc/t29/s710",
+  "/us/usc/t29/s711",
+  "/us/usc/t29/s712",
+  "/us/usc/t29/s713",
+  "/us/usc/t29/s714",
+  "/us/usc/t29/s715",
+  "/us/usc/t29/s716",
+  "/us/usc/t29/s718",
+  "/us/usc/t29/s760",
+  "/us/usc/t29/s761",
+  "/us/usc/t29/s762",
+  "/us/usc/t29/s763",
+  "/us/usc/t29/s764",
+  "/us/usc/t29/s765",
+  "/us/usc/t29/s780",
+  "/us/usc/t29/s781",
+  "/us/usc/t29/s782",
+  "/us/usc/t29/s783",
+  "/us/usc/t29/s784",
+  "/us/usc/t29/s785",
+  "/us/usc/t29/s795g",
+  "/us/usc/t29/s795h",
+  "/us/usc/t29/s795j",
+  "/us/usc/t29/s795k",
+  "/us/usc/t29/s795m"
+ ],
+ "findings": {
+  "29 U.S.C. 716": [
+   "Remove M4. Pub. L. 113–128 struck “part B of” before “title VI”, and words an amendment took out leave nothing to mark. In its place mark “subchapter” within “subchapter VI, subpart”: source ed, kind editorial, basis statute, orig “title”.",
+   "M6 is “part B of subchapter” with orig “chapter 2 of title”, and M5 is “subpart 2 or 3 of part A of subchapter” with orig “part B or C of chapter 1 of title”. “VII” stands in the Act and in the Code after each and is not in the mark."
+  ]
+ },
+ "published": {
+  "manifest": "sets/t29-2/manifest.json.gz",
+  "sha256": "90d2464375305ac8a53c9b24f81d8eaea65157fb92c4ff11cd0d121dfab2ff48",
+  "sections": 34,
+  "bytes": 114939,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

@@ -60,10 +60,42 @@ same way on 2026-12-07, and 579 passed. Its `findings` are for 30 U.S.C. 3, 5,
 back a second time: fourteen passed, and 39 is held.
 
 `t8-3.json`, `t47-2.json` and `t30-2.json` are the sections of Titles 8, 47 and
-30 to build again with the Act text of ADR-0116: 91, 91 and 26 sections,
-listed by identifier. None is built. A set that sorts after another supplies a
-section both hold, so each replaces the layers of `t8` and `t8-2`, `t47` and
-`t30` for the sections it passes.
+30 built again with the Act text of ADR-0116: 91, 91 and 26 sections, listed
+by identifier, built in a session on 2026-12-07. A set that sorts after
+another supplies a section both hold, so each replaces the layers of `t8` and
+`t8-2`, `t47` and `t30` for the sections it passes. A section one of them
+holds back keeps the layer the earlier set published.
+
+In `t8-3`, 90 passed. Its `findings` are for 8 U.S.C. 1154, 1158, 1228, 1321,
+1324b, 1356, 1361 and 1534, which went back a second time: seven passed, and
+1356 is held, as it is in `t8-2`. In `t47-2`, all 91 passed. Its `findings`
+are for 47 U.S.C. 396 and 646, which went back a second time and passed. In
+`t30-2`, 23 passed. Its `findings` are for 30 U.S.C. 226 and 1232, which went
+back a second time and are held, and 613 is held after the review's own
+return; the three keep their layers of `t30`.
+
+`t29.json` is Title 29, the 715 sections in force at 119-134, built in a
+session on 2026-12-07 with the collector of ADR-0116. 708 passed. Its
+`findings` are for 29 U.S.C. 49f, 49l–2, 213, 504, 705, 721, 764, 773, 791,
+792, 796c, 1022, 1053, 1055, 1853, 2611 and 2618, which went back a second
+time: thirteen passed, and 213, 705, 721 and 1055 are held. 713, 714 and 715
+are held after the review's own return: the review gives each heading to the
+editors, and Pub. L. 105–220 prints the heading on the line above “Sec. 14.”,
+“Sec. 15.” and “Sec. 16.”, outside the quoted section the collector read.
+The set holds 29 U.S.C. 206 and supplies it in place of `demo-sections`.
+
+`t29-2.json` is the 34 sections of Title 29 whose requests changed when the
+collector began to read the heading an Act prints above a quoted section's
+number (ADR-0116's addendum): 29 U.S.C. 701 to 716, 718, 760 to 765, 780 to
+785, 795g, 795h, 795j, 795k and 795m. Built in a session on 2026-12-07; all
+34 passed, 705, 713, 714 and 715 among them. Its `findings` are for 29 U.S.C.
+716, which went back a second time and passed. It supplies the 34 in place
+of `t29`.
+
+`t34.json` is Title 34, the 786 sections in force at 119-121, built the same
+way on 2026-12-07. 785 passed. Its `findings` are for 34 U.S.C. 10352, 11202,
+12402 and 20101, which went back a second time: three passed, and 20101 is
+held.
 
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
@@ -98,6 +130,11 @@ it to S3 and stages it (ADR-0105). `python -m provenance record --set ID
 --write` then reads the staged set from the site and writes `published` into
 the descriptor here. The script refuses a set whose descriptor has
 `published`.
+
+`python -m provenance names --write` gives each law in the store's layers the
+name the collector reads for it now, writes the sets that change, and records
+each new manifest in its descriptor (ADR-0117). It was run on 2026-12-07 and
+wrote 16 of the 19 sets.
 
 A descriptor with a `published` member is live on the site after the deploy
 that carries it. The sync reads `provenance/store/` first and the S3 prefix

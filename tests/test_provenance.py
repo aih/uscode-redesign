@@ -28,6 +28,7 @@ from provenance.collect import (
     SECTION_CHARS,
     STATUTE_CHARS,
     STATUTES_API,
+    _act_name,
     _placed,
     _read_credit,
     _sources,
@@ -282,6 +283,57 @@ def test_an_address_that_never_answers_raises_and_is_not_cached(tmp_path, monkey
     assert not fetcher.path_for(url).exists()
 
 
+def test_an_address_the_site_fails_on_is_kept_as_a_500(tmp_path, monkeypatch):
+    """A 500 at every try, on a site that answers 200 for the last address
+    the run read from it, is that address's answer."""
+    held, broken = "https://statutes.example/api/v1/us/pl/106/113", "https://statutes.example/api/v1/us/pl/106/113/s1007"
+    asked, _ = _served(
+        monkeypatch,
+        [_Answer(200, {"law": {}}), *[_refusal(broken, 500) for _ in range(4)], _Answer(200, {"law": {}})],
+    )
+    fetcher = Fetcher(tmp_path, delay=0)
+    assert fetcher.get(held).status == 200
+
+    answer = fetcher.get(broken)
+    assert (answer.status, answer.body) == (500, None)
+    assert asked == [held, broken, broken, broken, broken, held]
+    assert list(fetcher.failed) == [broken]
+    # It is read from the cache after that, and an offline run lists it too.
+    offline = Fetcher(tmp_path, offline=True)
+    assert offline.get(broken).status == 500 and list(offline.failed) == [broken]
+
+    # The address the site is asked for again can be one the run read from the cache.
+    other = "https://statutes.example/api/v1/us/pl/106/113/s1008"
+    asked, _ = _served(monkeypatch, [*[_refusal(other, 500) for _ in range(4)], _Answer(200, {"law": {}})])
+    fetcher = Fetcher(tmp_path, delay=0)
+    assert fetcher.get(held).cached and fetcher.get(other).status == 500
+    assert asked == [other, other, other, other, held]
+
+
+def test_a_500_is_not_kept_when_the_site_is_not_answering(tmp_path, monkeypatch):
+    held, broken = "https://statutes.example/api/v1/us/pl/106/113", "https://statutes.example/api/v1/us/pl/106/113/s1007"
+
+    # The run has read no address of the site.
+    _served(monkeypatch, [_refusal(broken, 500) for _ in range(4)])
+    fetcher = Fetcher(tmp_path, delay=0)
+    with pytest.raises(FetchError, match="answered 500, 4 tries"):
+        fetcher.get(broken)
+    assert not fetcher.path_for(broken).exists()
+
+    # The site fails on the address it answered before.
+    _served(monkeypatch, [_Answer(200, {"law": {}}), *[_refusal(broken, 500) for _ in range(4)], _refusal(held, 500)])
+    fetcher = Fetcher(tmp_path, delay=0)
+    fetcher.get(held)
+    with pytest.raises(FetchError):
+        fetcher.get(broken)
+
+    # One of the tries was not a 500.
+    _served(monkeypatch, [_refusal(broken, 500), _refusal(broken, 503), _refusal(broken, 500), _refusal(broken, 500)])
+    with pytest.raises(FetchError):
+        fetcher.get(broken)
+    assert not fetcher.path_for(broken).exists() and not fetcher.failed
+
+
 def test_a_404_is_an_answer_and_is_not_tried_again(tmp_path, monkeypatch):
     url = "https://statutes.example/api/v1/us/pl/1/1/s1"
     asked, waits = _served(monkeypatch, [_refusal(url, 404)])
@@ -330,7 +382,7 @@ class _Statutes:
         self.asked = []
 
     def get(self, url):
-        identifier = next((i for i in self.held if quote(STATUTES_API, i) == url), None)
+        identifier = next((i for i in self.held if url in (i, quote(STATUTES_API, i))), None)
         self.asked.append(identifier or url)
         if identifier is None:
             return Response(url, 404, {"detail": "not found"}, cached=True)
@@ -707,6 +759,41 @@ def test_a_whole_section_that_sets_out_the_section_is_read_from_its_xml():
         assert (text.label, len(text.text), text.truncated) == ("Pub. L. 98–549, § 2", 30_008, False)
 
 
+def test_a_heading_printed_above_a_quoted_section_s_number_is_read_with_the_section():
+    # 29 U.S.C. 713: Pub. L. 105–220, § 403, sets out sections 1 to 19 of the Rehabilitation Act, each in a
+    # wrapper that holds its heading and the section, the heading on the line above “Sec. 14.”
+    def above(number, heading, words):
+        return (
+            f'<level>\n<heading class="centered">“<inline class="smallCaps">{heading}</inline></heading>\n'
+            f'<section>\n<num value="{number}">“Sec. {number}. </num><content>{words}</content></section>\n</level>\n'
+        )
+
+    xml = (
+        f"<section {USLM}><num>Sec. 403. </num><content>The Rehabilitation Act of 1973 is amended to read as "
+        f"follows:<quotedContent>{above('13', 'information clearinghouse', 'x' * 20_000)}"
+        f"{above('14', 'transfer of funds', 'No funds may be used for another purpose.')}</quotedContent></content></section>"
+    )
+    held = {"/us/pl/105/220/tIV/s403": _section("/us/pl/105/220/tIV/s403", "Sec. 403. " + "x" * 30_000)}
+    credit = "(Pub. L. 93–112, § 14, as added Pub. L. 105–220, title IV, § 403, Aug. 7, 1998, 112 Stat. 1122.)"
+    refs = (
+        Reference("/us/pl/93/112", "Pub. L. 93–112"),
+        Reference("/us/pl/105/220/tIV/s403", "Pub. L. 105–220, title IV, § 403"),
+    )
+    site = _Statutes(held, {"/us/pl/105/220/tIV/s403": xml})
+    (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), site, [])[1].texts
+    assert text.label == "Pub. L. 105–220, title IV, § 403, the section it sets out as section 14"
+    assert text.text == (
+        "Sec. 403. The Rehabilitation Act of 1973 is amended to read as follows: "
+        "“transfer of funds “Sec. 14. No funds may be used for another purpose."
+    )
+
+    # A heading beside anything more than the one section is not the section's.
+    more = xml.replace("</section>\n</level>\n</quotedContent>", "</section>\n<p>and</p></level>\n</quotedContent>")
+    assert more != xml
+    (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), _Statutes(held, {"/us/pl/105/220/tIV/s403": more}), [])[1].texts
+    assert text.text.endswith("to read as follows: “Sec. 14. No funds may be used for another purpose.")
+
+
 def test_the_section_s_own_law_is_carried_whole():
     held = {
         "/us/pl/91/173/tI/s103": _section("/us/pl/91/173/tI/s103", "Sec. 103. " + "a" * 70_000),
@@ -782,6 +869,158 @@ def test_a_law_cited_twice_without_a_section_has_one_text():
     )
     law = _sources(apparatus, site, [])[0]
     assert [(t.href, t.kind) for t in law.texts] == [("/us/pl/104/208/dC/tIII", "none")]
+
+
+def _naming(law, sections):
+    """The site as far as a law's name goes: the law's and each part's list of
+    children, in the order the sections are given, and each section's text."""
+    held = {}
+    for identifier, text in sections.items():
+        held[identifier] = {"text": text}
+        steps = identifier[len(law) + 1 :].split("/")
+        for depth in range(len(steps)):
+            above = "/".join([law, *steps[:depth]])
+            child = "/".join([law, *steps[: depth + 1]])
+            listed = held.setdefault(above, {"children": []})["children"]
+            if child not in [entry["identifier"] for entry in listed]:
+                listed.append({"identifier": child, "is_section": depth == len(steps) - 1})
+    return _Statutes(held)
+
+
+def test_a_law_s_name_is_the_short_title_it_gives_itself():
+    law = "/us/pl/93/112"
+    site = _naming(
+        law,
+        {
+            f"{law}/s1": "That this Act, with the following table of contents, may be cited as the "
+            "“Rehabilitation Act of 1973”: TABLE OF CONTENTS",
+        },
+    )
+    # The site lists the title with what follows its closing quotation mark.
+    assert _act_name(law, ["Rehabilitation Act of 1973”:"], site) == "Rehabilitation Act of 1973"
+
+    # The first listed title is a title's own, and the Act names itself in its last section.
+    law = "/us/pl/102/392"
+    listed = ["Congressional Operations Appropriations Act, 1993", "Legislative Branch Appropriations Act, 1993"]
+    site = _naming(
+        law,
+        {
+            f"{law}/tI/s117": "Sec. 117. This title may be cited as the “Congressional Operations Appropriations Act, 1993”.",
+            f"{law}/tIII/s325": "Sec. 325. This Act may be cited as the “Legislative Branch Appropriations Act, 1993”.",
+        },
+    )
+    assert _act_name(law, listed, site) == "Legislative Branch Appropriations Act, 1993"
+
+    # A second name the sentence gives is not taken for the first.
+    law = "/us/pl/114/94"
+    site = _naming(
+        law,
+        {f"{law}/s1": "(a) Short Title.— this Act may be cited as the “Fixing America’s Surface Transportation Act” or the “FAST Act”."},
+    )
+    assert _act_name(law, ["Fixing America’s Surface Transportation Act” or the", "FAST Act"], site) == (
+        "Fixing America’s Surface Transportation Act"
+    )
+
+
+LISTED = "Medical Library Assistance Extension Act of 1970"
+
+
+@pytest.mark.parametrize(
+    "sentence, name",
+    [
+        (f"SHORT TITLE Section 1. This Art may be cited as I he “{LISTED}”.", LISTED),
+        (f"That, this Act may be cited as the “{LISTED}”.", LISTED),
+        (f"making appropriations (this Act may be cited as the “{LISTED}”) for", LISTED),
+        (f"That this Act with the following table of contents may be cited as the “{LISTED}”:", LISTED),
+        (f"Sec. 9. This joint resolution may be cited as the “{LISTED}”.", LISTED),
+        (f"That this Act shall be known as the “{LISTED}”.", LISTED),
+        (f"SECTION 1. SHORT TITLE. This Act may be known as the “{LISTED}“.", LISTED),
+        (f"This Act shall be known and may be cited as the ‘{LISTED}’.", LISTED),
+        (f"short title Section 1. This Act may lie cited as the “{LISTED}”.", LISTED),
+        (f"That this Act be cited as the “{LISTED}”.", LISTED),
+        (f"That titles II through VII of this Act may be cited as the “{LISTED}”.", None),
+        # A listed title is found without its quotation marks.
+        (f"This Act may be cited as the {LISTED}.", LISTED),
+        # A name the site does not list is read from between the sentence's quotation marks.
+        (f"This Act may be cited as the “{LISTED} Amendments”.", f"{LISTED} Amendments"),
+        (
+            "(a) Short Title.— This Act may be cited as the “Pension Protection Act of 2006”. (b) Table of Contents.—",
+            "Pension Protection Act of 2006",
+        ),
+        ("This Act may be cited as the Naval Appropriation Act, 1946.", None),
+        (f"Sec. 101. This title may be cited as the “{LISTED}”.", None),
+        (f"Title I of this Act may be cited as the “{LISTED}”.", None),
+        (
+            "The Act of August 29, 1935, as in force prior to the date of the enactment of this Act, "
+            f"may be cited as the “{LISTED}”.",
+            None,
+        ),
+    ],
+)
+def test_the_sentence_in_which_an_act_names_itself(sentence, name):
+    law = "/us/pl/91/212"
+    assert _act_name(law, [LISTED], _naming(law, {f"{law}/s1": sentence})) == name
+
+
+def test_a_law_that_names_only_its_parts_has_no_name():
+    law = "/us/pl/104/208"
+    listed = ["Child Pornography Prevention Act of 1996", "Department of Justice Appropriations Act, 1997"]
+    inside = {
+        f"{law}/dA/tI/s121": "Sec. 121. This Act may be cited as the “Child Pornography Prevention Act of 1996”.",
+        f"{law}/dA/tI/s122": "This Act may be cited as the “Department of Justice Appropriations Act, 1997”.",
+    }
+    site = _naming(law, inside)
+    assert _act_name(law, listed, site) is None
+    # A section inside a division is not read: `This Act` there is the Act the division sets out.
+    assert set(site.asked) == {law}
+
+    # A law the site lists no short title for is not read.
+    site = _naming(law, inside)
+    assert _act_name(law, [], site) is None
+    assert site.asked == []
+
+    # The last section is read where the first names nothing, and a law of one section is read once.
+    law = "/us/pl/101/508"
+    site = _naming(law, {f"{law}/tI/s1": "Sec. 1. This title may be cited as the “Part Act”."})
+    assert _act_name(law, ["Part Act"], site) is None
+    assert site.asked == [law, f"{law}/tI", f"{law}/tI/s1", law, f"{law}/tI"]
+
+    # The last section is not read where the first names the law.
+    site = _naming(law, {f"{law}/s1": "This Act may be cited as the “Whole Act”.", f"{law}/s2": "Sec. 2. Effective date."})
+    assert _act_name(law, ["Whole Act"], site) == "Whole Act"
+    assert site.asked == [law, f"{law}/s1"]
+
+    # A sentence in the body of a section names an Act the section sets out.
+    law = "/us/pl/98/473"
+    set_out = "This Act may be cited as the “Department of the Interior and Related Agencies Appropriations Act, 1985”."
+    body = "Sec. 101. (a) Such sums as may be necessary. " * 10
+    listed = ["Department of the Interior and Related Agencies Appropriations Act, 1985"]
+    site = _naming(law, {f"{law}/tI/s101": f"{body}{set_out} (d) Such amounts.", f"{law}/tIV/s401": f"Sec. 401. {set_out} (b) For."})
+    assert _act_name(law, listed, site) is None
+    # The name that ends a law's first section or its last is the law's.
+    for sections in ({f"{law}/s1": body + set_out}, {f"{law}/s1": body, f"{law}/s2": body + set_out}):
+        assert _act_name(law, listed, _naming(law, sections)) == listed[0]
+
+    # A section more than `NAME_DEPTH` levels below the law is not reached.
+    deep = f"{law}/tI/stA/ch1/sch2/s1"
+    site = _naming(law, {deep: "This Act may be cited as the “Whole Act”."})
+    assert _act_name(law, ["Whole Act"], site) is None
+    assert deep not in site.asked
+
+
+def test_a_layer_has_the_law_s_name_and_a_request_the_first_listed_title(packet, answer):
+    """The request prints the first short title the site lists, as it did, so
+    a stored answer is still read; the layer's `title` is the law's name."""
+    from dataclasses import replace
+
+    first = packet.sources[0]
+    assert (first.title, first.name) == ("Education Amendments of 1972", "Education Amendments of 1972")
+    unnamed = replace(packet, sources=(replace(first, title="A Part's Act of 1972", name=None), *packet.sources[1:]))
+    assert "pl-92-318 | Pub. L. 92–318 | 1972-06-23 | A Part's Act of 1972 | in the credit" in attribute.render(unnamed)
+    built = check.build(unnamed, answer, built={"prompt": "hand", "model": "none"})
+    assert built.faults == []
+    assert "title" not in built.layer["sources"][0]
+    assert built.layer["sources"][2]["title"] == "Education Amendments of 1976"
 
 
 def test_the_packet_for_section_1681(packet):
@@ -1606,6 +1845,87 @@ TWICE = (
     '<paragraph identifier="/us/usc/t0/s2/j/1"><num>(1)</num><content> Two.</content></paragraph>'
     "</subsection></section>"
 )
+
+
+def test_names_writes_the_sets_whose_laws_have_other_names_now(golden, tmp_path, monkeypatch, capsys):
+    """`names` gives each law that has a `title` the name the collector reads
+    for it now, writes the sets that change with their reports, records them,
+    and deletes the objects no manifest names any more."""
+    import hashlib
+
+    import provenance.__main__ as cli
+    from provenance import publish
+
+    package = tmp_path / "package"
+    store = package / "store"
+    monkeypatch.setattr(cli, "ROOT", package)
+    monkeypatch.setattr(cli, "DATA", tmp_path / "data")
+    (package / "sets").mkdir(parents=True)
+    other = copy.deepcopy(golden)
+    other["content_hash"] = "ab" * 32
+    other["sources"] = [source for source in other["sources"] if source["id"] != "pl-94-482"]
+    other["spans"] = [span | {"s": "pl-92-318"} if span["s"] == "pl-94-482" else span for span in other["spans"]]
+    records = {
+        "one": publish.write_set(store, "one", "One", [golden], {"set": "one"}),
+        "bare": publish.write_set(store, "bare", "Bare", [other]),
+    }
+    for set_id, record in records.items():
+        (package / "sets" / f"{set_id}.json").write_text(
+            json.dumps({"id": set_id, "title": set_id, "sections": ["20 U.S.C. 1681"], "published": record}),
+            encoding="utf-8",
+        )
+    old = {member["key"] for member in publish.read_manifest(store, "one")["members"]}
+    kept = {member["key"] for member in publish.read_manifest(store, "bare")["members"]}
+
+    asked = []
+
+    def name(law, fetcher):
+        asked.append(law)
+        return {"/us/pl/94/482": None, "/us/pl/96/88": "Department of Education Organization Act of 1979"}.get(
+            law, next(source["title"] for source in golden["sources"] if source.get("href") == law)
+        )
+
+    monkeypatch.setattr(cli, "act_name", name)
+    args = type("Args", (), dict(set=None, store=None, offline=True, write=True))()
+    cli.command_names(args)
+
+    printed = capsys.readouterr()
+    assert printed.out.splitlines() == ["bare: 1 of 1 layers change", "one: 1 of 1 layers change"]
+    assert "4 laws with a title: 3 named, 1 without a name" in printed.err
+    assert "2 objects no manifest names were deleted" in printed.err
+    # A law is asked for once, and one that has no title is not asked for.
+    assert sorted(asked) == ["/us/pl/92/318", "/us/pl/94/482", "/us/pl/96/88", "/us/pl/99/514"]
+
+    (layer,) = publish.read_layers(store, "one")
+    titles = {source["id"]: source.get("title") for source in layer["sources"]}
+    assert titles == {
+        "pl-92-318": "Education Amendments of 1972",
+        "pl-93-568": None,
+        "pl-94-482": None,
+        "pl-96-88": "Department of Education Organization Act of 1979",
+        "pl-99-514": "Tax Reform Act of 1986",
+        "ed": None,
+    }
+    assert "title" not in next(source for source in layer["sources"] if source["id"] == "pl-94-482")
+    # Nothing but the names changed, and the layer is still one of its format.
+    assert layer["spans"] == golden["spans"] and layer_format.validate(layer) == []
+    assert publish.read_report(store, "one") == {"set": "one"}
+    assert publish.read_report(store, "bare") is None
+
+    for set_id in records:
+        manifest = store / publish.manifest_key(set_id)
+        descriptor = json.loads((package / "sets" / f"{set_id}.json").read_text(encoding="utf-8"))
+        assert descriptor["published"]["sha256"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
+        assert descriptor["published"]["sha256"] != records[set_id]["sha256"]
+    held = {path.relative_to(store).as_posix() for path in (store / "objects").rglob("*.json.gz")}
+    assert held == {member["key"] for s in records for member in publish.read_manifest(store, s)["members"]}
+    assert not held & (old | kept)
+
+    # A second run changes nothing and writes nothing.
+    before = {path: path.read_bytes() for path in store.rglob("*.gz")}
+    cli.command_names(args)
+    assert capsys.readouterr().out.splitlines() == ["bare: 0 of 1 layers change", "one: 0 of 1 layers change"]
+    assert {path: path.read_bytes() for path in store.rglob("*.gz")} == before
 
 
 def test_a_second_provision_under_one_identifier_has_its_own_name():

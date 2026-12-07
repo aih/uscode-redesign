@@ -93,5 +93,44 @@
   "/us/usc/t8/s1641",
   "/us/usc/t8/s1642",
   "/us/usc/t8/s1812"
- ]
+ ],
+ "findings": {
+  "8 U.S.C. 1154": [
+   "Add the three editorial marks the review lists, each “of this title” with source ed, kind editorial, basis statute and no orig, as M87 has it: in S105 within “1153(b)(3) of this title” and within “section 1153 of this title”, and in S110 within “section 1153 of this title”."
+  ],
+  "8 U.S.C. 1158": [
+   "M24: the mark ends at “additional”. N3.1 quotes the sentences Pub. L. 119–21 struck, and the last of them ended “adjudication and naturalization fees in accordance with section 1356(m) of this title.”, so those words, the citation in them and the closing period stood before that Act. Remove M26. M25 stands."
+  ],
+  "8 U.S.C. 1228": [
+   "M10 and M14: each is Pub. L. 104–208's amendment (source pl-104-208, kind amendment, basis note N5.8, no orig). N5.8 gives the words Pub. L. 104–132 substituted as Pub. L. 104–208 amended them, with these two references to section 1227. M69: the mark runs from “1253(a)” through “of this title”, across the footnote number, as M53 does."
+  ],
+  "8 U.S.C. 1321": [
+   "M1 and M2 become one mark, “1223”, with source pl-104-208, kind amendment, basis note N2.1 and no orig: a number an Act substituted for another number is one word and is marked whole. M3 stands."
+  ],
+  "8 U.S.C. 1324b": [
+   "M6 becomes two marks. “1160(a)” is the editors' (source ed, kind editorial, basis statute, orig “210(a)”), as M7 is. The word “or” after it is Pub. L. 101–649's amendment on note N3.16."
+  ],
+  "8 U.S.C. 1356": [
+   "M76 is “paragraphs (9) and (11) of” and M77 is “section 1184(c) of this title” with orig “section 214(c)”. M99 is “paragraph (12) or (13) of” and M100 is “section 1184(c) of this title” with orig “section 214(c)”. M57, M78 and M82 stand as “96”, “50” and “10”: a number an Act substituted for another number is one word and is marked whole. Add no mark of a single digit, and say in the why of each of the three that the number is marked whole."
+  ],
+  "8 U.S.C. 1361": [
+   "Add the editorial mark the review lists: “of this subchapter” in S1, with source ed, kind editorial, basis statute and no orig."
+  ],
+  "8 U.S.C. 1534": [
+   "M16 becomes two marks, “by” and “removal”, on note N3.10, and M18 becomes two marks, “cancellation” and “removal”, on note N3.11, each Pub. L. 104–208's amendment. “withholding of”, “of” and “under” stood in the earlier text."
+  ]
+ },
+ "published": {
+  "manifest": "sets/t8-3/manifest.json.gz",
+  "sha256": "163beeba96e7d75d7360266583fb9e28f89499ae7fe678563a11be96da085352",
+  "sections": 90,
+  "bytes": 420435,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }

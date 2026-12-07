@@ -789,8 +789,40 @@ list `t30 true 579`, and `/app/us/usc/t30/s1?view=sources` should open with the 
 
 **The collector of ADR-0116 and a build on the box.** The deploy that carries ADR-0116 changes
 most packets. A build that is waiting on a batch at that deploy sends its changed requests again
-on its next run, so `t42-01` is started after that deploy or finished before it. `t8-3`, `t47-2`
-and `t30-2` have descriptors and are not built.
+on its next run, so `t42-01` is started after that deploy or finished before it.
+
+**The sections built again (ADR-0116).** `t8-3` (90 sections), `t47-2` (91) and `t30-2` (23) are
+in `provenance/store` with `published` descriptors, built under `attribute-3` and `review-3` with
+the collector of ADR-0116. After the deploy that carries them, `/api/v1/layers` should also list
+`t8-3 true 90`, `t47-2 true 91` and `t30-2 true 23`. Each supplies its sections in place of `t8`
+and `t8-2`, `t47` and `t30`, which stay in the store. 8 U.S.C. 1356 is held in `t8-3` as in `t8-2`
+and has no layer. 30 U.S.C. 226, 613 and 1232 are held in `t30-2` and keep their layers of `t30`.
+
+**Title 29.** `t29` (708 sections) is in `provenance/store` with a `published` descriptor, built
+under `attribute-3` and `review-3` with the collector of ADR-0116. After the deploy that carries
+it, `/api/v1/layers` should also list `t29 true 708`, and `/app/us/usc/t29/s1002?view=sources`
+should open with the text marked. 29 U.S.C. 213, 705, 713, 714, 715, 721 and 1055 are held in
+`t29`. `t29` supplies 29 U.S.C. 206 in place of `demo-sections`.
+
+`t29-2` (34 sections: 29 U.S.C. 701 to 716, 718, 760 to 765, 780 to 785, 795g, 795h, 795j, 795k
+and 795m) is in `provenance/store` with a `published` descriptor, built with the collector of
+ADR-0116's addendum. After the deploy that carries it, `/api/v1/layers` should also list
+`t29-2 true 34`, `/api/v1/us/usc/t29/s702` should name the `sources` layer of `t29-2`, and
+`/app/us/usc/t29/s713?view=sources` should open with the text marked. 29 U.S.C. 213, 721 and
+1055 have no layer.
+
+**Title 34.** `t34` (785 sections) is in `provenance/store` with a `published` descriptor, built
+the same way. After the deploy that carries it, `/api/v1/layers` should also list `t34 true 785`,
+and `/app/us/usc/t34/s10101?view=sources` should open with the text marked. 34 U.S.C. 20101 is
+held and has no layer.
+
+**The names of laws (ADR-0117).** 981 layers in 16 sets of `provenance/store` are written again
+with each law's name, and each of those sets has a new manifest. After the deploy that carries
+them, the `sha256` that `/api/v1/layers` lists for `t8-3` should be the one in
+`provenance/sets/t8-3.json`, and on `/app/us/usc/t8/s1225?view=sources` the card of a passage of
+Pub. L. 104–208 should show the law's date and page with no title. The files of the earlier
+manifests stay under `$DATA_ROOT/layers`, and no set names them. A build on the box reads each
+law's name from the Statutes at Large site when it collects, and sends no request again.
 
 **The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
 box, none of which a deploy does:

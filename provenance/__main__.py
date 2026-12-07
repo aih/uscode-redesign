@@ -6,6 +6,7 @@
     python -m provenance publish --set pilot         the passed layers in the layout they are stored in
     python -m provenance record --set t20-ch38       a staged set on the site, into its descriptor
     python -m provenance check-answer CITATION FILE  an answer written by hand or by a session, checked
+    python -m provenance names                       the laws' names in a store's layers, as they are read now
 
 `run --session` sends nothing: it writes each request under
 `session/{set}/` in the work directory and exits 75, and reads the answers
@@ -35,7 +36,7 @@ from typing import Any
 
 from provenance import attribute, batches, check, publish, review
 from provenance import layer as layer_format
-from provenance.collect import CODE_API, Packet, collect
+from provenance.collect import CODE_API, Packet, act_name, collect
 from provenance.cost import Usage
 from provenance.http import USER_AGENT, Fetcher, quote
 
@@ -140,6 +141,8 @@ def command_run(args: argparse.Namespace) -> None:
     out = DATA / "sets" / (args.set or "adhoc")
     out.mkdir(parents=True, exist_ok=True)
     packets = {slug(packet): packet for packet in packets_for(args, fetcher)}
+    for url in fetcher.failed:
+        print(f"answered 500 at every try, read as no answer: {url}", file=sys.stderr)
     options = {"model": args.model, "effort": args.effort}
     wait = getattr(args, "wait", None)
     deadline = None if wait is None else time.monotonic() + wait
@@ -432,6 +435,51 @@ def command_record(args: argparse.Namespace) -> None:
         path.write_text(json.dumps(descriptor, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
+def command_names(args: argparse.Namespace) -> None:
+    """Give each law in the layers a store holds the name `collect.act_name`
+    reads for it now, and print how many layers of each set change.
+
+    A source that has a `title` takes the law's name, or loses the `title`
+    where the law gives itself none; nothing else in a layer changes. With
+    `--write` each set that has a changed layer is written again under the
+    store with its report, its descriptor records the new manifest, and the
+    objects no manifest names any more are deleted."""
+    store = Path(args.store) if args.store else ROOT / "store"
+    fetcher = Fetcher(DATA / "cache", offline=args.offline)
+    names: dict[str, str | None] = {}
+    wrote = False
+    for set_id in args.set or sorted(found.parent.name for found in (store / "sets").glob("*/manifest.json.gz")):
+        layers = publish.read_layers(store, set_id)
+        changed = 0
+        for layer in layers:
+            before = layer_format.canonical(layer)
+            for source in layer["sources"]:
+                law = source.get("href")
+                if source.get("kind") != "law" or not law or "title" not in source:
+                    continue
+                if law not in names:
+                    names[law] = act_name(law, fetcher)
+                if names[law]:
+                    source["title"] = names[law]
+                else:
+                    del source["title"]
+            changed += layer_format.canonical(layer) != before
+        print(f"{set_id}: {changed} of {len(layers)} layers change")
+        if not changed or not args.write:
+            continue
+        manifest = publish.read_manifest(store, set_id)
+        record = publish.write_set(store, set_id, manifest["title"], layers, publish.read_report(store, set_id))
+        path = ROOT / "sets" / f"{set_id}.json"
+        descriptor = json.loads(path.read_text(encoding="utf-8"))
+        descriptor["published"] = record
+        path.write_text(json.dumps(descriptor, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        wrote = True
+    named = sum(1 for name in names.values() if name)
+    print(f"{len(names)} laws with a title: {named} named, {len(names) - named} without a name", file=sys.stderr)
+    if wrote:
+        print(f"{len(publish.prune(store))} objects no manifest names were deleted", file=sys.stderr)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m provenance", description=__doc__.split("\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -493,6 +541,13 @@ def main() -> None:
     sub.add_argument("--report", metavar="PATH", help="write the set's report to this file")
     sub.add_argument("--write", action="store_true", help="put the record in the descriptor")
     sub.set_defaults(run=command_record)
+
+    sub = commands.add_parser("names", help="give the laws in a store's layers the names they have now")
+    sub.add_argument("--set", action="append", help="a set the store holds (default: every set); may be given again")
+    sub.add_argument("--store", help="the store to read and write (default: provenance/store)")
+    sub.add_argument("--offline", action="store_true", help="read the Statutes at Large site from the cache only")
+    sub.add_argument("--write", action="store_true", help="write the changed sets and their descriptors")
+    sub.set_defaults(run=command_names)
 
     args = parser.parse_args()
     try:

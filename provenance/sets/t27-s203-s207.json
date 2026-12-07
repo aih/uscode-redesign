@@ -7,9 +7,9 @@
  ],
  "published": {
   "manifest": "sets/t27-s203-s207/manifest.json.gz",
-  "sha256": "68f1ddd0dbb772195bd76e54005ab3570aa90b43a27969bc06ba607c59b035cd",
+  "sha256": "2422ad78ff767eb7faf469ab4685697ddea13edf9efa5832b3a0fc921a167c9d",
   "sections": 2,
-  "bytes": 4361,
+  "bytes": 4334,
   "built": [
    {
     "pipeline": "layers-1",
