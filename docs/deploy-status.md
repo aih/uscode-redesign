@@ -782,6 +782,16 @@ under `attribute-3` and `review-3`. After the deploy that carries it, `/api/v1/l
 list `t47 true 402`, and `/app/us/usc/t47/s230?view=sources` should open with the text marked.
 47 U.S.C. 504 is held and has no layer.
 
+**Title 30.** `t30` (579 sections) is in `provenance/store` with a `published` descriptor, built
+under `attribute-3` and `review-3`. After the deploy that carries it, `/api/v1/layers` should also
+list `t30 true 579`, and `/app/us/usc/t30/s1?view=sources` should open with the text marked.
+30 U.S.C. 39 is held and has no layer.
+
+**The collector of ADR-0116 and a build on the box.** The deploy that carries ADR-0116 changes
+most packets. A build that is waiting on a batch at that deploy sends its changed requests again
+on its next run, so `t42-01` is started after that deploy or finished before it. `t8-3`, `t47-2`
+and `t30-2` have descriptors and are not built.
+
 **The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
 box, none of which a deploy does:
 

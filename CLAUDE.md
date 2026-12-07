@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,306** Python tests; `make test-web` = **616** frontend tests; `make test-e2e` = **842**
+`make test` = **1,314** Python tests; `make test-web` = **616** frontend tests; `make test-e2e` = **842**
 Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(113 ADRs, numbered to 0115 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(114 ADRs, numbered to 0116 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -704,14 +704,15 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds twelve sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds thirteen sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
 are held), `t45` (210 of Title 45's 213 in force; 231a, 362 and 744 are held), `t8` (269 of
 the 286 sections of Title 8 in force), `t8-2` (10 of 13 more, built with ADR-0114's collector;
-1201, 1255 and 1356 are held) and `t47` (402 of Title 47's 403 in force; 504 is held),
-the last eleven built on 2026-12-06 and 2026-12-07 by `claude-opus-5-5`
+1201, 1255 and 1356 are held), `t47` (402 of Title 47's 403 in force; 504 is held) and `t30`
+(579 of Title 30's 580 in force; 39 is held),
+the last twelve built on 2026-12-06 and 2026-12-07 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`. `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
 
@@ -819,6 +820,25 @@ no division the section found by number is taken. An identifier the site holds s
 under (`occurrences` above 1) gives no text. `_sources` adds a law named in a Codification note's
 paragraph that says what the text was "based on" (8 U.S.C. 1231(i) and Pub. L. 103–322), and a
 law cited more than once without a section has one text. The prompts are unchanged.
+
+**The Act text read for a section is the section as the Act enacted or added it** (ADR-0116,
+amending ADR-0101's collector and ADR-0114). `_read_credit` in `provenance/collect.py` reads the
+source credit's words between its references. A section the credit prints as words under a
+referenced division or title (`div. C, title III, §§ 305(a)(3), 306(a)(1)`) is read like a
+reference. `formerly § 412` after a reference is the number the section was enacted under, and
+the text is read there. The law after `as added` is the section's own law, and the credit's first
+law otherwise; where a later law added the section, the first law has no text and the packet says
+so. A cited provision longer than `STATUTE_CHARS` (12,000) that sets out a section in quoted text
+under one of the section's own numbers is read as that section (`_set_out_in`, from the site's
+`?format=xml`, which `Fetcher.text` fetches and caches), and a text of the section's own law is
+carried to `SECTION_CHARS` (60,000). A section that a law of at most `SETTING_OUT` (3) sections
+sets out, and does not have as its own, is read from the section that sets it out (the Act of
+Feb. 25, 1913, ch. 72, § 2, for 30 U.S.C. 3). A text over `STATUTE_CHARS` that contains another
+kept text of the law over that length, or is contained in one, is dropped. The element names of an
+Act's XML are `Uslm2Parser.elements` (`ACT`). The prompts are unchanged. Most packets change, so a
+build that is waiting on a batch when the change is deployed sends its changed requests again.
+`provenance/sets/t8-3.json` (91 sections), `t47-2.json` (91) and `t30-2.json` (26) are the
+sections to build again with this text, none built yet.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.

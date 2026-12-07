@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -53,7 +53,9 @@ sources have been published for that text. Sections that have them:
 - Title 8, the sections in force other than 1101, 1153, 1182, 1184, 1201, 1255 and 1356, from
   [8 U.S.C. 1102](/app/us/usc/t8/s1102?view=sources) to 1815;
 - Title 47, the sections in force other than 504, from
-  [47 U.S.C. 9](/app/us/usc/t47/s9?view=sources) to 1754.
+  [47 U.S.C. 9](/app/us/usc/t47/s9?view=sources) to 1754;
+- Title 30, the sections in force other than 39, from
+  [30 U.S.C. 1](/app/us/usc/t30/s1?view=sources) to 2006.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
@@ -220,6 +222,11 @@ preview.
 10. An Act's section is read in the division of the Act that the Code cites. Where the Statutes at
     Large site does not show which of several sections of that number is the one cited, no text of
     the Act is used for it.
+11. The Act text read for a section is the section as the Act enacted or added it. Where one
+    provision of an Act sets out several sections in quoted text, the text is the one section the
+    Code section is. Where the source credit gives the number a section had when it was enacted
+    (`§ 413, formerly § 412`), the text is the section of that number. A section the source credit
+    names in a list (`§§ 308(g)(8)(D), 384`) is read like the first.
 
 The view does not test the Code's editorial decisions.
 
