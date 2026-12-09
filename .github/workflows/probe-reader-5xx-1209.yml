@@ -1,0 +1,16 @@
+name: Probe reader 5xx 2026-12-09
+on:
+  push:
+    branches: [claude/probe-reader-5xx-1209]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Query Loki (read-only)
+        env:
+          GRAFANA_URL: ${{ secrets.GRAFANA_URL }}
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+        run: python3 probe/reader_5xx.py
