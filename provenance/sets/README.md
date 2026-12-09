@@ -105,9 +105,11 @@ that went back a second time: 58c, 68, 1313, 1321, 1333, 1351, 1441, 1451,
 1505, 1514, 1516a, 1592, 1671d, 1673c, 1677i, 2241, 2253, 2291 and 2703a.
 17 passed, and 1451 and 2703a are held.
 
-`t50.json` is Title 50, the 939 sections in force, listed by identifier in the
-order of the site's table of contents on 2026-12-09. It has no `published` and
-is not built.
+`t50.json` is Title 50, 938 of the 939 sections in force at 119-121, listed
+by identifier in the order of the site's table of contents on 2026-12-09. 50
+U.S.C. 4565 is left out: its text is 12,796 words, over 12,000. The
+attribution requests for the 938 count to 7,418,791 input tokens. It has no
+`published` and is not built.
 
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
