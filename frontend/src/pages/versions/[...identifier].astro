@@ -36,11 +36,10 @@ import VersionWindowResult from "../../components/VersionWindowResult.astro";
 import { ApiError, fetchIdentifier, fetchVersions } from "../../lib/api";
 import { REVALIDATE } from "../../lib/cache";
 import { usDate } from "../../lib/currency";
-import { documentDiff } from "../../lib/diffdoc";
+import { diffSource } from "../../lib/diffstore";
 import type { DocumentDiff } from "../../lib/diffdoc";
 import { cachedReleases } from "../../lib/releasecache";
 import { appHref, diffAction, trimNum, versionsHref } from "../../lib/url";
-import { parseFragment, readingBlocks } from "../../lib/uslm";
 import {
   VERSIONS_TO_PARAM,
   VERSIONS_VIEW_PARAM,
@@ -179,10 +178,10 @@ if (request && versions) {
       const cut = order
         ? versionsInWindow(entries, start, end, order)
         : { versions: [], kinds: [], complete: false };
-      const diff =
-        a && b
-          ? documentDiff(readingBlocks(parseFragment(a.xml)), readingBlocks(parseFragment(b.xml)))
-          : null;
+      // A pair over ADR-0120's cap and not stored gets no redline here; the
+      // verdict still comes from the two hashes.
+      const outcome = a && b ? await diffSource().obtain(a, b) : null;
+      const diff = outcome?.kind === "diff" ? outcome.diff : null;
       answer = {
         from,
         to,
