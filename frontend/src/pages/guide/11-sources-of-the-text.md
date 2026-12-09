@@ -63,7 +63,11 @@ sources have been published for that text. Sections that have them:
 - Title 19, the sections in force other than 1202, 1451 and 2703a, from
   [19 U.S.C. 1](/app/us/usc/t19/s1?view=sources) to 4732;
 - Title 42, chapter 1 to chapter 6A, subchapter I, the sections in force other than 98, 201, 203
-  and 233, from [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 239l–3.
+  and 233, from [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 239l–3;
+- Title 50, the sections in force other than 1871, 3079, 3520, 3803, 3806, 3809, 4025 and 4565,
+  from [50 U.S.C. 1](/app/us/usc/t50/s1?view=sources) to 4852;
+- Title 2, the sections in force other than 137c, 2004 to 2009, 2182, 5308, 6112 and 6117, from
+  [2 U.S.C. 1](/app/us/usc/t2/s1?view=sources) to 6654.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 

@@ -228,3 +228,45 @@ so the box takes a published set's files from the checkout.
 the file fetched separately with `curl`. `make ci-layers` with the set in the store: `live.json`
 lists 21 sets. `tests/test_provenance.py`: the command writes a set's three files as they were
 published, and writes nothing when the site serves another file for a member or no file.
+
+## Addendum (2026-12-09): a set built through Message Batches from a session
+
+**Context.** Titles 50 and 2 were built on 2026-12-09 from a Claude Code session that holds
+`LAYERS_ANTHROPIC_API_KEY`, with the same `run` the box's script calls. The requests go to the
+API as batches; the session sends them and reads the results, and writes no answer itself.
+
+**Decision.** A set is built from a session in these steps, each a command of this repository:
+
+1. `python -m provenance collect` for the set's sections, which fills the cache, and
+   `python -m provenance sizes --set ID --offline`, which counts the input tokens of the
+   attribution requests with no charge.
+2. `python -m provenance run --set ID --offline --count-stored --wait N`, run again after each
+   exit 75. `--offline` reads the two sites from the cache alone, so a request has the same
+   digest in every run and a batch that is open is not sent twice.
+3. `findings` in the descriptor for the sections held after the review's own return, and step 2
+   again.
+4. `python -m provenance publish --set ID --to provenance/store --write`.
+
+The set is published through the store and a pull request (ADR-0102), and is not copied to S3 by
+the session.
+
+**Costs.** Billed at batch prices, from the usage of each batch's results: `t50`, 938 sections,
+2,061 requests in seven batches, $47.92; `t2`, 1,028 sections, 2,202 requests in seven batches,
+$37.94. A report made with `--count-stored` counts an answer each time a step reads it, so
+`t50`'s says 2,065 answers, $48.05 and $0.0512 a section, and `t2`'s 2,203, $37.95 and $0.0369.
+The attribution step was 42% and 44% of each report's total, the reviews 48%, the returns 10% and
+9%. Each of the 14 batches ended within 10 minutes of its creation and no request errored.
+`t42-01` on the box was $0.0712 a section for 79 sections. At $0.0369 to $0.0512 a section the
+other nine parts of Title 42 (6,559 sections) are $242 to $336.
+
+`scripts/layer_cost.py` fits a section's bill to the input tokens of its attribution request,
+the number `sizes` counts, over the 2,045 sections of the three sets built through batches, and
+writes `docs/verification/layer-cost.json`: $0.013188 per 1,000 tokens less $0.05469 a section
+(R² 0.65). The fit gives $46.54 for `t50`, $39.89 for `t2` and $5.20 for `t42-01`; fitted
+without the set it prices, it gives $43.50, $38.59 and $5.16, against reports of $48.05, $37.95
+and $5.63. `scripts/layer_cost.py --sizes FILE` prints what the fit gives for a set from the
+output of `sizes`. `tests/test_layer_cost.py` fails when the file is not what the store's
+reports give.
+
+**Verified.** The 938 attribution requests of `t50` have the same digests in two processes. Each
+set's report has `priced_as: "batch"`, and `--count-stored` makes its totals the whole build's.

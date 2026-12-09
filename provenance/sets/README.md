@@ -107,9 +107,34 @@ that went back a second time: 58c, 68, 1313, 1321, 1333, 1351, 1441, 1451,
 
 `t50.json` is Title 50, 938 of the 939 sections in force at 119-121, listed
 by identifier in the order of the site's table of contents on 2026-12-09. 50
-U.S.C. 4565 is left out: its text is 12,796 words, over 12,000. The
-attribution requests for the 938 count to 7,418,791 input tokens. It has no
-`published` and is not built.
+U.S.C. 4565 is left out: its text is 12,796 words, over 12,000. It was built
+on 2026-12-09 through Message Batches from a Claude Code session with
+`python -m provenance run --set t50 --offline --count-stored --wait N`, the
+command run again after each exit 75, and published with `python -m provenance
+publish --set t50 --to provenance/store --write`. 931 passed. The build was
+2,061 requests in seven batches, billed $47.92. Its report counts 2,065
+answers and $48.05, since four reviews were read from the store a second
+time: 938 attributions ($19.95), 106 returns ($4.92) and 1,021 reviews
+($23.17). Its `findings` are for 18 of the 19 sections held
+after the review's own return: 98e, 1842, 1862, 1871, 1903, 3024, 3079, 3099,
+3104, 3517, 3520, 3806, 3809, 3812, 4025, 4235, 4309 and 4331. 12 of the 18
+passed. 1871, 3079, 3520, 3806, 3809 and 4025 are held on a review's dispute
+after the return on findings. 3803 has no finding and is held: its text has
+words the 1948 Act's ocr text lacks, no note names the Act that added them,
+and the text read for the Act of June 19, 1951, is the page its credit cites
+(65 Stat. 76), which does not hold them.
+
+`t2.json` is Title 2, the 1,028 sections in force at 119-121, listed the same
+way and built the same way on 2026-12-09. 1,017 passed. The build was 2,202
+requests in seven batches, billed $37.94; its report counts 2,203 answers and
+$37.95: 1,028 attributions ($16.66), 91 returns ($3.24) and 1,084 reviews
+($18.05). Its `findings` are for 1927, 4301, 4573, 6112, 6117, 6314
+and 6631; 5 of the 7 passed, and 6112 and 6117 are held. Nine sections are
+held with no finding: 137c, 2004, 2005, 2006, 2007, 2008, 2009, 2182 and
+5308. The source credit of each begins with a joint resolution cited by
+number (`May 28, 1908, No. 30, 35 Stat. 578`, `Joint Res. No. 9, Jan. 27,
+1894`, `P. Res. No. 1`), which the collector does not list among a section's
+sources, so the section has no base to name.
 
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
