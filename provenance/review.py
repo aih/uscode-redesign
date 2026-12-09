@@ -7,7 +7,7 @@ answer: a section is published when every entry is confirmed and nothing is
 missed.
 
 A section that a reader of the set returned can be reviewed with the reader's
-findings (ADR-0120): the request then holds the findings after the attribution.
+findings (ADR-0121): the request then holds the findings after the attribution.
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ def render_entries(entries: list[dict[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-#: What a request says before a reader's findings (ADR-0120).
+#: What a request says before a reader's findings (ADR-0121).
 FINDINGS = (
     "A READER'S FINDINGS\n"
     "A reader of the set sent this section back with the findings below, and the attribution above "

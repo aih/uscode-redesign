@@ -165,7 +165,7 @@ _RELEASE = re.compile(r"^Release point: .*$", re.MULTILINE)
 def at_release(request: dict[str, Any], label: str) -> dict[str, Any] | None:
     """`request` as it was for the section at release point `label`: the same
     parameters but for the line of the packet that names the release point
-    (ADR-0121). `None` where the request has no such line or names `label`."""
+    (ADR-0122). `None` where the request has no such line or names `label`."""
     messages = request.get("messages") or []
     if not messages or not isinstance(messages[0].get("content"), str):
         return None

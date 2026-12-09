@@ -734,8 +734,8 @@ resolution by its number, ADR-0119; 137c is held, and 6112 and 6117 are held in 
 (382 of Title 48's 383 in force; 1986 is held), `t15-sb` (171 of the 174 sections in force
 of Title 15's chapters 14A, 14B, 95 and 97 other than 636, 637 and 638, whose texts are over
 12,000 words; 644, 648 and 662 are held), `held-1` (31 of the 33 sections those sets held on
-2026-12-09 other than 15 U.S.C. 644, ADR-0120; 42 U.S.C. 203 and 50 U.S.C. 3806 are held) and
-`t34-2` (134 sections of `t34` on their versions of 119-154, ADR-0121). The
+2026-12-09 other than 15 U.S.C. 644, ADR-0121; 42 U.S.C. 203 and 50 U.S.C. 3806 are held) and
+`t34-2` (134 sections of `t34` on their versions of 119-154, ADR-0122). The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`. `t50`, `t2`, `t2-2`,
 `t48`, `t15-sb` and `held-1` were
@@ -747,7 +747,7 @@ less $0.058805 (`docs/verification/layer-cost.json`). Where two sets hold
 a section, the set that sorts last supplies it (`storage/layers.py`). `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
 
-**A review after a reader's return reads the reader's findings** (ADR-0120, amending ADR-0106).
+**A review after a reader's return reads the reader's findings** (ADR-0121, amending ADR-0106).
 A descriptor with `"review": "informed"` puts a section's `findings` in the request of the review
 that follows the return on them, after the entries and under the heading `A READER'S FINDINGS`
 (`review.params(packet, entries, findings=…)`). A dispute or a missed change in that review holds
@@ -759,7 +759,7 @@ is held on a fault of the check: its third mark is the letter “s”, and every
 once in the segment holds that letter twice (`Segment.locate` in `provenance/packet.py`). 50
 U.S.C. 3806 is held on seven disputes.
 
-**A run reads the answer stored for the same request at an earlier release point** (ADR-0121).
+**A run reads the answer stored for the same request at an earlier release point** (ADR-0122).
 A request's second line is `Release point: {label}`, and the store names an answer by the digest
 of its request. `python -m provenance run --carry-from LABEL` looks up a request the store does
 not answer with that line reading `LABEL` (`attribute.at_release`), stores the answer it finds
@@ -1302,7 +1302,7 @@ uv run python -m provenance run --set ID --session [--offline]
                 # while an answer is missing (ADR-0106). No key, no request sent.
 uv run python -m provenance run --set ID --session --offline --carry-from LABEL
                 # the same, reading the answer stored for a request at release point LABEL
-                # where the store has none for it (ADR-0121).
+                # where the store has none for it (ADR-0122).
 uv run python -m provenance check-answer CITATION FILE | check-answer --review REQUEST FILE
                 # an answer file's form, and for an attribution the step-3 checks.
 uv run python -m provenance publish --set ID [--layers DIR] [--to DIR] [--write]

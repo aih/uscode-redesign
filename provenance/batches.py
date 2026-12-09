@@ -265,7 +265,7 @@ def run(
 
     `earlier` gives the form a request had before, or `None`. Where the store
     holds no answer to a request and holds one to that form, the answer is
-    stored for the request with `carried` and read (ADR-0121).
+    stored for the request with `carried` and read (ADR-0122).
 
     A batch is waited for up to `wait` seconds, without limit when `wait` is
     `None`. When the time runs out with requests unanswered, `Pending` is

@@ -227,7 +227,7 @@ def command_run(args: argparse.Namespace) -> None:
 
     def reviewed(names: list[str], findings: dict[str, list[str]] | None = None) -> dict[str, review.Outcome]:
         """Review the sections named. With `findings`, a reader's by section,
-        each request holds its section's findings (ADR-0120)."""
+        each request holds its section's findings (ADR-0121)."""
         requests = {
             name: review.params(
                 packets[name],

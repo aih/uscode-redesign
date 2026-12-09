@@ -1,10 +1,10 @@
-# ADR-0121 — An answer is read for the same request at an earlier release point
+# ADR-0122 — An answer is read for the same request at an earlier release point
 
 **Status:** proposed (2026-12-09). Amends ADR-0105's store and ADR-0106's run.
 
 **Related:** ADR-0101 (the packet and the pipeline), ADR-0102 (a layer is published for a
 section's `content_hash`), ADR-0105 (the store of answers), ADR-0106 (a run in a session),
-ADR-0120 (`held-1`).
+ADR-0121 (`held-1`).
 
 ## Context
 

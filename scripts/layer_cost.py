@@ -2,7 +2,7 @@
 
 Reads the reports of the sets in `provenance/store` that were built through
 Message Batches (`priced_as: "batch"`), other than a set of sections that
-earlier sets held (a report with `review`, ADR-0120), whose report has no usage
+earlier sets held (a report with `review`, ADR-0121), whose report has no usage
 for the answers it read from the store. For each section it takes the input
 tokens of the attribution request, which `python -m provenance sizes` counts
 with no charge, and the dollars of every request the build made for the

@@ -1337,7 +1337,7 @@ def test_the_review_reads_the_packet_and_the_entries(packet, answer):
 
 
 def test_a_review_request_holds_a_readers_findings_after_the_entries(packet, answer):
-    """ADR-0120. Without findings a request is the packet and the entries alone."""
+    """ADR-0121. Without findings a request is the packet and the entries alone."""
     entries = check.build(packet, answer).entries
     plain = review.params(packet, entries)
     assert review.params(packet, entries, findings=None) == plain
@@ -1880,7 +1880,7 @@ def test_a_section_the_review_disputes_after_that_return_is_held(packet, answer,
 
 
 def test_an_informed_review_reads_the_findings(packet, answer, tmp_path, monkeypatch):
-    """ADR-0120. The return came back as the attribution was, and its review
+    """ADR-0121. The return came back as the attribution was, and its review
     is a new request, since it holds the reader's findings."""
     entries = check.build(packet, answer).entries
     entry, sent = returned(
