@@ -816,6 +816,12 @@ the same way. After the deploy that carries it, `/api/v1/layers` should also lis
 and `/app/us/usc/t34/s10101?view=sources` should open with the text marked. 34 U.S.C. 20101 is
 held and has no layer.
 
+**Title 19.** `t19` (871 sections, at release point 119-149) is in `provenance/store` with a
+`published` descriptor, built the same way. After the deploy that carries it, `/api/v1/layers`
+should also list `t19 true 871`, and `/app/us/usc/t19/s1401?view=sources` should open with the
+text marked. 19 U.S.C. 1451 and 2703a are held and have no layer, and 19 U.S.C. 1202 is not in
+the set.
+
 **The names of laws (ADR-0117).** 981 layers in 16 sets of `provenance/store` are written again
 with each law's name, and each of those sets has a new manifest. After the deploy that carries
 them, the `sha256` that `/api/v1/layers` lists for `t8-3` should be the one in

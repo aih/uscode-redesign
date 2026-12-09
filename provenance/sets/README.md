@@ -97,6 +97,14 @@ way on 2026-12-07. 785 passed. Its `findings` are for 34 U.S.C. 10352, 11202,
 12402 and 20101, which went back a second time: three passed, and 20101 is
 held.
 
+`t19.json` is Title 19, 873 of the 874 sections in force at 119-149, listed
+by identifier and built the same way from 2026-12-07 to 2026-12-09. 19 U.S.C.
+1202, the Harmonized Tariff Schedule, is left out: the Code prints a heading
+there with no source credit. 871 passed. Its `findings` are for 19 sections
+that went back a second time: 58c, 68, 1313, 1321, 1333, 1351, 1441, 1451,
+1505, 1514, 1516a, 1592, 1671d, 1673c, 1677i, 2241, 2253, 2291 and 2703a.
+17 passed, and 1451 and 2703a are held.
+
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
 table of contents. A part ends at a chapter boundary, or at a subchapter
