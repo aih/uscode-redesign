@@ -1,7 +1,9 @@
 """What a layer build costs a section, fitted to the size of its first request.
 
 Reads the reports of the sets in `provenance/store` that were built through
-Message Batches (`priced_as: "batch"`). For each section it takes the input
+Message Batches (`priced_as: "batch"`), other than a set of sections that
+earlier sets held (a report with `review`, ADR-0120), whose report has no usage
+for the answers it read from the store. For each section it takes the input
 tokens of the attribution request, which `python -m provenance sizes` counts
 with no charge, and the dollars of every request the build made for the
 section. It fits dollars to tokens by least squares and writes
@@ -63,7 +65,7 @@ def batch_sets(store: Path) -> dict[str, list[tuple[int, float]]]:
     found = {}
     for path in sorted(store.glob("sets/*/report.json.gz")):
         report = json.loads(gzip.decompress(path.read_bytes()))
-        if report.get("priced_as") == "batch":
+        if report.get("priced_as") == "batch" and "review" not in report:
             found[path.parent.name] = sections(report)
     return found
 
