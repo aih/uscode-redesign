@@ -66,6 +66,17 @@ REVISED_STATUTES = "rs"
 REVISED_STATUTES_ENACTED = "1874-06-22"
 _REVISED = re.compile(r"R\.S\. §§? ?\d+[A-Za-z]?(?:(?:, and |, | and | to |–|-)\d+[A-Za-z]?)*")
 
+#: A joint resolution that a source credit cites by its number: `May 28, 1908,
+#: No. 30`, `Nov. 12, 1903, P. Res. No. 1`, `Joint Res. No. 9, Jan. 27, 1894`.
+#: The Code prints it as a date and words, with a reference for its page
+#: alone, and the Statutes at Large site holds no law on that page.
+_RESOLUTION_DATE = r"(?:Jan\.|Feb\.|Mar\.|Apr\.|May|June|July|Aug\.|Sept\.|Oct\.|Nov\.|Dec\.) \d{1,2}, \d{4}"
+_RESOLUTION = re.compile(
+    rf"Joint Res\. No\. (?P<lead>\d+), (?P<after>{_RESOLUTION_DATE})"
+    rf"|(?P<before>{_RESOLUTION_DATE}), (?:P\. Res\. )?No\. (?P<tail>\d+)"
+)
+_RESOLUTION_PAGE = re.compile(r"\d+ Stat\. \d+")
+
 #: A Codification note's sentence on text that came from another section:
 #: "The text of subsec. (j) of section 1252 of this title, which was
 #: redesignated as subsec. (i) of this section by Pub. L. 104–208, § 306(a)(1),
@@ -340,11 +351,15 @@ def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tup
                 cited[law].append(ref)
 
     revised = _revised_statutes(apparatus.credit)
+    resolutions = _resolutions(apparatus.credit)
     # The law the section's own text is in: the first the credit cites, or the
     # one the credit says added the section. A credit that begins with the
-    # Revised Statutes names no such law.
+    # Revised Statutes or with a joint resolution cited by number names no
+    # such law.
     first = credit.first
     if first and revised and 0 <= apparatus.credit.find(revised.label) < apparatus.credit.find(cited[first][0].text):
+        first = None
+    if first and resolutions and resolutions[0][0] < apparatus.credit.find(cited[first][0].text):
         first = None
     added_by = credit.added_by if first else None
     own_law = added_by or first
@@ -418,6 +433,12 @@ def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tup
             if source.in_credit and any(apparatus.credit.find(text) > at for text in source.cited)
         ]
         sources.insert(later[0] if later else len(sources), revised)
+    for at, resolution in resolutions:
+        # In the credit's order: before the first law the credit names after
+        # it, and otherwise after the last law the credit names.
+        named = [n for n, source in enumerate(sources) if source.in_credit]
+        later = [n for n in named if any(apparatus.credit.find(text) > at for text in sources[n].cited)]
+        sources.insert(later[0] if later else named[-1] + 1 if named else 0, resolution)
     sources.append(Source(id=EDITORS, kind="editors", label="Code editors"))
     return tuple(sources)
 
@@ -566,6 +587,42 @@ def _revised_statutes(credit: str) -> Source | None:
             ),
         ),
     )
+
+
+def _resolutions(credit: str) -> list[tuple[int, Source]]:
+    """Each joint resolution the credit cites by its number, as a source, with
+    where the credit first names it."""
+    found: dict[str, tuple[int, date, str, list[str], str | None]] = {}
+    for match in _RESOLUTION.finditer(credit):
+        number = match.group("lead") or match.group("tail")
+        month, day, year = (match.group("after") or match.group("before")).replace(",", "").split()
+        enacted = date(int(year), _MONTHS.index(month) + 1, int(day))
+        end = credit.find(";", match.end())
+        entry = credit[match.start() : end if end >= 0 else len(credit)]
+        page = _RESOLUTION_PAGE.search(entry, match.end() - match.start())
+        said = (entry[: page.start()] if page else entry).rstrip(" ,.)")
+        held = found.setdefault(
+            f"res-{enacted.isoformat()}-no{number}", (match.start(), enacted, number, [], page.group(0) if page else None)
+        )
+        if said not in held[3]:
+            held[3].append(said)
+    sources = []
+    for identifier, (at, enacted, number, cited, page) in found.items():
+        label = f"Joint Res. of {_MONTHS[enacted.month - 1]} {enacted.day}, {enacted.year}, No. {number}"
+        why = "the Statutes at Large site holds no text of the resolution"
+        text = StatuteText(href="", served=None, label=cited[0], kind="none", text="", why=why)
+        source = Source(
+            id=identifier,
+            kind="law",
+            label=label,
+            enacted=enacted.isoformat(),
+            stat=page,
+            in_credit=True,
+            cited=tuple(cited),
+            texts=(text,),
+        )
+        sources.append((at, source))
+    return sources
 
 
 def _act_date(law: str) -> str | None:

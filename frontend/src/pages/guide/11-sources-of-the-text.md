@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -63,7 +63,11 @@ sources have been published for that text. Sections that have them:
 - Title 19, the sections in force other than 1202, 1451 and 2703a, from
   [19 U.S.C. 1](/app/us/usc/t19/s1?view=sources) to 4732;
 - Title 42, chapter 1 to chapter 6A, subchapter I, the sections in force other than 98, 201, 203
-  and 233, from [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 239l–3.
+  and 233, from [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 239l–3;
+- Title 50, the sections in force other than 1871, 3079, 3520, 3803, 3806, 3809, 4025 and 4565,
+  from [50 U.S.C. 1](/app/us/usc/t50/s1?view=sources) to 4852;
+- Title 2, the sections in force other than 137c, 2004 to 2009, 2182, 5308, 6112 and 6117, from
+  [2 U.S.C. 1](/app/us/usc/t2/s1?view=sources) to 6654.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
@@ -128,6 +132,11 @@ A section whose source credit cites the Revised Statutes lists them as a source,
 citation the credit gives: `R.S. § 4807`, Revised Statutes, June 22, 1874. The Statutes at Large
 site holds no text of the Revised Statutes, and that row has no link.
 [24 U.S.C. 15](/app/us/usc/t24/s15?view=sources) is one.
+
+A section whose source credit cites a joint resolution by its number (`May 28, 1908, No. 30`)
+lists the resolution as a source, under its date and number: `Joint Res. of May 28, 1908, No. 30`,
+with the page the credit gives. The Statutes at Large site holds no text of these resolutions, and
+that row has no link.
 
 An Act that a Codification note names as the one a provision's text was based on is listed as a
 source, also where the source credit does not cite it.
