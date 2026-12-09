@@ -940,5 +940,82 @@
   "/us/usc/t50/s4843",
   "/us/usc/t50/s4851",
   "/us/usc/t50/s4852"
- ]
+ ],
+ "findings": {
+  "50 U.S.C. 98e": [
+   "The disputes listed here were made of the earlier answer, and this answer has met them. Change one thing: M29 quotes “)” within “7)”, which holds it once; “(a)(7)” holds it twice."
+  ],
+  "50 U.S.C. 1842": [
+   "H1 is the Act's: the text of Pub. L. 105–272, § 601(2), prints these words above “Sec. 402.” Give H1 the base pl-105-272, basis statute. The other headings stand as they are."
+  ],
+  "50 U.S.C. 1862": [
+   "Add no mark for the semicolon that ends S7, whatever the last review says. Pub. L. 118–49, § 10(a)(4)(A), struck “; and” and inserted a semicolon, so the semicolon stood on both sides of the change and that Act supplied no word there. The answer stands as it is."
+  ],
+  "50 U.S.C. 1871": [
+   "Add no mark for the semicolon that ends S15, whatever the last review says. Pub. L. 118–49, § 8(b)(1), struck “; and” and inserted a semicolon, so the semicolon stood on both sides of the change and that Act supplied no word there. The answer stands as it is."
+  ],
+  "50 U.S.C. 1903": [
+   "M1 is “8” and M2 is “9”, each without its parentheses: the parentheses stood on both sides of the redesignation N2.2 describes, as in M6 and M27."
+  ],
+  "50 U.S.C. 3024": [
+   "M64 is one run that ends with “of this title” and is quoted across the footnote mark as S268 prints it, with orig “section 606(1)”: a citation the editors rewrote is one run.",
+   "Remove E1. N2.7 gives the editors' translation of the citation, and the words the Code prints are the translated ones; no note or footnote says the words in the text are in error."
+  ],
+  "50 U.S.C. 3079": [
+   "Add a mark in S2 for “e”, within “3024(e)”: source pl-119-60, kind amendment, basis note N2.1. N2.1 says that Act substituted “with section 3024(e)(8)” for “with section 3024(f)(8)”, and the letter is the smallest run that changed.",
+   "The editors' citation around that letter is then two marks, each source ed and kind editorial: “section 3024” with orig “section 102A” and basis statute, and “of this title” with no orig and basis form. Marks may not overlap."
+  ],
+  "50 U.S.C. 3099": [
+   "M1's orig is “the date of the enactment of the Intelligence Authorization Act for Fiscal Year 2010”, as the Act's text reads, with “the” before “enactment”.",
+   "Remove M2 and M3. The Act reads “such date of enactment” and the editors dropped “of enactment”, so “date” is the Act's word and the editors supplied nothing there."
+  ],
+  "50 U.S.C. 3104": [
+   "The dispute listed here was made of the earlier answer, and this answer has met it. Change one thing: M6 quotes “s” within “ns (a)”, which holds it once; “subsections” holds it three times."
+  ],
+  "50 U.S.C. 3517": [
+   "M13 stands as it is, whatever the last review says. N4.17 gives the words Pub. L. 112–277 replaced as “December 31 (of the preceding year) and June 30,”, so “and” stood between the two dates on both sides of that change, as the comma of M15 did. Say this in the why of M13."
+  ],
+  "50 U.S.C. 3520": [
+   "H1 takes the base pl-104-293, basis statute: the text of Pub. L. 104–293, § 813(a), prints the heading above “Sec. 20.” with “the” before “Central”, the Code's heading leaves that word out, and every word of the Code's heading is the Act's. The other headings stand as they are."
+  ],
+  "50 U.S.C. 3806": [
+   "The last review is right on each point it raises, and each rests on a note. Do as it says.",
+   "M5 becomes two marks of Pub. L. 109–163 on N6.3, “members of the” and “Navy”. “United States” and “Reserve” stood in the words that Act replaced (“United States Naval Reserves”) and stay with the Act of June 19, 1951 (N6.45).",
+   "M90 and M94 are the Act of June 19, 1951's amendments on N6.50, with no orig: the note quotes each citation among the words that Act substituted. A mark of that Act may then run through each citation.",
+   "“As used in this subsection, the term “” in S43 is Pub. L. 90–40's amendment on N6.29."
+  ],
+  "50 U.S.C. 3809": [
+   "Add the mark the last review names in S9: “, the President is requested to appoint … race or national origin.”, source pl-92-129, kind amendment, basis note N5.21. It is the rest of the sentence M17 begins.",
+   "M49 becomes open, with no source and no orig: no note records the substitution of “section 504 of title 44”, and the Act's words are known from ocr text alone. Say in its why that title 44 was enacted after the 1948 Act and that no note names the law under which the citation was put in."
+  ],
+  "50 U.S.C. 3812": [
+   "Remove B2, so subsection (a) keeps the section's 1948 base. N4.3 states the change the Act of June 19, 1951, made to subsection (a), and the note governs although that Act's text sets the subsection out in full.",
+   "Add a mark in S1 for “, or as a member of the National Selective Service Appeal Board”: source act-1951-06-19-ch144, kind amendment, basis note N4.3. The other marks stand as they are."
+  ],
+  "50 U.S.C. 4025": [
+   "Remove M5. N3.1 gives the words Pub. L. 115–407 replaced as ending in “solely by reason of that absence—”, so the dash stood on both sides of the change and that Act supplied no word in the introductory provisions."
+  ],
+  "50 U.S.C. 4235": [
+   "The footnote is about the two designations. E1 quotes “(c)” in S5 and E2 quotes “(c)” in S23, each with ref F1, in place of the two headings: the Code prints the footnote's mark after each “(c)”, and F1 says two subsections (c) have been enacted."
+  ],
+  "50 U.S.C. 4309": [
+   "Add a mark in S1 for “for”, within “District Court for the District”: source act-1936-06-25-ch804, kind editorial-under-law, basis note N6.1, orig “of”. N6.1 says the Act of June 25, 1936, put “the district court of the United States for the District of Columbia” in place of “the Supreme Court of the District of Columbia”, and the later substitution left “for” standing. Where those words occur more than once in S1, mark each occurrence."
+  ],
+  "50 U.S.C. 4331": [
+   "The last review gave no verdict on M10 and disputed nothing. M10 stands: N2.1 says “this chapter” in subsection (i) was “this Act” in the original. Say that in the why of M10, and change nothing else."
+  ]
+ },
+ "published": {
+  "manifest": "sets/t50/manifest.json.gz",
+  "sha256": "099734dc52503d385b9e9327395714aa180892cd5044ecb57349f359f69595df",
+  "sections": 931,
+  "bytes": 2044639,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }
