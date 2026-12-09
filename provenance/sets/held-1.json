@@ -1,0 +1,129 @@
+{
+  "id": "held-1",
+  "title": "Sections held in the sets of Titles 2, 8, 15, 19, 29, 30, 34, 42, 45, 47, 48, 50 and 52",
+  "review": "informed",
+  "sections": [
+    "/us/usc/t2/s137c",
+    "/us/usc/t2/s6112",
+    "/us/usc/t2/s6117",
+    "/us/usc/t8/s1201",
+    "/us/usc/t8/s1255",
+    "/us/usc/t8/s1356",
+    "/us/usc/t15/s648",
+    "/us/usc/t15/s662",
+    "/us/usc/t19/s1451",
+    "/us/usc/t19/s2703a",
+    "/us/usc/t29/s1055",
+    "/us/usc/t29/s213",
+    "/us/usc/t29/s721",
+    "/us/usc/t30/s39",
+    "/us/usc/t34/s20101",
+    "/us/usc/t42/s201",
+    "/us/usc/t42/s203",
+    "/us/usc/t42/s233",
+    "/us/usc/t42/s98",
+    "/us/usc/t45/s231a",
+    "/us/usc/t45/s362",
+    "/us/usc/t45/s744",
+    "/us/usc/t47/s504",
+    "/us/usc/t48/s1986",
+    "/us/usc/t50/s1871",
+    "/us/usc/t50/s3079",
+    "/us/usc/t50/s3520",
+    "/us/usc/t50/s3803",
+    "/us/usc/t50/s3806",
+    "/us/usc/t50/s3809",
+    "/us/usc/t50/s4025",
+    "/us/usc/t52/s20301",
+    "/us/usc/t52/s30111"
+  ],
+  "findings": {
+    "2 U.S.C. 137c": [
+      "Add a mark in S1 for “of Columbia” within “District Court for the District of Columbia”: source act-1949-05-24-ch139, kind editorial-under-law, basis note N2.1, no orig. N2.2 gives the words that stood after the Act of June 25, 1936, as “District Court of the United States for the said District”, and N2.1 is the note under which the name became “United States District Court for the District of Columbia”, so the two words came in with that change, as “United States” before “District Court” did. N2.1 gives the earlier name in the form it had wherever it appeared in the Code, which is why it shows “for the District of Columbia” on both sides. The mark is not open. The other marks stand as they are."
+    ],
+    "2 U.S.C. 6112": [
+      "Add no mark for the “E” of “Effective” in S1, whatever a review lists as missed. The Act's text here is ocr and no note states the change, and the method does not count a difference of capitals from ocr text. The review that listed the mark said in its own reason that it is likely not required. The answer stands with no marks."
+    ],
+    "2 U.S.C. 6117": [
+      "The period that ends S1 is kind editorial-under-law, source pl-92-607, basis note N3.3, orig “,”. N3.3 says that Act repealed the section so far as it related to Senators, and that for codification this entailed a period in place of a comma: the Act did not amend the words itself.",
+      "The mark of Pub. L. 94–32 on N3.2 in S1 is “April 1, 1975, and each fiscal year”. N3.2 gives the words replaced as “with the fiscal year 1972 and”, which stood between “Effective” and “thereafter”; the two texts share those two words on either side, and the whole run between them changed."
+    ],
+    "8 U.S.C. 1356": [
+      "A citation the editors rewrote is one run that begins at “section”, and the Act's mark beside it ends before that word. In S77 the mark of Pub. L. 108–77 on N4.27 is “paragraphs (9) and (11) of”, and the editors' mark after it is “section 1184(c) of this title” with orig “section 214(c)”. In S110 the mark of Pub. L. 109–13 on N4.13 is “paragraph (12) or (13) of”, and the editors' mark after it is “section 1184(c) of this title” with orig “section 214(c)”. In S69 the mark of Pub. L. 105–119 on N4.51 is “, and amount [^F3] described in”, and the editors' mark after it is “section 1255(i)(3)(b) [^F4] of this title” with orig “section 245(i)(3)(b)”.",
+      "“96” in S52, “50” in S78 and “10” in S81 stand as they are, each marked whole: a number an Act substituted for another number is one word. Add no mark of a single digit, and say in the why of each of the three that the number is marked whole.",
+      "In S43 the mark of Pub. L. 117–286 on N4.2 is “chapter 10 of title 5”, without the comma after it: N4.2 gives a comma at the end of both the old and the new words."
+    ],
+    "15 U.S.C. 648": [
+      "“650” in S66 stands as it is, marked whole as Pub. L. 117–263's on N5.1, whatever a review says of its last digit. The Code's “650” stands for the Act's “2200”, and a word the Code uses in place of the Act's word is marked whole. Say this in its why.",
+      "In S129 the mark of Pub. L. 108–447 on N5.17 is “6” within “2006”: N5.17 gives the year replaced as “2003”.",
+      "“; and” at the end of S129 is Pub. L. 115–232's: source pl-115-232, kind amendment, basis statute, no orig. It is not open. Section 862(e)(2)(B)(ii) of that Act, whose text in this request is gpo, struck the period at the end of subparagraph (T) and inserted “; and” on Aug. 13, 2018. Pub. L. 115–259 directed the same change on Oct. 9, 2018, when no period stood there."
+    ],
+    "15 U.S.C. 662": [
+      "Add the four marks the review lists as missed. “section 681 of this title” in S15 is the editors', kind editorial, basis statute, orig “section 301”. The semicolon that ends S15 is Pub. L. 94–305's and the semicolon that ends S16 is Pub. L. 102–366's, each kind amendment with basis statute, from the words of the amending section. The semicolon that ends S49 is open, with no source and no orig.",
+      "The semicolon that ends S14 is Pub. L. 87–341's, kind amendment, basis statute: that Act replaced the period at the end of paragraph (6) with “; and”, and Pub. L. 94–305 struck the “and”, so the semicolon stood on both sides of the later change. Say this in its why.",
+      "“; or” at the end of S39 is Pub. L. 104–208's: source pl-104-208, kind amendment, basis note N3.9, no orig. N3.18 says that Act added paragraph (12), and N3.9 says Pub. L. 106–9 inserted its words before “; or”, so those words stood before the insertion that is the base of subclause (II)."
+    ],
+    "19 U.S.C. 1451": [
+      "Add a mark in S1 for the section's last period, quote “.” within “as above provided.”: source act-1938-06-25-ch679, kind amendment, basis statute. The period ends the sentence that Act added at the end of the section, and the Act of June 3, 1944, inserted its proviso before it.",
+      "A citation the editors rewrote is one run that begins at “section” or “sections”, and the Act's mark beside it ends before that word. Four places in S1 change. First, the mark of the Act of Sept. 1, 1954, that begins “Before any such” ends with “in accordance with the provisions of ”, and the editors' mark after it is “section 267 of this title” within “section 267 of this title. In lieu”, with orig “section 5 of the Act of February 13, 1911, as amended (U. S. C., 1952 edition, title 19, sec. 267)”. Second, the mark of the Act of June 3, 1944, that begins “: Provided, That” ends with “the provisions of this section, ”, and the editors' mark after it is “sections 1450 and 1452 of this title” with orig “sections 450 and 452 of this Act”. Third, the next mark of the 1944 Act is “, and the provisions of ”, and the editors' mark after it is “section 267 of this title” within “provisions of section 267 of this title insofar”, with orig “section 5 of the Act of February 13, 1911, as amended (U. S. C., title 19, sec. 267),”. Fourth, the next mark of the 1944 Act is “ insofar as such ”, and the editors' mark after it is “section 267 of this title” within “such section 267 of this title requires”, with orig “section 5”."
+    ],
+    "19 U.S.C. 2703a": [
+      "In S44 the mark of Pub. L. 111–171 on N4.26 is “any 1-year period after the initial”. N4.26 gives the earlier words as “each of the second, third, fourth, and fifth applicable 1-year periods”, so “applicable 1-year period” stood in the earlier text.",
+      "In S70 and in S172 the mark of Pub. L. 116–260 on N4.16 is “4–B” whole. N4.16 says that Act substituted “Annex 4–B of the USMCA” for “Annex 401 of the NAFTA”, and a number put in place of another is marked whole.",
+      "Every mark of “May 24, 2010”, which the editors put for the date of enactment of Pub. L. 111–171, has basis statute and the Act's words in orig. The gpo text of Pub. L. 111–171, § 5(2), in this request runs through subclauses (I) to (IV) of paragraph (2A)(B)(ii), paragraph (2A)(C)(ii) and paragraph (2A)(E), and reads “the date of the enactment of this paragraph” at each: that is the orig in S107, S108, S109, S110, S113 and S120. The gpo texts of § 4(a) and § 4(b) read “the date of the enactment of this subparagraph”: that is the orig in S135, S139 and S140. A review said these texts are cut off before four of the provisions. Each provision is in the text.",
+      "Give H11 no base of its own, so that it keeps Pub. L. 109–432, the base of the subsection it heads. Add a mark in H11 for “and other textile”: source pl-110-246, kind amendment, basis note N4.55, no orig. N4.55 says Pub. L. 110–246 substituted “Apparel and other textile articles” for “Apparel articles” in the heading, so “Apparel” and “articles” are the earlier Act's words. H12 stands as it is."
+    ],
+    "29 U.S.C. 1055": [
+      "In S103 and in S105 the mark “section 1053(e) of this title” is Pub. L. 105–34's: source pl-105-34, kind amendment, basis note N2.12, no orig. N2.12 says that Act substituted “the dollar limit under section 1053(e)(1) of this title” for “$3,500”, and a citation that a note gives in the Code's words as an Act's substitution is that Act's. Pub. L. 107–147 only struck “(1)” (N2.9 for S103, N2.10 for S105), which leaves nothing of its own to mark there. It is not the editors' mark and has no orig. The marks of “under” before each stand."
+    ],
+    "29 U.S.C. 213": [
+      "Add the three editorial marks the review lists as missed, each “of this title” with source ed, kind editorial, basis statute and no orig: in S61 after the footnote number that follows “206(a)(5)”, and twice in S135 after the footnote number that follows “206(a)(3)”.",
+      "Add a mark in S9 for the comma after “weekly”, quote “,” within “weekly, semiweekly”: source act-1949-10-26-ch736, kind amendment, basis note N4.101, no orig. N4.101 says that Act extended the exemption to daily newspapers; the list then read “weekly, semiweekly, or daily” where it had read “weekly or semiweekly”, and the comma is part of that change, as “, or daily” is.",
+      "The base of paragraph (b)(15) stands as Pub. L. 89–601 on N4.77. N4.37 gives the change Pub. L. 93–259, § 20(a), made to that paragraph as striking out the exemption for cotton ginning and sugar processing. Where a note gives the changes an Act made to a provision, the provision keeps its base although the Act's text says “amended to read as follows”, and words an Act struck out leave nothing to mark."
+    ],
+    "29 U.S.C. 721": [
+      "Three of the editors' marks have basis statute and the Act's words in orig, since the gpo text of Pub. L. 113–128, § 412(a), in this request reaches each provision: “subchapter” in S184 with orig “title”, “section 722 of this title” in S147 with orig “section 102”, and “section 3003 of this title” in S149 with orig “section 4 of the Assistive Technology Act of 1998 (29 U.S.C. 3003)”.",
+      "In S105 the mark of Pub. L. 113–128 on N4.23 is “Innovation and Opportunity”, without “Act”: N4.23 gives “Act” after the changed words in both the old and the new name.",
+      "Remove the mark “the standards and indicators established pursuant to ” in S116 and put none in its place. N4.24 to N4.26 give the words Pub. L. 113–128 replaced as ending “(II) the standards and indicators established pursuant to section 726 of this title.”, so these words stood before the change, which took out subclause (I) and supplied no word here."
+    ],
+    "30 U.S.C. 39": [
+      "Add a mark in S1 for “land office”: source act-1925-03-03-ch462, kind amendment, basis note N4.1, no orig. N4.1 gives the words as they read before the Act of Mar. 3, 1925, with “land-office”, one hyphened word, and the words after it with “Land Office”, two words; a word put in place of another is marked whole. The words that Act took out (“and the receiver”) leave nothing to mark."
+    ],
+    "34 U.S.C. 20101": [
+      "The semicolon that ends S14 is Pub. L. 107–56's: source pl-107-56, kind amendment, basis statute, no orig. Pub. L. 107–56, § 621(a)(2), struck the period at the end of paragraph (4) and inserted “; and”; Pub. L. 117–27 took out “and”, and words an amendment took out leave nothing to mark.",
+      "The editors' mark “section 20103(a) of this title” in S36 becomes three marks. “20103” is the editors': source ed, kind editorial, basis statute, orig “1404”; the Act cites its own section 1404, which Pub. L. 103–322 wrote, and 20103 is the Code's number after the reclassification (N3.1). “(a)” is Pub. L. 104–132's: source pl-104-132, kind amendment, basis note N4.32, no orig; N4.32 says that Act substituted “section 10603(a) of this title” for “section 10603a of this title”, and “(a)” is the run it supplied that stands. “of this title” is the editors': source ed, kind editorial, basis statute, no orig."
+    ],
+    "48 U.S.C. 1986": [
+      "The base at “H*”, Pub. L. 118–42 with basis statute, stands as it is. A review gave it `dispute` with a reason that ends “nothing here is wrong”: its reason says the entry is right, since the gpo text of the Act carries each heading from H1 to H9. Change nothing in the answer."
+    ],
+    "50 U.S.C. 1871": [
+      "Add no mark for the semicolon that ends S15, whatever a review lists as missed. Pub. L. 118–49, § 8(b)(1), struck “; and” and inserted a semicolon, so a semicolon stood there on both sides of the change. What the change did was take out “and”, and words an amendment took out leave nothing to mark. The answer stands as it is."
+    ],
+    "50 U.S.C. 3079": [
+      "Add a mark in S2 for “e” within “3024(e)”: source pl-119-60, kind amendment, basis note N2.1, no orig. N2.1 says that Act substituted “with section 3024(e)(8)” for “with section 3024(f)(8)”, and the letter is the smallest run that changed.",
+      "The editors' citation around that letter is then two marks, each source ed, kind editorial and basis statute: “section 3024” with orig “section 102A”, and “of this title” with no orig. The texts of Pub. L. 117–263 and Pub. L. 119–60 in this request cite “section 102A(f)(8)” and “section 102A(e)(8)” with no words after them. Marks may not overlap."
+    ],
+    "50 U.S.C. 3520": [
+      "H1 has no base of its own: it is the editors' heading under “H*”. The text of Pub. L. 104–293, § 813(a), prints the heading as “general counsel of the central intelligence agency”, and the Code's heading leaves out “the”. A heading is the Act's only where the Act's text carries it, allowing for capitals and for the dash that follows; a word left out is neither. Add no base at H1, whatever a review lists as missed."
+    ],
+    "50 U.S.C. 3803": [
+      "In S2 the open mark “(or the Secretary of” becomes “or the Secretary of”, without the parenthesis: source act-1950-09-27-ch1059, kind amendment, basis note N6.38, no orig. N6.38 says that Act inserted “or the Secretary of the Treasury”. The parenthesis before it carries no mark.",
+      "The other open marks in S2, S4 and S5 stand as they are, each kind open with no source: “into the Armed Forces”, “of this section”, “on active training and service”, “released, transferred, or” and “with respect to the United States Coast Guard) or as otherwise prescribed by subsection (d)” in S2; “eighteen years and six months”, “years” and the proviso that begins “: Provided, That, notwithstanding” in S4; and the two runs of the last proviso in S5. Each is words or a whole proviso that the text of the Act of June 24, 1948, does not hold, and no note or text in this request names the Act that supplied them. The method's rule on ocr text is about spelling, punctuation, capitals and spacing; no error of conversion produces these words, and the proviso in S4 names June 19, 1951. Open is the method's kind for words that do not come from the provision's base and whose source nothing here settles. With no mark the layer would give them to the 1948 Act."
+    ],
+    "50 U.S.C. 3806": [
+      "In S2 the mark “members of the United States Navy Reserve” becomes two marks of Pub. L. 109–163 on N6.3, “members of the” and “Navy”. “United States” and “Reserve” stood in the words that Act replaced (“United States Naval Reserves”) and are the Act of June 19, 1951's on N6.45.",
+      "“section 3803(b) of this title” and “section 3811 of this title” in S43 are the Act of June 19, 1951's amendments on N6.50, with no orig: the note quotes each citation among the words that Act substituted. A mark of that Act may then run through each citation.",
+      "“As used in this subsection, the term “” in S43 is Pub. L. 90–40's amendment on N6.29.",
+      "Add three open marks in S29, each with no source, basis note N6.42 and no orig, for words N6.42 gives to the Act of Aug. 9, 1955, whose wording is not in this request: “upon the successful completion by any person of the required course of instruction under any program listed in clause (A) of the first sentence of this paragraph, such person shall be tendered a commission in the appropriate reserve component of the Armed Forces if he is otherwise qualified for such appointment”; “such appointment, the armed force in which such person is commissioned does not require his service on active duty in fulfillment of the obligation undertaken by him in compliance with clause (B) of the first sentence of this paragraph, such person shall be ordered to active duty for training with such armed force in the grade in which he was commissioned for a period of active duty for training of”; and “until the eighth anniversary of the receipt of such commission pursuant to the provisions of this section”. They are marked as the two open marks on N6.42 earlier in S29 are.",
+      "Add a fourth open mark in S29 in the same way, “If, at the time of” before “, or subsequent to,”: N6.34 gives “If, at the time of such appointment” as the words that stood before Pub. L. 87–378, so these words belong with “such appointment” after them."
+    ],
+    "50 U.S.C. 3809": [
+      "Add the mark the review lists as missed in S9, from “, the President is requested to appoint” through “race or national origin.”: source pl-92-129, kind amendment, basis note N5.21. It is the rest of the sentence that the mark “In making such appointments after” begins.",
+      "“section 504 of title 44” in S12 becomes open, with no source and no orig: no note records the substitution, and the Act's words are known from ocr text alone. Say in its why that title 44 was enacted after the 1948 Act and that no note names the law under which the citation was put in.",
+      "“sections 3111 and 3112 of title 40” in S15 is kind editorial-under-law, with source ed, basis note N4.2 and orig “section 355, Revised Statutes, as amended”. N4.2 says the editors substituted the citation on authority of Pub. L. 107–217, § 5(c), a law that did not amend this text and is not among the sources. Say that in its why."
+    ],
+    "50 U.S.C. 4025": [
+      "Remove the mark of the dash that ends S5, and add no mark there whatever a review lists as missed. N3.1 gives the words Pub. L. 115–407 replaced as ending “solely by reason of that absence—” and the words it put in as “State or local office—”: a dash ends both, so the dash stood on both sides of the change, and “State or local office” begins both. That Act supplied no word in the introductory provisions."
+    ]
+  }
+}
