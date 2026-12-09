@@ -97,11 +97,31 @@ way on 2026-12-07. 785 passed. Its `findings` are for 34 U.S.C. 10352, 11202,
 12402 and 20101, which went back a second time: three passed, and 20101 is
 held.
 
+`t19.json` is Title 19, 873 of the 874 sections in force at 119-149, listed
+by identifier and built the same way from 2026-12-07 to 2026-12-09. 19 U.S.C.
+1202, the Harmonized Tariff Schedule, is left out: the Code prints a heading
+there with no source credit. 871 passed. Its `findings` are for 19 sections
+that went back a second time: 58c, 68, 1313, 1321, 1333, 1351, 1441, 1451,
+1505, 1514, 1516a, 1592, 1671d, 1673c, 1677i, 2241, 2253, 2291 and 2703a.
+17 passed, and 1451 and 2703a are held.
+
+`t50.json` is Title 50, 938 of the 939 sections in force at 119-121, listed
+by identifier in the order of the site's table of contents on 2026-12-09. 50
+U.S.C. 4565 is left out: its text is 12,796 words, over 12,000. The
+attribution requests for the 938 count to 7,418,791 input tokens. It has no
+`published` and is not built.
+
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
 table of contents. A part ends at a chapter boundary, or at a subchapter
-boundary in chapters 6A and 7, and has 1,000 sections or fewer. None has
-`published`; each is built with `deploy/layers-build.sh`.
+boundary in chapters 6A and 7, and has 1,000 sections or fewer. Each is built
+with `deploy/layers-build.sh`. `t42-01` was built on the box through Message
+Batches, and `python -m provenance record --set t42-01 --store
+provenance/store --write` copied it into `provenance/store` and wrote its
+`published` on 2026-12-09. 75 of its 79 sections passed: 42 U.S.C. 201 and 233 are
+held on a review's dispute after one return, and 98 and 203 on a fault of the
+check after one return. The build was 184 requests and $5.63. The other nine
+have no `published`.
 
 | Set | Sections | Chapters | Sections, first to last |
 |---|---|---|---|
@@ -127,9 +147,10 @@ section once more with them and reviews what comes back (ADR-0106).
 
 A set is built on the box with `bash deploy/layers-build.sh ID`, which copies
 it to S3 and stages it (ADR-0105). `python -m provenance record --set ID
---write` then reads the staged set from the site and writes `published` into
-the descriptor here. The script refuses a set whose descriptor has
-`published`.
+--store provenance/store --write` then reads the staged set from the site,
+copies its manifest, report and layers into `provenance/store`, each compared
+with its digest, and writes `published` into the descriptor here. The script
+refuses a set whose descriptor has `published`.
 
 `python -m provenance names --write` gives each law in the store's layers the
 name the collector reads for it now, writes the sets that change, and records

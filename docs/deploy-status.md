@@ -816,6 +816,12 @@ the same way. After the deploy that carries it, `/api/v1/layers` should also lis
 and `/app/us/usc/t34/s10101?view=sources` should open with the text marked. 34 U.S.C. 20101 is
 held and has no layer.
 
+**Title 19.** `t19` (871 sections, at release point 119-149) is in `provenance/store` with a
+`published` descriptor, built the same way. After the deploy that carries it, `/api/v1/layers`
+should also list `t19 true 871`, and `/app/us/usc/t19/s1401?view=sources` should open with the
+text marked. 19 U.S.C. 1451 and 2703a are held and have no layer, and 19 U.S.C. 1202 is not in
+the set.
+
 **The names of laws (ADR-0117).** 981 layers in 16 sets of `provenance/store` are written again
 with each law's name, and each of those sets has a new manifest. After the deploy that carries
 them, the `sha256` that `/api/v1/layers` lists for `t8-3` should be the one in
@@ -824,24 +830,50 @@ Pub. L. 104–208 should show the law's date and page with no title. The files o
 manifests stay under `$DATA_ROOT/layers`, and no set names them. A build on the box reads each
 law's name from the Statutes at Large site when it collects, and sends no request again.
 
-**The first layer build on the box (ADR-0105).** No set has been built there. Three steps on the
-box, none of which a deploy does:
+**Title 42, part 1, built on the box (ADR-0105).** `t42-01` was built there through Message
+Batches and staged: on 2026-12-09 `/api/v1/layers` listed it with `"live": false` and 75
+sections. Its report (`/api/v1/layers/sets/t42-01/report`) has 79 sections, 75 passed, 184
+requests (79 attributions, 16 returns, 89 reviews), 1,106,200 input tokens, 735,477 read from the
+cache and 16,354 written to it, 329,978 output tokens and $5.63, which is $0.0712 a section. 42
+U.S.C. 201 and 233 are held on a review's dispute after one return, and 98 and 203 on a fault of
+the check after one return. `provenance/sets/t42-01.json` has `published`, and `provenance/store` holds the set's 77 files,
+both written by `python -m provenance record --set t42-01 --store provenance/store --write`.
+After the deploy that carries them, `/api/v1/layers` should list
+`t42-01 true 75`, and `/app/us/usc/t42/s209?view=sources` should open with the text marked.
+
+Part 1's cost scaled to the other nine parts, by the words of each part's text and notes and by
+its number of sections:
+
+| Set | Sections | By words | By sections |
+|---|---|---|---|
+| `t42-02` | 813 | $48 | $58 |
+| `t42-03` | 560 | $43 | $40 |
+| `t42-04` | 300 | $37 | $21 |
+| `t42-05` | 339 | $51 | $24 |
+| `t42-06` | 984 | $47 | $70 |
+| `t42-07` | 901 | $46 | $64 |
+| `t42-08` | 954 | $47 | $68 |
+| `t42-09` | 940 | $32 | $67 |
+| `t42-10` | 768 | $26 | $55 |
+| Parts 2 to 10 | 6,559 | $376 | $467 |
+
+**A layer build on the box (ADR-0105).** Three steps on the box, none of which a deploy does:
 
 1. Add `LAYERS_ANTHROPIC_API_KEY=…` to `.env` beside `docker-compose.prod.yml`.
 2. `sudo bash deploy/install-crons.sh`, which writes the line that continues a waiting build.
 3. `bash deploy/layers-build.sh SET` as `ec2-user`, for a set whose descriptor has no `published`.
 
-Ari reported step 1 done on 2026-12-06. The sets waiting for a build are `t42-01` to `t42-10`,
-Title 42 in ten parts (`provenance/sets/README.md`); `t42-01` has 79 sections and is the first.
-Started with `nohup`, a build goes on after the SSM session ends:
+Ari reported step 1 done on 2026-12-06. The sets waiting for a build are `t42-02` to `t42-10`,
+the rest of Title 42 (`provenance/sets/README.md`), one at a time. Started with `nohup`, a build
+goes on after the SSM session ends:
 
 ```bash
 cd /home/ec2-user/uscode-redesign
-nohup bash deploy/layers-build.sh t42-01 > /dev/null 2>&1 &
-tail -f /var/lib/uscode/layers-build/state/logs/t42-01.log
+nohup bash deploy/layers-build.sh t42-02 > /dev/null 2>&1 &
+tail -f /var/lib/uscode/layers-build/state/logs/t42-02.log
 ```
 
-The set's report (`/api/v1/layers/sets/t42-01/report`) has the tokens and the dollars of the
+The set's report (`/api/v1/layers/sets/t42-02/report`) has the tokens and the dollars of the
 build.
 
 The build writes with the instance role's `s3:PutObject` on `usc/*`. When it has finished,

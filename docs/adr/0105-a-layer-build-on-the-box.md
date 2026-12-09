@@ -202,3 +202,29 @@ not hold.
 address the run read from the site or from the cache, an offline run reads it and lists it, and
 it is not kept when the run has read nothing from the host, when the site fails on the second
 question, or when one try got a 503.
+
+## Addendum (2026-12-09): a set built on the box is copied into the store
+
+**Context.** `t42-01` is the first set built on the box: 79 sections of Title 42, 75 passed, 184
+requests, $5.63. Decision 7 publishes such a set with one commit that adds `published` to its
+descriptor. `make ci-layers` syncs from `provenance/store` alone and exits 1 when a descriptor
+publishes a set the store does not hold, and `make ci-data` and `make dev-data` run it.
+
+**Decision.** `python -m provenance record` takes `--store DIR`. It reads the set's manifest and
+report from `/api/v1/layers/sets/{id}/manifest` and `/report`, and each member from
+`/api/v1/layers/{layer}{identifier}?set={id}`, as the gzip bytes the site serves, and writes them
+under `DIR` at the keys of ADR-0102. Each file is compared with its digest: the manifest's with
+the one the site lists for the set, and the report's and each member's with the manifest's. A
+member whose `key` is not the key its layer name, content hash and digest give stops the command.
+Nothing is written unless every file agrees. The commit that publishes a set built on the box is
+then written with `record --set ID --store provenance/store --write`, and `deploy/layers-build.sh`
+prints that command when a build ends.
+
+**Costs.** The repository holds every published set: `t42-01` is 77 files and 178,575 bytes, and
+the other nine parts of Title 42 are 6,559 sections. The deploy's sync reads the store before S3,
+so the box takes a published set's files from the checkout.
+
+**Verified.** `record --set t42-01 --store DIR` against the site wrote 77 files, each the bytes of
+the file fetched separately with `curl`. `make ci-layers` with the set in the store: `live.json`
+lists 21 sets. `tests/test_provenance.py`: the command writes a set's three files as they were
+published, and writes nothing when the site serves another file for a member or no file.

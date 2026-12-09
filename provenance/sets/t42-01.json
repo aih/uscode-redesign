@@ -81,5 +81,18 @@
   "/us/usc/t42/s239l–1",
   "/us/usc/t42/s239l–2",
   "/us/usc/t42/s239l–3"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-01/manifest.json.gz",
+  "sha256": "aa398e0b9d5fd2cd8be49dc8fd8d622f00e97a4d87282531bce58d8aa02ecb55",
+  "sections": 75,
+  "bytes": 164217,
+  "built": [
+   {
+    "model": "claude-opus-5-5",
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3"
+   }
+  ]
+ }
 }
