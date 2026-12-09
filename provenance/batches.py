@@ -258,9 +258,14 @@ def run(
     wait: float | None = None,
     say: Callable[[str], None] = print,
     session: Session | None = None,
+    earlier: Callable[[dict[str, Any]], dict[str, Any] | None] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Answer every request, from the store where it holds one and from the
     model otherwise. `requests` maps an id of the caller's to the parameters.
+
+    `earlier` gives the form a request had before, or `None`. Where the store
+    holds no answer to a request and holds one to that form, the answer is
+    stored for the request with `carried` and read (ADR-0121).
 
     A batch is waited for up to `wait` seconds, without limit when `wait` is
     `None`. When the time runs out with requests unanswered, `Pending` is
@@ -272,6 +277,12 @@ def run(
     pending: dict[str, dict[str, Any]] = {}
     for name, params in requests.items():
         stored = store.get(params)
+        if stored is None and earlier is not None:
+            before = earlier(params)
+            carried = store.get(before) if before is not None else None
+            if carried is not None:
+                stored = {**carried, "carried": True}
+                store.put(params, stored)
         if stored is not None:
             answers[name] = {**stored, "stored": True}
         else:

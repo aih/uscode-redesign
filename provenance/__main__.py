@@ -151,13 +151,24 @@ def command_run(args: argparse.Namespace) -> None:
     deadline = None if wait is None else time.monotonic() + wait
 
     by_session = getattr(args, "session", False)
+    carry_from = getattr(args, "carry_from", None)
+
+    def earlier(request: dict[str, Any]) -> dict[str, Any] | None:
+        return attribute.at_release(request, carry_from)
 
     def run(requests: dict[str, dict[str, Any]], step: str = "") -> dict[str, dict[str, Any]]:
         if not requests:
             return {}
         left = None if deadline is None else max(0.0, deadline - time.monotonic())
         session = batches.Session(DATA / "session" / (args.set or "adhoc"), step=step) if by_session else None
-        return batches.run(requests, store, batch=not args.direct, wait=left, session=session)
+        return batches.run(
+            requests,
+            store,
+            batch=not args.direct,
+            wait=left,
+            session=session,
+            earlier=earlier if carry_from else None,
+        )
 
     built_with = {"prompt": f"{attribute.PROMPT}+{review.PROMPT}", "model": args.model}
 
@@ -168,8 +179,11 @@ def command_run(args: argparse.Namespace) -> None:
     usage = {step: Usage() for step in ("attribute", "revise", "review")}
     answered = dict.fromkeys(usage, 0)
 
+    carried = dict.fromkeys(usage, 0)
+
     def record(step: str, name: str, answer: dict[str, Any]) -> None:
         answered[step] += 1
+        carried[step] += bool(answer.get("carried"))
         if answer.get("stored") is not True or args.count_stored:
             usage[step].add(answer.get("usage"))
         state[name]["usage"].setdefault(step, []).append(answer.get("usage"))
@@ -328,6 +342,7 @@ def command_run(args: argparse.Namespace) -> None:
         "passed": sum(1 for entry in state.values() if entry["status"] == "passed"),
         "held": sum(1 for entry in state.values() if entry["status"] != "passed"),
         "answers": answered,
+        **({"carried_from": carry_from, "carried": carried} if carry_from else {}),
         "usage": {step: value.as_dict(batch=batch) for step, value in usage.items()},
         "total": totals.as_dict(batch=batch),
         "dollars_per_section": round(totals.dollars(batch=batch) / max(len(packets), 1), 4),
@@ -592,6 +607,11 @@ def main() -> None:
         type=float,
         metavar="SECONDS",
         help=f"stop waiting for a batch after this long and exit {WAITING}; run again to go on",
+    )
+    sub.add_argument(
+        "--carry-from",
+        metavar="LABEL",
+        help="read the answer stored for the same request at release point LABEL, where there is one",
     )
     sub.set_defaults(run=command_run)
 

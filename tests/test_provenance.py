@@ -1674,6 +1674,81 @@ def test_a_run_in_a_session_stops_for_each_step_and_builds_the_same_layer(packet
     assert layer["built"]["model"] == attribute.MODEL
 
 
+def test_a_request_as_it_was_at_an_earlier_release_point_differs_in_one_line(packet):
+    request = attribute.params(packet)
+    before = attribute.at_release(request, "119-0")
+    was, now = before["messages"][0]["content"].splitlines(), request["messages"][0]["content"].splitlines()
+    assert [(a, b) for a, b in zip(was, now, strict=True) if a != b] == [
+        ("Release point: 119-0", f"Release point: {packet.release}")
+    ]
+    assert {k: v for k, v in before.items() if k != "messages"} == {k: v for k, v in request.items() if k != "messages"}
+    assert attribute.at_release(request, packet.release) is None
+    assert attribute.at_release({**request, "messages": [{"role": "user", "content": "no such line"}]}, "119-0") is None
+
+
+def test_a_run_reads_the_answer_stored_for_the_request_at_an_earlier_release_point(packet, tmp_path, monkeypatch):
+    monkeypatch.setattr(batches, "client", lambda: pytest.fail("nothing is sent"))
+    store = batches.Store(tmp_path / "model")
+    request = attribute.params(packet)
+
+    def earlier(asked):
+        return attribute.at_release(asked, "119-0")
+
+    store.put(earlier(request), {"text": "{}", "usage": None})
+    answers = batches.run({"one": request}, store, earlier=earlier)
+    assert (answers["one"]["text"], answers["one"]["carried"], answers["one"]["stored"]) == ("{}", True, True)
+    assert store.get(request)["carried"] is True
+
+
+def test_a_request_that_differs_in_more_than_its_release_point_is_not_carried(packet, tmp_path):
+    store = batches.Store(tmp_path / "model")
+    request = attribute.params(packet)
+
+    def earlier(asked):
+        return attribute.at_release(asked, "119-0")
+
+    other = earlier(request)
+    other["messages"][0]["content"] += "N9.9 | A note the section did not have.\n"
+    store.put(other, {"text": "{}", "usage": None})
+    with pytest.raises(batches.Pending):
+        batches.run({"one": request}, store, earlier=earlier, session=batches.Session(tmp_path / "session"))
+    assert store.get(request) is None
+
+
+def test_a_run_with_carry_from_builds_the_layer_from_the_answers_of_the_earlier_release_point(
+    packet, answer, golden, tmp_path, monkeypatch
+):
+    """The answers are stored for requests that name another release point.
+    A run with `carry_from` reads them, sends nothing, and says so in its report."""
+    import shutil
+
+    import provenance.__main__ as cli
+
+    monkeypatch.setattr(batches, "client", lambda: pytest.fail("a run that carries sends nothing"))
+    monkeypatch.setattr(cli, "DATA", tmp_path)
+    shutil.copytree(FIXTURES / "cache", tmp_path / "cache")
+    store = batches.Store(tmp_path / "model")
+    entries = check.build(packet, answer).entries
+    said = {"via": "session", "model": attribute.MODEL, "stop_reason": "end_turn", "usage": None}
+    store.put(attribute.at_release(attribute.params(packet), "119-0"), {**said, "text": json.dumps(answer)})
+    store.put(
+        attribute.at_release(review.params(packet, entries), "119-0"),
+        {**said, "text": json.dumps(confirmed(entries))},
+    )
+    given = dict(citation=["20 U.S.C. 1681"], set=None, offline=True, model=attribute.MODEL, effort=None, direct=False, count_stored=True, session=True)
+
+    with pytest.raises(batches.Pending):
+        command_run(type("Args", (), given)())
+
+    command_run(type("Args", (), {**given, "carry_from": "119-0"})())
+    written = json.loads((tmp_path / "sets" / "adhoc" / "report.json").read_text(encoding="utf-8"))
+    assert (written["passed"], written["held"]) == (1, 0)
+    assert written["carried_from"] == "119-0"
+    assert written["carried"] == {"attribute": 1, "revise": 0, "review": 1}
+    layer = json.loads((tmp_path / "sets" / "adhoc" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
+    assert {**layer, "built": golden["built"]} == golden
+
+
 def test_an_answer_file_is_checked_before_a_run_reads_it(packet, answer, tmp_path, monkeypatch, capsys):
     import shutil
 
