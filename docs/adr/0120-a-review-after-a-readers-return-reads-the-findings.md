@@ -1,6 +1,6 @@
 # ADR-0120 — A review after a reader's return reads the reader's findings
 
-**Status:** proposed (2026-12-09). Amends ADR-0106's decision 5.
+**Status:** accepted (2026-12-09). Amends ADR-0106's decision 5.
 
 **Related:** ADR-0101 (the pipeline and its review), ADR-0106 (a descriptor's `findings`),
 ADR-0105 (a build through Message Batches and its store), ADR-0108 (`method-3`, `review-3`).
@@ -73,8 +73,51 @@ method's kind.
    the answer that came back. A descriptor's findings for a section are the whole list: a run
    with a new list starts from the answer before any finding.
 7. **`provenance/sets/held-1.json`** lists 33 sections that passed in no set, with
-   `"review": "informed"` and findings for the 21 whose earlier steps are in the store. The
-   findings take up the 18 disputes above and give the notes' words against the other 11.
+   `"review": "informed"`: the 34 sections held on 2026-12-09 less 15 U.S.C. 644, whose
+   attribution stops at the limit of an answer. Its first list of findings is for the 21 whose
+   earlier steps are in the store. It takes up the 18 disputes above and gives the notes' words
+   against the other 11.
+8. **`scripts/layer_cost.py` leaves a set whose report has `review` out of its fit.** The report
+   of such a set has no usage for the answers it read from the store.
+
+## The build of `held-1`
+
+The set was run four times on 2026-12-09 through Message Batches. Each run after the first had a
+longer list of findings, written from the reviews and the check's faults of the run before. A
+section whose findings were the same was read from the store.
+
+| List | Findings | Sections with findings | Requests | Passed after it |
+|---|---|---|---|---|
+| First | 45 | 21 | 76 | 20 |
+| Second | 56 | 25 | 24 | 28 |
+| Third | 63 | 24 | 8 | 30 |
+| Fourth | 64 | 24 | 2 | 31 |
+
+The four runs were 110 requests in 13 batches, billed $17.33. The first run's 76 requests are 12
+attributions, 9 returns and 14 reviews for the 12 sections whose earlier steps are in no store,
+and 21 returns and 20 reviews for the other 21.
+
+- **12 of the 21 passed on the first list**, and 8 of the other 12 passed with no finding.
+- **A review of a return named passages that no review before it had named.** The second list
+  has a finding for each: “subchapter” in “Notwithstanding any other section of this subchapter”
+  in 8 U.S.C. 1356, which N4.100 gives to Pub. L. 101–515; “of title 6” in 15 U.S.C. 648; the
+  semicolon that ends 15 U.S.C. 662(6); the heading of 29 U.S.C. 213; the period that ends 50
+  U.S.C. 3809(b)(8). 29 U.S.C. 213 was reviewed four times after a return, and each review but
+  the last named an entry or a passage that the one before had let stand.
+- **42 U.S.C. 203 is held on a fault of the check.** `Segment.locate` takes a quotation that
+  occurs once in its segment, or once in a `within` that occurs once in the segment. The Act of
+  June 16, 1948, made “National Institute of Health” plural in three places of the section, and
+  each mark is the letter “s”. In “The National Institutes of Health shall be administered”
+  every `within` that occurs once in the segment holds a second “s”, in “Institutes” or in
+  “shall”. A way to name that letter is a change to the attribution prompt and its number.
+- **50 U.S.C. 3806 is held on seven disputes.** Its returns on the first two lists failed the
+  check, and the review of the third list's return was its first: 115 entries confirmed and 7
+  disputed, each a citation or a phrase marked whole where the note gives some of the same words
+  on both sides (“section 10147 of title 10” for “section 270 of title 10”, “twelve consecutive
+  weeks” for “four consecutive months”). It was not sent again: $0.67 was left of the $18
+  approved for the build.
+- **The layer of 34 U.S.C. 20101 is of the section's version at 119-121.** The section's notes
+  changed at release point 119-154, and the site lists a layer for the version it was built on.
 
 ## Costs
 

@@ -896,6 +896,21 @@ chapters 14A, 14B, 95 and 97, release point 119-134) and `t2-2` (12 sections) ar
 644, 648 and 662 and 2 U.S.C. 137c, 6112 and 6117 are held and have no layer, and 15 U.S.C. 636,
 637 and 638 are not in their set. The three builds were billed $12.09, $19.89 and $0.53.
 
+**The sections held in earlier sets.** `held-1` (31 sections) is in `provenance/store` with a
+`published` descriptor (ADR-0120). After the deploy that carries it, `/api/v1/layers` should list
+`held-1 true 31` (27 sets), and `/app/us/usc/t29/s213?view=sources` and
+`/app/us/usc/t8/s1255?view=sources` should open with the text marked. 42 U.S.C. 203, 50 U.S.C.
+3806 and 15 U.S.C. 644 are held and have no layer. The build was billed $17.33.
+
+**Title 34 at release point 119-154.** The site holds 119-154 (2026-12-02, Titles 16 and 34);
+`t34` was built on 119-121. 143 sections of Title 34 have a version first seen at 119-154: 133
+with a change of kind `structure`, 7 `notes`, 2 `text`, and one new section, 34 U.S.C. 21132. 141
+of them are in `t34` and 34 U.S.C. 20101 is in `held-1`. The section answer of each has
+`layers: []`, since a layer is listed for the version it was built on, and the other 644 sections
+of `t34` list their layer. Checked on 2026-12-09 with `/api/v1/search?q=title:34&sort=recent` and
+the section answers of ten of the 143. 16 U.S.C. 1241 lists its layer at 119-154. Nothing
+carries a layer to a newer version of its section.
+
 **A layer build on the box (ADR-0105).** Three steps on the box, none of which a deploy does:
 
 1. Add `LAYERS_ANTHROPIC_API_KEY=…` to `.env` beside `docker-compose.prod.yml`.

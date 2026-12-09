@@ -168,6 +168,31 @@ on a review's dispute after the return on findings, each review naming a
 passage the one before did not. 644 is held with no finding: its text is
 11,694 words and the attribution stopped at the limit of its answer.
 
+`held-1.json` is 33 sections that passed in no set on 2026-12-09: the 34
+sections held in the sets of Titles 2, 8, 15, 19, 29, 30, 34, 42, 45, 47, 48,
+50 and 52, less 15 U.S.C. 644. It is listed by identifier and has `"review":
+"informed"`: the review that follows a return on `findings` holds the findings
+(ADR-0120). It was built on 2026-12-09 through Message Batches with `run --set
+held-1 --offline --count-stored --wait N`, in four runs with four lists of
+findings: 110 requests in 13 batches, billed $17.33. Its report counts 132
+answers and $16.69, the answers of the last run with those it read from the
+store. 21 sections began at the return on findings, since their earlier
+answers are in the store: 2 U.S.C. 137c, 6112 and 6117, 8 U.S.C. 1356, 15
+U.S.C. 648 and 662, 19 U.S.C. 1451 and 2703a, 29 U.S.C. 213, 721 and 1055, 30
+U.S.C. 39, 34 U.S.C. 20101, 48 U.S.C. 1986 and 50 U.S.C. 1871, 3079, 3520,
+3803, 3806, 3809 and 4025. The other 12 began at the attribution: 8 U.S.C.
+1201 and 1255, 42 U.S.C. 98, 201, 203 and 233, 45 U.S.C. 231a, 362 and 744, 47
+U.S.C. 504 and 52 U.S.C. 20301 and 30111. 20 sections passed after the first
+list (45 findings for 21 sections), 28 after the second (56 for 25), 30 after
+the third (63 for 24) and 31 after the fourth (64 for 24). 42 U.S.C. 203 is
+held on a fault of the check and has no finding: its third mark is the letter
+“s” of “Institutes” in “The National Institutes of Health shall be
+administered”, and every `within` that occurs once in the segment holds that
+letter twice. 50 U.S.C. 3806 is held on seven disputes of the review after the
+third list, each of a citation or a phrase marked whole where its note gives
+some of the same words on both sides. The layer of 34 U.S.C. 20101 is of the
+section's version at 119-121; its notes changed at 119-154.
+
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
 table of contents. A part ends at a chapter boundary, or at a subchapter
