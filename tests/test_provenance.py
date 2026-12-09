@@ -374,6 +374,68 @@ def test_the_revised_statutes_are_a_source_where_the_credit_cites_them(tmp_path)
     assert [s.id for s in _sources(Apparatus(credit="(Pub. L. 1–1.)", credit_refs=(), notes=()), fetcher, [])] == [EDITORS]
 
 
+def test_a_joint_resolution_the_credit_cites_by_number_is_a_source(tmp_path):
+    fetcher = Fetcher(tmp_path, offline=True)
+    # The credit prints the resolution as a date and a number, and its one reference is the page.
+    page = Reference("/us/stat/35/578", "35 Stat. 578")
+    alone = _sources(Apparatus(credit="(May 28, 1908, No. 30, 35 Stat. 578.)", credit_refs=(page,), notes=()), fetcher, [])
+    assert [s.id for s in alone] == ["res-1908-05-28-no30", EDITORS]
+    resolution = alone[0]
+    assert (resolution.kind, resolution.label, resolution.enacted, resolution.stat) == (
+        "law", "Joint Res. of May 28, 1908, No. 30", "1908-05-28", "35 Stat. 578",
+    )  # fmt: skip
+    assert resolution.href is None and resolution.in_credit and resolution.title is None
+    assert resolution.cited == ("May 28, 1908, No. 30",)
+    assert [(t.kind, t.label) for t in resolution.texts] == [("none", "May 28, 1908, No. 30")]
+
+    def first(credit):
+        return _sources(Apparatus(credit=credit, credit_refs=(), notes=()), fetcher, [])[0]
+
+    public = first("(Nov. 12, 1903, P. Res. No. 1, 33 Stat. 1.)")
+    assert (public.id, public.label) == ("res-1903-11-12-no1", "Joint Res. of Nov. 12, 1903, No. 1")
+    numbered = first("(Joint Res. No. 9, Jan. 27, 1894, 28 Stat. 577.)")
+    assert (numbered.id, numbered.cited, numbered.stat) == (
+        "res-1894-01-27-no9", ("Joint Res. No. 9, Jan. 27, 1894",), "28 Stat. 577",
+    )  # fmt: skip
+    # Two sections of one resolution are one source.
+    twice = first("(June 11, 1906, No. 27, § 1, 34 Stat. 831; June 11, 1906, No. 27, § 2, 34 Stat. 832.)")
+    assert twice.cited == ("June 11, 1906, No. 27, § 1", "June 11, 1906, No. 27, § 2")
+    # A date before a chapter or a public law is an Act's, not a resolution's.
+    assert [s.id for s in _sources(Apparatus(credit="(June 7, 1934, ch. 426, 48 Stat. 926.)", credit_refs=(), notes=()), fetcher, [])] == [EDITORS]  # fmt: skip
+
+
+def test_a_resolution_stands_in_the_list_where_the_credit_names_it():
+    act = {"identifier": "/us/act/1907-03-04/ch2907", "enacted": "1907-03-04"}
+    earlier = {"identifier": "/us/act/1864-06-30/ch184", "enacted": "1864-06-30"}
+    site = _Statutes(
+        {
+            "/us/act/1907-03-04/ch2907": {"served_identifier": "/us/act/1907-03-04/ch2907", "level": "law", "law": act},
+            "/us/act/1864-06-30/ch184": {"served_identifier": "/us/act/1864-06-30/ch184", "level": "law", "law": earlier},
+            "/us/pl/94/235/s5": _section("/us/pl/94/235/s5", "Sec. 5. Section 3 is amended."),
+        }
+    )
+    later = Reference("/us/act/1907-03-04/ch2907", "Mar. 4, 1907, ch. 2907")
+    amended = _note("amendments", "1976—Pub. L. 94–235 struck out a proviso.", ("/us/pl/94/235/s5", "Pub. L. 94–235, § 5"))
+    leading = Apparatus(
+        credit="(June 11, 1906, No. 27, § 1, 34 Stat. 831; Mar. 4, 1907, ch. 2907, 34 Stat. 1269.)",
+        credit_refs=(later,),
+        notes=(amended,),
+    )
+    assert [s.id for s in _sources(leading, site, [])] == [
+        "res-1906-06-11-no27", "act-1907-03-04-ch2907", "pl-94-235", EDITORS,
+    ]  # fmt: skip
+    # After the last Act the credit names, and before a law that a note alone names.
+    before = Reference("/us/act/1864-06-30/ch184", "June 30, 1864, ch. 184, §§ 1, 2")
+    closing = Apparatus(
+        credit="(June 30, 1864, ch. 184, §§ 1, 2, 13 Stat. 325; June 11, 1906, No. 27, § 1, 34 Stat. 831.)",
+        credit_refs=(before,),
+        notes=(amended,),
+    )
+    assert [s.id for s in _sources(closing, site, [])] == [
+        "act-1864-06-30-ch184", "res-1906-06-11-no27", "pl-94-235", EDITORS,
+    ]  # fmt: skip
+
+
 class _Statutes:
     """The Statutes at Large site, answering from a table of identifiers."""
 
