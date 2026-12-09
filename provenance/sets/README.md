@@ -139,8 +139,34 @@ sources when the set was built, so the section had no base to name.
 `t2-2.json` is the 13 sections of Title 2 whose source credit cites a joint
 resolution by its number: those nine and 2 U.S.C. 132a, 2001, 2010 and 2011,
 which passed in `t2`. The collector lists the resolution as a source
-(ADR-0119), and the 13 attribution requests count to 70,822 input tokens. The
-set is not built.
+(ADR-0119). It was built the same way on 2026-12-09: 32 requests in six
+batches, billed $0.53. 12 passed. 2 U.S.C. 137c has a finding and is held:
+the second review listed “of Columbia”, in the name of the district court, as
+a passage no note places, and the third review disputed the mark that says
+so.
+
+`t48.json` is Title 48, the 383 sections in force at 119-121, listed the same
+way and built the same way on 2026-12-09. 382 passed. The build was 826
+requests in eight batches, billed $12.09; its report counts 827 answers and
+$12.09: 383 attributions ($5.26), 33 returns ($1.01) and 411 reviews ($5.82).
+Its `findings` are for the five sections held after the review's own return:
+746, 1614, 1806, 1921d and 1986. Four passed. 1986 is held: the review's
+verdict on the base of its headings is a dispute, the reason it gives ends by
+saying the entry is right, and each return on a finding gave the same answer.
+
+`t15-sb.json` is Title 15, chapters 14A, 14B, 95 and 97: 174 of the 177
+sections in force at 119-134, listed the same way and built the same way on
+2026-12-09. 15 U.S.C. 636, 637 and 638 are left out: the text of each is over
+12,000 words. 171 passed. The build was 407 requests in nine batches, billed
+$19.89. Its report counts 398 answers and $18.12, since a return on a
+finding that a later finding replaced is in the bill and not in the report:
+174 attributions ($6.57), 30 returns ($3.25) and 194 reviews ($8.30). Its
+`findings` are for 634, 648, 657a, 657r, 662 and 683, which were held after
+the review's own return; 648, 657a, 657r, 662 and 683 went back a second time
+with a fuller finding. 634, 657a, 657r and 683 passed. 648 and 662 are held
+on a review's dispute after the return on findings, each review naming a
+passage the one before did not. 644 is held with no finding: its text is
+11,694 words and the attribution stopped at the limit of its answer.
 
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's

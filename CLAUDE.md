@@ -712,7 +712,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds twenty-three sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds twenty-six sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -728,14 +728,19 @@ Title 34's 786 in force; 20101 is held), `t19` (871 of the 873 sections of Title
 other than 1202, which has no source credit; 1451 and 2703a are held), `t42-01` (75 of the
 79 sections of Title 42's first part, built on the box through Message Batches, ADR-0105),
 `t50` (931 of the 938 sections of Title 50 in force other than 4565, whose text is over 12,000
-words; 1871, 3079, 3520, 3803, 3806, 3809 and 4025 are held) and `t2` (1,017 of Title 2's
-1,028 in force; 137c, 2004 to 2009, 2182, 5308, 6112 and 6117 are held). The
+words; 1871, 3079, 3520, 3803, 3806, 3809 and 4025 are held), `t2` (1,017 of Title 2's
+1,028 in force), `t2-2` (12 of the 13 sections of Title 2 whose credit cites a joint
+resolution by its number, ADR-0119; 137c is held, and 6112 and 6117 are held in `t2`), `t48`
+(382 of Title 48's 383 in force; 1986 is held) and `t15-sb` (171 of the 174 sections in force
+of Title 15's chapters 14A, 14B, 95 and 97 other than 636, 637 and 638, whose texts are over
+12,000 words; 644, 648 and 662 are held). The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
-workers of a Claude Code session, whose briefs are in `provenance/session/`. `t50` and `t2` were
+workers of a Claude Code session, whose briefs are in `provenance/session/`. `t50`, `t2`, `t2-2`,
+`t48` and `t15-sb` were
 built on 2026-12-09 through Message Batches with `run --set ID --offline --count-stored --wait N`
-from a Claude Code session (ADR-0105's addendum): $48.05 and $37.95, $0.0512 and $0.0369 a
-section. `scripts/layer_cost.py` fits a section's bill to the input tokens of its attribution
-request over the three sets built through batches: $0.013188 per 1,000 tokens less $0.05469
+from a Claude Code session (ADR-0105's addendum): billed $47.92, $37.94, $0.53, $12.09 and
+$19.89. `scripts/layer_cost.py` fits a section's bill to the input tokens of its attribution
+request over the six sets built through batches: $0.013926 per 1,000 tokens less $0.058805
 (`docs/verification/layer-cost.json`). Where two sets hold
 a section, the set that sorts last supplies it (`storage/layers.py`). `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
@@ -799,7 +804,7 @@ reference for the page alone, and the Statutes at Large site holds no law on tho
 `law`, label `Joint Res. of May 28, 1908, No. 30`, the date, the page as `stat`, no `href` and
 statute text `none`. It stands where the credit names it, and a credit that begins with one names
 no Act as the section's own. 31 sections in force have such a credit, 13 of them in Title 2;
-`provenance/sets/t2-2.json` lists those 13 and is not built. The requests of no other section of
+`provenance/sets/t2-2.json` lists those 13. The requests of no other section of
 `t50` or `t2` change.
 
 **A footnote of the Code is a raised marker, a note the marker opens, and a list after the text**

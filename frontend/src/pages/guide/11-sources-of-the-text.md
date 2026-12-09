@@ -66,8 +66,12 @@ sources have been published for that text. Sections that have them:
   and 233, from [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 239l–3;
 - Title 50, the sections in force other than 1871, 3079, 3520, 3803, 3806, 3809, 4025 and 4565,
   from [50 U.S.C. 1](/app/us/usc/t50/s1?view=sources) to 4852;
-- Title 2, the sections in force other than 137c, 2004 to 2009, 2182, 5308, 6112 and 6117, from
-  [2 U.S.C. 1](/app/us/usc/t2/s1?view=sources) to 6654.
+- Title 2, the sections in force other than 137c, 6112 and 6117, from
+  [2 U.S.C. 1](/app/us/usc/t2/s1?view=sources) to 6654;
+- Title 48, the sections in force other than 1986, from
+  [48 U.S.C. 50e](/app/us/usc/t48/s50e?view=sources) to 2241;
+- Title 15, chapters 14A, 14B, 95 and 97, the sections in force other than 636, 637, 638, 644, 648
+  and 662, from [15 U.S.C. 631](/app/us/usc/t15/s631?view=sources) to 7110.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
@@ -136,7 +140,7 @@ site holds no text of the Revised Statutes, and that row has no link.
 A section whose source credit cites a joint resolution by its number (`May 28, 1908, No. 30`)
 lists the resolution as a source, under its date and number: `Joint Res. of May 28, 1908, No. 30`,
 with the page the credit gives. The Statutes at Large site holds no text of these resolutions, and
-that row has no link.
+that row has no link. [2 U.S.C. 2001](/app/us/usc/t2/s2001?view=sources) is one.
 
 An Act that a Codification note names as the one a provision's text was based on is listed as a
 source, also where the source credit does not cite it.

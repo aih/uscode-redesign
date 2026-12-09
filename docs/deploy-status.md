@@ -885,6 +885,17 @@ At those two rates the nine parts of Title 42 that are not built come to:
 A part with longer sections than Titles 50 and 2 costs more a section: the table above this one
 scales `t42-01`'s bill by each part's words.
 
+**Title 48, four chapters of Title 15 and 13 sections of Title 2, built the same way on
+2026-12-09.** `t48` (382 sections, release point 119-121), `t15-sb` (171 sections of 15 U.S.C.
+chapters 14A, 14B, 95 and 97, release point 119-134) and `t2-2` (12 sections) are in
+`provenance/store` with `published` descriptors. After the deploy that carries them,
+`/api/v1/layers` should list `t48 true 382`, `t15-sb true 171` and `t2-2 true 12` (26 sets), and
+`/app/us/usc/t48/s1421?view=sources`, `/app/us/usc/t15/s631?view=sources` and
+`/app/us/usc/t2/s2001?view=sources` should open with the text marked; 2 U.S.C. 2001 lists
+`Joint Res. of May 28, 1908, No. 30` among its sources, with no link. 48 U.S.C. 1986, 15 U.S.C.
+644, 648 and 662 and 2 U.S.C. 137c, 6112 and 6117 are held and have no layer, and 15 U.S.C. 636,
+637 and 638 are not in their set. The three builds were billed $12.09, $19.89 and $0.53.
+
 **A layer build on the box (ADR-0105).** Three steps on the box, none of which a deploy does:
 
 1. Add `LAYERS_ANTHROPIC_API_KEY=…` to `.env` beside `docker-compose.prod.yml`.

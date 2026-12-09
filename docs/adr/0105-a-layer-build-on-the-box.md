@@ -270,3 +270,12 @@ reports give.
 
 **Verified.** The 938 attribution requests of `t50` have the same digests in two processes. Each
 set's report has `priced_as: "batch"`, and `--count-stored` makes its totals the whole build's.
+
+**The fit against three more builds, 2026-12-09.** `t2-2` (13 sections), `t48` (383) and
+`t15-sb` (174) were priced by the fit before they were built: $0.22, $12.25 and $14.40. They
+were billed $0.53, $12.09 and $19.89, in 23 batches, each ended within 16 minutes of its
+creation. `t15-sb` is the Small Business Act and the Small Business Investment Act: 30 returns
+for 174 sections, against 33 for `t48`'s 383, and reviews of $8.30 in a report of $18.12. A
+return on a finding that a later finding replaced is billed and is not in the report, so
+`t15-sb`'s bill is $1.77 over its report. With the three sets the fit is $0.013926 per 1,000
+tokens less $0.058805 a section over 2,615 sections (R² 0.65), and it gives $15.02 for `t15-sb`.
