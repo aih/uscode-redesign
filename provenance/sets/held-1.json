@@ -153,9 +153,9 @@
  },
  "published": {
   "manifest": "sets/held-1/manifest.json.gz",
-  "sha256": "b14e6b0075b2c850e9614c00d6385c9b10c0ef9805670e5890daf75cf2f61908",
+  "sha256": "e5e8428bc96423d16d9166d28feee26885f2ee0e71ccdc7121718b7b5a261834",
   "sections": 31,
-  "bytes": 298591,
+  "bytes": 298593,
   "built": [
    {
     "pipeline": "layers-1",
