@@ -709,6 +709,13 @@ ADR-0082 is deployed, that load of title 42 is the same kill again and the same 
 
 ## Still owed
 
+**The store of redlines (ADR-0120).** After the deploy that carries ADR-0120, on the box:
+`sudo bash deploy/install-crons.sh` (adds the daily `deploy/diffs-build.sh` at 08:13 UTC), then
+`bash deploy/diffs-build.sh 42` once by hand and read `$DATA_ROOT/logs/diffs-build.log` for its
+last line (counts of sections, pairs and files written). Until it has run, a redline of a Title 42
+section over 600,000 characters of XML shows the "not prepared" message. Whether 600,000 is the
+right cap on the box's CPU has not been measured.
+
 **The stored headings without their footnotes (ADR-0113).** The deploy that carries ADR-0113 runs
 `python -m ingest headings` once, after the search index step: it reads every stored section
 version's designator and heading again from its XML, and each title's chapters and other levels

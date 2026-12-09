@@ -90,6 +90,10 @@ PATH=/usr/local/bin:/usr/bin:/bin
 # Every 30 minutes: continue a layer build that is waiting on its batch
 # (ADR-0105). It prints nothing when no build is open.
 7,37 * * * * root cd ${REPO_DIR} && sudo -u ec2-user bash deploy/layers-build.sh --resume >> ${DATA_ROOT}/logs/layers-build.log 2>&1
+
+# Daily, after the poll: compute the redlines of large sections that a new
+# release point added (ADR-0120). It logs to diffs-build.log itself.
+13 8 * * * root cd ${REPO_DIR} && sudo -u ec2-user bash deploy/diffs-build.sh >/dev/null 2>&1
 EOF
 
 chmod 0644 "$CRON_FILE"
