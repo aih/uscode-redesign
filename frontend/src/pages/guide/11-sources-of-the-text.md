@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -132,6 +132,11 @@ A section whose source credit cites the Revised Statutes lists them as a source,
 citation the credit gives: `R.S. § 4807`, Revised Statutes, June 22, 1874. The Statutes at Large
 site holds no text of the Revised Statutes, and that row has no link.
 [24 U.S.C. 15](/app/us/usc/t24/s15?view=sources) is one.
+
+A section whose source credit cites a joint resolution by its number (`May 28, 1908, No. 30`)
+lists the resolution as a source, under its date and number: `Joint Res. of May 28, 1908, No. 30`,
+with the page the credit gives. The Statutes at Large site holds no text of these resolutions, and
+that row has no link.
 
 An Act that a Codification note names as the one a provision's text was based on is listed as a
 source, also where the source credit does not cite it.

@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,346** Python tests; `make test-web` = **618** frontend tests; `make test-e2e` = **842**
+`make test` = **1,348** Python tests; `make test-web` = **618** frontend tests; `make test-e2e` = **842**
 Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(116 ADRs, numbered to 0118 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(117 ADRs, numbered to 0119 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -790,6 +790,17 @@ section by a citation `/api/v1/citation` resolves or by an identifier that begin
 kind `law`, the credit's citation as its label, title `Revised Statutes`, enacted `1874-06-22`, no
 `href`, statute text `none`. A layer writes a law's `href` only when it has one, and the reader
 shows that source unlinked under the key `1874`.
+
+**A joint resolution a source credit cites by its number is a source** (ADR-0119, amending
+ADR-0101's collector). A credit cites a resolution of the years before 1941 as `May 28, 1908,
+No. 30, 35 Stat. 578`, `Nov. 12, 1903, P. Res. No. 1` or `Joint Res. No. 9, Jan. 27, 1894`, with a
+reference for the page alone, and the Statutes at Large site holds no law on those pages.
+`_resolutions` in `provenance/collect.py` adds a source for each: id `res-1908-05-28-no30`, kind
+`law`, label `Joint Res. of May 28, 1908, No. 30`, the date, the page as `stat`, no `href` and
+statute text `none`. It stands where the credit names it, and a credit that begins with one names
+no Act as the section's own. 31 sections in force have such a credit, 13 of them in Title 2;
+`provenance/sets/t2-2.json` lists those 13 and is not built. The requests of no other section of
+`t50` or `t2` change.
 
 **A footnote of the Code is a raised marker, a note the marker opens, and a list after the text**
 (ADR-0113). The source writes the note beside its first marker (`<ref class="footnoteRef">` then

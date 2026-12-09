@@ -133,8 +133,14 @@ and 6631; 5 of the 7 passed, and 6112 and 6117 are held. Nine sections are
 held with no finding: 137c, 2004, 2005, 2006, 2007, 2008, 2009, 2182 and
 5308. The source credit of each begins with a joint resolution cited by
 number (`May 28, 1908, No. 30, 35 Stat. 578`, `Joint Res. No. 9, Jan. 27,
-1894`, `P. Res. No. 1`), which the collector does not list among a section's
-sources, so the section has no base to name.
+1894`, `P. Res. No. 1`), which the collector did not list among a section's
+sources when the set was built, so the section had no base to name.
+
+`t2-2.json` is the 13 sections of Title 2 whose source credit cites a joint
+resolution by its number: those nine and 2 U.S.C. 132a, 2001, 2010 and 2011,
+which passed in `t2`. The collector lists the resolution as a source
+(ADR-0119), and the 13 attribution requests count to 70,822 input tokens. The
+set is not built.
 
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
