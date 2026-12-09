@@ -211,9 +211,16 @@ def command_run(args: argparse.Namespace) -> None:
 
     revise({name: state[name]["faults"] for name, built in builds.items() if built is None or built.layer is None})
 
-    def reviewed(names: list[str]) -> dict[str, review.Outcome]:
+    def reviewed(names: list[str], findings: dict[str, list[str]] | None = None) -> dict[str, review.Outcome]:
+        """Review the sections named. With `findings`, a reader's by section,
+        each request holds its section's findings (ADR-0120)."""
         requests = {
-            name: review.params(packets[name], builds[name].entries, **options)  # type: ignore[union-attr]
+            name: review.params(
+                packets[name],
+                builds[name].entries,  # type: ignore[union-attr]
+                findings=(findings or {}).get(name),
+                **options,
+            )
             for name in names
         }
         if not requests:
@@ -266,6 +273,7 @@ def command_run(args: argparse.Namespace) -> None:
     # goes back once more with them and with what the last review left
     # standing, and is reviewed again.
     read = reader_findings(args.set, packets) if args.set else {}
+    informed = bool(read) and load_set(args.set).get("review") == "informed"
     if read:
         requests = {
             name: attribute.revise_params(
@@ -282,7 +290,7 @@ def command_run(args: argparse.Namespace) -> None:
             builds[name] = attempt(name, answer)
             state[name].update(status="held", held_for=[], returned_for=read[name])
             state[name].pop("review", None)
-        settle(reviewed([name for name in read if name in ready()]))
+        settle(reviewed([name for name in read if name in ready()], read if informed else None))
         for name in read:
             if state[name]["status"] != "passed" and not state[name].get("faults"):
                 state[name]["held_for"] = ["the review disputes it after a reader returned it"]
@@ -314,6 +322,7 @@ def command_run(args: argparse.Namespace) -> None:
         "model": args.model,
         "effort": args.effort or "model default",
         "prompts": [attribute.PROMPT, review.PROMPT],
+        **({"review": "informed"} if informed else {}),
         "priced_as": "session" if by_session else "batch" if batch else "standard",
         "sections": len(packets),
         "passed": sum(1 for entry in state.values() if entry["status"] == "passed"),

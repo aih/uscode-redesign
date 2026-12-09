@@ -1336,6 +1336,24 @@ def test_the_review_reads_the_packet_and_the_entries(packet, answer):
     assert not review.outcome(built.entries, {**confirmed, "missed": [{"seg": "S1"}]}).passed
 
 
+def test_a_review_request_holds_a_readers_findings_after_the_entries(packet, answer):
+    """ADR-0120. Without findings a request is the packet and the entries alone."""
+    entries = check.build(packet, answer).entries
+    plain = review.params(packet, entries)
+    assert review.params(packet, entries, findings=None) == plain
+    assert review.params(packet, entries, findings=[]) == plain
+
+    informed = review.params(packet, entries, findings=["N3.2 gives the words.", "The heading is the editors'."])
+    content = informed["messages"][0]["content"]
+    assert content == plain["messages"][0]["content"] + (
+        "\n" + review.FINDINGS + "- N3.2 gives the words.\n- The heading is the editors'.\n"
+    )
+    assert review.FINDINGS.startswith("A READER'S FINDINGS\n")
+    assert {key: value for key, value in informed.items() if key != "messages"} == {
+        key: value for key, value in plain.items() if key != "messages"
+    }
+
+
 def test_the_review_is_shown_which_occurrence_a_mark_is_about(packet, answer):
     """"June 23, 1972" is in its segment twice. The answer says which with
     `within`, and the reviewer is given the same."""
@@ -1704,9 +1722,10 @@ def test_an_answer_file_is_checked_before_a_run_reads_it(packet, answer, tmp_pat
 # ------------------------------------------ findings recorded in a descriptor
 
 
-def returned(packet, answer, tmp_path, monkeypatch, respond_to_return):
+def returned(packet, answer, tmp_path, monkeypatch, respond_to_return, **also):
     """A run of a one-section set whose descriptor holds a finding, over a
-    stand-in for the Batches API. Returns (the report's entry, the requests sent)."""
+    stand-in for the Batches API. Returns (the report's entry, the requests sent).
+    `also` is added to the descriptor."""
     import shutil
 
     import provenance.__main__ as cli
@@ -1734,6 +1753,7 @@ def returned(packet, answer, tmp_path, monkeypatch, respond_to_return):
         "title": "One section",
         "sections": ["20 U.S.C. 1681"],
         "findings": {"20 U.S.C. 1681": ["The heading is the editors'."]},
+        **also,
     }
     (sets / "one.json").write_text(json.dumps(described), encoding="utf-8")
     args = type("Args", (), dict(citation=None, set="one", offline=True, model=attribute.MODEL, effort=None, direct=False, count_stored=True, wait=0))()
@@ -1782,6 +1802,57 @@ def test_a_section_the_review_disputes_after_that_return_is_held(packet, answer,
     assert entry["status"] == "held"
     assert entry["held_for"] == ["the review disputes it after a reader returned it"]
     assert len(entry["review"]["missed"]) == 1
+
+
+def test_an_informed_review_reads_the_findings(packet, answer, tmp_path, monkeypatch):
+    """ADR-0120. The return came back as the attribution was, and its review
+    is a new request, since it holds the reader's findings."""
+    entries = check.build(packet, answer).entries
+    entry, sent = returned(
+        packet,
+        answer,
+        tmp_path,
+        monkeypatch,
+        {"revise": answer, "review": lambda said: confirmed(entries)},
+        review="informed",
+    )
+
+    # The attribution, its review, the return, and a review that reads the findings.
+    assert len(sent) == 4
+    assert "A READER'S FINDINGS" not in sent[1]
+    assert sent[3] == sent[1] + "\n" + review.FINDINGS + "- The heading is the editors'.\n"
+    assert entry["status"] == "passed" and entry["held_for"] == []
+    report = json.loads((tmp_path / "sets" / "one" / "report.json").read_text(encoding="utf-8"))
+    assert report["review"] == "informed"
+
+
+def test_an_informed_review_that_disputes_an_entry_holds_the_section(packet, answer, tmp_path, monkeypatch):
+    entries = check.build(packet, answer).entries
+
+    def reviewer(said):
+        verdicts = confirmed(entries)
+        if "\nA READER'S FINDINGS\n" in said:
+            verdicts["verdicts"][3].update(verdict="dispute", reason="N3.2 says otherwise")
+        return verdicts
+
+    entry, sent = returned(
+        packet, answer, tmp_path, monkeypatch, {"revise": answer, "review": reviewer}, review="informed"
+    )
+
+    assert len(sent) == 4
+    assert entry["status"] == "held"
+    assert entry["held_for"] == ["the review disputes it after a reader returned it"]
+    assert entry["review"]["disputed"] == [{"id": entries[3]["id"], "reason": "N3.2 says otherwise"}]
+
+
+def test_a_set_without_the_key_is_reviewed_without_the_findings(packet, answer, tmp_path, monkeypatch):
+    entries = check.build(packet, answer).entries
+    entry, sent = returned(
+        packet, answer, tmp_path, monkeypatch, {"revise": answer, "review": lambda said: confirmed(entries)}
+    )
+    assert all("A READER'S FINDINGS" not in said for said in sent)
+    report = json.loads((tmp_path / "sets" / "one" / "report.json").read_text(encoding="utf-8"))
+    assert "review" not in report
 
 
 def test_a_finding_for_a_section_the_set_does_not_hold_stops_the_run(packet, tmp_path, monkeypatch):

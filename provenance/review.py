@@ -5,6 +5,9 @@ of entries with ids. It answers with a verdict for every entry and with the
 changes the notes state that the attribution does not show. `outcome` reads the
 answer: a section is published when every entry is confirmed and nothing is
 missed.
+
+A section that a reader of the set returned can be reviewed with the reader's
+findings (ADR-0120): the request then holds the findings after the attribution.
 """
 
 from __future__ import annotations
@@ -80,21 +83,47 @@ def render_entries(entries: list[dict[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+#: What a request says before a reader's findings (ADR-0120).
+FINDINGS = (
+    "A READER'S FINDINGS\n"
+    "A reader of the set sent this section back with the findings below, and the attribution above "
+    "answers them. Where a finding gives a note or an Act's text in this request as its reason, read "
+    "that note or text: if it says what the finding says, the finding settles the point, for an entry "
+    "and for words that carry no mark alike. Dispute such an entry, or list such words as missed, only "
+    "where a note or a statute text in this request contradicts the finding, and name it in your reason.\n"
+)
+
+
+def render_findings(findings: list[str]) -> str:
+    """The part of a request that follows the attribution when the review
+    reads what a reader of the set found."""
+    return "\n" + FINDINGS + "".join(f"- {text}\n" for text in findings)
+
+
 def params(
-    packet: Packet, entries: list[dict[str, Any]], *, model: str = MODEL, effort: str | None = None
+    packet: Packet,
+    entries: list[dict[str, Any]],
+    *,
+    model: str = MODEL,
+    effort: str | None = None,
+    findings: list[str] | None = None,
 ) -> dict[str, Any]:
+    """The review request of an attribution. With `findings`, a reader's
+    findings follow the attribution; without them the request is the packet
+    and the entries alone."""
     output: dict[str, Any] = {"format": {"type": "json_schema", "schema": REVIEW_SCHEMA}}
     if effort:
         output["effort"] = effort
+    content = attribute.render(packet) + "\n" + render_entries(entries)
+    if findings:
+        content += render_findings(findings)
     return {
         "model": model,
         "max_tokens": MAX_TOKENS,
         "system": [
             {"type": "text", "text": attribute.prompt(PROMPT), "cache_control": {"type": "ephemeral"}}
         ],
-        "messages": [
-            {"role": "user", "content": attribute.render(packet) + "\n" + render_entries(entries)}
-        ],
+        "messages": [{"role": "user", "content": content}],
         "output_config": output,
     }
 
