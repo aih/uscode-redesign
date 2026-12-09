@@ -9,6 +9,7 @@ the same section from the Title IX report the feature is modelled on.
 import copy
 from dataclasses import astuple
 import email.message
+import gzip
 import http.client
 import io
 import json
@@ -1784,6 +1785,61 @@ def test_a_staged_set_is_recorded_from_what_the_site_serves(golden, tmp_path, mo
     monkeypatch.setattr(cli, "_get", {"https://site.example/api/v1/layers": {"sets": []}}.get)
     with pytest.raises(SystemExit, match="holds no set 'ch38'"):
         cli.command_record(args)
+
+
+def test_record_copies_a_set_into_a_store_from_what_the_site_serves(golden, tmp_path, monkeypatch, capsys):
+    """`record --store` reads the manifest, the report and each member from the
+    site and writes them in the published layout. A file that is not the one
+    its digest names stops it with nothing written."""
+    import provenance.__main__ as cli
+    from provenance import publish
+
+    built = tmp_path / "box"
+    ran = {"set": "ch38", "sections": 1, "passed": 1, "held": 0}
+    record = publish.write_set(built, "ch38", "Chapter 38", [golden], ran)
+    manifest = publish.read_manifest(built, "ch38")
+    member = manifest["members"][0]
+    site = "https://site.example"
+    layer_url = f"{site}/api/v1/layers/sources{member['identifier']}?set=ch38"
+    files = {
+        f"{site}/api/v1/layers/sets/ch38/manifest": (built / publish.manifest_key("ch38")).read_bytes(),
+        f"{site}/api/v1/layers/sets/ch38/report": (built / publish.report_key("ch38")).read_bytes(),
+        layer_url: (built / member["key"]).read_bytes(),
+    }
+    listed = {"id": "ch38", "sha256": record["sha256"], "manifest": "/api/v1/layers/sets/ch38/manifest", "report": "/api/v1/layers/sets/ch38/report"}
+    served = {f"{site}/api/v1/layers": {"sets": [listed]}, f"{site}/api/v1/layers/sets/ch38/manifest": manifest}
+    monkeypatch.setattr(cli, "_get", served.get)
+    monkeypatch.setattr(cli, "_get_file", files.get)
+    monkeypatch.setattr(cli, "ROOT", tmp_path / "package")
+    sets = tmp_path / "package" / "sets"
+    sets.mkdir(parents=True)
+    described = {"id": "ch38", "title": "Chapter 38", "sections": ["20 U.S.C. 1681"]}
+    (sets / "ch38.json").write_text(json.dumps(described), encoding="utf-8")
+
+    def held_under(root):
+        return {str(path.relative_to(root)): path.read_bytes() for path in root.rglob("*") if path.is_file()}
+
+    store = tmp_path / "store"
+    args = type("Args", (), dict(set="ch38", site=site, report=None, write=False, store=str(store)))()
+    cli.command_record(args)
+
+    assert held_under(store) == held_under(built)
+    assert len(held_under(store)) == 3
+    assert "ch38: 3 files written" in capsys.readouterr().err
+    # Without --write the descriptor is as it was.
+    assert json.loads((sets / "ch38.json").read_text(encoding="utf-8")) == described
+
+    files[layer_url] = gzip.compress(b"{}")
+    other = tmp_path / "other"
+    args.store = str(other)
+    with pytest.raises(SystemExit, match="does not serve objects/sources/"):
+        cli.command_record(args)
+    assert not other.exists()
+
+    del files[layer_url]
+    with pytest.raises(SystemExit, match="does not serve objects/sources/"):
+        cli.command_record(args)
+    assert not other.exists()
 
 
 def test_publish_writes_the_sections_a_run_passed_and_records_the_set(golden, tmp_path, monkeypatch, capsys):

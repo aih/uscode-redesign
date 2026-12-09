@@ -24,12 +24,15 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import os
+import re
 import statistics
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -407,13 +410,71 @@ def _get(url: str) -> Any:
     return json.loads(body)
 
 
+def _get_file(url: str) -> bytes | None:
+    """The file the site serves at `url`, as the bytes that were published, or
+    `None` for a 404. A layer, a manifest and a report are served as their gzip
+    files with `Content-Encoding: gzip`, and urllib leaves the body as sent."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"})
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as answer:  # noqa: S310 - https only, see quote()
+                return answer.read()
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                return None
+            if error.code not in (429, 502, 503, 504) or attempt == 3:
+                raise SystemExit(f"{url}: HTTP {error.code}") from error
+            time.sleep(5 * (attempt + 1))
+    return None
+
+
+_HASH = re.compile(r"[0-9a-f]{64}")
+_LAYER_NAME = re.compile(r"[a-z][a-z0-9-]{0,31}")
+
+
+def _copy_set(site: str, held: dict[str, Any], manifest: dict[str, Any], store: Path) -> int:
+    """Write a set's manifest, its report and its members under `store` in the
+    published layout (ADR-0102), each read from the site and compared with the
+    digest that names it. Nothing is written unless every file agrees."""
+    set_id = manifest["id"]
+    chosen = "?set=" + urllib.parse.quote(set_id)
+    wanted = [(publish.manifest_key(set_id), held["sha256"], quote(site, held["manifest"]))]
+    report = manifest.get("report")
+    if report:
+        if report.get("key") != publish.report_key(set_id) or not held.get("report"):
+            raise SystemExit(f"the manifest of {set_id!r} names a report the site does not list")
+        wanted.append((report["key"], report["sha256"], quote(site, held["report"])))
+    for member in manifest["members"]:
+        name, content_hash, sha256 = member["layer"], member["content_hash"], member["sha256"]
+        identifier = member["identifier"]
+        if not (_LAYER_NAME.fullmatch(name) and _HASH.fullmatch(content_hash) and _HASH.fullmatch(sha256)):
+            raise SystemExit(f"the manifest of {set_id!r} has a member that names no file: {member.get('citation')!r}")
+        key = publish.object_key(name, content_hash, sha256)
+        if member["key"] != key or not identifier.startswith("/us/usc/"):
+            raise SystemExit(f"the manifest of {set_id!r} has a member that names no file: {member.get('citation')!r}")
+        wanted.append((key, sha256, quote(site, f"/api/v1/layers/{name}{identifier}") + chosen))
+    files: dict[str, bytes] = {}
+    for key, sha256, url in wanted:
+        data = _get_file(url)
+        if data is None or hashlib.sha256(data).hexdigest() != sha256:
+            raise SystemExit(f"{site} does not serve {key} as the file its digest names")
+        files[key] = data
+    for key, data in files.items():
+        target = store / key
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    return len(files)
+
+
 def command_record(args: argparse.Namespace) -> None:
     """Read a set from a site that holds it, live or staged, and print what
     the set's descriptor records as `published`.
 
     The digest is the one the site states for the set's manifest file, and the
     counts are the manifest's. `--write` puts the record in the descriptor.
-    `--report PATH` writes the report of the set's build there."""
+    `--report PATH` writes the report of the set's build there. `--store DIR`
+    copies the set's files from the site into a store such as
+    `provenance/store`, each compared with its digest."""
     path = ROOT / "sets" / f"{args.set}.json"
     descriptor = json.loads(path.read_text(encoding="utf-8"))
     listing = _get(quote(args.site, "/api/v1/layers")) or {}
@@ -430,6 +491,9 @@ def command_record(args: argparse.Namespace) -> None:
         if report is None:
             raise SystemExit(f"{args.site} holds no report for {descriptor['id']!r}")
         Path(args.report).write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if getattr(args, "store", None):
+        copied = _copy_set(args.site, held, manifest, Path(args.store))
+        print(f"{descriptor['id']}: {copied} files written under {args.store}", file=sys.stderr)
     if args.write:
         descriptor["published"] = record
         path.write_text(json.dumps(descriptor, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -539,6 +603,11 @@ def main() -> None:
     sub.add_argument("--set", required=True, help="a set descriptor in provenance/sets")
     sub.add_argument("--site", default=SITE, help=f"the site that holds the set (default: {SITE})")
     sub.add_argument("--report", metavar="PATH", help="write the set's report to this file")
+    sub.add_argument(
+        "--store",
+        metavar="DIR",
+        help="copy the set's files from the site into this store, e.g. provenance/store",
+    )
     sub.add_argument("--write", action="store_true", help="put the record in the descriptor")
     sub.set_defaults(run=command_record)
 

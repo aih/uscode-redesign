@@ -18,9 +18,10 @@
 # s3://$USC_MIRROR_BUCKET/usc/layers/v1/ with the model's answers, and staged:
 # the site serves it to a request that names it (`?set=SET`), and
 # /api/v1/layers lists it with its manifest and the report of its build. The
-# set goes live with a commit that adds `published` to its descriptor, which
-# `python -m provenance record --set SET --write` writes in a checkout from
-# what the site serves.
+# set goes live with a commit that adds `published` to its descriptor and the
+# set's files to provenance/store, which `python -m provenance record --set SET
+# --store provenance/store --write` writes in a checkout from what the site
+# serves.
 #
 # The key is LAYERS_ANTHROPIC_API_KEY, a line of .env beside
 # docker-compose.prod.yml. S3 is written with the instance role's
@@ -197,7 +198,7 @@ build() {
     cp "$record" "$STATE/built/$id"
     rm -f "$marker"
     echo "$id: built and staged. The site serves it at ?set=$id, and /api/v1/layers lists it."
-    echo "$id: to publish it, in a checkout: python -m provenance record --set $id --write"
+    echo "$id: to publish it, in a checkout: python -m provenance record --set $id --store provenance/store --write"
     cat "$record"
 }
 
