@@ -116,8 +116,10 @@ and 21 returns and 20 reviews for the other 21.
   on both sides (“section 10147 of title 10” for “section 270 of title 10”, “twelve consecutive
   weeks” for “four consecutive months”). It was not sent again: $0.67 was left of the $18
   approved for the build.
-- **The layer of 34 U.S.C. 20101 is of the section's version at 119-121.** The section's notes
-  changed at release point 119-154, and the site lists a layer for the version it was built on.
+- **The layer of 34 U.S.C. 20101 was built on the section's version at 119-121.** The
+  section's notes changed at release point 119-154, and the site lists a layer for the version
+  it was built on. The set was published again with the layer on the version of 119-154, from
+  the same answers (ADR-0121).
 
 ## Costs
 

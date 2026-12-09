@@ -97,6 +97,16 @@ way on 2026-12-07. 785 passed. Its `findings` are for 34 U.S.C. 10352, 11202,
 12402 and 20101, which went back a second time: three passed, and 20101 is
 held.
 
+`t34-2.json` is 134 sections of `t34` that have a newer version at release
+point 119-154 and whose requests are those of 119-121 but for the line that
+names the release point. It was built on 2026-12-09 with `run --set t34-2
+--session --offline --carry-from 119-121` (ADR-0121): 134 attributions, 13
+returns and 147 reviews read from the store, nothing sent, 134 passed. Seven
+members of `t34` with a newer version are in neither set's layers of 119-154:
+34 U.S.C. 10152 and 10281, whose text changed, and 10251, 10381, 21112, 21116
+and 30109, whose notes changed. 34 U.S.C. 21132 is new at 119-154 and in no
+set.
+
 `t19.json` is Title 19, 873 of the 874 sections in force at 119-149, listed
 by identifier and built the same way from 2026-12-07 to 2026-12-09. 19 U.S.C.
 1202, the Harmonized Tariff Schedule, is left out: the Code prints a heading
@@ -190,8 +200,9 @@ held on a fault of the check and has no finding: its third mark is the letter
 administered”, and every `within` that occurs once in the segment holds that
 letter twice. 50 U.S.C. 3806 is held on seven disputes of the review after the
 third list, each of a citation or a phrase marked whole where its note gives
-some of the same words on both sides. The layer of 34 U.S.C. 20101 is of the
-section's version at 119-121; its notes changed at 119-154.
+some of the same words on both sides. The set was published a second time
+with the layer of 34 U.S.C. 20101 on the section's version of 119-154, from a
+run with `--carry-from 119-121` (ADR-0121).
 
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's

@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 120]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 120, 121]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -58,8 +58,8 @@ sources have been published for that text. Sections that have them:
   [30 U.S.C. 1](/app/us/usc/t30/s1?view=sources) to 2006;
 - Title 29, the sections in force, from
   [29 U.S.C. 1](/app/us/usc/t29/s1?view=sources) to 3361;
-- Title 34, the sections in force that are at release point 119-154 as they were at 119-121, from
-  [34 U.S.C. 10102](/app/us/usc/t34/s10102?view=sources) to 61101;
+- Title 34, the sections in force other than 10152, 10251, 10281, 10381, 21112, 21116, 21132 and
+  30109, from [34 U.S.C. 10101](/app/us/usc/t34/s10101?view=sources) to 61101;
 - Title 19, the sections in force other than 1202, from
   [19 U.S.C. 1](/app/us/usc/t19/s1?view=sources) to 4732;
 - Title 42, chapter 1 to chapter 6A, subchapter I, the sections in force other than 203, from

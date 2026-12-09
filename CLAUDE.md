@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,353** Python tests; `make test-web` = **618** frontend tests; `make test-e2e` = **842**
+`make test` = **1,357** Python tests; `make test-web` = **618** frontend tests; `make test-e2e` = **842**
 Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(118 ADRs, numbered to 0120 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(119 ADRs, numbered to 0121 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -712,7 +712,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds twenty-seven sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds twenty-eight sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -733,8 +733,9 @@ words; 1871, 3079, 3520, 3803, 3806, 3809 and 4025 are held), `t2` (1,017 of Tit
 resolution by its number, ADR-0119; 137c is held, and 6112 and 6117 are held in `t2`), `t48`
 (382 of Title 48's 383 in force; 1986 is held), `t15-sb` (171 of the 174 sections in force
 of Title 15's chapters 14A, 14B, 95 and 97 other than 636, 637 and 638, whose texts are over
-12,000 words; 644, 648 and 662 are held) and `held-1` (31 of the 33 sections those sets held on
-2026-12-09 other than 15 U.S.C. 644, ADR-0120; 42 U.S.C. 203 and 50 U.S.C. 3806 are held). The
+12,000 words; 644, 648 and 662 are held), `held-1` (31 of the 33 sections those sets held on
+2026-12-09 other than 15 U.S.C. 644, ADR-0120; 42 U.S.C. 203 and 50 U.S.C. 3806 are held) and
+`t34-2` (134 sections of `t34` on their versions of 119-154, ADR-0121). The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`. `t50`, `t2`, `t2-2`,
 `t48`, `t15-sb` and `held-1` were
@@ -756,9 +757,22 @@ on 2026-12-09 in the sets of Titles 2, 8, 15, 19, 29, 30, 34, 42, 45, 47, 48, 50
 than 15 U.S.C. 644: four lists of findings, 110 requests in 13 batches, 31 passed. 42 U.S.C. 203
 is held on a fault of the check: its third mark is the letter “s”, and every `within` that occurs
 once in the segment holds that letter twice (`Segment.locate` in `provenance/packet.py`). 50
-U.S.C. 3806 is held on seven disputes. The layer of 34 U.S.C. 20101 is of the version at
-119-121. Release point 119-154 gave 143 sections of Title 34 a newer version, and the site lists
-no layer for a version that no layer was built on (`docs/deploy-status.md`).
+U.S.C. 3806 is held on seven disputes.
+
+**A run reads the answer stored for the same request at an earlier release point** (ADR-0121).
+A request's second line is `Release point: {label}`, and the store names an answer by the digest
+of its request. `python -m provenance run --carry-from LABEL` looks up a request the store does
+not answer with that line reading `LABEL` (`attribute.at_release`), stores the answer it finds
+for the request with `carried` and reads it (`batches.run(…, earlier=)`); the report has
+`carried_from` and `carried`. A request that differs in anything else waits in a session and is
+sent otherwise, so a carry is run with `--session` first. The site lists a layer for the version
+it was built on, and release point 119-154 gave 143 sections of Title 34 a newer version (133
+`structure`, 7 `notes`, 2 `text`, 1 new). `t34-2` is the 134 members of `t34` whose requests are
+those of 119-121 but for that line, and `held-1` holds 34 U.S.C. 20101 on its version of
+119-154. 34 U.S.C. 10152, 10251, 10281, 10381, 21112, 21116 and 30109 changed in their text or
+notes and 21132 is new: none has a layer on its newest version. A release point that changes a
+built title is found by reading the site (`/api/v1/search?q=title:34&sort=recent`), and
+`run --refresh` reads a set's sections again.
 
 **The Sources card links its Act by name and a key is a full year** (ADR-0107, amending
 ADR-0103). A source's key is `1974`, or `1976a` and `1976b` for two Acts of one year. The card's
@@ -1286,6 +1300,9 @@ uv run python -m provenance run --set ID --session [--offline]
                 # the same steps with each request written as files under
                 # {LAYERS_WORK_DIR}/session/ID and the answers read from there; exits 75
                 # while an answer is missing (ADR-0106). No key, no request sent.
+uv run python -m provenance run --set ID --session --offline --carry-from LABEL
+                # the same, reading the answer stored for a request at release point LABEL
+                # where the store has none for it (ADR-0121).
 uv run python -m provenance check-answer CITATION FILE | check-answer --review REQUEST FILE
                 # an answer file's form, and for an attribution the step-3 checks.
 uv run python -m provenance publish --set ID [--layers DIR] [--to DIR] [--write]

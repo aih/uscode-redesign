@@ -898,7 +898,7 @@ chapters 14A, 14B, 95 and 97, release point 119-134) and `t2-2` (12 sections) ar
 
 **The sections held in earlier sets.** `held-1` (31 sections) is in `provenance/store` with a
 `published` descriptor (ADR-0120). After the deploy that carries it, `/api/v1/layers` should list
-`held-1 true 31` (27 sets), and `/app/us/usc/t29/s213?view=sources` and
+`held-1 true 31`, and `/app/us/usc/t29/s213?view=sources` and
 `/app/us/usc/t8/s1255?view=sources` should open with the text marked. 42 U.S.C. 203, 50 U.S.C.
 3806 and 15 U.S.C. 644 are held and have no layer. The build was billed $17.33.
 
@@ -908,8 +908,12 @@ with a change of kind `structure`, 7 `notes`, 2 `text`, and one new section, 34 
 of them are in `t34` and 34 U.S.C. 20101 is in `held-1`. The section answer of each has
 `layers: []`, since a layer is listed for the version it was built on, and the other 644 sections
 of `t34` list their layer. Checked on 2026-12-09 with `/api/v1/search?q=title:34&sort=recent` and
-the section answers of ten of the 143. 16 U.S.C. 1241 lists its layer at 119-154. Nothing
-carries a layer to a newer version of its section.
+the section answers of ten of the 143. 16 U.S.C. 1241 lists its layer at 119-154. `t34-2` (134
+sections) and `held-1`'s layer of 34 U.S.C. 20101 are built on the versions of 119-154 from the
+answers of 119-121 (ADR-0121). After the deploy that carries them, `/api/v1/layers` should list
+`t34-2 true 134` (28 sets), and `/app/us/usc/t34/s10101?view=sources` and
+`/app/us/usc/t34/s20101?view=sources` should open with the text marked. 34 U.S.C. 10152, 10251,
+10281, 10381, 21112, 21116, 21132 and 30109 have no layer on their newest version.
 
 **A layer build on the box (ADR-0105).** Three steps on the box, none of which a deploy does:
 
