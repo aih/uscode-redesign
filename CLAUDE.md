@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(117 ADRs, numbered to 0119 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(118 ADRs, numbered to 0120 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -905,6 +905,17 @@ a title in it is marked; `/app/design` renders it with specimen titles 0 and 0a.
 `titles.is_positive_law`, which `load_release` now takes from a title's newest file, and
 `python -m ingest positive-law` reads again from each title's newest file on every deploy. CI's
 Title 16 is not positive law, so the mark is checked on `/app/design`.
+
+**A redline is capped, memoised, and built ahead of time for large sections** (ADR-0120).
+`DiffSource` in `frontend/src/lib/diffstore.ts` answers `/app/diff` and the windowed
+`/app/versions` from a memo keyed on the two texts' `content_hash`es (`USC_DIFF_MEMO_CHARS`,
+default 32,000,000), then from `DIFFS_DIR` (`{dir}/v1/{aa}/{from}.{to}.json.gz`, `usc-diff/1`),
+and computes on the request only when the two texts' XML together is at most
+`USC_DIFF_INLINE_MAX` (default 600,000; the source redline half that). Over it, the page says the
+comparison has not been prepared and links the history, the two texts and the API's JSON.
+`src/cli/precompute-diffs.ts` (`npm run build:cli` → `dist/cli/precompute-diffs.mjs`) writes the
+store for each text against the one before it and Compare with…'s pair; `deploy/diffs-build.sh`
+runs it on the box (default Title 42), daily at 08:13 UTC from cron.
 
 **Live state and what is still owed are in
 [docs/deploy-status.md](docs/deploy-status.md)** — read that before touching the deployment.

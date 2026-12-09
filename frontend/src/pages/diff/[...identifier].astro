@@ -26,7 +26,6 @@ import ErrorPage from "../../components/ErrorPage.astro";
 import { ApiError, fetchIdentifier, fetchVersions } from "../../lib/api";
 import { IMMUTABLE, REVALIDATE } from "../../lib/cache";
 import {
-  documentDiff,
   diffLinesHtml,
   diffSummary,
   focusSummary,
@@ -43,7 +42,7 @@ import {
   versionsHref,
 } from "../../lib/url";
 import { sourceRedline } from "../../lib/xmlredline";
-import { parseFragment, readingBlocks } from "../../lib/uslm";
+import { diffSource, sourceInlineMax } from "../../lib/diffstore";
 import type { Entry, Section } from "../../lib/types";
 import { isToc } from "../../lib/types";
 
@@ -92,9 +91,16 @@ if (!from || !to) {
   }
 }
 
+// The memo, the store of redlines computed ahead of time, or a redline built
+// here when the two texts are under the cap (ADR-0120). Over the cap and not
+// stored, the page says so and builds nothing.
+const redlines = diffSource();
 let diff: DocumentDiff | null = null;
+let tooLarge: { chars: number; max: number } | null = null;
 if (before && after) {
-  diff = documentDiff(readingBlocks(parseFragment(before.xml)), readingBlocks(parseFragment(after.xml)));
+  const outcome = await redlines.obtain(before, after);
+  if (outcome.kind === "diff") diff = outcome.diff;
+  else tooLarge = { chars: outcome.chars, max: outcome.max };
 }
 
 // Both endpoints are named in the URL, so this redline is as fixed as the two
@@ -103,7 +109,7 @@ if (before && after) {
 // than the URL asked for, and the URL's meaning would change once `119-102`
 // existed, so those revalidate instead.
 const pinned = Boolean(
-  before && after && before.release.label === from && after.release.label === to,
+  diff && before && after && before.release.label === from && after.release.label === to,
 );
 Astro.response.headers.set("Cache-Control", pinned ? IMMUTABLE : REVALIDATE);
 
@@ -144,7 +150,13 @@ const fragmentFrom =
 // Computed only when asked (`?source=1`): it is the expensive one, and Node has
 // one event loop. See `lib/xmlredline.ts` for why it is not an API call.
 const showSource = Astro.url.searchParams.get("source") === "1";
-const source = showSource && before && after ? sourceRedline(before.xml, after.xml) : null;
+const sourceTooLarge = Boolean(
+  before && after && before.xml.length + after.xml.length > sourceInlineMax(redlines.inlineMax),
+);
+const source =
+  showSource && diff && before && after && !sourceTooLarge
+    ? sourceRedline(before.xml, after.xml)
+    : null;
 
 /** The same page with the source panel toggled. Built by hand rather than
  *  through `diffHref` because it carries a third parameter that only this page
@@ -178,6 +190,31 @@ const currentCrumb: Entry | null = after
 
 <Base title={title} crumbs={crumbs} current={currentCrumb}>
   {failure && <ErrorPage status={failure.status} detail={failure.detail} identifier={identifier} />}
+
+  {
+    before && after && tooLarge && (
+      <>
+        <h1 class="doc-title">
+          <span class="doc-title__num">{trimNum(after.num)}</span>
+          {after.heading}
+        </h1>
+        <p class="lede diff-toolarge">
+          Comparing <strong>{before.release.label}</strong> to{" "}
+          <strong>{after.release.label}</strong>. This section is too long to compare on request,
+          and this comparison has not been prepared in advance.
+        </p>
+        <p class="doc-meta">
+          <a href={versionsHref(identifier)}>Version history</a>
+          {" · "}
+          <a href={appHref(identifier, before.release.label)}>The text at {before.release.label}</a>
+          {" · "}
+          <a href={appHref(identifier, after.release.label)}>The text at {after.release.label}</a>
+          {" · "}
+          <a href={apiDiffHref(identifier, from ?? "", to ?? "")}>The comparison as JSON from the API</a>
+        </p>
+      </>
+    )
+  }
 
   {
     before && after && diff && (
@@ -305,7 +342,15 @@ const currentCrumb: Entry | null = after
         <section class="sourcepanel">
           <h2 class="toc-group" id="source">Source XML</h2>
 
-          {!source && (
+          {!source && sourceTooLarge && (
+            <p class="doc-meta">
+              This section is too long for a source redline on request. The API returns the
+              same comparison{" "}
+              <a href={apiDiffHref(identifier, from ?? "", to ?? "")}>as JSON</a>.
+            </p>
+          )}
+
+          {!source && !sourceTooLarge && (
             <p class="doc-meta">
               This redline is of what the section <em>says</em>. The same comparison of the
               verbatim USLM — every attribute, including the <code>@id</code> guids that

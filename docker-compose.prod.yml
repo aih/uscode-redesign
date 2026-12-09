@@ -271,6 +271,13 @@ services:
       # point or date: burst/per-second (ADR-0104).
       USC_PINNED_BUDGET: ${USC_PINNED_BUDGET:-120/2}
       PORT: "4321"
+      # Redlines computed ahead of time, and the size above which the reader
+      # does not compute one on a request (ADR-0120). deploy/diffs-build.sh
+      # writes the directory.
+      DIFFS_DIR: /data/diffs
+      USC_DIFF_INLINE_MAX: ${USC_DIFF_INLINE_MAX:-600000}
+    volumes:
+      - ${DATA_ROOT:-/var/lib/uscode}/diffs:/data/diffs:ro
     expose:
       - "4321"
     restart: unless-stopped

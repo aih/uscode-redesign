@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:cli": "esbuild src/cli/precompute-diffs.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/cli/precompute-diffs.mjs",
     "start": "node ./dist/server/entry.mjs",
     "preview": "astro preview",
     "test": "vitest run",
@@ -25,6 +26,7 @@
     "@types/diff-match-patch": "^1.0.36",
     "@types/node": "^26.1.2",
     "@uswds/uswds": "^3.13.0",
+    "esbuild": "^0.27.7",
     "playwright": "^1.62.0",
     "sass": "^1.102.0",
     "typescript": "^5.9.3",

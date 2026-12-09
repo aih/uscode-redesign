@@ -5,7 +5,7 @@ order: 4
 summary: Every release point at which a section changed, which of those changes were amendments, and a readable redline between any two of them.
 covers:
   routes: ["/app/versions", "/app/diff"]
-  adrs: [16, 26, 66, 74, 75, 84]
+  adrs: [16, 26, 66, 74, 75, 84, 120]
 ---
 
 ## Tracking change in the Code
@@ -257,6 +257,14 @@ behind `?source=1` and closed by default. The API returns the same comparison as
 citation that is a link in the section view is plain text here.
 
 **A change in whitespace alone is not shown in the reading redline.** The source view does show it.
+
+**A long section is compared only where the comparison was prepared in advance.** When the two
+texts together are more than 600,000 characters of XML, the redline page names the two release
+points, says the comparison has not been prepared, and links the version history, the two texts
+and the comparison as JSON from the API. Comparisons of each text of such a section with the text
+before it, and the comparison **Compare with…** offers, are prepared in advance. The source
+redline has a limit of half that size. A comparison between dates in the version history shows
+whether the text changed, without a redline, when the comparison is over the limit.
 
 **Comparisons are rate limited.** Building one is the most compute-intensive process on the site, so a
 burst of twenty is allowed and the allowance refills at one a second. Past that the page

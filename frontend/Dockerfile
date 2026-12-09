@@ -23,6 +23,9 @@ COPY . .
 # passes the working tree's HEAD.
 ARG COMMIT_SHA=unknown
 RUN COMMIT_SHA="$COMMIT_SHA" npm run build
+# The precompute script for the store of redlines (ADR-0120), one bundled file
+# under dist/cli, so it runs in the shipped stage without dev dependencies.
+RUN npm run build:cli
 
 FROM node:22-alpine
 
