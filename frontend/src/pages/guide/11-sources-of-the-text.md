@@ -61,7 +61,9 @@ sources have been published for that text. Sections that have them:
 - Title 34, the sections in force other than 20101, from
   [34 U.S.C. 10101](/app/us/usc/t34/s10101?view=sources) to 61101;
 - Title 19, the sections in force other than 1202, 1451 and 2703a, from
-  [19 U.S.C. 1](/app/us/usc/t19/s1?view=sources) to 4732.
+  [19 U.S.C. 1](/app/us/usc/t19/s1?view=sources) to 4732;
+- Title 42, chapter 1 to chapter 6A, subchapter I, the sections in force other than 98, 201, 203
+  and 233, from [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 239l–3.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 

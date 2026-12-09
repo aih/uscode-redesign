@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,342** Python tests; `make test-web` = **618** frontend tests; `make test-e2e` = **842**
+`make test` = **1,343** Python tests; `make test-web` = **618** frontend tests; `make test-e2e` = **842**
 Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -696,10 +696,14 @@ the work directory is `$DATA_ROOT/layers-build/run` (`LAYERS_WORK_DIR`). The key
 (`sets/{id}/report.json.gz`), the sync checks the report like a member, and `/api/v1/layers` lists
 each set's manifest `sha256` and serves `/api/v1/layers/sets/{id}/manifest` and `/report`.
 `python -m provenance record --set ID --write` reads a staged set from the site into its
-descriptor. A build uses the prompts `attribute-3`, `review-3` and `method-3` (ADR-0108); a changed prompt
+descriptor, and `--store provenance/store` copies its manifest, report and layers into the store,
+each compared with its digest (ADR-0105's addendum of 2026-12-09: `make ci-layers` exits 1 for a
+published set the store does not hold). A build uses the prompts `attribute-3`, `review-3` and `method-3` (ADR-0108); a changed prompt
 gets a new number. `run --refresh` reads the Code's sections again whatever the cache holds. The
 script refuses a set whose descriptor has `published`. `provenance/sets/t42-01.json` to `t42-10.json` are
-Title 42 in ten parts for that script, none built yet.
+Title 42 in ten parts for that script. `t42-01` is built (75 of 79 sections; 42 U.S.C. 98, 201,
+203 and 233 are held; 184 requests, $5.63, $0.0712 a section) and copied into `provenance/store`.
+The other nine are not built.
 
 **A run can take its answers from the session that runs it** (ADR-0106). `python -m provenance
 run --set ID --session` writes each request under `{LAYERS_WORK_DIR}/session/{set}/`
@@ -708,7 +712,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds twenty sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds twenty-one sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -720,9 +724,10 @@ collector, `t8-3` (90 of 91; 1356 is held), `t47-2` (91) and `t30-2` (23 of 26; 
 1232 are held and keep their layers of `t30`), `t29` (708 of Title 29's 715 in force; 213,
 705, 713, 714, 715, 721 and 1055 are held), `t29-2` (34 sections of Title 29 built again with
 the collector of ADR-0116's addendum, 705, 713, 714 and 715 among them), `t34` (785 of
-Title 34's 786 in force; 20101 is held) and `t19` (871 of the 873 sections of Title 19 in force
-other than 1202, which has no source credit; 1451 and 2703a are held), the last nineteen built
-from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
+Title 34's 786 in force; 20101 is held), `t19` (871 of the 873 sections of Title 19 in force
+other than 1202, which has no source credit; 1451 and 2703a are held) and `t42-01` (75 of the
+79 sections of Title 42's first part, built on the box through Message Batches, ADR-0105). The
+nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`. Where two sets hold
 a section, the set that sorts last supplies it (`storage/layers.py`). `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
@@ -1247,9 +1252,10 @@ uv run python -m provenance check-answer CITATION FILE | check-answer --review R
 uv run python -m provenance publish --set ID [--layers DIR] [--to DIR] [--write]
                 # the layers a run passed, as objects and a manifest under
                 # data/layers/publish (ADR-0102); --write records the set in its descriptor.
-uv run python -m provenance record --set ID [--site URL] [--report PATH] [--write]
+uv run python -m provenance record --set ID [--site URL] [--report PATH] [--store DIR] [--write]
                 # a set the site holds, live or staged, as its descriptor records it
-                # (ADR-0105); --report writes the report of its build to a file.
+                # (ADR-0105); --report writes the report of its build to a file, and
+                # --store copies the set's files into a store such as provenance/store.
 uv run python -m provenance names [--set ID] [--store DIR] [--offline] [--write]
                 # how many layers of each set in provenance/store change when each law takes
                 # the name the collector reads now (ADR-0117); --write writes those sets,

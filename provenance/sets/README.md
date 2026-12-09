@@ -108,8 +108,14 @@ that went back a second time: 58c, 68, 1313, 1321, 1333, 1351, 1441, 1451,
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
 table of contents. A part ends at a chapter boundary, or at a subchapter
-boundary in chapters 6A and 7, and has 1,000 sections or fewer. None has
-`published`; each is built with `deploy/layers-build.sh`.
+boundary in chapters 6A and 7, and has 1,000 sections or fewer. Each is built
+with `deploy/layers-build.sh`. `t42-01` was built on the box through Message
+Batches, and `python -m provenance record --set t42-01 --store
+provenance/store --write` copied it into `provenance/store` and wrote its
+`published` on 2026-12-09. 75 of its 79 sections passed: 42 U.S.C. 201 and 233 are
+held on a review's dispute after one return, and 98 and 203 on a fault of the
+check after one return. The build was 184 requests and $5.63. The other nine
+have no `published`.
 
 | Set | Sections | Chapters | Sections, first to last |
 |---|---|---|---|
@@ -135,9 +141,10 @@ section once more with them and reviews what comes back (ADR-0106).
 
 A set is built on the box with `bash deploy/layers-build.sh ID`, which copies
 it to S3 and stages it (ADR-0105). `python -m provenance record --set ID
---write` then reads the staged set from the site and writes `published` into
-the descriptor here. The script refuses a set whose descriptor has
-`published`.
+--store provenance/store --write` then reads the staged set from the site,
+copies its manifest, report and layers into `provenance/store`, each compared
+with its digest, and writes `published` into the descriptor here. The script
+refuses a set whose descriptor has `published`.
 
 `python -m provenance names --write` gives each law in the store's layers the
 name the collector reads for it now, writes the sets that change, and records
