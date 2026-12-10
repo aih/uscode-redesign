@@ -121,6 +121,24 @@ and 21 returns and 20 reviews for the other 21.
   it was built on. The set was published again with the layer on the version of 119-154, from
   the same answers (ADR-0122).
 
+## The build of `held-2`
+
+`provenance/sets/held-2.json` is the three sections `t6` held on 2026-12-09: 6 U.S.C. 464c, 563
+and 571. 10 requests in six batches, billed $0.58, and all three passed.
+
+- **Each finding keeps the attribution as it was.** The second review of 464c listed as missed a
+  capital letter the answer reports in `differences`. The second review of 563 asked for a mark
+  on a semicolon that an Act struck with “; and” and inserted again. The second review of 571
+  asked for whole phrases (“Emergency Communications Division”, “Executive Assistant Director”)
+  where the answer marked “Division” and “Executive”. A finding for 563 and one for 571 that
+  followed that review were sent in `t6` without the key, and the third review disputed each
+  mark the second had asked for.
+- **A return's request holds the last review's findings with the reader's.** The first two
+  returns of 571 followed the review and marked the whole phrases, and the review that read the
+  reader's findings disputed them. The third list says that the review's findings are set aside
+  and gives the rule (a word that stood before and after a substitution is not the substituting
+  Act's, wherever in the phrase it stands), and the return kept the answer.
+
 ## Costs
 
 - **A finding that is wrong is more likely to pass.** The review is told that a finding settles

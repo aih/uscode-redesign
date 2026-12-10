@@ -50,7 +50,8 @@ line and in nothing else. Among the 135 are 34 U.S.C. 10101 and 20101, whose cha
    carried). The object of the layer of the version before is deleted (`publish.prune`).
 7. **Seven members of `t34` are not carried and have no layer on their newest version**: 34
    U.S.C. 10152 and 10281, whose text changed, and 10251, 10381, 21112, 21116 and 30109, whose
-   notes in the packet changed. 34 U.S.C. 21132 is in no set.
+   notes in the packet changed. 34 U.S.C. 21132 is in no set. The eight were sent to the model
+   later on 2026-12-09 as `t34-3`: 23 requests, billed $2.13, and all 8 passed.
 
 ## Costs
 

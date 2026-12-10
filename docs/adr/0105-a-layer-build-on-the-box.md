@@ -279,3 +279,10 @@ for 174 sections, against 33 for `t48`'s 383, and reviews of $8.30 in a report o
 return on a finding that a later finding replaced is billed and is not in the report, so
 `t15-sb`'s bill is $1.77 over its report. With the three sets the fit is $0.013926 per 1,000
 tokens less $0.058805 a section over 2,615 sections (R² 0.65), and it gives $15.02 for `t15-sb`.
+
+**The fit against two more builds, 2026-12-09.** `t6` (552 sections) and `t34-3` (8) were priced
+by the fit at $23.83 and $1.43. `t6` was billed $19.87 in seven batches, and $20.45 with the
+three sections that pass in `held-2`; `t34-3` was billed $2.13 in five. Each batch ended within
+6 minutes of its creation. `t6` had 31 returns before any finding for its 552 sections and
+`t34-3` 4 for its 8. With the two sets the fit is $0.013766 per 1,000 tokens less $0.058696 a
+section over 3,175 sections (R² 0.65).

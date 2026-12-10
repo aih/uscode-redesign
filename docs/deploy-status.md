@@ -920,7 +920,15 @@ sections) and `held-1`'s layer of 34 U.S.C. 20101 are built on the versions of 1
 answers of 119-121 (ADR-0122). After the deploy that carries them, `/api/v1/layers` should list
 `t34-2 true 134` (28 sets), and `/app/us/usc/t34/s10101?view=sources` and
 `/app/us/usc/t34/s20101?view=sources` should open with the text marked. 34 U.S.C. 10152, 10251,
-10281, 10381, 21112, 21116, 21132 and 30109 have no layer on their newest version.
+10281, 10381, 21112, 21116, 21132 and 30109 are in `t34-3`, below.
+
+**Title 34's other eight sections and Title 6.** `t34-3` (8 sections, on their versions of
+119-154), `t6` (549 of Title 6's 552 sections in force) and `held-2` (the other 3: 6 U.S.C. 464c,
+563 and 571) are in `provenance/store` with `published` descriptors. After the deploy that
+carries them, `/api/v1/layers` should list `t34-3 true 8`, `t6 true 549` and `held-2 true 3`
+(31 sets), and `/app/us/usc/t34/s10152?view=sources`, `/app/us/usc/t34/s21132?view=sources`,
+`/app/us/usc/t6/s101?view=sources` and `/app/us/usc/t6/s571?view=sources` should open with the
+text marked. The three builds were billed $2.13, $19.87 and $0.58.
 
 **A layer build on the box (ADR-0105).** Three steps on the box, none of which a deploy does:
 

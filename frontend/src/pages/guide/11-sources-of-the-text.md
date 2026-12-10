@@ -58,8 +58,8 @@ sources have been published for that text. Sections that have them:
   [30 U.S.C. 1](/app/us/usc/t30/s1?view=sources) to 2006;
 - Title 29, the sections in force, from
   [29 U.S.C. 1](/app/us/usc/t29/s1?view=sources) to 3361;
-- Title 34, the sections in force other than 10152, 10251, 10281, 10381, 21112, 21116, 21132 and
-  30109, from [34 U.S.C. 10101](/app/us/usc/t34/s10101?view=sources) to 61101;
+- Title 34, the sections in force, from
+  [34 U.S.C. 10101](/app/us/usc/t34/s10101?view=sources) to 61101;
 - Title 19, the sections in force other than 1202, from
   [19 U.S.C. 1](/app/us/usc/t19/s1?view=sources) to 4732;
 - Title 42, chapter 1 to chapter 6A, subchapter I, the sections in force other than 203, from
@@ -71,7 +71,9 @@ sources have been published for that text. Sections that have them:
 - Title 48, the sections in force, from
   [48 U.S.C. 50e](/app/us/usc/t48/s50e?view=sources) to 2241;
 - Title 15, chapters 14A, 14B, 95 and 97, the sections in force other than 636, 637, 638 and 644,
-  from [15 U.S.C. 631](/app/us/usc/t15/s631?view=sources) to 7110.
+  from [15 U.S.C. 631](/app/us/usc/t15/s631?view=sources) to 7110;
+- Title 6, the sections in force, from
+  [6 U.S.C. 101](/app/us/usc/t6/s101?view=sources) to 1534.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 

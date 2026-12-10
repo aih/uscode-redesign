@@ -712,7 +712,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds twenty-eight sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds thirty-one sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -734,16 +734,18 @@ resolution by its number, ADR-0119; 137c is held, and 6112 and 6117 are held in 
 (382 of Title 48's 383 in force; 1986 is held), `t15-sb` (171 of the 174 sections in force
 of Title 15's chapters 14A, 14B, 95 and 97 other than 636, 637 and 638, whose texts are over
 12,000 words; 644, 648 and 662 are held), `held-1` (31 of the 33 sections those sets held on
-2026-12-09 other than 15 U.S.C. 644, ADR-0121; 42 U.S.C. 203 and 50 U.S.C. 3806 are held) and
-`t34-2` (134 sections of `t34` on their versions of 119-154, ADR-0122). The
+2026-12-09 other than 15 U.S.C. 644, ADR-0121; 42 U.S.C. 203 and 50 U.S.C. 3806 are held),
+`t34-2` (134 sections of `t34` on their versions of 119-154, ADR-0122), `t34-3` (the 8 other
+sections of Title 34 with a version of 119-154), `t6` (549 of Title 6's 552 in force) and
+`held-2` (the other 3: 6 U.S.C. 464c, 563 and 571, ADR-0121). The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`. `t50`, `t2`, `t2-2`,
-`t48`, `t15-sb` and `held-1` were
+`t48`, `t15-sb`, `held-1`, `t34-3`, `t6` and `held-2` were
 built on 2026-12-09 through Message Batches with `run --set ID --offline --count-stored --wait N`
-from a Claude Code session (ADR-0105's addendum): billed $47.92, $37.94, $0.53, $12.09, $19.89
-and $17.33. `scripts/layer_cost.py` fits a section's bill to the input tokens of its attribution
-request over the six sets built through batches other than `held-1`: $0.013926 per 1,000 tokens
-less $0.058805 (`docs/verification/layer-cost.json`). Where two sets hold
+from a Claude Code session (ADR-0105's addendum): billed $47.92, $37.94, $0.53, $12.09, $19.89,
+$17.33, $2.13, $19.87 and $0.58. `scripts/layer_cost.py` fits a section's bill to the input
+tokens of its attribution request over the eight sets built through batches other than `held-1`
+and `held-2`: $0.013766 per 1,000 tokens less $0.058696 (`docs/verification/layer-cost.json`). Where two sets hold
 a section, the set that sorts last supplies it (`storage/layers.py`). `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
 
@@ -757,7 +759,9 @@ on 2026-12-09 in the sets of Titles 2, 8, 15, 19, 29, 30, 34, 42, 45, 47, 48, 50
 than 15 U.S.C. 644: four lists of findings, 110 requests in 13 batches, 31 passed. 42 U.S.C. 203
 is held on a fault of the check: its third mark is the letter “s”, and every `within` that occurs
 once in the segment holds that letter twice (`Segment.locate` in `provenance/packet.py`). 50
-U.S.C. 3806 is held on seven disputes.
+U.S.C. 3806 is held on seven disputes. `provenance/sets/held-2.json` is the three sections `t6`
+held. The request of a return holds the last review's findings with the reader's, so a finding
+that keeps an answer against that review says that the review's finding is set aside.
 
 **A run reads the answer stored for the same request at an earlier release point** (ADR-0122).
 A request's second line is `Release point: {label}`, and the store names an answer by the digest
@@ -770,7 +774,7 @@ it was built on, and release point 119-154 gave 143 sections of Title 34 a newer
 `structure`, 7 `notes`, 2 `text`, 1 new). `t34-2` is the 134 members of `t34` whose requests are
 those of 119-121 but for that line, and `held-1` holds 34 U.S.C. 20101 on its version of
 119-154. 34 U.S.C. 10152, 10251, 10281, 10381, 21112, 21116 and 30109 changed in their text or
-notes and 21132 is new: none has a layer on its newest version. A release point that changes a
+notes and 21132 is new: the eight were sent to the model and are `t34-3`. A release point that changes a
 built title is found by reading the site (`/api/v1/search?q=title:34&sort=recent`), and
 `run --refresh` reads a set's sections again.
 
