@@ -892,6 +892,44 @@ At those two rates the nine parts of Title 42 that are not built come to:
 A part with longer sections than Titles 50 and 2 costs more a section: the table above this one
 scales `t42-01`'s bill by each part's words.
 
+**Title 48, four chapters of Title 15 and 13 sections of Title 2, built the same way on
+2026-12-09.** `t48` (382 sections, release point 119-121), `t15-sb` (171 sections of 15 U.S.C.
+chapters 14A, 14B, 95 and 97, release point 119-134) and `t2-2` (12 sections) are in
+`provenance/store` with `published` descriptors. After the deploy that carries them,
+`/api/v1/layers` should list `t48 true 382`, `t15-sb true 171` and `t2-2 true 12` (26 sets), and
+`/app/us/usc/t48/s1421?view=sources`, `/app/us/usc/t15/s631?view=sources` and
+`/app/us/usc/t2/s2001?view=sources` should open with the text marked; 2 U.S.C. 2001 lists
+`Joint Res. of May 28, 1908, No. 30` among its sources, with no link. 48 U.S.C. 1986, 15 U.S.C.
+644, 648 and 662 and 2 U.S.C. 137c, 6112 and 6117 are held and have no layer, and 15 U.S.C. 636,
+637 and 638 are not in their set. The three builds were billed $12.09, $19.89 and $0.53.
+
+**The sections held in earlier sets.** `held-1` (31 sections) is in `provenance/store` with a
+`published` descriptor (ADR-0121). After the deploy that carries it, `/api/v1/layers` should list
+`held-1 true 31`, and `/app/us/usc/t29/s213?view=sources` and
+`/app/us/usc/t8/s1255?view=sources` should open with the text marked. 42 U.S.C. 203, 50 U.S.C.
+3806 and 15 U.S.C. 644 are held and have no layer. The build was billed $17.33.
+
+**Title 34 at release point 119-154.** The site holds 119-154 (2026-12-02, Titles 16 and 34);
+`t34` was built on 119-121. 143 sections of Title 34 have a version first seen at 119-154: 133
+with a change of kind `structure`, 7 `notes`, 2 `text`, and one new section, 34 U.S.C. 21132. 141
+of them are in `t34` and 34 U.S.C. 20101 is in `held-1`. The section answer of each has
+`layers: []`, since a layer is listed for the version it was built on, and the other 644 sections
+of `t34` list their layer. Checked on 2026-12-09 with `/api/v1/search?q=title:34&sort=recent` and
+the section answers of ten of the 143. 16 U.S.C. 1241 lists its layer at 119-154. `t34-2` (134
+sections) and `held-1`'s layer of 34 U.S.C. 20101 are built on the versions of 119-154 from the
+answers of 119-121 (ADR-0122). After the deploy that carries them, `/api/v1/layers` should list
+`t34-2 true 134` (28 sets), and `/app/us/usc/t34/s10101?view=sources` and
+`/app/us/usc/t34/s20101?view=sources` should open with the text marked. 34 U.S.C. 10152, 10251,
+10281, 10381, 21112, 21116, 21132 and 30109 are in `t34-3`, below.
+
+**Title 34's other eight sections and Title 6.** `t34-3` (8 sections, on their versions of
+119-154), `t6` (549 of Title 6's 552 sections in force) and `held-2` (the other 3: 6 U.S.C. 464c,
+563 and 571) are in `provenance/store` with `published` descriptors. After the deploy that
+carries them, `/api/v1/layers` should list `t34-3 true 8`, `t6 true 549` and `held-2 true 3`
+(31 sets), and `/app/us/usc/t34/s10152?view=sources`, `/app/us/usc/t34/s21132?view=sources`,
+`/app/us/usc/t6/s101?view=sources` and `/app/us/usc/t6/s571?view=sources` should open with the
+text marked. The three builds were billed $2.13, $19.87 and $0.58.
+
 **A layer build on the box (ADR-0105).** Three steps on the box, none of which a deploy does:
 
 1. Add `LAYERS_ANTHROPIC_API_KEY=…` to `.env` beside `docker-compose.prod.yml`.

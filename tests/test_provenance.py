@@ -1336,6 +1336,24 @@ def test_the_review_reads_the_packet_and_the_entries(packet, answer):
     assert not review.outcome(built.entries, {**confirmed, "missed": [{"seg": "S1"}]}).passed
 
 
+def test_a_review_request_holds_a_readers_findings_after_the_entries(packet, answer):
+    """ADR-0121. Without findings a request is the packet and the entries alone."""
+    entries = check.build(packet, answer).entries
+    plain = review.params(packet, entries)
+    assert review.params(packet, entries, findings=None) == plain
+    assert review.params(packet, entries, findings=[]) == plain
+
+    informed = review.params(packet, entries, findings=["N3.2 gives the words.", "The heading is the editors'."])
+    content = informed["messages"][0]["content"]
+    assert content == plain["messages"][0]["content"] + (
+        "\n" + review.FINDINGS + "- N3.2 gives the words.\n- The heading is the editors'.\n"
+    )
+    assert review.FINDINGS.startswith("A READER'S FINDINGS\n")
+    assert {key: value for key, value in informed.items() if key != "messages"} == {
+        key: value for key, value in plain.items() if key != "messages"
+    }
+
+
 def test_the_review_is_shown_which_occurrence_a_mark_is_about(packet, answer):
     """"June 23, 1972" is in its segment twice. The answer says which with
     `within`, and the reviewer is given the same."""
@@ -1656,6 +1674,81 @@ def test_a_run_in_a_session_stops_for_each_step_and_builds_the_same_layer(packet
     assert layer["built"]["model"] == attribute.MODEL
 
 
+def test_a_request_as_it_was_at_an_earlier_release_point_differs_in_one_line(packet):
+    request = attribute.params(packet)
+    before = attribute.at_release(request, "119-0")
+    was, now = before["messages"][0]["content"].splitlines(), request["messages"][0]["content"].splitlines()
+    assert [(a, b) for a, b in zip(was, now, strict=True) if a != b] == [
+        ("Release point: 119-0", f"Release point: {packet.release}")
+    ]
+    assert {k: v for k, v in before.items() if k != "messages"} == {k: v for k, v in request.items() if k != "messages"}
+    assert attribute.at_release(request, packet.release) is None
+    assert attribute.at_release({**request, "messages": [{"role": "user", "content": "no such line"}]}, "119-0") is None
+
+
+def test_a_run_reads_the_answer_stored_for_the_request_at_an_earlier_release_point(packet, tmp_path, monkeypatch):
+    monkeypatch.setattr(batches, "client", lambda: pytest.fail("nothing is sent"))
+    store = batches.Store(tmp_path / "model")
+    request = attribute.params(packet)
+
+    def earlier(asked):
+        return attribute.at_release(asked, "119-0")
+
+    store.put(earlier(request), {"text": "{}", "usage": None})
+    answers = batches.run({"one": request}, store, earlier=earlier)
+    assert (answers["one"]["text"], answers["one"]["carried"], answers["one"]["stored"]) == ("{}", True, True)
+    assert store.get(request)["carried"] is True
+
+
+def test_a_request_that_differs_in_more_than_its_release_point_is_not_carried(packet, tmp_path):
+    store = batches.Store(tmp_path / "model")
+    request = attribute.params(packet)
+
+    def earlier(asked):
+        return attribute.at_release(asked, "119-0")
+
+    other = earlier(request)
+    other["messages"][0]["content"] += "N9.9 | A note the section did not have.\n"
+    store.put(other, {"text": "{}", "usage": None})
+    with pytest.raises(batches.Pending):
+        batches.run({"one": request}, store, earlier=earlier, session=batches.Session(tmp_path / "session"))
+    assert store.get(request) is None
+
+
+def test_a_run_with_carry_from_builds_the_layer_from_the_answers_of_the_earlier_release_point(
+    packet, answer, golden, tmp_path, monkeypatch
+):
+    """The answers are stored for requests that name another release point.
+    A run with `carry_from` reads them, sends nothing, and says so in its report."""
+    import shutil
+
+    import provenance.__main__ as cli
+
+    monkeypatch.setattr(batches, "client", lambda: pytest.fail("a run that carries sends nothing"))
+    monkeypatch.setattr(cli, "DATA", tmp_path)
+    shutil.copytree(FIXTURES / "cache", tmp_path / "cache")
+    store = batches.Store(tmp_path / "model")
+    entries = check.build(packet, answer).entries
+    said = {"via": "session", "model": attribute.MODEL, "stop_reason": "end_turn", "usage": None}
+    store.put(attribute.at_release(attribute.params(packet), "119-0"), {**said, "text": json.dumps(answer)})
+    store.put(
+        attribute.at_release(review.params(packet, entries), "119-0"),
+        {**said, "text": json.dumps(confirmed(entries))},
+    )
+    given = dict(citation=["20 U.S.C. 1681"], set=None, offline=True, model=attribute.MODEL, effort=None, direct=False, count_stored=True, session=True)
+
+    with pytest.raises(batches.Pending):
+        command_run(type("Args", (), given)())
+
+    command_run(type("Args", (), {**given, "carry_from": "119-0"})())
+    written = json.loads((tmp_path / "sets" / "adhoc" / "report.json").read_text(encoding="utf-8"))
+    assert (written["passed"], written["held"]) == (1, 0)
+    assert written["carried_from"] == "119-0"
+    assert written["carried"] == {"attribute": 1, "revise": 0, "review": 1}
+    layer = json.loads((tmp_path / "sets" / "adhoc" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
+    assert {**layer, "built": golden["built"]} == golden
+
+
 def test_an_answer_file_is_checked_before_a_run_reads_it(packet, answer, tmp_path, monkeypatch, capsys):
     import shutil
 
@@ -1704,9 +1797,10 @@ def test_an_answer_file_is_checked_before_a_run_reads_it(packet, answer, tmp_pat
 # ------------------------------------------ findings recorded in a descriptor
 
 
-def returned(packet, answer, tmp_path, monkeypatch, respond_to_return):
+def returned(packet, answer, tmp_path, monkeypatch, respond_to_return, **also):
     """A run of a one-section set whose descriptor holds a finding, over a
-    stand-in for the Batches API. Returns (the report's entry, the requests sent)."""
+    stand-in for the Batches API. Returns (the report's entry, the requests sent).
+    `also` is added to the descriptor."""
     import shutil
 
     import provenance.__main__ as cli
@@ -1734,6 +1828,7 @@ def returned(packet, answer, tmp_path, monkeypatch, respond_to_return):
         "title": "One section",
         "sections": ["20 U.S.C. 1681"],
         "findings": {"20 U.S.C. 1681": ["The heading is the editors'."]},
+        **also,
     }
     (sets / "one.json").write_text(json.dumps(described), encoding="utf-8")
     args = type("Args", (), dict(citation=None, set="one", offline=True, model=attribute.MODEL, effort=None, direct=False, count_stored=True, wait=0))()
@@ -1782,6 +1877,57 @@ def test_a_section_the_review_disputes_after_that_return_is_held(packet, answer,
     assert entry["status"] == "held"
     assert entry["held_for"] == ["the review disputes it after a reader returned it"]
     assert len(entry["review"]["missed"]) == 1
+
+
+def test_an_informed_review_reads_the_findings(packet, answer, tmp_path, monkeypatch):
+    """ADR-0121. The return came back as the attribution was, and its review
+    is a new request, since it holds the reader's findings."""
+    entries = check.build(packet, answer).entries
+    entry, sent = returned(
+        packet,
+        answer,
+        tmp_path,
+        monkeypatch,
+        {"revise": answer, "review": lambda said: confirmed(entries)},
+        review="informed",
+    )
+
+    # The attribution, its review, the return, and a review that reads the findings.
+    assert len(sent) == 4
+    assert "A READER'S FINDINGS" not in sent[1]
+    assert sent[3] == sent[1] + "\n" + review.FINDINGS + "- The heading is the editors'.\n"
+    assert entry["status"] == "passed" and entry["held_for"] == []
+    report = json.loads((tmp_path / "sets" / "one" / "report.json").read_text(encoding="utf-8"))
+    assert report["review"] == "informed"
+
+
+def test_an_informed_review_that_disputes_an_entry_holds_the_section(packet, answer, tmp_path, monkeypatch):
+    entries = check.build(packet, answer).entries
+
+    def reviewer(said):
+        verdicts = confirmed(entries)
+        if "\nA READER'S FINDINGS\n" in said:
+            verdicts["verdicts"][3].update(verdict="dispute", reason="N3.2 says otherwise")
+        return verdicts
+
+    entry, sent = returned(
+        packet, answer, tmp_path, monkeypatch, {"revise": answer, "review": reviewer}, review="informed"
+    )
+
+    assert len(sent) == 4
+    assert entry["status"] == "held"
+    assert entry["held_for"] == ["the review disputes it after a reader returned it"]
+    assert entry["review"]["disputed"] == [{"id": entries[3]["id"], "reason": "N3.2 says otherwise"}]
+
+
+def test_a_set_without_the_key_is_reviewed_without_the_findings(packet, answer, tmp_path, monkeypatch):
+    entries = check.build(packet, answer).entries
+    entry, sent = returned(
+        packet, answer, tmp_path, monkeypatch, {"revise": answer, "review": lambda said: confirmed(entries)}
+    )
+    assert all("A READER'S FINDINGS" not in said for said in sent)
+    report = json.loads((tmp_path / "sets" / "one" / "report.json").read_text(encoding="utf-8"))
+    assert "review" not in report
 
 
 def test_a_finding_for_a_section_the_set_does_not_hold_stops_the_run(packet, tmp_path, monkeypatch):

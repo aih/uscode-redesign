@@ -6,7 +6,9 @@ is what the script writes from the reports in `provenance/store`.
 
 from __future__ import annotations
 
+import gzip
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -53,6 +55,19 @@ def test_the_fit_recovers_a_line_and_prices_a_set_from_it(layer_cost):
     assert r2 == pytest.approx(1.0)
     fit = {"dollars_per_section": intercept, "dollars_per_1000_input_tokens": slope * 1000}
     assert layer_cost.estimate(fit, 4, 50_500) == pytest.approx(sum(dollars for _, dollars in rows))
+
+
+def test_a_set_of_sections_that_earlier_sets_held_is_left_out_of_the_fit(layer_cost, tmp_path):
+    usage = {"attribute": [{"input_tokens": 1_000, "output_tokens": 500}]}
+    reports = {
+        "t0": {"priced_as": "batch", "by_section": {"t0-s1": {"usage": usage}}},
+        "held-0": {"priced_as": "batch", "review": "informed", "by_section": {"t0-s2": {"usage": {"attribute": [None]}}}},
+        "t0-session": {"priced_as": "session", "by_section": {"t0-s3": {"usage": usage}}},
+    }
+    for name, report in reports.items():
+        (tmp_path / "sets" / name).mkdir(parents=True)
+        (tmp_path / "sets" / name / "report.json.gz").write_bytes(gzip.compress(json.dumps(report).encode()))
+    assert list(layer_cost.batch_sets(tmp_path)) == ["t0"]
 
 
 def test_the_committed_artifact_is_what_the_store_gives_now(layer_cost):

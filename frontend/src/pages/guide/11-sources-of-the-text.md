@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -46,28 +46,34 @@ sources have been published for that text. Sections that have them:
   Act, sections [1](/app/us/usc/t18a/pl/96/456/s1?view=sources) to 16;
 - Title 24, the sections in force, from
   [24 U.S.C. 6](/app/us/usc/t24/s6?view=sources) to 423;
-- Title 52, the sections in force other than 20301 and 30111, from
+- Title 52, the sections in force, from
   [52 U.S.C. 10101](/app/us/usc/t52/s10101?view=sources) to 30146;
-- Title 45, the sections in force other than 231a, 362 and 744, from
+- Title 45, the sections in force, from
   [45 U.S.C. 51](/app/us/usc/t45/s51?view=sources) to 1347;
-- Title 8, the sections in force other than 1101, 1153, 1182, 1184, 1201, 1255 and 1356, from
+- Title 8, the sections in force other than 1101, 1153, 1182 and 1184, from
   [8 U.S.C. 1102](/app/us/usc/t8/s1102?view=sources) to 1815;
-- Title 47, the sections in force other than 504, from
+- Title 47, the sections in force, from
   [47 U.S.C. 9](/app/us/usc/t47/s9?view=sources) to 1754;
-- Title 30, the sections in force other than 39, from
+- Title 30, the sections in force, from
   [30 U.S.C. 1](/app/us/usc/t30/s1?view=sources) to 2006;
-- Title 29, the sections in force other than 213, 721 and 1055, from
+- Title 29, the sections in force, from
   [29 U.S.C. 1](/app/us/usc/t29/s1?view=sources) to 3361;
-- Title 34, the sections in force other than 20101, from
+- Title 34, the sections in force, from
   [34 U.S.C. 10101](/app/us/usc/t34/s10101?view=sources) to 61101;
-- Title 19, the sections in force other than 1202, 1451 and 2703a, from
+- Title 19, the sections in force other than 1202, from
   [19 U.S.C. 1](/app/us/usc/t19/s1?view=sources) to 4732;
-- Title 42, chapter 1 to chapter 6A, subchapter I, the sections in force other than 98, 201, 203
-  and 233, from [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 239l–3;
-- Title 50, the sections in force other than 1871, 3079, 3520, 3803, 3806, 3809, 4025 and 4565,
-  from [50 U.S.C. 1](/app/us/usc/t50/s1?view=sources) to 4852;
-- Title 2, the sections in force other than 137c, 2004 to 2009, 2182, 5308, 6112 and 6117, from
-  [2 U.S.C. 1](/app/us/usc/t2/s1?view=sources) to 6654.
+- Title 42, chapter 1 to chapter 6A, subchapter I, the sections in force other than 203, from
+  [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 239l–3;
+- Title 50, the sections in force other than 3806 and 4565, from
+  [50 U.S.C. 1](/app/us/usc/t50/s1?view=sources) to 4852;
+- Title 2, the sections in force, from
+  [2 U.S.C. 1](/app/us/usc/t2/s1?view=sources) to 6654;
+- Title 48, the sections in force, from
+  [48 U.S.C. 50e](/app/us/usc/t48/s50e?view=sources) to 2241;
+- Title 15, chapters 14A, 14B, 95 and 97, the sections in force other than 636, 637, 638 and 644,
+  from [15 U.S.C. 631](/app/us/usc/t15/s631?view=sources) to 7110;
+- Title 6, the sections in force, from
+  [6 U.S.C. 101](/app/us/usc/t6/s101?view=sources) to 1534.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
@@ -136,7 +142,7 @@ site holds no text of the Revised Statutes, and that row has no link.
 A section whose source credit cites a joint resolution by its number (`May 28, 1908, No. 30`)
 lists the resolution as a source, under its date and number: `Joint Res. of May 28, 1908, No. 30`,
 with the page the credit gives. The Statutes at Large site holds no text of these resolutions, and
-that row has no link.
+that row has no link. [2 U.S.C. 2001](/app/us/usc/t2/s2001?view=sources) is one.
 
 An Act that a Codification note names as the one a provision's text was based on is listed as a
 source, also where the source credit does not cite it.

@@ -1,0 +1,27 @@
+{
+ "id": "t34-3",
+ "title": "Title 34: the sections whose text or notes changed at 119-154, and 34 U.S.C. 21132",
+ "sections": [
+  "/us/usc/t34/s10152",
+  "/us/usc/t34/s10251",
+  "/us/usc/t34/s10281",
+  "/us/usc/t34/s10381",
+  "/us/usc/t34/s21112",
+  "/us/usc/t34/s21116",
+  "/us/usc/t34/s21132",
+  "/us/usc/t34/s30109"
+ ],
+ "published": {
+  "manifest": "sets/t34-3/manifest.json.gz",
+  "sha256": "1f5a5f16c784cc0ab3971c08676c9f654505de8e7383c3db9363dc02a002b40c",
+  "sections": 8,
+  "bytes": 52787,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

@@ -159,6 +159,22 @@ def render(packet: Packet) -> str:
     return "\n".join(lines).rstrip("-\n") + "\n"
 
 
+_RELEASE = re.compile(r"^Release point: .*$", re.MULTILINE)
+
+
+def at_release(request: dict[str, Any], label: str) -> dict[str, Any] | None:
+    """`request` as it was for the section at release point `label`: the same
+    parameters but for the line of the packet that names the release point
+    (ADR-0122). `None` where the request has no such line or names `label`."""
+    messages = request.get("messages") or []
+    if not messages or not isinstance(messages[0].get("content"), str):
+        return None
+    content, found = _RELEASE.subn(f"Release point: {label}", messages[0]["content"], count=1)
+    if not found or content == messages[0]["content"]:
+        return None
+    return {**request, "messages": [{**messages[0], "content": content}, *messages[1:]]}
+
+
 def params(packet: Packet, *, model: str = MODEL, effort: str | None = None) -> dict[str, Any]:
     """The Messages API parameters for one section's attribution."""
     output: dict[str, Any] = {"format": {"type": "json_schema", "schema": ANSWER_SCHEMA}}

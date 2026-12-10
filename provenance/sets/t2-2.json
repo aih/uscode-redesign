@@ -15,5 +15,23 @@
   "/us/usc/t2/s2011",
   "/us/usc/t2/s2182",
   "/us/usc/t2/s5308"
- ]
+ ],
+ "findings": {
+  "2 U.S.C. 137c": [
+   "Add the mark the last review names: “of Columbia” within “District Court for the District of Columbia”, kind open, with no source and no orig, basis note N2.2. N2.2 gives the words of the Act of June 25, 1936, as “for the said District”, and N2.1 quotes the name that stood before the 1949 change as already ending “for the District of Columbia”, so no note says who put in those two words. Say that in its why. The other marks stand as they are."
+  ]
+ },
+ "published": {
+  "manifest": "sets/t2-2/manifest.json.gz",
+  "sha256": "f96712a25b7a490611f8356936cedbbdce7e306856028b865068a7bd3cd412c9",
+  "sections": 12,
+  "bytes": 11209,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }

@@ -151,13 +151,24 @@ def command_run(args: argparse.Namespace) -> None:
     deadline = None if wait is None else time.monotonic() + wait
 
     by_session = getattr(args, "session", False)
+    carry_from = getattr(args, "carry_from", None)
+
+    def earlier(request: dict[str, Any]) -> dict[str, Any] | None:
+        return attribute.at_release(request, carry_from)
 
     def run(requests: dict[str, dict[str, Any]], step: str = "") -> dict[str, dict[str, Any]]:
         if not requests:
             return {}
         left = None if deadline is None else max(0.0, deadline - time.monotonic())
         session = batches.Session(DATA / "session" / (args.set or "adhoc"), step=step) if by_session else None
-        return batches.run(requests, store, batch=not args.direct, wait=left, session=session)
+        return batches.run(
+            requests,
+            store,
+            batch=not args.direct,
+            wait=left,
+            session=session,
+            earlier=earlier if carry_from else None,
+        )
 
     built_with = {"prompt": f"{attribute.PROMPT}+{review.PROMPT}", "model": args.model}
 
@@ -168,8 +179,11 @@ def command_run(args: argparse.Namespace) -> None:
     usage = {step: Usage() for step in ("attribute", "revise", "review")}
     answered = dict.fromkeys(usage, 0)
 
+    carried = dict.fromkeys(usage, 0)
+
     def record(step: str, name: str, answer: dict[str, Any]) -> None:
         answered[step] += 1
+        carried[step] += bool(answer.get("carried"))
         if answer.get("stored") is not True or args.count_stored:
             usage[step].add(answer.get("usage"))
         state[name]["usage"].setdefault(step, []).append(answer.get("usage"))
@@ -211,9 +225,16 @@ def command_run(args: argparse.Namespace) -> None:
 
     revise({name: state[name]["faults"] for name, built in builds.items() if built is None or built.layer is None})
 
-    def reviewed(names: list[str]) -> dict[str, review.Outcome]:
+    def reviewed(names: list[str], findings: dict[str, list[str]] | None = None) -> dict[str, review.Outcome]:
+        """Review the sections named. With `findings`, a reader's by section,
+        each request holds its section's findings (ADR-0121)."""
         requests = {
-            name: review.params(packets[name], builds[name].entries, **options)  # type: ignore[union-attr]
+            name: review.params(
+                packets[name],
+                builds[name].entries,  # type: ignore[union-attr]
+                findings=(findings or {}).get(name),
+                **options,
+            )
             for name in names
         }
         if not requests:
@@ -266,6 +287,7 @@ def command_run(args: argparse.Namespace) -> None:
     # goes back once more with them and with what the last review left
     # standing, and is reviewed again.
     read = reader_findings(args.set, packets) if args.set else {}
+    informed = bool(read) and load_set(args.set).get("review") == "informed"
     if read:
         requests = {
             name: attribute.revise_params(
@@ -282,7 +304,7 @@ def command_run(args: argparse.Namespace) -> None:
             builds[name] = attempt(name, answer)
             state[name].update(status="held", held_for=[], returned_for=read[name])
             state[name].pop("review", None)
-        settle(reviewed([name for name in read if name in ready()]))
+        settle(reviewed([name for name in read if name in ready()], read if informed else None))
         for name in read:
             if state[name]["status"] != "passed" and not state[name].get("faults"):
                 state[name]["held_for"] = ["the review disputes it after a reader returned it"]
@@ -314,11 +336,13 @@ def command_run(args: argparse.Namespace) -> None:
         "model": args.model,
         "effort": args.effort or "model default",
         "prompts": [attribute.PROMPT, review.PROMPT],
+        **({"review": "informed"} if informed else {}),
         "priced_as": "session" if by_session else "batch" if batch else "standard",
         "sections": len(packets),
         "passed": sum(1 for entry in state.values() if entry["status"] == "passed"),
         "held": sum(1 for entry in state.values() if entry["status"] != "passed"),
         "answers": answered,
+        **({"carried_from": carry_from, "carried": carried} if carry_from else {}),
         "usage": {step: value.as_dict(batch=batch) for step, value in usage.items()},
         "total": totals.as_dict(batch=batch),
         "dollars_per_section": round(totals.dollars(batch=batch) / max(len(packets), 1), 4),
@@ -583,6 +607,11 @@ def main() -> None:
         type=float,
         metavar="SECONDS",
         help=f"stop waiting for a batch after this long and exit {WAITING}; run again to go on",
+    )
+    sub.add_argument(
+        "--carry-from",
+        metavar="LABEL",
+        help="read the answer stored for the same request at release point LABEL, where there is one",
     )
     sub.set_defaults(run=command_run)
 

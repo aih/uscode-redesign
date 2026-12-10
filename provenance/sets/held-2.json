@@ -1,0 +1,36 @@
+{
+ "id": "held-2",
+ "title": "Sections of Title 6 that its set held on 2026-12-09",
+ "sections": [
+  "/us/usc/t6/s464c",
+  "/us/usc/t6/s563",
+  "/us/usc/t6/s571"
+ ],
+ "review": "informed",
+ "findings": {
+  "6 U.S.C. 464c": [
+   "The capital “I” that begins S1 takes no mark and stays in `differences`, as the attribution has it. The Act's text in this request is gpo and reads “in fiscal year 2004” after “Provided further, That”. No note explains the capital and it is not one of the editors' regular substitutions, and a difference from gpo text of that kind is reported and not marked."
+  ],
+  "6 U.S.C. 563": [
+   "The semicolon that ends S31 takes no mark. The text Pub. L. 113–245 enacted reads “the Plan; and”, and section 1917(1)(B) of Pub. L. 115–254 struck “; and” and inserted a semicolon. The semicolon stood there before and after that change, so the Act supplied no punctuation that stands now. The mark on “; and” at the end of S32 stands as it is: section 1917(1)(C) put it in place of a period."
+  ],
+  "6 U.S.C. 571": [
+   "The previous answer is right as it stands: return it unchanged, with the same marks in the same words. What the review found on M2, M12, M13 and M20 to M23, and the four passages it lists as missed, is wrong under the method and is set aside. The method marks the words an amendment supplied. A word that stood in the text before an amendment and stands after it was not supplied by that amendment, wherever in the substituted phrase it stands: the rule is not limited to words at the two ends of a phrase.",
+   "M2, “Division” in S1, stands as it is, alone. N3.8 gives “Emergency Communications Division” as substituted for “Office of Emergency Communications”: the words “Emergency Communications” stood in the text before and after that change, and the words the Act and the Code share on either side of a change are not part of the mark.",
+   "The marks on “Executive” in S3, S20 and S24 (Pub. L. 116–283, on N3.3, N3.4 and N3.5) and on “Assistant” in the same three segments (Pub. L. 115–278, on N3.10 and N3.12) stand as they are. Each note gives “Executive Assistant Director” as substituted for “Assistant Director for Emergency Communications”: “Assistant Director” stood before and after that change, so Pub. L. 116–283 supplied “Executive” alone, as in S2, and “Assistant” is still the word Pub. L. 115–278 inserted before “Director”."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-2/manifest.json.gz",
+  "sha256": "41588325d4bc8df7b9c3d3fbf2e4e0a10c0dda5246914c7e462c54e408f32917",
+  "sections": 3,
+  "bytes": 9472,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

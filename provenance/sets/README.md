@@ -97,6 +97,22 @@ way on 2026-12-07. 785 passed. Its `findings` are for 34 U.S.C. 10352, 11202,
 12402 and 20101, which went back a second time: three passed, and 20101 is
 held.
 
+`t34-2.json` is 134 sections of `t34` that have a newer version at release
+point 119-154 and whose requests are those of 119-121 but for the line that
+names the release point. It was built on 2026-12-09 with `run --set t34-2
+--session --offline --carry-from 119-121` (ADR-0122): 134 attributions, 13
+returns and 147 reviews read from the store, nothing sent, 134 passed. Seven
+members of `t34` with a newer version are not in it: 34 U.S.C. 10152 and
+10281, whose text changed, and 10251, 10381, 21112, 21116 and 30109, whose
+notes changed. They are in `t34-3`.
+
+`t34-3.json` is those seven sections and 34 U.S.C. 21132, which is new at
+119-154. It was built on 2026-12-09 through Message Batches with `run --set
+t34-3 --offline --count-stored --wait N`: 23 requests in five batches, billed
+$2.13; its report counts 8 attributions ($0.71), 4 returns ($0.39) and 11
+reviews ($1.02). All 8 passed, 3 of them after the review's own return. It has
+no `findings`.
+
 `t19.json` is Title 19, 873 of the 874 sections in force at 119-149, listed
 by identifier and built the same way from 2026-12-07 to 2026-12-09. 19 U.S.C.
 1202, the Harmonized Tariff Schedule, is left out: the Code prints a heading
@@ -139,8 +155,83 @@ sources when the set was built, so the section had no base to name.
 `t2-2.json` is the 13 sections of Title 2 whose source credit cites a joint
 resolution by its number: those nine and 2 U.S.C. 132a, 2001, 2010 and 2011,
 which passed in `t2`. The collector lists the resolution as a source
-(ADR-0119), and the 13 attribution requests count to 70,822 input tokens. The
-set is not built.
+(ADR-0119). It was built the same way on 2026-12-09: 32 requests in six
+batches, billed $0.53. 12 passed. 2 U.S.C. 137c has a finding and is held:
+the second review listed “of Columbia”, in the name of the district court, as
+a passage no note places, and the third review disputed the mark that says
+so.
+
+`t48.json` is Title 48, the 383 sections in force at 119-121, listed the same
+way and built the same way on 2026-12-09. 382 passed. The build was 826
+requests in eight batches, billed $12.09; its report counts 827 answers and
+$12.09: 383 attributions ($5.26), 33 returns ($1.01) and 411 reviews ($5.82).
+Its `findings` are for the five sections held after the review's own return:
+746, 1614, 1806, 1921d and 1986. Four passed. 1986 is held: the review's
+verdict on the base of its headings is a dispute, the reason it gives ends by
+saying the entry is right, and each return on a finding gave the same answer.
+
+`t15-sb.json` is Title 15, chapters 14A, 14B, 95 and 97: 174 of the 177
+sections in force at 119-134, listed the same way and built the same way on
+2026-12-09. 15 U.S.C. 636, 637 and 638 are left out: the text of each is over
+12,000 words. 171 passed. The build was 407 requests in nine batches, billed
+$19.89. Its report counts 398 answers and $18.12, since a return on a
+finding that a later finding replaced is in the bill and not in the report:
+174 attributions ($6.57), 30 returns ($3.25) and 194 reviews ($8.30). Its
+`findings` are for 634, 648, 657a, 657r, 662 and 683, which were held after
+the review's own return; 648, 657a, 657r, 662 and 683 went back a second time
+with a fuller finding. 634, 657a, 657r and 683 passed. 648 and 662 are held
+on a review's dispute after the return on findings, each review naming a
+passage the one before did not. 644 is held with no finding: its text is
+11,694 words and the attribution stopped at the limit of its answer.
+
+`held-1.json` is 33 sections that passed in no set on 2026-12-09: the 34
+sections held in the sets of Titles 2, 8, 15, 19, 29, 30, 34, 42, 45, 47, 48,
+50 and 52, less 15 U.S.C. 644. It is listed by identifier and has `"review":
+"informed"`: the review that follows a return on `findings` holds the findings
+(ADR-0121). It was built on 2026-12-09 through Message Batches with `run --set
+held-1 --offline --count-stored --wait N`, in four runs with four lists of
+findings: 110 requests in 13 batches, billed $17.33. Its report counts 132
+answers and $16.69, the answers of the last run with those it read from the
+store. 21 sections began at the return on findings, since their earlier
+answers are in the store: 2 U.S.C. 137c, 6112 and 6117, 8 U.S.C. 1356, 15
+U.S.C. 648 and 662, 19 U.S.C. 1451 and 2703a, 29 U.S.C. 213, 721 and 1055, 30
+U.S.C. 39, 34 U.S.C. 20101, 48 U.S.C. 1986 and 50 U.S.C. 1871, 3079, 3520,
+3803, 3806, 3809 and 4025. The other 12 began at the attribution: 8 U.S.C.
+1201 and 1255, 42 U.S.C. 98, 201, 203 and 233, 45 U.S.C. 231a, 362 and 744, 47
+U.S.C. 504 and 52 U.S.C. 20301 and 30111. 20 sections passed after the first
+list (45 findings for 21 sections), 28 after the second (56 for 25), 30 after
+the third (63 for 24) and 31 after the fourth (64 for 24). 42 U.S.C. 203 is
+held on a fault of the check and has no finding: its third mark is the letter
+“s” of “Institutes” in “The National Institutes of Health shall be
+administered”, and every `within` that occurs once in the segment holds that
+letter twice. 50 U.S.C. 3806 is held on seven disputes of the review after the
+third list, each of a citation or a phrase marked whole where its note gives
+some of the same words on both sides. The set was published a second time
+with the layer of 34 U.S.C. 20101 on the section's version of 119-154, from a
+run with `--carry-from 119-121` (ADR-0122).
+
+`t6.json` is Title 6, the 552 sections in force at 119-121, listed by
+identifier and built the same way on 2026-12-09. 11 sections with no status
+are left out: 6 U.S.C. 621 to 629, 1402 and 1403 are not in the Code at
+119-121, and the site serves their last text. 549 passed. The build was 1,163
+requests in seven batches, billed $19.87; its report counts 1,160 answers and
+$19.65: 552 attributions ($9.39), 32 returns ($0.81) and 576 reviews ($9.45).
+Its `findings` are for 6 U.S.C. 601, which passed. A finding each for 563 and
+571, written from the second review, was sent and taken out: the third review
+disputed what the second had asked for. 464c, 563 and 571 are held in this
+set and pass in `held-2`.
+
+`held-2.json` is 6 U.S.C. 464c, 563 and 571, with `"review": "informed"`
+(ADR-0121). It was built on 2026-12-09 through Message Batches: 10 requests
+in six batches, billed $0.58, the earlier answers read from the store. All 3
+passed. Each finding keeps the attribution as it was before a review's
+dispute: a capital letter that differs from GPO's text stays in
+`differences` (464c), the semicolon that an Act struck with “; and” and
+inserted again takes no mark (563), and a word that stood before and after a
+substitution is not the substituting Act's (571). 571 took three lists: the
+return's request holds the last review's findings with the reader's, and the
+first two returns followed the review. The third list says the review's
+findings are set aside and gives the method's rule.
 
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
