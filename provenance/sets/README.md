@@ -250,10 +250,40 @@ the first section of that number in the law. The Act's own section 6, on 62
 Stat. 859, restates 1 U.S.C. 1, and the layer has that Act as the section's
 base on the Code's note.
 
-`t3.json` is Title 3, the 58 sections in force at 119-121, listed the same
-way. It has no `published`: its requests are written and none is answered.
-The 20 sections of chapter 5 each carry the whole of Pub. L. 104–331, § 2(a),
-41,146 characters, which sets out the chapter in quoted text.
+`t3.json` is Title 3, enacted as positive law by the Act of June 25, 1948,
+ch. 644: the 58 sections in force at 119-121, listed the same way. It was
+built in a session on 2026-12-12 with the collector of ADR-0123: 58
+attributions, 58 reviews, 2 returns and 2 second reviews, answered by 11
+`claude-opus-5-5` workers. The first review confirmed every entry of 56
+sections and returned 3 U.S.C. 103 and 104 with 3 disputes and 1 missed
+change: in 103 a mark held digits the old and the new figure share, and in 104
+the base of the section and of its heading is Pub. L. 91–67, which restated
+it. Both passed their second review, and the set has no `findings`. The text
+read for the 1948 Act is the page the credit cites. The packet of each of the
+20 sections of chapter 5 holds its own section of Pub. L. 104–331, § 2(a),
+which adds the chapter in quoted text (1,449 characters for 3 U.S.C. 401,
+where the provision is 41,103), and the 58 requests are 69,168 words. The
+packets of 3 U.S.C. 6 and 12 hold Pub. L. 98–497, § 107, up to the heading it
+gives the section.
+
+`t17.json` is Title 17, enacted as positive law by the Act of July 30, 1947,
+ch. 391, and set out again in full by Pub. L. 94–553, title I, § 101: 149 of
+the 150 sections in force at 119-121, listed the same way. 17 U.S.C. 115 is
+left out: its text is 17,917 words and its request 37,006. The set was built
+in a session on 2026-12-12 with the collector of ADR-0123: 149 attributions,
+149 reviews, 10 returns and 10 second reviews, answered by 47
+`claude-opus-5-5` workers. The first review confirmed every entry of 139
+sections and returned 17 U.S.C. 101, 109, 111, 114, 119, 404, 507, 511, 512
+and 701 with 12 disputes and 17 missed changes. Seven passed their second
+review. 109, 119 and 701 are held, each disputed again: in 109 on the letter a
+note says an Act added to "Copyright" and on which of two "copyright"s an Act
+corrected, in 119 on two marks that hold a word the old and the new text
+share, and in 701 on two such marks and three changes the review lists as
+missed. The set has 146 layers and no `findings`. 139 of its packets hold the
+section as an Act sets it out, 58 of them from Pub. L. 94–553, title I,
+§ 101, whose XML holds the title's 73 sections without quotation. The
+requests of 17 U.S.C. 111, 114 and 119 are 23,769, 32,733 and 37,406 words,
+and each was answered and reviewed by a worker that had no other request.
 
 `t35.json` is Title 35, enacted as positive law by the Act of July 19, 1952,
 ch. 950: the 168 sections in force at 119-121, listed the same way. It was
@@ -267,6 +297,12 @@ mark held a word the old and the new text share. Each of the 13 passed its
 second review, and the set has no `findings`. The text read for the 1952 Act is the page the credit
 cites. The packets of 35 U.S.C. 41 and 311 to 318 hold the first part of
 Pub. L. 112–29, § 11 or § 6(a), which is longer than the collector carries.
+
+With the collector of ADR-0123, 50 of the 287 attribution requests of `t1`,
+`t9`, `t4` and `t35` read differently: those of 1 U.S.C. 112b, of 4 U.S.C. 4
+to 10 and 116 to 126, and of 35 U.S.C. 156, 200 to 211, 311 to 319 and 321 to
+329, each of which now holds the section an Act sets out in quoted text. The
+layers of the four sets are the ones built before that change.
 
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's

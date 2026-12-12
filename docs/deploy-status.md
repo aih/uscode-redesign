@@ -938,12 +938,21 @@ deploy of pull request 142, `/api/v1/layers` lists `t1 true 39`, `t9 true 33` an
 `/app/us/usc/t9/s10?view=sources` and `/app/us/usc/t4/s145?view=sources` should open with the
 text marked. The three were built in a session and have no bill.
 
+**Titles 3 and 17.** `t3` (58 sections, every section in force of Title 3) and `t17` (146 of
+the 149 sections in force of Title 17 other than 115; 109, 119 and 701 are held) are in
+`provenance/store` with `published` descriptors. After the deploy that carries them,
+`/api/v1/layers` should list `t3 true 58` and `t17 true 146` (37 live sets), and
+`/app/us/usc/t3/s401?view=sources`, `/app/us/usc/t17/s107?view=sources` and
+`/app/us/usc/t17/s501?view=sources` should open with the text marked. The pages of
+17 U.S.C. 109, 115, 119 and 701 have no Sources control. Both were built in a session and have
+no bill.
+
 **Title 35.** `t35` (168 sections, every section in force of the title) is in
-`provenance/store` with a `published` descriptor. After the deploy that carries it,
-`/api/v1/layers` should list `t35 true 168` (35 live sets), and
-`/app/us/usc/t35/s101?view=sources`, `/app/us/usc/t35/s102?view=sources` and
-`/app/us/usc/t35/s271?view=sources` should open with the text marked. It was built in a session
-and has no bill.
+`provenance/store` with a `published` descriptor. On 2026-12-12, after the deploy of pull
+request 143, `/api/v1/layers` lists `t35 true 168` (35 live sets, and `t42-02` staged), and the
+section answer of 35 U.S.C. 101 lists its layer. `/app/us/usc/t35/s101?view=sources`,
+`/app/us/usc/t35/s102?view=sources` and `/app/us/usc/t35/s271?view=sources` should open with
+the text marked. It was built in a session and has no bill.
 
 **A layer build on the box (ADR-0105).** Three steps on the box, none of which a deploy does:
 

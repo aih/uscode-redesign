@@ -60,5 +60,18 @@
   "/us/usc/t3/s455",
   "/us/usc/t3/s456",
   "/us/usc/t3/s471"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t3/manifest.json.gz",
+  "sha256": "27715905f07a3b246e174c19e774f097a7e1e93331081b8ecbba69b4c326a81a",
+  "sections": 58,
+  "bytes": 82869,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }

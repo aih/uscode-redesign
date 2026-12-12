@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -81,7 +81,11 @@ sources have been published for that text. Sections that have them:
 - Title 4, the sections in force, from
   [4 U.S.C. 1](/app/us/usc/t4/s1?view=sources) to 146;
 - Title 35, the sections in force, from
-  [35 U.S.C. 1](/app/us/usc/t35/s1?view=sources) to 390.
+  [35 U.S.C. 1](/app/us/usc/t35/s1?view=sources) to 390;
+- Title 3, the sections in force, from
+  [3 U.S.C. 1](/app/us/usc/t3/s1?view=sources) to 471;
+- Title 17, the sections in force other than 109, 115, 119 and 701, from
+  [17 U.S.C. 101](/app/us/usc/t17/s101?view=sources) to 1511.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
@@ -260,7 +264,9 @@ preview.
     provision of an Act sets out several sections in quoted text, the text is the one section the
     Code section is, with the heading the Act prints above its number. Where the source credit gives the number a section had when it was enacted
     (`§ 413, formerly § 412`), the text is the section of that number. A section the source credit
-    names in a list (`§§ 308(g)(8)(D), 384`) is read like the first.
+    names in a list (`§§ 308(g)(8)(D), 384`) is read like the first. In a title enacted as positive
+    law the section is read under its number in the Code, also where the Act sets the title out
+    without quotation marks.
 
 The view does not test the Code's editorial decisions.
 
