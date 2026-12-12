@@ -931,11 +931,19 @@ carries them, `/api/v1/layers` should list `t34-3 true 8`, `t6 true 549` and `he
 text marked. The three builds were billed $2.13, $19.87 and $0.58.
 
 **Titles 1, 9 and 4.** `t1` (39 sections), `t9` (33) and `t4` (47), every section in force of
-each title, are in `provenance/store` with `published` descriptors. After the deploy that
-carries them, `/api/v1/layers` should list `t1 true 39`, `t9 true 33` and `t4 true 47`
-(34 sets), and `/app/us/usc/t1/s1?view=sources`, `/app/us/usc/t9/s10?view=sources` and
-`/app/us/usc/t4/s145?view=sources` should open with the text marked. The three were built in a
-session and have no bill.
+each title, are in `provenance/store` with `published` descriptors. On 2026-12-12, after the
+deploy of pull request 142, `/api/v1/layers` lists `t1 true 39`, `t9 true 33` and `t4 true 47`
+(34 live sets, and `t42-02` staged), and the section answers of 1 U.S.C. 1, 9 U.S.C. 10 and
+4 U.S.C. 145 list their layers. `/app/us/usc/t1/s1?view=sources`,
+`/app/us/usc/t9/s10?view=sources` and `/app/us/usc/t4/s145?view=sources` should open with the
+text marked. The three were built in a session and have no bill.
+
+**Title 35.** `t35` (168 sections, every section in force of the title) is in
+`provenance/store` with a `published` descriptor. After the deploy that carries it,
+`/api/v1/layers` should list `t35 true 168` (35 live sets), and
+`/app/us/usc/t35/s101?view=sources`, `/app/us/usc/t35/s102?view=sources` and
+`/app/us/usc/t35/s271?view=sources` should open with the text marked. It was built in a session
+and has no bill.
 
 **A layer build on the box (ADR-0105).** Three steps on the box, none of which a deploy does:
 
