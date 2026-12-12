@@ -255,6 +255,10 @@ way. It has no `published`: its requests are written and none is answered.
 The 20 sections of chapter 5 each carry the whole of Pub. L. 104–331, § 2(a),
 41,146 characters, which sets out the chapter in quoted text.
 
+`t35.json` is Title 35, the 168 sections in force at 119-121, listed the same
+way. It has no `published`: its requests are written, 359,285 words, and none
+is answered.
+
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
 table of contents. A part ends at a chapter boundary, or at a subchapter
