@@ -1,0 +1,20 @@
+{
+ "id": "t17-s115",
+ "title": "Title 17, section 115",
+ "sections": [
+  "/us/usc/t17/s115"
+ ],
+ "published": {
+  "manifest": "sets/t17-s115/manifest.json.gz",
+  "sha256": "51ebd76d89be4799040cfb7b36dbea69d340cb1c6da3f5a5aaf10eb26ef4e097",
+  "sections": 1,
+  "bytes": 33742,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

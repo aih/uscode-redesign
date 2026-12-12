@@ -1,0 +1,40 @@
+{
+ "id": "held-3",
+ "title": "Sections of Title 17 that its set held on 2026-12-12",
+ "sections": [
+  "/us/usc/t17/s109",
+  "/us/usc/t17/s119",
+  "/us/usc/t17/s701"
+ ],
+ "review": "informed",
+ "findings": {
+  "17 U.S.C. 109": [
+   "M9 stands as it is: the letter “p” of the first “copyright” in S18, with `within` “by the copyright owner”. The printed page of Pub. L. 94–553, 90 Stat. 2549, reads “unless authorized by the coyright owner, extend to any person who has acquired possession of the copy or phonorecord from the copyright owner”. The misspelling is at the first of the two places, and the statute text in this request, which is ocr, does not show it. That is the word Pub. L. 100–617 corrected (N5.12). What the review found on M9 is set aside.",
+   "The review's finding on M3 is right. N5.2 gives “Copyright” in the old words and “Copyrights” in the new, so the mark is the letter “s” and not the word. Give it as `quote` “s” with `within` “as the Register of Copyrights”. No run of S14 that occurs once holds that letter once, and the check takes a quotation that its `within` holds more than once at the end of `within`, where `within` ends with it.",
+   "Every other entry stands as it is, with the same words."
+  ],
+  "17 U.S.C. 119": [
+   "The review's findings on M18 and M38 are right, and every other entry stands as it is, with the same words.",
+   "M18 in S4 is “a performance or display of a work embodied”, without the “in” that follows. N3.175 gives “in a primary transmission made by a network station” in both the old and the new words, so “in” stood before the change and stands after it.",
+   "M38 in S23 is “a subscriber who is eligible to receive the secondary transmission under this section”, without the “to” before it. N3.132 gives the old words as “is for private home viewing to an unserved household”, so “is” and “to” stood before the change and stand after it, as “not” does beside M29 and M30."
+  ],
+  "17 U.S.C. 701": [
+   "The review's findings on M9 and M10 are right, and every other entry stands as it is, with the same words.",
+   "N3.1 gives the former last sentence of subsec. (f) as “Each Associate Register of Copyrights shall be paid at a rate not to exceed the maximum annual rate of basic pay payable for GS–18 of the General Schedule under section 5332 of title 5.” Of the sentence that stands now, “ach Associate Register of Copyrights shall be”, “section” and “of title 5.” stood in it.",
+   "Pub. L. 116–94 supplied three runs of that sentence, and each is a mark on N3.1: “The rate of basic pay for e”, which stands in place of “E”; “fixed in accordance with”; and “5376”, with `within` “5376 of title 5”."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-3/manifest.json.gz",
+  "sha256": "894189b4fcdca941bfb72437183c86dbbca6fe2a0f93dd447673cd706c6bb77e",
+  "sections": 3,
+  "bytes": 35714,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}
