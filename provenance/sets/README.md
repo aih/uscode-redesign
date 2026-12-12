@@ -233,6 +233,32 @@ return's request holds the last review's findings with the reader's, and the
 first two returns followed the review. The third list says the review's
 findings are set aside and gives the method's rule.
 
+`t1.json`, `t9.json` and `t4.json` are Titles 1, 9 and 4, each enacted as
+positive law by an Act of July 30, 1947 (ch. 388, ch. 392 and ch. 389): the
+39, 33 and 47 sections in force at 119-121, listed by identifier in the order
+of the site's search (`q=title:1&sort=citation`). They were built in a session
+on 2026-12-12 with `python -m provenance run --set ID --session` (ADR-0106)
+under the third prompts: 119 attributions and 119 reviews, answered by 27
+`claude-opus-5-5` workers of a Claude Code session on the briefs of
+`provenance/session/`, an attribution and its review by different workers.
+All 119 sections passed their first review, so no section was returned, and
+the three have no `findings`. The text read for each 1947 Act is the page the
+credit cites, since the credit names no section of the Act. The packet of
+1 U.S.C. 1 gives, as section 6 of the Act of June 25, 1948, ch. 645, the
+section 6 of Title 18 that the Act enacts: the Statutes at Large site serves
+the first section of that number in the law. The Act's own section 6, on 62
+Stat. 859, restates 1 U.S.C. 1, and the layer has that Act as the section's
+base on the Code's note.
+
+`t3.json` is Title 3, the 58 sections in force at 119-121, listed the same
+way. It has no `published`: its requests are written and none is answered.
+The 20 sections of chapter 5 each carry the whole of Pub. L. 104–331, § 2(a),
+41,146 characters, which sets out the chapter in quoted text.
+
+`t35.json` is Title 35, the 168 sections in force at 119-121, listed the same
+way. It has no `published`: its requests are written, 359,285 words, and none
+is answered.
+
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
 table of contents. A part ends at a chapter boundary, or at a subchapter

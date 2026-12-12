@@ -1,0 +1,58 @@
+{
+ "id": "t1",
+ "title": "Title 1, General Provisions: the sections in force",
+ "sections": [
+  "/us/usc/t1/s1",
+  "/us/usc/t1/s2",
+  "/us/usc/t1/s3",
+  "/us/usc/t1/s4",
+  "/us/usc/t1/s5",
+  "/us/usc/t1/s6",
+  "/us/usc/t1/s7",
+  "/us/usc/t1/s8",
+  "/us/usc/t1/s101",
+  "/us/usc/t1/s102",
+  "/us/usc/t1/s103",
+  "/us/usc/t1/s104",
+  "/us/usc/t1/s105",
+  "/us/usc/t1/s106",
+  "/us/usc/t1/s106a",
+  "/us/usc/t1/s106b",
+  "/us/usc/t1/s107",
+  "/us/usc/t1/s108",
+  "/us/usc/t1/s109",
+  "/us/usc/t1/s110",
+  "/us/usc/t1/s111",
+  "/us/usc/t1/s112",
+  "/us/usc/t1/s112a",
+  "/us/usc/t1/s112b",
+  "/us/usc/t1/s113",
+  "/us/usc/t1/s114",
+  "/us/usc/t1/s201",
+  "/us/usc/t1/s202",
+  "/us/usc/t1/s203",
+  "/us/usc/t1/s204",
+  "/us/usc/t1/s205",
+  "/us/usc/t1/s206",
+  "/us/usc/t1/s207",
+  "/us/usc/t1/s208",
+  "/us/usc/t1/s209",
+  "/us/usc/t1/s210",
+  "/us/usc/t1/s211",
+  "/us/usc/t1/s212",
+  "/us/usc/t1/s213"
+ ],
+ "published": {
+  "manifest": "sets/t1/manifest.json.gz",
+  "sha256": "f384a7055637948a1453b6336bce512293492a749682f6de73f9f2a39bf36d7e",
+  "sections": 39,
+  "bytes": 42679,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

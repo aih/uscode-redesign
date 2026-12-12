@@ -1,0 +1,52 @@
+{
+ "id": "t9",
+ "title": "Title 9, Arbitration: the sections in force",
+ "sections": [
+  "/us/usc/t9/s1",
+  "/us/usc/t9/s2",
+  "/us/usc/t9/s3",
+  "/us/usc/t9/s4",
+  "/us/usc/t9/s5",
+  "/us/usc/t9/s6",
+  "/us/usc/t9/s7",
+  "/us/usc/t9/s8",
+  "/us/usc/t9/s9",
+  "/us/usc/t9/s10",
+  "/us/usc/t9/s11",
+  "/us/usc/t9/s12",
+  "/us/usc/t9/s13",
+  "/us/usc/t9/s14",
+  "/us/usc/t9/s15",
+  "/us/usc/t9/s16",
+  "/us/usc/t9/s201",
+  "/us/usc/t9/s202",
+  "/us/usc/t9/s203",
+  "/us/usc/t9/s204",
+  "/us/usc/t9/s205",
+  "/us/usc/t9/s206",
+  "/us/usc/t9/s207",
+  "/us/usc/t9/s208",
+  "/us/usc/t9/s301",
+  "/us/usc/t9/s302",
+  "/us/usc/t9/s303",
+  "/us/usc/t9/s304",
+  "/us/usc/t9/s305",
+  "/us/usc/t9/s306",
+  "/us/usc/t9/s307",
+  "/us/usc/t9/s401",
+  "/us/usc/t9/s402"
+ ],
+ "published": {
+  "manifest": "sets/t9/manifest.json.gz",
+  "sha256": "62df14c25d1cc2276a5298f93e7dabd181d6ba42828d1890a9880db9bc8b1bab",
+  "sections": 33,
+  "bytes": 31345,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}
