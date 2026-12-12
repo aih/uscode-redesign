@@ -930,6 +930,13 @@ carries them, `/api/v1/layers` should list `t34-3 true 8`, `t6 true 549` and `he
 `/app/us/usc/t6/s101?view=sources` and `/app/us/usc/t6/s571?view=sources` should open with the
 text marked. The three builds were billed $2.13, $19.87 and $0.58.
 
+**Titles 1, 9 and 4.** `t1` (39 sections), `t9` (33) and `t4` (47), every section in force of
+each title, are in `provenance/store` with `published` descriptors. After the deploy that
+carries them, `/api/v1/layers` should list `t1 true 39`, `t9 true 33` and `t4 true 47`
+(34 sets), and `/app/us/usc/t1/s1?view=sources`, `/app/us/usc/t9/s10?view=sources` and
+`/app/us/usc/t4/s145?view=sources` should open with the text marked. The three were built in a
+session and have no bill.
+
 **A layer build on the box (ADR-0105).** Three steps on the box, none of which a deploy does:
 
 1. Add `LAYERS_ANTHROPIC_API_KEY=…` to `.env` beside `docker-compose.prod.yml`.

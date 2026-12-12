@@ -712,7 +712,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds thirty-one sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds thirty-four sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -736,10 +736,13 @@ of Title 15's chapters 14A, 14B, 95 and 97 other than 636, 637 and 638, whose te
 12,000 words; 644, 648 and 662 are held), `held-1` (31 of the 33 sections those sets held on
 2026-12-09 other than 15 U.S.C. 644, ADR-0121; 42 U.S.C. 203 and 50 U.S.C. 3806 are held),
 `t34-2` (134 sections of `t34` on their versions of 119-154, ADR-0122), `t34-3` (the 8 other
-sections of Title 34 with a version of 119-154), `t6` (549 of Title 6's 552 in force) and
-`held-2` (the other 3: 6 U.S.C. 464c, 563 and 571, ADR-0121). The
+sections of Title 34 with a version of 119-154), `t6` (549 of Title 6's 552 in force),
+`held-2` (the other 3: 6 U.S.C. 464c, 563 and 571, ADR-0121), and `t1`, `t9` and `t4` (the 39,
+33 and 47 sections in force of Titles 1, 9 and 4, each enacted as positive law by an Act of
+July 30, 1947). The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
-workers of a Claude Code session, whose briefs are in `provenance/session/`. `t50`, `t2`, `t2-2`,
+workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9` and
+`t4` the same way on 2026-12-12: all 119 sections passed their first review. `t50`, `t2`, `t2-2`,
 `t48`, `t15-sb`, `held-1`, `t34-3`, `t6` and `held-2` were
 built on 2026-12-09 through Message Batches with `run --set ID --offline --count-stored --wait N`
 from a Claude Code session (ADR-0105's addendum): billed $47.92, $37.94, $0.53, $12.09, $19.89,

@@ -73,7 +73,13 @@ sources have been published for that text. Sections that have them:
 - Title 15, chapters 14A, 14B, 95 and 97, the sections in force other than 636, 637, 638 and 644,
   from [15 U.S.C. 631](/app/us/usc/t15/s631?view=sources) to 7110;
 - Title 6, the sections in force, from
-  [6 U.S.C. 101](/app/us/usc/t6/s101?view=sources) to 1534.
+  [6 U.S.C. 101](/app/us/usc/t6/s101?view=sources) to 1534;
+- Title 1, the sections in force, from
+  [1 U.S.C. 1](/app/us/usc/t1/s1?view=sources) to 213;
+- Title 9, the sections in force, from
+  [9 U.S.C. 1](/app/us/usc/t9/s1?view=sources) to 402;
+- Title 4, the sections in force, from
+  [4 U.S.C. 1](/app/us/usc/t4/s1?view=sources) to 146.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
