@@ -170,5 +170,18 @@
   "/us/usc/t35/s388",
   "/us/usc/t35/s389",
   "/us/usc/t35/s390"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t35/manifest.json.gz",
+  "sha256": "87895caa7646d16001882fb7ae19f1da32b6f3a7e437ed7b57aa76649dc454cf",
+  "sections": 168,
+  "bytes": 320295,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }
