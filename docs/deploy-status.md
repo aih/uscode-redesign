@@ -938,14 +938,22 @@ deploy of pull request 142, `/api/v1/layers` lists `t1 true 39`, `t9 true 33` an
 `/app/us/usc/t9/s10?view=sources` and `/app/us/usc/t4/s145?view=sources` should open with the
 text marked. The three were built in a session and have no bill.
 
+**17 U.S.C. 109, 115, 119 and 701.** `held-3` (17 U.S.C. 109, 119 and 701, which `t17` held)
+and `t17-s115` (17 U.S.C. 115) are in `provenance/store` with `published` descriptors. After the
+deploy that carries them, `/api/v1/layers` should list `held-3 true 3` and `t17-s115 true 1`
+(39 live sets), the section answers of the four should each list a sources layer, and
+`/app/us/usc/t17/s109?view=sources`, `/app/us/usc/t17/s115?view=sources`,
+`/app/us/usc/t17/s119?view=sources` and `/app/us/usc/t17/s701?view=sources` should open with
+the text marked. Both were built in a session and have no bill.
+
 **Titles 3 and 17.** `t3` (58 sections, every section in force of Title 3) and `t17` (146 of
-the 149 sections in force of Title 17 other than 115; 109, 119 and 701 are held) are in
-`provenance/store` with `published` descriptors. After the deploy that carries them,
-`/api/v1/layers` should list `t3 true 58` and `t17 true 146` (37 live sets), and
-`/app/us/usc/t3/s401?view=sources`, `/app/us/usc/t17/s107?view=sources` and
-`/app/us/usc/t17/s501?view=sources` should open with the text marked. The pages of
-17 U.S.C. 109, 115, 119 and 701 have no Sources control. Both were built in a session and have
-no bill.
+the 149 sections in force of Title 17 other than 115) are in `provenance/store` with `published`
+descriptors. On 2026-12-12, after the deploy of pull request 144, `/api/v1/layers` lists
+`t3 true 58` and `t17 true 146` (37 live sets, and `t42-02` staged), and the section answers of
+3 U.S.C. 401 and 17 U.S.C. 107 and 501 list their layers. `/app/us/usc/t3/s401?view=sources`,
+`/app/us/usc/t17/s107?view=sources` and `/app/us/usc/t17/s501?view=sources` should open with
+the text marked; a script that asks for a page under `/app` gets a Cloudflare challenge, so the
+pages were not opened from the session. Both were built in a session and have no bill.
 
 **Title 35.** `t35` (168 sections, every section in force of the title) is in
 `provenance/store` with a `published` descriptor. On 2026-12-12, after the deploy of pull

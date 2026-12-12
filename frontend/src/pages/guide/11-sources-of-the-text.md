@@ -84,7 +84,7 @@ sources have been published for that text. Sections that have them:
   [35 U.S.C. 1](/app/us/usc/t35/s1?view=sources) to 390;
 - Title 3, the sections in force, from
   [3 U.S.C. 1](/app/us/usc/t3/s1?view=sources) to 471;
-- Title 17, the sections in force other than 109, 115, 119 and 701, from
+- Title 17, the sections in force, from
   [17 U.S.C. 101](/app/us/usc/t17/s101?view=sources) to 1511.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.

@@ -285,6 +285,28 @@ section as an Act sets it out, 58 of them from Pub. L. 94–553, title I,
 requests of 17 U.S.C. 111, 114 and 119 are 23,769, 32,733 and 37,406 words,
 and each was answered and reviewed by a worker that had no other request.
 
+`held-3.json` is 17 U.S.C. 109, 119 and 701, the sections `t17` held, with
+`"review": "informed"` (ADR-0121) and a reader's findings for each. The
+findings for 119 and 701 are the last review's: two marks of 119 leave out a
+word the old and the new text share ("in", "to"), and the last sentence of
+701(f) has three marks ("The rate of basic pay for e", "fixed in accordance
+with" and "5376"). For 109, one finding keeps the mark on the "p" of the
+first "copyright" in subsection (d), where 90 Stat. 2549 prints "coyright",
+and one gives the letter "s" of "Copyrights" a `within` that ends with it
+(ADR-0124). The run of 2026-12-12 read the answers `t17` stored, sent each
+section back once with its findings, and reviewed the answers with the
+findings: 3 returns and 3 reviews, answered by 4 `claude-opus-5-5` workers.
+The review confirmed every entry of the three, and 3 passed.
+
+`t17-s115.json` is 17 U.S.C. 115, which `t17` leaves out. It was built in the
+same session: one attribution and one review, each by a worker that had no
+other request (37,006 and 37,114 words). The review confirmed the 8 entries.
+Pub. L. 115–264 is the base of subsections (a)(1), (b), (c), (d) and (e), and
+the layer has 16 spans over 119,248 characters. The packet holds the first
+12,000 characters of the Act's section 102(a)(3) and of its section
+102(a)(4), which set out subsections (c) and (d), so 49% of the words the
+layer gives the Act are in the Act's text as the packet has it.
+
 `t35.json` is Title 35, enacted as positive law by the Act of July 19, 1952,
 ch. 950: the 168 sections in force at 119-121, listed the same way. It was
 built in a session on 2026-12-12 like `t1`, `t9` and `t4`: 168 attributions,
