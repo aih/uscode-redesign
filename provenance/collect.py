@@ -242,11 +242,24 @@ def citation_of(identifier: str, title: str, num: str | None) -> str:
     """`20 U.S.C. 1681`. An appendix title numbers the sections of each of its
     laws from 1, so a section there is cited by its law:
     `Pub. L. 96–456, § 1 (18 U.S.C. App.)`."""
-    number = squeeze(num or "").strip("§. ")
+    number = _number(num)
     appendix = _APPENDIX.match(identifier)
     if appendix:
         return f"{law_label('/us/' + appendix.group(2))}, § {number} ({appendix.group(1)} U.S.C. App.)"
     return f"{title} U.S.C. {number}"
+
+
+def _number(num: str | None) -> str:
+    """A section's number as the Code prints it: `106A` for `§ 106A.`"""
+    return squeeze(num or "").strip("§. ")
+
+
+def _positive_law(title: str, fetcher: Fetcher) -> bool:
+    """Whether the Code site lists the title as enacted as positive law."""
+    answer = fetcher.get(CODE_API.rstrip("/") + "/titles")
+    if answer.status != 200 or not isinstance(answer.body, list):
+        raise CollectError(f"the Code site answered {answer.status} for its list of titles")
+    return any(str(listed.get("num")) == str(title) and bool(listed.get("is_positive_law")) for listed in answer.body)
 
 
 def collect(citation_or_identifier: str, fetcher: Fetcher) -> Packet:
@@ -273,7 +286,10 @@ def collect(citation_or_identifier: str, fetcher: Fetcher) -> Packet:
         for note in apparatus.notes
     )
     warnings: list[str] = []
-    sources = _sources(apparatus, fetcher, warnings)
+    # In a title enacted as positive law the Acts set a section out under the
+    # number the Code has for it.
+    enacted = _positive_law(section["title_num"], fetcher)
+    sources = _sources(apparatus, fetcher, warnings, number=_number(section.get("num")) if enacted else None)
     served = section.get("served_from") or section.get("release") or {}
     return Packet(
         identifier=section["identifier"],
@@ -311,11 +327,18 @@ def _query(text: str) -> str:
 # ----------------------------------------------------------------- sources
 
 
-def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tuple[Source, ...]:
+def _sources(
+    apparatus: Apparatus, fetcher: Fetcher, warnings: list[str], *, number: str | None = None
+) -> tuple[Source, ...]:
     """The closed list: each law the credit names, the Revised Statutes when it
     cites them, each further law an amendment note names or a Codification
     note names where it says what the text was based on, and the Code's
-    editors."""
+    editors.
+
+    `number` is the section's number in the Code, given for a section of a
+    title enacted as positive law: an Act that sets the section out prints it
+    under that number, and the numbers the credit gives are the Act's own
+    sections."""
     order: list[str] = []
     cited: dict[str, list[Reference]] = {}
     pages: dict[str, list[str]] = {}
@@ -363,7 +386,7 @@ def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tup
         first = None
     added_by = credit.added_by if first else None
     own_law = added_by or first
-    own = _own_numbers(credit, first) if first else ()
+    own = (number,) if number else _own_numbers(credit, first) if first else ()
 
     sources: list[Source] = []
     for law in order:
@@ -389,6 +412,7 @@ def _sources(apparatus: Apparatus, fetcher: Fetcher, warnings: list[str]) -> tup
                     sections,
                     numbers=own,
                     whole=law == own_law,
+                    positive=number is not None,
                 )
                 record = record or law_record
                 if text.kind == "none" and any(ref is one for one in listed):
@@ -649,17 +673,21 @@ def _statute_text(
     *,
     numbers: tuple[str, ...] = (),
     whole: bool = False,
+    positive: bool = False,
 ) -> tuple[StatuteText, dict[str, Any]]:
     """The text of one cited provision. `parts` are the divisions and titles of
     the law that the Code names, and `placed` is the one the source credit puts
     each section in, by the section's number. `numbers` are the ones the credit
-    gives the Code section in its own Act, and `whole` says the law is the one
-    that enacted or added the section.
+    gives the Code section in its own Act, or the section's number in the Code
+    where `positive` says its title is enacted as positive law, and `whole`
+    says the law is the one that enacted or added the section.
 
     A provision longer than `STATUTE_CHARS` that sets out a section numbered
     as one of `numbers` in quoted text is read as that section, with the
-    provision's words before the quotation. That text, and a provision of the
-    section's own law, is carried up to `SECTION_CHARS`."""
+    provision's words before the quotation. For a title enacted as positive
+    law, so is a section the provision sets out without quotation, under the
+    title and chapters it enacts. That text, and a provision of the section's
+    own law, is carried up to `SECTION_CHARS`."""
     answer = fetcher.get(quote(STATUTES_API, ref.href))
     body = answer.body if isinstance(answer.body, dict) else {}
     record = body.get("law") or {}
@@ -717,7 +745,7 @@ def _statute_text(
             served = body.get("served_identifier")
         if text:
             if numbers and len(text) > STATUTE_CHARS:
-                set_out = _set_out_in(xml or _section_xml(fetcher, served), numbers)
+                set_out = _set_out_in(xml or _section_xml(fetcher, served), numbers, unquoted=positive)
                 if set_out:
                     label = f"{ref.text}, the section it sets out as section {set_out[0]}"
                     return _cut(ref.href, served, label, kind, set_out[1], SECTION_CHARS), record
@@ -941,12 +969,15 @@ def _section_xml(fetcher: Fetcher, identifier: str | None) -> str | None:
     return answer.body if answer.status == 200 and isinstance(answer.body, str) else None
 
 
-def _set_out_in(xml: str | None, numbers: tuple[str, ...]) -> tuple[str, str] | None:
-    """The section a provision sets out in quoted text under one of `numbers`:
-    its number as the Act prints it, and the provision's words before the
-    quotation followed by the section's, with the heading the Act prints above
-    the section's number. `numbers` are tried in order, and a number the
-    provision sets out two sections under gives nothing."""
+def _set_out_in(xml: str | None, numbers: tuple[str, ...], *, unquoted: bool = False) -> tuple[str, str] | None:
+    """The section a provision sets out under one of `numbers`: its number as
+    the Act prints it, and the provision's words before the text it sets out
+    followed by the section's, with the heading the Act prints above the
+    section's number. A section is set out in quoted text. With `unquoted`,
+    one is also set out below the provision under the title, chapters and
+    other levels the provision enacts (`_levels_above`). `numbers` are tried
+    in order, and a number the provision sets out two sections under gives
+    nothing."""
     if not xml:
         return None
     try:
@@ -955,7 +986,11 @@ def _set_out_in(xml: str | None, numbers: tuple[str, ...]) -> tuple[str, str] | 
         return None
     quoted: dict[str, list[tuple[etree._Element, etree._Element, str]]] = {}
     for section in root.iter(f"{{*}}{ACT.section}"):
+        if section is root:
+            continue
         within = next((a for a in section.iterancestors() if _local(a) == ACT.quoted_content), None)
+        if within is None and unquoted:
+            within = _levels_above(section, root)
         number = _quoted_number(section)
         if within is not None and number:
             quoted.setdefault(number.lower(), []).append((section, within, number))
@@ -969,6 +1004,23 @@ def _set_out_in(xml: str | None, numbers: tuple[str, ...]) -> tuple[str, str] | 
         text = f"{_heading_above(section)} {_words(section)}"
         _drop_from(within, root)
         return number, squeeze(f"{_words(root)} {text}")
+    return None
+
+
+def _levels_above(section: etree._Element, root: etree._Element) -> etree._Element | None:
+    """The outermost of the levels a section stands under below `root`, where
+    it is set out without quotation: the `title` of
+    `<section><chapeau/><title><chapter><section/></chapter></title></section>`,
+    the form of Pub. L. 94–553, § 101, which sets out title 17. Nothing where
+    the section is a child of `root`, or where anything other than a title,
+    chapter or other such level stands between the two."""
+    above: etree._Element | None = None
+    for ancestor in section.iterancestors():
+        if ancestor is root:
+            return above
+        if _local(ancestor) not in ACT.structure:
+            return None
+        above = ancestor
     return None
 
 

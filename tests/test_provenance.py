@@ -29,8 +29,11 @@ from provenance.collect import (
     SECTION_CHARS,
     STATUTE_CHARS,
     STATUTES_API,
+    CODE_API,
+    CollectError,
     _act_name,
     _placed,
+    _positive_law,
     _read_credit,
     _sources,
     citation_of,
@@ -920,6 +923,100 @@ def test_a_section_a_small_law_sets_out_is_read_where_the_law_has_no_such_sectio
     (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), site, [])[0].texts
     assert (text.kind, text.why) == ("none", "not in this law as enacted")
     assert not [asked for asked in site.asked if asked.endswith("?format=xml")]
+
+
+def test_a_section_of_a_positive_law_title_is_read_under_its_number_in_the_code():
+    # 3 U.S.C. 401: section 2(a) of the 1996 Act adds chapter 5 to title 3 in quoted text, sections 401 to 471.
+    xml = (
+        f'<subsection {USLM}><num value="a">(a) </num><heading>In General.—</heading><content>Title 3, United States '
+        f"Code, is amended by adding at the end the following:<quotedContent>{_quoted('401', 'As used in this chapter. ' * 20)}"
+        f"{_quoted('402', 'x' * 20_000)}</quotedContent></content></subsection>"
+    )
+    provision = {"identifier": "/us/pl/104/331/s2/a", "found": True, "xml": xml}
+    held = {"/us/pl/104/331/s2/a": _section("/us/pl/104/331/s2", "Sec. 2.", provision=provision)}
+    credit = "(Added Pub. L. 104–331, § 2(a), Oct. 26, 1996, 110 Stat. 4054.)"
+    apparatus = Apparatus(credit=credit, credit_refs=(Reference("/us/pl/104/331/s2/a", "Pub. L. 104–331, § 2(a)"),), notes=())
+
+    (text,) = _sources(apparatus, _Statutes(held), [], number="401")[0].texts
+    assert text.label == "Pub. L. 104–331, § 2(a), the section it sets out as section 401"
+    assert text.text.startswith("(a) In General.—Title 3, United States Code, is amended by adding at the end the following: “removal “Sec. 401. As used")
+    assert len(text.text) < 700 and not text.truncated
+
+    # The number the credit gives is the Act's section, and the provision is not searched for it:
+    # without the Code's number the provision is carried as the section's own law is.
+    (text,) = _sources(apparatus, _Statutes(held), [])[0].texts
+    assert (text.label, len(text.text) > 20_000, text.truncated) == ("Pub. L. 104–331, § 2(a)", True, False)
+
+    # A number the provision does not set out gives the provision.
+    (text,) = _sources(apparatus, _Statutes(held), [], number="403")[0].texts
+    assert text.label == "Pub. L. 104–331, § 2(a)"
+
+
+def _set_out(number, heading, words):
+    """A section of a title that an Act sets out without quotation, as the site serves the 1976 Act's."""
+    return (
+        f'<section identifier="/us/pl/94/553/tI/s101/t17/ch5/s{number}">\n<num value="{number}">§ {number}. </num>'
+        f"<heading>{heading}</heading><sidenote><p>17 USC {number}.</p></sidenote>\n<content>{words}</content></section>\n"
+    )
+
+
+def test_a_section_of_a_title_set_out_without_quotation_is_read_under_its_number():
+    # 17 U.S.C. 501: section 101 of the 1976 Act amends title 17 to read as chapters 1 to 8, which its XML
+    # holds as a title below the section, and the title's first section is another section 101.
+    def act(body):
+        return (
+            f'<section {USLM} identifier="/us/pl/94/553/tI/s101"><num value="101">Sec. 101. </num><chapeau>Title 17 of the '
+            f"United States Code is hereby amended in its entirety to read as follows:</chapeau>{body}</section>"
+        )
+
+    chapters = (
+        f"<chapter><num>Chapter 1.—</num><heading>SUBJECT MATTER</heading>{_set_out('101', 'Definitions', 'y' * 20_000)}</chapter>"
+        f"<page>90 STAT. 2584</page><chapter><num>Chapter 5.—</num><heading>INFRINGEMENT</heading>"
+        f"{_set_out('501', 'Infringement of copyright', 'Anyone who violates any of the exclusive rights is an infringer.')}"
+        f"{_set_out('502', 'Remedies for infringement: Injunctions', 'Any court may grant injunctions.')}</chapter>"
+    )
+    xml = act(f"<title><num>TITLE 17—</num><heading>COPYRIGHTS</heading>{chapters}</title>")
+    held = {"/us/pl/94/553/tI/s101": _section("/us/pl/94/553/tI/s101", "Sec. 101. " + "y" * 30_000)}
+    credit = "(Pub. L. 94–553, title I, § 101, Oct. 19, 1976, 90 Stat. 2584.)"
+    apparatus = Apparatus(credit=credit, credit_refs=(Reference("/us/pl/94/553/tI/s101", "Pub. L. 94–553, title I, § 101"),), notes=())
+
+    def read(xml, number):
+        site = _Statutes(held, {"/us/pl/94/553/tI/s101": xml})
+        (text,) = _sources(apparatus, site, [], number=number)[0].texts
+        return text
+
+    text = read(xml, "501")
+    assert text.label == "Pub. L. 94–553, title I, § 101, the section it sets out as section 501"
+    assert text.text == (
+        "Sec. 101. Title 17 of the United States Code is hereby amended in its entirety to read as follows: "
+        "§ 501. Infringement of copyright Anyone who violates any of the exclusive rights is an infringer."
+    )
+
+    # The title's own section 101 is read for 17 U.S.C. 101, and the Act's section 101 is not taken for it.
+    assert read(xml, "101").text.startswith("Sec. 101. Title 17 of the United States Code is hereby amended in its entirety to read as follows: § 101. Definitions yyy")
+
+    # A section the title does not hold gives the provision, although the credit names a section 101.
+    assert (read(xml, "601").label, len(read(xml, "601").text)) == ("Pub. L. 94–553, title I, § 101", 30_010)
+
+    # A section that stands under anything other than a title, chapter or other such level is not read.
+    assert read(act(f"<content>{chapters}</content>"), "501").label == "Pub. L. 94–553, title I, § 101"
+    assert read(act(_set_out("501", "Infringement of copyright", "Anyone who violates.")), "501").label == "Pub. L. 94–553, title I, § 101"
+
+    # Outside a title enacted as positive law, a section is read from quoted text alone.
+    site = _Statutes(held, {"/us/pl/94/553/tI/s101": xml})
+    assert [t.label for t in _sources(apparatus, site, [])[0].texts] == ["Pub. L. 94–553, title I, § 101"]
+
+
+def test_the_code_site_says_which_titles_are_enacted_as_positive_law():
+    titles = [
+        {"num": "5", "name": "GOVERNMENT ORGANIZATION AND EMPLOYEES", "is_positive_law": True},
+        {"num": "5a", "name": "Title 5 Appendix", "is_positive_law": False},
+        {"num": "20", "name": "EDUCATION", "is_positive_law": False},
+    ]
+    site = _Statutes({CODE_API + "/titles": titles})
+    assert [_positive_law(title, site) for title in ("5", "5a", "20", "99")] == [True, False, False, False]
+    with pytest.raises(CollectError, match="answered 404 for its list of titles"):
+        _positive_law("5", _Statutes({}))
 
 
 def test_a_law_cited_twice_without_a_section_has_one_text():
