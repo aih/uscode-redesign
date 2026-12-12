@@ -103,7 +103,10 @@ class Segment:
         """The stream range `quote` names, or `QuoteError`.
 
         `quote` has to occur exactly once in the segment, or exactly once in
-        `within`, which then has to occur exactly once in the segment.
+        `within`, which then has to occur exactly once in the segment. Where
+        `within` holds `quote` more than once and ends with it, the place is
+        the end of `within` (ADR-0124): the letter “s” of “Copyrights” in
+        “as the Register of Copyrights”.
         """
         wanted = fold(squeeze(quote))
         if not wanted:
@@ -138,8 +141,13 @@ def _find_once(haystack: str, wanted: str, frame: str | None) -> int:
         where = "`within`" if frame is not None else "the segment"
         raise QuoteError(f"quotation is not in {where}: {wanted!r}")
     if haystack.find(wanted, at + 1) >= 0:
-        where = "`within`" if frame is not None else "the segment"
-        raise QuoteError(f"quotation occurs more than once in {where}: {wanted!r}")
+        if frame is not None and frame.endswith(wanted):
+            return base + len(frame) - len(wanted)
+        if frame is not None:
+            raise QuoteError(
+                f"quotation occurs more than once in `within`, which does not end with it: {wanted!r}"
+            )
+        raise QuoteError(f"quotation occurs more than once in the segment: {wanted!r}")
     return base + at
 
 

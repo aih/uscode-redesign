@@ -116,6 +116,25 @@ def test_a_quotation_has_to_name_one_place():
         segment.locate("Secretary", within="the Secretary might")
 
 
+def test_a_quotation_its_within_holds_more_than_once_is_the_one_within_ends_with():
+    """The "a" of "may": every run that occurs once in the segment and holds
+    that letter holds an "a" of "Secretary" or "wait" too (ADR-0124)."""
+    text = text_of(SECTION)
+    segment = text.segment("S1")
+    start, end = segment.locate("a", within="the Secretary ma")
+    assert text.text[start:end] == "a"
+    assert text.text[start - 1 : end + 1] == "may"
+    # A run that holds the words more than once and ends with other words names no place.
+    with pytest.raises(QuoteError, match="more than once in `within`, which does not end with it"):
+        segment.locate("a", within="the Secretary may")
+    # The run still has to occur once.
+    with pytest.raises(QuoteError, match="`within` occurs more than once"):
+        segment.locate("y", within="Secretary")
+    # Words the run holds once are found wherever they stand in it.
+    start, end = segment.locate("m", within="the Secretary may")
+    assert text.text[start : end + 2] == "may"
+
+
 def test_a_quotation_typed_with_plain_quotes_and_dashes_still_matches():
     xml = f'<section {NS} identifier="/us/usc/t0/s1"><content>the term “park” means—</content></section>'
     text = text_of(xml)
@@ -1466,6 +1485,10 @@ def test_the_review_is_shown_which_occurrence_a_mark_is_about(packet, answer):
     ) in content
     # A mark whose words occur once has no such note.
     assert "M7 | mark | S8 | 'title 26' | ed |" in content
+    # Words their `within` holds more than once are the ones it ends with (ADR-0124).
+    letter = {"id": "M9", "type": "mark", "seg": "S3", "quote": "s", "within": "as the Register of Copyrights",
+              "source": "ed", "kind": "editorial", "basis": "statute"}  # fmt: skip
+    assert "'s' (the occurrence that ends 'as the Register of Copyrights') | " in review.render_entries([letter])
     assert "the occurrence within" in attribute.prompt(review.PROMPT)
 
 
