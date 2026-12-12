@@ -79,7 +79,9 @@ sources have been published for that text. Sections that have them:
 - Title 9, the sections in force, from
   [9 U.S.C. 1](/app/us/usc/t9/s1?view=sources) to 402;
 - Title 4, the sections in force, from
-  [4 U.S.C. 1](/app/us/usc/t4/s1?view=sources) to 146.
+  [4 U.S.C. 1](/app/us/usc/t4/s1?view=sources) to 146;
+- Title 35, the sections in force, from
+  [35 U.S.C. 1](/app/us/usc/t35/s1?view=sources) to 390.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 

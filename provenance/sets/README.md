@@ -255,9 +255,18 @@ way. It has no `published`: its requests are written and none is answered.
 The 20 sections of chapter 5 each carry the whole of Pub. L. 104–331, § 2(a),
 41,146 characters, which sets out the chapter in quoted text.
 
-`t35.json` is Title 35, the 168 sections in force at 119-121, listed the same
-way. It has no `published`: its requests are written, 359,285 words, and none
-is answered.
+`t35.json` is Title 35, enacted as positive law by the Act of July 19, 1952,
+ch. 950: the 168 sections in force at 119-121, listed the same way. It was
+built in a session on 2026-12-12 like `t1`, `t9` and `t4`: 168 attributions,
+168 reviews, 13 returns and 13 second reviews, answered by 50
+`claude-opus-5-5` workers. The first review confirmed every entry of 155
+sections and returned 35 U.S.C. 1, 41, 102, 111, 145, 154, 156, 171, 202, 203,
+291, 312 and 362 with 13 disputes and 8 missed changes. In seven the base of
+the section or of a heading is another Act's on the Code's note, and in six a
+mark held a word the old and the new text share. Each of the 13 passed its
+second review, and the set has no `findings`. The text read for the 1952 Act is the page the credit
+cites. The packets of 35 U.S.C. 41 and 311 to 318 hold the first part of
+Pub. L. 112–29, § 11 or § 6(a), which is longer than the collector carries.
 
 `t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
 sections in force at 119-149, listed by identifier in the order of the site's
