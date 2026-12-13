@@ -155,5 +155,18 @@
   "/us/usc/t5/s7904",
   "/us/usc/t5/s7905",
   "/us/usc/t5/s7906"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t5-04/manifest.json.gz",
+  "sha256": "7a8fd02d0794c1b31f5e7035c8873cf2cac5cf0fe595ba136e04f1b8b43a36a0",
+  "sections": 150,
+  "bytes": 260764,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }
