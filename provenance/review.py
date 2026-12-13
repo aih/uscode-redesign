@@ -18,6 +18,7 @@ from typing import Any
 from provenance import attribute
 from provenance.attribute import BASES, KINDS, MAX_TOKENS, MODEL, _TEXT, _object
 from provenance.collect import Packet
+from provenance.packet import fold, squeeze
 
 PROMPT = "review-3"
 
@@ -56,10 +57,14 @@ REVIEW_SCHEMA: dict[str, Any] = _object(
 
 def _words(entry: dict[str, Any]) -> str:
     """The words an entry is about, and where the answer gave `within`, the
-    run that says which occurrence of them it means."""
+    run that says which occurrence of them it means: the one `within` ends
+    with where it holds the words more than once (ADR-0124)."""
     words = repr(entry["quote"])
-    if entry.get("within"):
-        words += f" (the occurrence within {entry['within']!r})"
+    within = entry.get("within")
+    if within and fold(squeeze(within)).count(fold(squeeze(entry["quote"]))) > 1:
+        words += f" (the occurrence that ends {within!r})"
+    elif within:
+        words += f" (the occurrence within {within!r})"
     return words
 
 

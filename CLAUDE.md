@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,360** Python tests; `make test-web` = **635** frontend tests; `make test-e2e` = **842**
+`make test` = **1,361** Python tests; `make test-web` = **635** frontend tests; `make test-e2e` = **842**
 Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(121 ADRs, numbered to 0123 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(122 ADRs, numbered to 0124 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -712,7 +712,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds thirty-seven sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds forty-seven sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -741,14 +741,23 @@ sections of Title 34 with a version of 119-154), `t6` (549 of Title 6's 552 in f
 33 and 47 sections in force of Titles 1, 9 and 4, each enacted as positive law by an Act of
 July 30, 1947), `t35` (the 168 sections in force of Title 35, enacted as positive law by
 the Act of July 19, 1952, ch. 950), `t3` (the 58 sections in force of Title 3, enacted as
-positive law by the Act of June 25, 1948, ch. 644), and `t17` (146 of the 149 sections in force
-of Title 17 other than 115, whose text is over 12,000 words; 109, 119 and 701 are held). The
+positive law by the Act of June 25, 1948, ch. 644), `t17` (146 of the 149 sections in force
+of Title 17 other than 115, whose text is over 12,000 words), `held-3` (17 U.S.C. 109, 119 and
+701, which `t17` held, ADR-0121 and ADR-0124), `t17-s115` (17 U.S.C. 115), `t5-01` to `t5-06`
+(1,103 of the 1,126 sections in force of Title 5 other than 3108, whose credit has no reference:
+178 of 181, 217 of 218, 223 of 230, 150 of 153, 244 of 253 and 91 of 91), and `held-4` and
+`held-5` (the 14 and 9 sections those six held). The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9`,
 `t4`, `t35`, `t3` and `t17` the same way on 2026-12-12: the 119 sections of the first three passed their
 first review, and 155 of Title 35's 168 passed their first review and 13 their second. `t3` and
 `t17` were built with the collector of ADR-0123: 56 of Title 3's 58 passed their first review
-and 2 their second, and 139 of Title 17's 149 passed their first review and 7 their second. `t50`, `t2`, `t2-2`,
+and 2 their second, and 139 of Title 17's 149 passed their first review and 7 their second.
+`held-3` and `t17-s115` were built in the same session: the three sections of `held-3` passed the
+review of their return on a reader's findings, and 17 U.S.C. 115 passed its first review. The
+six sets of Title 5 were built the same way on 2026-12-12 and 2026-12-13: 1,056 sections passed
+their first review and 47 their second, and the 23 of `held-4` and `held-5` passed the review of
+their return on a reader's findings. `t50`, `t2`, `t2-2`,
 `t48`, `t15-sb`, `held-1`, `t34-3`, `t6` and `held-2` were
 built on 2026-12-09 through Message Batches with `run --set ID --offline --count-stored --wait N`
 from a Claude Code session (ADR-0105's addendum): billed $47.92, $37.94, $0.53, $12.09, $19.89,
@@ -937,6 +946,16 @@ title, chapter or other level of `ACT.structure` and nothing else (`_levels_abov
 and the packet of 17 U.S.C. 501 holds its section 501. A section of any other title is read as
 before. 50 of the 287 attribution requests of `t1`, `t9`, `t4` and `t35` read differently with
 this collector (1, 0, 18 and 31), and their layers stay as published. The prompts are unchanged.
+
+**A quotation its `within` holds more than once is the one `within` ends with** (ADR-0124,
+amending ADR-0101's form of an answer). `Segment.locate` in `provenance/packet.py` takes a
+`quote` that occurs once in its segment or once in a `within` that occurs once, and, where
+`within` holds `quote` more than once and ends with it, the end of `within`: `quote` “s” with
+`within` “as the Register of Copyrights” is the last letter of “Copyrights” in 17 U.S.C.
+109(b)(2)(B), where every run that occurs once holds a second “s”. A `within` that holds the
+quote more than once and ends with other words is a fault. A review request shows such an entry
+as `'s' (the occurrence that ends '…')`. The prompts are unchanged. 42 U.S.C. 203, held in
+`held-1` for three such letters, stays held until it is returned again.
 
 **A law's `title` in a layer is the short title the law gives itself** (ADR-0117, amending
 ADR-0101). The Statutes at Large site lists the short titles a law's file marks, at most eight, in

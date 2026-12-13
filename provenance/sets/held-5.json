@@ -1,0 +1,69 @@
+{
+ "id": "held-5",
+ "title": "Sections of Title 5 that its set t5-05 held on 2026-12-13",
+ "sections": [
+  "/us/usc/t5/s8103",
+  "/us/usc/t5/s8172",
+  "/us/usc/t5/s8334",
+  "/us/usc/t5/s8337",
+  "/us/usc/t5/s8339",
+  "/us/usc/t5/s8341",
+  "/us/usc/t5/s8344",
+  "/us/usc/t5/s8477",
+  "/us/usc/t5/s8902"
+ ],
+ "review": "informed",
+ "findings": {
+  "5 U.S.C. 8103": [
+   "The previous answer is right as it stands: return it unchanged, with the same marks in the same words. The two changes the review lists as missed are set aside.",
+   "N4.1 lists the changes Pub. L. 93–416 made to subsec. (a) and states neither “necessary and reasonable” nor “such” in S5. Section 2(a) of that Act restates par. (3), and the two statute texts that differ in those words are ocr."
+  ],
+  "5 U.S.C. 8172": [
+   "The review's finding on M2 is right, and every entry other than M2 and M3 stands as it is, with the same words.",
+   "N3.1 gives “(33 U.S.C. 2(2))” in the old words and “(33 U.S.C. 902(2))” in the new. M2 in S1 is “902”. The “(2)” after it stood before the change and stands after it, and is Pub. L. 103–337's on N3.2 with the closing parenthesis: in place of M3 that Act's mark is “(2))”, with `within` “902(2))”."
+  ],
+  "5 U.S.C. 8334": [
+   "The review's finding on M33 is right, and every entry other than M32 and M33 stands as it is, with the same words.",
+   "N5.37 gives “Court of Military Appeals” in the old words and “Court of Appeals for the Armed Forces” in the new. M33 in S9 is “for the Armed Forces”. “Court of” and “Appeals” stood before the change and stand after it, and are Pub. L. 98–94's on N5.73: M32 is “Judge of the United States Court of Appeals”."
+  ],
+  "5 U.S.C. 8337": [
+   "The review's finding on M12 is right, and every other entry stands as it is, with the same words.",
+   "M12 is not a mark. N4.8 gives “8339(a)–(e) or (n)” in the old words and “8339(a)–(e), (n), or (q)” in the new, and N4.5 and N4.1 give “or” before the last designator in the old words and in the new. The word stood before each change and stands after it, and takes the base of subsec. (a)."
+  ],
+  "5 U.S.C. 8339": [
+   "The changes the review lists as missed are right, and every other entry stands as it is, with the same words.",
+   "The dash that ends S15 is Pub. L. 93–350's, a mark on N5.110. Subsection (d) as Pub. L. 89–554 enacted it read “is 2 percent of his average pay multiplied by his total service.”, at 80 Stat. 575, which the statute text in this request does not reach. The schedule N5.110 records begins after the dash.",
+   "In S43 “the great” and “of—” are Pub. L. 90–206's, each a mark on the statute text, and in S44 “(A)” and the semicolon that ends the segment are. Par. (2) as Pub. L. 89–554 enacted it read “(2) the final basic pay of the Member.”, at 80 Stat. 575. Section 224(b) of Pub. L. 90–206 put “the greater of—”, “(A)” and “; or” around those words with the provision N5.131 records, and Pub. L. 93–260 struck the “or” after the semicolon. “est” in “greatest” is M21."
+  ],
+  "5 U.S.C. 8341": [
+   "The review's finding on M29 and the changes it lists as missed are right, and every other entry stands as it is, with the same words.",
+   "N5.15 gives “, or in the case of remarriage, he did not file an election under the third sentence of section 8339(j) of this title” at the end of the old words. In place of M29 there are seven marks in S15. Four are Pub. L. 98–615's, each on N5.15: “right to a survivor annuity was waived under such section 8339(j)(1) or,”, “the employee or Member” before “did not file”, “section 8339(j)(5)(C) or section 8339(k)(2)”, and “, as the case may be”. Three are Pub. L. 95–317's, each on N5.35: “in the case of remarriage,” with the comma after it, “did not file an election under”, and “of this title” after “8339(k)(2)”. Those three stood before the change and stand after it."
+  ],
+  "5 U.S.C. 8344": [
+   "The review's findings on M12, M47 and M48 are right, and every other entry stands as it is, with the same words.",
+   "M12 in S7 is the letter “n” and M47 in S84 is the letter “l”, without the parentheses, which N6.25 and N6.6 give in the old words and in the new.",
+   "M48 in S84 is “Government Accountability”. N6.8 gives “General Accounting Office” in the old words, and “Office” stood before the change and stands after it."
+  ],
+  "5 U.S.C. 8477": [
+   "The review's finding on M2 is right, and every other entry stands as it is, with the same words.",
+   "M2 in S64 is “1986” as it is, with the source Pub. L. 100–238 on N3.6. Section 133(a)(2) of that Act struck “Internal Revenue Code of 1954” in par. (1)(B) and inserted “Internal Revenue Code of 1986”. It is the later of the two Acts that N3.25 and N3.6 record for the change, and the word that stands is the one it inserted."
+  ],
+  "5 U.S.C. 8902": [
+   "The previous answer is right as it stands: return it unchanged, with the same marks in the same words. What the review found on M25 and M26 is set aside.",
+   "N5.22 gives “of the Public Health Service Act (42 U.S.C.” and the closing parenthesis in the old words and in the new. They stood before the change and stand after it, and are Pub. L. 95–368's with the rest of subsec. (m). A word that stood in the text before an amendment and stands after it was not supplied by that amendment, wherever in the substituted phrase it stands: the rule is not limited to words at the two ends of a phrase. Pub. L. 96–179's words are the two runs M25 and M26 mark."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-5/manifest.json.gz",
+  "sha256": "540c49613324fe67e477b02464c7aebd9dbadcaa1f9d01c1a6596a21e499a1b9",
+  "sections": 9,
+  "bytes": 92524,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

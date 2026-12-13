@@ -285,6 +285,92 @@ section as an Act sets it out, 58 of them from Pub. L. 94–553, title I,
 requests of 17 U.S.C. 111, 114 and 119 are 23,769, 32,733 and 37,406 words,
 and each was answered and reviewed by a worker that had no other request.
 
+`held-3.json` is 17 U.S.C. 109, 119 and 701, the sections `t17` held, with
+`"review": "informed"` (ADR-0121) and a reader's findings for each. The
+findings for 119 and 701 are the last review's: two marks of 119 leave out a
+word the old and the new text share ("in", "to"), and the last sentence of
+701(f) has three marks ("The rate of basic pay for e", "fixed in accordance
+with" and "5376"). For 109, one finding keeps the mark on the "p" of the
+first "copyright" in subsection (d), where 90 Stat. 2549 prints "coyright",
+and one gives the letter "s" of "Copyrights" a `within` that ends with it
+(ADR-0124). The run of 2026-12-12 read the answers `t17` stored, sent each
+section back once with its findings, and reviewed the answers with the
+findings: 3 returns and 3 reviews, answered by 4 `claude-opus-5-5` workers.
+The review confirmed every entry of the three, and 3 passed.
+
+`t17-s115.json` is 17 U.S.C. 115, which `t17` leaves out. It was built in the
+same session: one attribution and one review, each by a worker that had no
+other request (37,006 and 37,114 words). The review confirmed the 8 entries.
+Pub. L. 115–264 is the base of subsections (a)(1), (b), (c), (d) and (e), and
+the layer has 16 spans over 119,248 characters. The packet holds the first
+12,000 characters of the Act's section 102(a)(3) and of its section
+102(a)(4), which set out subsections (c) and (d), so 49% of the words the
+layer gives the Act are in the Act's text as the packet has it.
+
+`t5-01.json` to `t5-06.json` are Title 5, enacted as positive law by
+Pub. L. 89–554: 1,126 of the 1,127 sections in force at 119-121, listed by
+identifier in the order of the site's search (`q=title:5&sort=citation`).
+5 U.S.C. 3108 is left out: its credit prints "Pub. L. 89– 554" as words with
+no reference, and its packet lists no law.
+
+| Set | Sections, first to last | Sections | Passed the first review | Returned | Passed the second review | Held |
+|---|---|---|---|---|---|---|
+| `t5-01` | 101 to 1508 | 181 | 170 | 11 | 8 | 552, 909, 1213 |
+| `t5-02` | 2101 to 4802 | 218 | 210 | 8 | 7 | 3374 |
+| `t5-03` | 5101 to 5949 | 230 | 212 | 18 | 11 | 5102, 5314, 5504, 5514, 5537, 5548, 5724b |
+| `t5-04` | 6101 to 7906 | 153 | 145 | 8 | 5 | 6103, 7342, 7702 |
+| `t5-05` | 8101 to 8992 | 253 | 228 | 25 | 16 | 8103, 8172, 8334, 8337, 8339, 8341, 8344, 8477, 8902 |
+| `t5-06` | 9001 to 13146 | 91 | 91 | 0 | 0 | none |
+
+The six were built in a session on 2026-12-12 and 2026-12-13 with the
+collector of ADR-0123: 1,126 attributions, 1,126 reviews, 70 returns and 70
+second reviews, answered by 224 `claude-opus-5-5` workers. The first review
+confirmed every entry of 1,056 sections and returned 70 with 113 disputes and
+120 missed changes. 47 passed their second review, the six sets have 1,103
+layers and no `findings`, and 23 sections are held. The 1,126 attribution
+requests are 2,293,376 words. Those of 5 U.S.C. 5315, 8339, 8334, 552, 8332,
+5314 and 552a are 35,696, 30,645, 29,932, 27,853, 24,302, 22,970 and 20,717
+words. A group of attribution requests or of returns held at most 30,300
+words, and a group of reviews at most 25,200. The Statutes at Large site
+answered 500 at every try for twelve addresses under `/us/pl/106/398`
+(`/tVI/s661`, `/tX/s1076`, `/tX/s1087`, `/tX/s1087/f/4`, `/tXI/s1101`,
+`/tXI/s1122`, `/tXI/s1122/a`, `/tXI/s1122/b`, `/tXI/s1134`, `/tXI/s1151`,
+`/tXI/s1152` and `/tXI/s1153`), and a reference read that way has no statute
+text (ADR-0105's addendum).
+
+`held-4.json` is the 14 sections `t5-01` to `t5-04` held, with `"review":
+"informed"` (ADR-0121) and a reader's findings for each. Every finding is the
+last review's. In nine sections a mark leaves out letters, digits or words
+the old and the new text share ("i" and "ii" in 552, "s 1343, 1344, and
+1349(b)" in 3374, "7" in 5504 and 5514). In 5314, 5548, 6103, 7342 and 7702
+marks are removed: the words were in the section as enacted, the Act struck
+words and supplied none, or the note lists the Act's changes and does not
+state the one marked. In 552, 909 and 5102 a
+period or a semicolon an Act supplied is marked. The finding for 5314 quotes
+the last item of the section as Pub. L. 89–554 enacted it, which the statute
+text in the request does not reach. The run of 2026-12-13 read the answers
+the four sets stored, sent each section back once with its findings, and
+reviewed the answers with the findings: 14 returns and 14 reviews, answered
+by 8 `claude-opus-5-5` workers. The review confirmed every entry, and 14
+passed.
+
+`held-5.json` is the 9 sections `t5-05` held, built the same way on
+2026-12-13: 9 returns and 9 reviews, answered by 10 workers, and 9 passed.
+Seven lists of findings are the last review's. In 8172, 8334 and 8344 a mark
+leaves out what the old and the new words share ("902", "for the Armed
+Forces", "n", "l", "Government Accountability"), and in 8337 an "or" that
+stood before each change is not a mark. In 8477 the source of "1986" is
+Pub. L. 100–238, the later of two Acts the notes record for the change. In
+8341 one mark of Pub. L. 98–615 is seven: four of that Act and three of
+Pub. L. 95–317, the last of them "of this title", which the review did not
+list. The findings for 8339 quote subsections (d) and (e)(2) as Pub. L.
+89–554 enacted them at 80 Stat. 575, read from the Statutes at Large site,
+and add the semicolon of (f)(2)(A) to the four changes the review lists. Two
+lists set the last review's findings aside. In 8103 the review lists two
+changes that N4.1 does not state and that two `ocr` texts alone show. In 8902
+the review joins two marks of Pub. L. 96–179 over words that stood before
+the change.
+
 `t35.json` is Title 35, enacted as positive law by the Act of July 19, 1952,
 ch. 950: the 168 sections in force at 119-121, listed the same way. It was
 built in a session on 2026-12-12 like `t1`, `t9` and `t4`: 168 attributions,
