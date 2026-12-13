@@ -255,5 +255,18 @@
   "/us/usc/t5/s8990",
   "/us/usc/t5/s8991",
   "/us/usc/t5/s8992"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t5-05/manifest.json.gz",
+  "sha256": "f0984da58a89714af047111d2c36e53ee635ee27795228e2c8c7b950ff67e1bc",
+  "sections": 244,
+  "bytes": 633419,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }
