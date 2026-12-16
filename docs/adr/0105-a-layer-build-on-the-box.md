@@ -286,3 +286,8 @@ three sections that pass in `held-2`; `t34-3` was billed $2.13 in five. Each bat
 6 minutes of its creation. `t6` had 31 returns before any finding for its 552 sections and
 `t34-3` 4 for its 8. With the two sets the fit is $0.013766 per 1,000 tokens less $0.058696 a
 section over 3,175 sections (R² 0.65).
+
+**The fit with `t42-02`, 2026-12-16.** `t42-02` (813 sections) was built on the box in 1,808
+requests, and its report is $62.06; the fit without it gives $66.58. `record --set t42-02 --store
+provenance/store --write` copied it into the store on 2026-12-16. With it the fit is $0.013658
+per 1,000 tokens less $0.058954 a section over 3,988 sections (R² 0.69).
