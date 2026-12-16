@@ -29,5 +29,18 @@
   "/us/usc/t42/s296e",
   "/us/usc/t42/s296p",
   "/us/usc/t42/s297n"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch6a-4/manifest.json.gz",
+  "sha256": "7b729f692e7c993e0a47fe8ff775653b8fa323e5ccd76ee168b3aa59deaa54b1",
+  "sections": 23,
+  "bytes": 165796,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }
