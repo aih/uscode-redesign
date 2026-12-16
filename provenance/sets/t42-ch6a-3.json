@@ -138,5 +138,18 @@
   "/us/usc/t42/s300mm–62",
   "/us/usc/t42/s300mm–63",
   "/us/usc/t42/s300mm–64"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch6a-3/manifest.json.gz",
+  "sha256": "b6c834ca37c855274c207ac42cb9b6f56b14bddf75929663e4f4331cd059e453",
+  "sections": 134,
+  "bytes": 420780,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }
