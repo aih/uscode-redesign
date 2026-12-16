@@ -815,5 +815,18 @@
   "/us/usc/t42/s300c–13",
   "/us/usc/t42/s300c–14",
   "/us/usc/t42/s300c–22"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-02/manifest.json.gz",
+  "sha256": "449556665e8cd75c8556279bd441c49da577ee046776420c84bfc102348881ca",
+  "sections": 787,
+  "bytes": 2261557,
+  "built": [
+   {
+    "model": "claude-opus-5-5",
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3"
+   }
+  ]
+ }
 }
