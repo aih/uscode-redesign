@@ -2115,6 +2115,37 @@ def test_a_staged_set_is_recorded_from_what_the_site_serves(golden, tmp_path, mo
         cli.command_record(args)
 
 
+def test_a_file_read_from_the_site_is_tried_again_after_a_dropped_connection(monkeypatch):
+    """`record --store` reads hundreds of files in a row. A connection the
+    site or a proxy drops is tried again, four times in all, and a 404 is
+    still no file."""
+    import io
+    import urllib.error
+
+    import provenance.__main__ as cli
+
+    waits: list[float] = []
+    monkeypatch.setattr(cli.time, "sleep", waits.append)
+    answers: list = [urllib.error.URLError(ConnectionResetError(104, "Connection reset by peer")), ConnectionResetError(104, "reset"), b"file"]
+
+    def urlopen(request, timeout=None):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return io.BytesIO(answer)
+
+    monkeypatch.setattr(cli.urllib.request, "urlopen", urlopen)
+    assert cli._get_file("https://site.example/a") == b"file"
+    assert waits == [5, 10]
+
+    answers[:] = [TimeoutError("timed out")] * 4
+    with pytest.raises(SystemExit, match="no answer"):
+        cli._get_file("https://site.example/a")
+
+    answers[:] = [urllib.error.HTTPError("https://site.example/a", 404, "Not Found", None, None)]
+    assert cli._get_file("https://site.example/a") is None
+
+
 def test_record_copies_a_set_into_a_store_from_what_the_site_serves(golden, tmp_path, monkeypatch, capsys):
     """`record --store` reads the manifest, the report and each member from the
     site and writes them in the published layout. A file that is not the one
