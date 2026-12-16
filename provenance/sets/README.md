@@ -390,23 +390,31 @@ to 10 and 116 to 126, and of 35 U.S.C. 156, 200 to 211, 311 to 319 and 321 to
 329, each of which now holds the section an Act sets out in quoted text. The
 layers of the four sets are the ones built before that change.
 
-`t42-01.json` to `t42-10.json` are Title 42 in ten parts: 6,638 of the 6,673
-sections in force at 119-149, listed by identifier in the order of the site's
-table of contents. A part ends at a chapter boundary, or at a subchapter
-boundary in chapters 6A and 7, and has 1,000 sections or fewer. Each is built
-with `deploy/layers-build.sh`. `t42-01` was built on the box through Message
+`t42-01.json` to `t42-10.json` and `t42-ch6a-1.json` to `t42-ch6a-3.json` are
+Title 42 in thirteen parts: 6,638 of the 6,673 sections in force at 119-149,
+listed by identifier in the order of the site's table of contents. A part
+ends at a chapter boundary, or at a subchapter boundary in chapters 6A and 7,
+and has 1,000 sections or fewer. `t42-01` to `t42-10` are built with
+`deploy/layers-build.sh`. `t42-01` was built on the box through Message
 Batches, and `python -m provenance record --set t42-01 --store
 provenance/store --write` copied it into `provenance/store` and wrote its
 `published` on 2026-12-09. 75 of its 79 sections passed: 42 U.S.C. 201 and 233 are
 held on a review's dispute after one return, and 98 and 203 on a fault of the
-check after one return. The build was 184 requests and $5.63. The other nine
-have no `published`.
+check after one return. The build was 184 requests and $5.63.
+
+`t42-02` was built on the box the same way and copied into the store with
+`record` on 2026-12-16. 787 of its 813 sections passed and 26 are held. Its
+report counts 1,808 requests and $62.06: 813 attributions, 105 returns and
+890 reviews. `t42-03` to `t42-10` have no `published`.
 
 | Set | Sections | Chapters | Sections, first to last |
 |---|---|---|---|
 | `t42-01` | 79 | Chapter 1 to chapter 6A, subchapter I | 26 to 239l–3 |
 | `t42-02` | 813 | Chapter 6A, subchapters II to IX | 241 to 300c–22 |
-| `t42-03` | 560 | Chapter 6A, subchapter X to chapter 7, subchapter III | 300d to 506 |
+| `t42-ch6a-1` | 164 | Chapter 6A, subchapters X to XV | 300d to 300u–16 |
+| `t42-ch6a-2` | 213 | Chapter 6A, subchapters XVII to XXIV | 300w to 300ff–140 |
+| `t42-ch6a-3` | 136 | Chapter 6A, subchapters XXV to XXXI | 300gg to 300mm–64 |
+| `t42-03` | 47 | Chapter 7, subchapters I to III | 301 to 506 |
 | `t42-04` | 300 | Chapter 7, subchapters IV to XVII | 601 to 1394 |
 | `t42-05` | 339 | Chapter 7, subchapter XVIII to chapter 8C | 1395 to 1490v |
 | `t42-06` | 984 | Chapters 9 to 42 | 1501 to 3402 |
@@ -414,6 +422,60 @@ have no `published`.
 | `t42-08` | 954 | Chapters 82 to 107 | 6901 to 10008 |
 | `t42-09` | 940 | Chapters 108 to 148 | 10101 to 15707 |
 | `t42-10` | 768 | Chapters 149 to 165 | 15801 to 19531 |
+
+`t42-ch6a-1`, `t42-ch6a-2` and `t42-ch6a-3` are the 513 sections of chapter 6A
+that `t42-03` listed until 2026-12-16, and `t42-ch6a-4.json` is 27 sections
+of chapter 6A that passed in no set on that day: 42 U.S.C. 203, which `t42-01`
+and `held-1` held, and the 26 `t42-02` held. The four were built in a session
+on 2026-12-16 like the sets of Title 5.
+
+| Set | Sections | Passed the first review | Returned | Passed the second review | Held |
+|---|---|---|---|---|---|
+| `t42-ch6a-1` | 164 | 145 | 19 | 14 | 300d–72, 300e–6, 300g–3, 300h–2, 300j–19b |
+| `t42-ch6a-2` | 213 | 190 | 23 | 19 | 300x–21, 300z, 300aa–15, 300ff–13 |
+| `t42-ch6a-3` | 136 | 127 | 9 | 7 | 300gg–4, 300hh–10b |
+| `t42-ch6a-4` | 27 | 12 | 15 | 11 | 247d–7e, 290aa, 296p, 297n |
+
+The build was 540 attributions, 540 reviews, 66 returns and 65 second
+reviews, answered by 161 `claude-opus-5-5` workers. The first review
+confirmed every entry of 474 sections and returned 66 with 144 disputes and
+117 missed changes. The return of 42 U.S.C. 300j–19b gave the answer it had,
+so its second review is its first. 51 sections passed their second review,
+the four sets have 525 layers and no `findings`, and 15 sections are held.
+The 540 attribution requests are 1,541,408 words. Those of 42 U.S.C. 282, 246,
+300ff–28, 290aa, 300gg–111 and 300g–1 are 27,557, 26,115, 22,704, 22,522,
+20,733 and 20,692 words. A group of attribution requests or of returns held
+at most 30,300 words, and a group of reviews at most 25,200. 42 U.S.C. 203
+passed its first review: its marks of one letter are located by a `within`
+that ends with the letter (ADR-0124).
+
+`held-6.json` is the 15 sections those four held, with `"review": "informed"`
+(ADR-0121) and a reader's findings for each. The run of 2026-12-16 read the
+answers the four sets stored, sent each section back once with its findings,
+and reviewed the answers with the findings: 15 returns and 15 reviews,
+answered by 13 workers. The review confirmed every entry, and 15 passed.
+
+The findings of twelve sections are the last review's. A mark leaves out
+digits, letters or words the old and the new text share in 296p (three marks
+for one, without "substance" and a comma), 300d–72 ("2025" and "2029"),
+300g–3 (the "2" of "$25,000" twice, and "Notice of v" and "or exceedances" in
+a heading) and 300hh–10b ("2026"). In 290aa and 300aa–15 a citation the note
+gives in the Code's form as an Act's substitution ("subchapter XVII", "title
+26") has that Act as its source. Marks are removed in 297n, 300e–6 and 300z:
+a period that stood before the change, "loan or loan guarantee" where the Act
+struck words and supplied none, and an "a" that two `ocr` texts alone show.
+A comma is marked in 247d–7e and the letter "E" of a heading in 300h–2. In
+300gg–4 an `errors` entry quotes "(j)", and a second entry, which the review
+did not list, is the word "group" in subsection (j)(2)(C): the source writes
+the second marker of footnote 1 there as `<sup>1</sup>` with no note beside
+it, and the stream reads "group 1 health plan".
+
+Two lists set the last review's findings aside. In 300j–19b three marks of
+Pub. L. 117–58 stand apart ("feasible alternatives", "such as" and "; and"),
+and the words between them stood before the change. In 300ff–13 "grant" for
+"grants" leaves nothing to mark. In 300x–21 one mark is two as the review
+says, and one stands whole against the review with its citation in the
+Code's form, which the note gives as the Act's insertion.
 
 The parts leave out the ten sections `demo-sections` holds (42 U.S.C. 2000d to
 2000d–7 and 2000e–2) and the 25 sections whose text is over 12,000 words: 42

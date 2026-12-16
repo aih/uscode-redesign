@@ -1,66 +1,73 @@
 {
  "fit": {
-  "dollars_per_section": -0.058696,
-  "dollars_per_1000_input_tokens": 0.013766,
-  "r2": 0.6542,
-  "sections": 3175
+  "dollars_per_section": -0.058954,
+  "dollars_per_1000_input_tokens": 0.013658,
+  "r2": 0.6903,
+  "sections": 3988
  },
  "sets": {
   "t15-sb": {
    "sections": 174,
    "attribution_input_tokens": 1813555,
    "dollars": 18.12,
-   "fit_dollars": 14.75,
-   "fit_without_this_set_dollars": 14.13
+   "fit_dollars": 14.51,
+   "fit_without_this_set_dollars": 14.14
   },
   "t2": {
    "sections": 1028,
    "attribution_input_tokens": 7287561,
    "dollars": 37.95,
-   "fit_dollars": 39.98,
-   "fit_without_this_set_dollars": 39.86
+   "fit_dollars": 38.93,
+   "fit_without_this_set_dollars": 38.02
   },
   "t2-2": {
    "sections": 13,
    "attribution_input_tokens": 70822,
    "dollars": 0.53,
-   "fit_dollars": 0.21,
-   "fit_without_this_set_dollars": 0.21
+   "fit_dollars": 0.2,
+   "fit_without_this_set_dollars": 0.2
   },
   "t34-3": {
    "sections": 8,
    "attribution_input_tokens": 136199,
    "dollars": 2.12,
-   "fit_dollars": 1.41,
-   "fit_without_this_set_dollars": 1.39
+   "fit_dollars": 1.39,
+   "fit_without_this_set_dollars": 1.38
   },
   "t42-01": {
    "sections": 79,
    "attribution_input_tokens": 721963,
    "dollars": 5.63,
-   "fit_dollars": 5.3,
-   "fit_without_this_set_dollars": 5.28
+   "fit_dollars": 5.2,
+   "fit_without_this_set_dollars": 5.19
+  },
+  "t42-02": {
+   "sections": 813,
+   "attribution_input_tokens": 8303186,
+   "dollars": 62.06,
+   "fit_dollars": 65.47,
+   "fit_without_this_set_dollars": 66.58
   },
   "t48": {
    "sections": 383,
    "attribution_input_tokens": 2516874,
    "dollars": 12.09,
-   "fit_dollars": 12.17,
-   "fit_without_this_set_dollars": 12.13
+   "fit_dollars": 11.8,
+   "fit_without_this_set_dollars": 11.72
   },
   "t50": {
    "sections": 938,
    "attribution_input_tokens": 7418791,
    "dollars": 48.05,
-   "fit_dollars": 47.07,
-   "fit_without_this_set_dollars": 46.23
+   "fit_dollars": 46.02,
+   "fit_without_this_set_dollars": 45.54
   },
   "t6": {
    "sections": 552,
    "attribution_input_tokens": 4042410,
    "dollars": 19.65,
-   "fit_dollars": 23.25,
-   "fit_without_this_set_dollars": 23.96
+   "fit_dollars": 22.67,
+   "fit_without_this_set_dollars": 23.06
   }
  }
 }

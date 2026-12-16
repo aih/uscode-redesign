@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -437,7 +438,9 @@ def _get(url: str) -> Any:
 def _get_file(url: str) -> bytes | None:
     """The file the site serves at `url`, as the bytes that were published, or
     `None` for a 404. A layer, a manifest and a report are served as their gzip
-    files with `Content-Encoding: gzip`, and urllib leaves the body as sent."""
+    files with `Content-Encoding: gzip`, and urllib leaves the body as sent.
+    A request that gets no answer (a dropped connection, a timeout) or a 429,
+    502, 503 or 504 is tried again, four times in all."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"})
     for attempt in range(4):
         try:
@@ -448,7 +451,10 @@ def _get_file(url: str) -> bytes | None:
                 return None
             if error.code not in (429, 502, 503, 504) or attempt == 3:
                 raise SystemExit(f"{url}: HTTP {error.code}") from error
-            time.sleep(5 * (attempt + 1))
+        except (urllib.error.URLError, http.client.HTTPException, OSError) as error:
+            if attempt == 3:
+                raise SystemExit(f"{url}: no answer ({error})") from error
+        time.sleep(5 * (attempt + 1))
     return None
 
 
