@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,361** Python tests; `make test-web` = **635** frontend tests; `make test-e2e` = **842**
+`make test` = **1,362** Python tests; `make test-web` = **635** frontend tests; `make test-e2e` = **842**
 Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -701,9 +701,10 @@ each compared with its digest (ADR-0105's addendum of 2026-12-09: `make ci-layer
 published set the store does not hold). A build uses the prompts `attribute-3`, `review-3` and `method-3` (ADR-0108); a changed prompt
 gets a new number. `run --refresh` reads the Code's sections again whatever the cache holds. The
 script refuses a set whose descriptor has `published`. `provenance/sets/t42-01.json` to `t42-10.json` are
-Title 42 in ten parts for that script. `t42-01` is built (75 of 79 sections; 42 U.S.C. 98, 201,
-203 and 233 are held; 184 requests, $5.63, $0.0712 a section) and copied into `provenance/store`.
-The other nine are not built.
+ten parts of Title 42 for that script. `t42-01` is built (75 of 79 sections; 42 U.S.C. 98, 201,
+203 and 233 are held; 184 requests, $5.63, $0.0712 a section) and copied into `provenance/store`,
+and so is `t42-02` (787 of 813 sections; 1,808 requests, $62.06, $0.0763 a section), copied on
+2026-12-16. `t42-03` (chapter 7, subchapters I to III, 47 sections) to `t42-10` are not built.
 
 **A run can take its answers from the session that runs it** (ADR-0106). `python -m provenance
 run --set ID --session` writes each request under `{LAYERS_WORK_DIR}/session/{set}/`
@@ -712,7 +713,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds forty-seven sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds fifty-three sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -745,8 +746,14 @@ positive law by the Act of June 25, 1948, ch. 644), `t17` (146 of the 149 sectio
 of Title 17 other than 115, whose text is over 12,000 words), `held-3` (17 U.S.C. 109, 119 and
 701, which `t17` held, ADR-0121 and ADR-0124), `t17-s115` (17 U.S.C. 115), `t5-01` to `t5-06`
 (1,103 of the 1,126 sections in force of Title 5 other than 3108, whose credit has no reference:
-178 of 181, 217 of 218, 223 of 230, 150 of 153, 244 of 253 and 91 of 91), and `held-4` and
-`held-5` (the 14 and 9 sections those six held). The
+178 of 181, 217 of 218, 223 of 230, 150 of 153, 244 of 253 and 91 of 91), `held-4` and
+`held-5` (the 14 and 9 sections those six held), `t42-02` (787 of the 813 sections in force of
+42 U.S.C. chapter 6A, subchapters II to IX, built on the box through Message Batches),
+`t42-ch6a-1` to `t42-ch6a-3` (502 of the 513 sections in force of chapter 6A, subchapters X to
+XXXI: 159 of 164, 209 of 213 and 134 of 136), `t42-ch6a-4` (23 of the 27 sections of chapter 6A
+that `t42-01`, `held-1` and `t42-02` held, 42 U.S.C. 203 among the 23), and `held-6` (the 15
+sections those four held). With them every section in force of chapter 6A, the Public Health
+Service Act, 1,392 sections, has a layer. The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9`,
 `t4`, `t35`, `t3` and `t17` the same way on 2026-12-12: the 119 sections of the first three passed their
@@ -757,13 +764,15 @@ and 2 their second, and 139 of Title 17's 149 passed their first review and 7 th
 review of their return on a reader's findings, and 17 U.S.C. 115 passed its first review. The
 six sets of Title 5 were built the same way on 2026-12-12 and 2026-12-13: 1,056 sections passed
 their first review and 47 their second, and the 23 of `held-4` and `held-5` passed the review of
-their return on a reader's findings. `t50`, `t2`, `t2-2`,
+their return on a reader's findings. `t42-ch6a-1` to `t42-ch6a-4` were built the same way on
+2026-12-16: 474 of their 540 sections passed their first review and 51 their second, and the 15
+of `held-6` passed the review of their return on a reader's findings. `t50`, `t2`, `t2-2`,
 `t48`, `t15-sb`, `held-1`, `t34-3`, `t6` and `held-2` were
 built on 2026-12-09 through Message Batches with `run --set ID --offline --count-stored --wait N`
 from a Claude Code session (ADR-0105's addendum): billed $47.92, $37.94, $0.53, $12.09, $19.89,
 $17.33, $2.13, $19.87 and $0.58. `scripts/layer_cost.py` fits a section's bill to the input
-tokens of its attribution request over the eight sets built through batches other than `held-1`
-and `held-2`: $0.013766 per 1,000 tokens less $0.058696 (`docs/verification/layer-cost.json`). Where two sets hold
+tokens of its attribution request over the nine sets built through batches other than `held-1`
+and `held-2`, `t42-02` among them: $0.013658 per 1,000 tokens less $0.058954 (`docs/verification/layer-cost.json`). Where two sets hold
 a section, the set that sorts last supplies it (`storage/layers.py`). `scripts/layer_fixture.py` replaces `demo-hand`'s files
 alone, and `tests/test_layers.py` checks every set the store holds.
 
@@ -955,7 +964,7 @@ amending ADR-0101's form of an answer). `Segment.locate` in `provenance/packet.p
 109(b)(2)(B), where every run that occurs once holds a second “s”. A `within` that holds the
 quote more than once and ends with other words is a fault. A review request shows such an entry
 as `'s' (the occurrence that ends '…')`. The prompts are unchanged. 42 U.S.C. 203, held in
-`held-1` for three such letters, stays held until it is returned again.
+`held-1` for three such letters, passed its first review in `t42-ch6a-4`.
 
 **A law's `title` in a layer is the short title the law gives itself** (ADR-0117, amending
 ADR-0101). The Statutes at Large site lists the short titles a law's file marks, at most eight, in

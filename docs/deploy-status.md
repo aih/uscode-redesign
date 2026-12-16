@@ -938,6 +938,30 @@ deploy of pull request 142, `/api/v1/layers` lists `t1 true 39`, `t9 true 33` an
 `/app/us/usc/t9/s10?view=sources` and `/app/us/usc/t4/s145?view=sources` should open with the
 text marked. The three were built in a session and have no bill.
 
+**Title 42, chapter 6A.** `t42-02` (chapter 6A, subchapters II to IX) was built on the box
+through Message Batches and staged: on 2026-12-16 `/api/v1/layers` lists 47 live sets and
+`t42-02` with `"live": false` and 787 sections. Its report (`/api/v1/layers/sets/t42-02/report`)
+has 813 sections, 787 passed, 1,808 requests (813 attributions, 105 returns, 890 reviews),
+13,372,880 input tokens, 7,373,540 read from the cache and 16,354 written to it, 3,453,398 output
+tokens and $62.06, which is $0.0763 a section. `provenance/sets/t42-02.json` has `published`, and
+`provenance/store` holds the set's files, both written by `python -m provenance record --set
+t42-02 --store provenance/store --write`. `t42-ch6a-1` (159 sections of subchapters X to XV),
+`t42-ch6a-2` (209 of subchapters XVII to XXIV), `t42-ch6a-3` (134 of subchapters XXV to XXXI),
+`t42-ch6a-4` (23 of the 27 sections `t42-01`, `held-1` and `t42-02` held) and `held-6` (the 15
+sections those four held) are in `provenance/store` with `published` descriptors. The five were
+built in a session and have no bill. After the deploy that carries them, `/api/v1/layers` should
+list `t42-02 true 787`, `t42-ch6a-1 true 159`, `t42-ch6a-2 true 209`, `t42-ch6a-3 true 134`,
+`t42-ch6a-4 true 23` and `held-6 true 15` (53 live sets), the section answers of 42 U.S.C. 203,
+241, 300d, 300aa–15, 300gg–4 and 300mm–64 should each list a sources layer, and
+`/app/us/usc/t42/s241?view=sources`, `/app/us/usc/t42/s300d?view=sources`,
+`/app/us/usc/t42/s300gg?view=sources` and `/app/us/usc/t42/s203?view=sources` should open with
+the text marked. Each of the 1,392 sections in force of chapter 6A then has a layer. The two
+tables of costs above list `t42-03` with the 560 sections it had until 2026-12-16; it is now
+chapter 7, subchapters I to III, 47 sections. On 2026-12-16 the site lists no staged `t42-03`.
+`bash deploy/layers-build.sh --status` on the box lists a build that is waiting, and a build reads
+its set's descriptor from the checkout at each run, so a `t42-03` that is waiting continues with
+the 47 sections after the deploy.
+
 **Title 5.** `t5-01` to `t5-06` (1,103 of the 1,126 sections in force of Title 5 other than
 3108), `held-4` (the 14 sections `t5-01` to `t5-04` held) and `held-5` (the 9 `t5-05` held) are
 in `provenance/store` with `published` descriptors. After the deploy that carries them,
@@ -979,17 +1003,17 @@ the text marked. It was built in a session and has no bill.
 2. `sudo bash deploy/install-crons.sh`, which writes the line that continues a waiting build.
 3. `bash deploy/layers-build.sh SET` as `ec2-user`, for a set whose descriptor has no `published`.
 
-Ari reported step 1 done on 2026-12-06. The sets waiting for a build are `t42-02` to `t42-10`,
-the rest of Title 42 (`provenance/sets/README.md`), one at a time. Started with `nohup`, a build
-goes on after the SSM session ends:
+Ari reported step 1 done on 2026-12-06. The sets waiting for a build are `t42-03` to `t42-10`,
+Title 42 from chapter 7 on (`provenance/sets/README.md`), one at a time. Started with `nohup`, a
+build goes on after the SSM session ends:
 
 ```bash
 cd /home/ec2-user/uscode-redesign
-nohup bash deploy/layers-build.sh t42-02 > /dev/null 2>&1 &
-tail -f /var/lib/uscode/layers-build/state/logs/t42-02.log
+nohup bash deploy/layers-build.sh t42-03 > /dev/null 2>&1 &
+tail -f /var/lib/uscode/layers-build/state/logs/t42-03.log
 ```
 
-The set's report (`/api/v1/layers/sets/t42-02/report`) has the tokens and the dollars of the
+The set's report (`/api/v1/layers/sets/t42-03/report`) has the tokens and the dollars of the
 build.
 
 The build writes with the instance role's `s3:PutObject` on `usc/*`. When it has finished,
