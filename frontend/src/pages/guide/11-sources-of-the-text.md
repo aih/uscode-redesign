@@ -64,6 +64,9 @@ sources have been published for that text. Sections that have them:
   [19 U.S.C. 1](/app/us/usc/t19/s1?view=sources) to 4732;
 - Title 42, chapter 1 to chapter 6A, the sections in force, from
   [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 300mm–64;
+- Title 42, chapter 7, the sections in force other than 402, 405, 1383, 1395i–3, 1395l, 1395m,
+  1395u, 1395w–4, 1395w–23, 1395w–104, 1395x, 1395ss, 1395ww, 1396a, 1396b, 1396d, 1396n, 1396r,
+  1396r–8 and 1397dd, from [42 U.S.C. 301](/app/us/usc/t42/s301?view=sources) to 1397mm;
 - Title 42, chapter 21, the sections in force, from
   [42 U.S.C. 1981](/app/us/usc/t42/s1981?view=sources) to 2000h–6;
 - Title 50, the sections in force other than 3806 and 4565, from

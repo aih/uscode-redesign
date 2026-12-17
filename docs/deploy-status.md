@@ -976,6 +976,28 @@ and have no bill. After the deploy that carries them, `/api/v1/layers` should li
 in force of chapter 21 then has a layer, ten of them from `demo-sections`. The two tables of
 costs above list `t42-06` with the 984 sections it had until 2026-12-16; it is now chapters 9 to
 42 other than chapter 21, 903 sections. On 2026-12-17 the site lists no staged `t42-06`.
+The deploy of commit `a9fab32d` on 2026-12-17 carried the two sets: on that day
+`/api/v1/layers` lists 55 sets, all live, with `t42-ch21` at 78 sections and `held-7` at 3, and
+the section answers of 42 U.S.C. 1983 and 2000e each list a sources layer. The three pages were
+not opened in a browser.
+
+**Title 42, chapter 7.** `t42-03` (35 sections of subchapters I to III), `t42-04` (143 of
+subchapters IV to X), `t42-ch7-1` (141 of subchapters XI to XVII), `t42-ch7-2` (108 of subchapter
+XVIII), `t42-ch7-3` (94 of subchapters XIX to XXI), `held-8` (45 of the 51 sections those five
+held), `held-9` (5 of the 6 `held-8` held) and `held-10` (42 U.S.C. 1395y) are in
+`provenance/store` with `published` descriptors. The eight were built in a session and have no
+bill. After the deploy that carries them, `/api/v1/layers` should list `t42-03 true 35`,
+`t42-04 true 143`, `t42-ch7-1 true 141`, `t42-ch7-2 true 108`, `t42-ch7-3 true 94`,
+`held-8 true 45`, `held-9 true 5` and `held-10 true 1` (63 live sets), the section answers of 42
+U.S.C. 301, 403, 601, 1320a–7, 1395, 1395y, 1396 and 1397mm should each list a sources layer, and
+`/app/us/usc/t42/s301?view=sources`, `/app/us/usc/t42/s1395y?view=sources` and
+`/app/us/usc/t42/s1396?view=sources` should open with the text marked. 572 of the 592 sections
+in force of chapter 7, Social Security, then have a layer; the 20 whose text is over 12,000
+words have none. The two tables of costs above list `t42-04` with the 300 sections and `t42-05`
+with the 339 they had until 2026-12-17; `t42-04` is now chapter 7, subchapters IV to X, 149
+sections, and `t42-05` is chapters 8 to 8C, 114 sections. On 2026-12-17 the site lists no staged
+set. `deploy/layers-build.sh` refuses `t42-03` and `t42-04`, whose descriptors have `published`,
+and a `t42-05` built on the box after the deploy has the 114 sections.
 
 **Title 5.** `t5-01` to `t5-06` (1,103 of the 1,126 sections in force of Title 5 other than
 3108), `held-4` (the 14 sections `t5-01` to `t5-04` held) and `held-5` (the 9 `t5-05` held) are
