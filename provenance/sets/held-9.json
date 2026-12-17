@@ -1,0 +1,67 @@
+{
+ "id": "held-9",
+ "title": "Sections of Title 42, chapter 7, that held-8 held on 2026-12-17",
+ "sections": [
+  "/us/usc/t42/s403",
+  "/us/usc/t42/s410",
+  "/us/usc/t42/s425",
+  "/us/usc/t42/s1382",
+  "/us/usc/t42/s1395y",
+  "/us/usc/t42/s1395aa"
+ ],
+ "review": "informed",
+ "findings": {
+  "42 U.S.C. 403": [
+   "The review's findings on M50, M224 and M328 are right.",
+   "M50 (“shall be” in S38) is removed: the words note N3.63 gives as replaced hold “shall be, reduced or further reduced”, so “shall be” stood before the change.",
+   "M224 in S99 becomes two marks, “paragraphs (1), (6)(B), (6)(C), (7)(B), and (8)” and “(a)”: the words “ of section 409” between them stood before and after the change (note N3.56).",
+   "M328 in S149 becomes one mark, “total or less than the total” (Pub. L. 86–778, note N3.170).",
+   "The base of heading H2, “Maximum benefits”, stays the Act of Aug. 28, 1950, whose text carries the heading. Note N3.174 lists the changes Pub. L. 85–840 made to subsec. (a), so the provision that Act reprinted keeps its base, and the heading it reprinted with the same words is not Pub. L. 85–840's.",
+   "Add four editorial marks, each with source ed, kind editorial, basis statute and the Act's words as orig: “section 402 of this title” in S30, with orig “section 202” (Pub. L. 103–296, § 309(b)); “section 416(l) of this title” in S72, with orig “section 216(l)” (Pub. L. 98–21, § 201(c)(2)); “section 402 of this title” in S139 and “section 402 of this title” in S141, each with orig “section 202” (Pub. L. 103–296, § 309(c)). Each stands in words whose base is that Act, like “section 402(q) of this title” in S72.",
+   "Every other entry stands as it is, with the same words."
+  ],
+  "42 U.S.C. 410": [
+   "B12 stands: heading H19 is the editors'. Pub. L. 103–296, § 319(b)(1), read from the Statutes at Large site at /us/pl/103/296/s319, sets the new subsection under the heading “Service in the Employ of International Organizations by Certain Transferred Federal Employees”, and the Code's heading leaves out “the” before “employ”. The review's finding on B12 is set aside.",
+   "M153 stands: “subchapter” is the editors' word for the Act's “title”, on the statute text. The review's finding on M153 is set aside.",
+   "M65 stands: Pub. L. 98–369, § 2663(a)(7)(C), struck “section 1532 of the Internal Revenue Code” and inserted “section 3231 of the Internal Revenue Code of 1954”, so “of” before the year is its word. The review's finding on M65 is set aside.",
+   "The review's finding on M67 is right: “(10)” in S65 is the Act of Sept. 1, 1954's (note N4.131), and M67 is replaced by that mark.",
+   "Heading H13, “Service in uniformed services”, takes the base ed with basis statute: the Act of Aug. 1, 1956, ch. 837, § 402(a), sets the subsection under the heading “Service in the Uniformed Services”, and the Code's heading leaves out “the”.",
+   "Every other entry stands as it is, with the same words."
+  ],
+  "42 U.S.C. 425": [
+   "The review's finding is right: M5 in S1 begins at “or that a widow”.",
+   "Add the mark “(a)” at the start of S1, with `within` “(a) If the Commissioner”, with source pl-96-265, kind amendment, basis note and note N2.15: Pub. L. 96–265, § 301(a)(1), inserted “(a)” after “Sec. 225.”, and note N2.15 says that Act designated the existing provisions as subsec. (a).",
+   "Every other entry stands as it is, with the same words."
+  ],
+  "42 U.S.C. 1382": [
+   "The review's findings on M3, M10, M16, M20, M71, M80, M84, M85, M102, M109, M110, M143 and M147 and its seventeen missed entries are right.",
+   "Each of those thirteen marks is split: the Code citation or “subchapter” inside it becomes an editorial mark of its own, with source ed, basis statute and the Act's words as orig, as the missed entries give them, and the Act keeps the words on either side of it with the same note.",
+   "Add the mark “Commissioner of Social Security” in S94 (pl-103-296, note N4.58).",
+   "In S40 the mark “(C), ” of Pub. L. 98–21 is replaced by two marks: “(C)”, with source pl-94-566, kind amendment, basis note and note N4.89, which says Pub. L. 94–566 inserted the reference to subparagraph (C); and the comma after it, “,” with `within` “(C),”, with source pl-98-21, kind amendment, basis note and note N4.82. “(C)” stood in the words Pub. L. 98–21 struck and in the words it inserted.",
+   "Every other entry stands as it is, with the same words."
+  ],
+  "42 U.S.C. 1395y": [
+   "The review's finding on M98 is right: M98 becomes “[42 U.S.C. 14401 et seq.]”, square brackets included. The text of Pub. L. 105–12, § 9(a)(1), ends at “Assisted Suicide Funding Restriction Act of 1997.”.",
+   "Add the mark “,” at the end of S3, with `within` “body member,”, with source pl-96-611, kind amendment, basis note and note N4.215: Pub. L. 96–611 inserted words that begin with that comma after “of a malformed body member”, and the comma now ends subpar. (A), whose other words stood before (note N4.201).",
+   "Every other entry stands as it is, with the same words."
+  ],
+  "42 U.S.C. 1395aa": [
+   "The review's finding on M68 is right: M68 ends at “subchapter”. Note N2.6 gives a period at the end of the words Pub. L. 104–134 struck and of the words it inserted.",
+   "In S1 the mark “16) and (17” of Pub. L. 105–33 is replaced by two marks with the same source and note N2.5: “6” with `within` “(16)”, and “7” with `within` “(17)”. Note N2.5 gives “paragraphs (16) and (17)” for “paragraphs (15) and (16)”, so the “1” of each number and “) and (” between them stood before the change.",
+   "Every other entry stands as it is, with the same words."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-9/manifest.json.gz",
+  "sha256": "b5df53dfe84f4aa3f8c98ec950956afb5d9dcad0363dadb7e0ab5fa67ef8d787",
+  "sections": 5,
+  "bytes": 94587,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}
