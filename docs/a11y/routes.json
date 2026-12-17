@@ -227,7 +227,7 @@
     {
       "id": "section-sources",
       "path": "/app/us/usc/t16/s1241?view=sources",
-      "name": "section with the Sources view open: the marks, the legend and the table of sources by provision (ADR-0103)",
+      "name": "section with the Sources view open: the marks, the options of what is marked, and the list of sources closed after the text (ADR-0103, ADR-0126)",
       "readyWhen": "mark.lyr"
     },
     {
@@ -327,11 +327,11 @@
     },
     {
       "id": "sources-card",
-      "name": "the Sources view with a passage's card open and focused, reached from the legend by keyboard (ADR-0103)"
+      "name": "the Sources view with a passage's card open and focused, reached from the list of sources by keyboard (ADR-0103, ADR-0126)"
     },
     {
       "id": "sources-keys",
-      "name": "the Sources view with one source marked alone and keys printed in the text (ADR-0103)"
+      "name": "the Sources view with the list of sources open, one source marked alone and keys printed in the text (ADR-0103, ADR-0126)"
     },
     {
       "id": "footnote-open",

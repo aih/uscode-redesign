@@ -1,12 +1,14 @@
 /**
- * The `sources` view in the browser (ADR-0103): the marks over the section's
- * text, the legend in the control's panel, the card over a passage, and the
- * table of sources by provision after the text.
+ * The `sources` view in the browser (ADR-0103, ADR-0126): the marks over the
+ * section's text, what is marked in the control's panel, the card over a
+ * passage, and after the text the list of sources and the table of sources by
+ * provision.
  *
- * It is loaded when a reader opens the control and not before. It changes the
- * section's text in one way, through `engine.ts`: marks around its text nodes,
- * taken off again when the view is closed. Everything else it draws sits
- * outside the text.
+ * It is loaded when a reader first opens the control or the list, and not
+ * before. It draws the list and the table when it starts; the marks are drawn
+ * when the control is open. It changes the section's text in one way, through
+ * `engine.ts`: marks around its text nodes, taken off again when the control
+ * is closed. Everything else it draws sits outside the text.
  */
 
 import { applyMarks, matches, pageText, type Applied, type PageText } from "./engine";
@@ -29,14 +31,18 @@ import {
 export interface Mount {
   /** The section's text. */
   article: HTMLElement;
-  /** The control's panel, where the legend is drawn. */
+  /** The control's panel, where the options of what is marked are drawn. */
   panel: HTMLElement;
-  /** A polite live region. */
+  /** The control's polite live region. */
   status: HTMLElement;
-  /** After the text, where the table of sources by provision goes. */
-  table: HTMLElement | null;
+  /** After the text, where the list of sources and the table go. */
+  list: HTMLElement | null;
+  /** The list's polite live region. */
+  listStatus: HTMLElement | null;
   /** The guide chapter on this view. */
   guide: string | null;
+  /** Open the control, for a step through passages from the list. */
+  open(): void;
 }
 
 export interface Controller {
@@ -50,6 +56,8 @@ export const MISMATCH = "Sources are not available for this version of the text.
 /** The id of the section's notes on the page (`lib/uslm.ts`, `anchors`). */
 const NOTES = "#section-notes";
 const TABLE_ID = "sources-by-provision";
+/** The id of the list's disclosure (`LayerList.astro`). */
+const LIST_ID = "sources-list";
 const HOVER_IN = 250;
 const HOVER_OUT = 300;
 const NOTE_LENGTH = 280;
@@ -153,7 +161,6 @@ export function start(mount: Mount, layer: Layer): Controller {
   /** The marks of each span, by its position in the layer. */
   let marksOf = new Map<number, HTMLElement[]>();
   let shown = false;
-  let built = false;
 
   // ------------------------------------------------------------- the marks
 
@@ -335,7 +342,7 @@ export function start(mount: Mount, layer: Layer): Controller {
 
   /** Bring a passage into view and open its card. */
   function go(index: number | null, focus: boolean): void {
-    if (index === null) return;
+    if (index === null || !reveal()) return;
     if (!marked(index)) {
       // The passage's source is not marked as things stand: show it alone.
       options.only = layer.spans[index].s ?? "open";
@@ -398,6 +405,7 @@ export function start(mount: Mount, layer: Layer): Controller {
     // The path, since a control of the card is gone from it once it is pressed.
     const path = event.composedPath();
     if (path.includes(cardElement) || path.includes(mount.panel) || markAt(event.target)) return;
+    if (mount.list && path.includes(mount.list)) return;
     closeCard();
   }
 
@@ -427,8 +435,9 @@ export function start(mount: Mount, layer: Layer): Controller {
     return entry.summary;
   }
 
+  /** Said in the list's live region, where the reader acted. */
   function say(text: string): void {
-    mount.status.textContent = text;
+    (mount.listStatus ?? mount.status).textContent = text;
   }
 
   function syncLegend(): void {
@@ -457,6 +466,7 @@ export function start(mount: Mount, layer: Layer): Controller {
         entry.label,
       );
       button.addEventListener("click", () => {
+        if (!reveal()) return;
         closeCard();
         options.only = options.only === entry.id ? null : entry.id;
         mark();
@@ -554,20 +564,20 @@ export function start(mount: Mount, layer: Layer): Controller {
     return h("label", { class: "srcs__option" }, box, " ", label);
   }
 
-  function legend(): HTMLElement {
+  /** The control's panel: what is marked, what the marks mean, and the way to the list. */
+  function marking(): HTMLElement {
     const base = view.entries.find((entry) => entry.role === "base");
     const editors = view.entries.some((entry) => entry.role === "editors" || entry.under);
-    const table = mount.table
-      ? h("a", { href: `#${TABLE_ID}`, class: "srcs__tablelink" }, "Sources by provision")
+    const toList = mount.list
+      ? h("a", { href: `#${LIST_ID}`, class: "srcs__listlink" }, "List of sources")
       : null;
-    table?.addEventListener("click", () => {
-      const held = document.getElementById(TABLE_ID);
+    toList?.addEventListener("click", () => {
+      const held = document.getElementById(LIST_ID);
       if (held instanceof HTMLDetailsElement) held.open = true;
     });
     return h(
       "div",
       { class: "srcs" },
-      h("ul", { class: "srcs__list" }, ...view.entries.map(legendItem)),
       h(
         "fieldset",
         { class: "srcs__options" },
@@ -592,7 +602,7 @@ export function start(mount: Mount, layer: Layer): Controller {
         ),
         mount.guide ? h("p", {}, h("a", { href: mount.guide }, "How the sources are found")) : null,
       ),
-      table ? h("p", { class: "srcs__more" }, table) : null,
+      toList ? h("p", { class: "srcs__more" }, toList) : null,
     );
   }
 
@@ -644,37 +654,46 @@ export function start(mount: Mount, layer: Layer): Controller {
 
   // ----------------------------------------------------------- on and off
 
-  function build(): void {
-    if (built) return;
-    built = true;
-    mount.panel.replaceChildren(legend());
-    mount.table?.replaceChildren(table());
+  /** The text the layer was built over is the text on the page. */
+  const fits = matches(pageText(mount.article), layer);
+
+  if (fits) {
+    mount.panel.replaceChildren(marking());
+    mount.list?.replaceChildren(h("ul", { class: "srcs srcs__list" }, ...view.entries.map(legendItem)), table());
+    syncLegend();
+  } else {
+    for (const where of [mount.panel, mount.list]) where?.replaceChildren(h("p", { class: "srcs__none" }, MISMATCH));
+  }
+
+  /** Mark the text, opening the control, for an action in the list. */
+  function reveal(): boolean {
+    if (shown) return true;
+    mount.open();
+    return show();
+  }
+
+  function show(): boolean {
+    if (shown) return true;
+    if (!fits) {
+      mount.status.textContent = MISMATCH;
+      return false;
+    }
+    page = pageText(mount.article);
+    mark();
+    syncLegend();
+    mount.article.addEventListener("pointerover", onOver);
+    mount.article.addEventListener("pointerout", onOut);
+    mount.article.addEventListener("click", onClick);
+    document.addEventListener("click", onDocumentClick);
+    document.addEventListener("keydown", onKey, true);
+    shown = true;
+    const count = view.entries.filter((entry) => entry.runs.length > 0).length;
+    mount.status.textContent = `Sources shown: ${count} source${count === 1 ? "" : "s"} of ${layer.citation}.`;
+    return true;
   }
 
   return {
-    show(): boolean {
-      if (shown) return true;
-      page = pageText(mount.article);
-      if (!matches(page, layer)) {
-        page = null;
-        mount.panel.replaceChildren(h("p", { class: "srcs__none" }, MISMATCH));
-        say(MISMATCH);
-        return false;
-      }
-      build();
-      mark();
-      syncLegend();
-      if (mount.table) mount.table.hidden = false;
-      mount.article.addEventListener("pointerover", onOver);
-      mount.article.addEventListener("pointerout", onOut);
-      mount.article.addEventListener("click", onClick);
-      document.addEventListener("click", onDocumentClick);
-      document.addEventListener("keydown", onKey, true);
-      shown = true;
-      const count = view.entries.filter((entry) => entry.runs.length > 0).length;
-      say(`Sources shown: ${count} source${count === 1 ? "" : "s"} of ${layer.citation}.`);
-      return true;
-    },
+    show,
     hide(): void {
       if (!shown) return;
       closeCard();
@@ -684,14 +703,13 @@ export function start(mount: Mount, layer: Layer): Controller {
       marksOf = new Map();
       page = null;
       mount.article.classList.remove("lyr-keys");
-      if (mount.table) mount.table.hidden = true;
       mount.article.removeEventListener("pointerover", onOver);
       mount.article.removeEventListener("pointerout", onOut);
       mount.article.removeEventListener("click", onClick);
       document.removeEventListener("click", onDocumentClick);
       document.removeEventListener("keydown", onKey, true);
       shown = false;
-      say("Sources hidden.");
+      mount.status.textContent = "Sources hidden.";
     },
   };
 }

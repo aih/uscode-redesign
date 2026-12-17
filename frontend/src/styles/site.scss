@@ -7359,14 +7359,16 @@ dialog.palette {
  *
  * The control is `.compare`'s chip, so the disclosures in a section's header
  * read as one kind of control. Its panel is in flow, as `.compare__panel` is:
- * nothing new is pinned and `--sticky-h` is unchanged. */
+ * nothing new is pinned and `--sticky-h` is unchanged. The list of sources
+ * after the text (`LayerList.astro`, ADR-0126) is the same chip and panel. */
 .lyrctl {
   margin: 0 0 1rem;
   max-width: var(--measure);
   font-family: var(--ui);
 }
 
-.lyrctl__summary {
+.lyrctl__summary,
+.lyrlist__summary {
   display: inline-flex;
   align-items: baseline;
   gap: 0.35rem;
@@ -7380,36 +7382,43 @@ dialog.palette {
   list-style: none;
 }
 
-.lyrctl__summary::-webkit-details-marker {
+.lyrctl__summary::-webkit-details-marker,
+.lyrlist__summary::-webkit-details-marker {
   display: none;
 }
 
-.lyrctl__summary::after {
+.lyrctl__summary::after,
+.lyrlist__summary::after {
   content: "▾";
   color: var(--muted);
   margin-left: 0.15rem;
 }
 
-.lyrctl[open] > .lyrctl__summary::after {
+.lyrctl[open] > .lyrctl__summary::after,
+.lyrlist[open] > .lyrlist__summary::after {
   content: "▴";
 }
 
-.lyrctl[open] > .lyrctl__summary {
+.lyrctl[open] > .lyrctl__summary,
+.lyrlist[open] > .lyrlist__summary {
   background: var(--field);
   border-color: var(--edge);
 }
 
-.lyrctl__summary:hover {
+.lyrctl__summary:hover,
+.lyrlist__summary:hover {
   background: var(--field);
   border-color: var(--edge);
 }
 
-.lyrctl__summary:focus-visible {
+.lyrctl__summary:focus-visible,
+.lyrlist__summary:focus-visible {
   outline: 0.25rem solid var(--target-edge);
   outline-offset: 0;
 }
 
-.lyrctl__panel {
+.lyrctl__panel,
+.lyrlist__panel {
   margin-top: 0.5rem;
   padding: 0.75rem 1rem;
   background: var(--panel);
@@ -7421,11 +7430,13 @@ dialog.palette {
 /* The live region. What it says is on screen while the layer is on its way
  * and when it did not arrive; once the view is drawn the sentence is for
  * assistive technology, since the legend under it says the same. */
-.lyrctl__status {
+.lyrctl__status,
+.lyrlist__status {
   margin: 0;
 }
 
-.lyrctl:not([data-state="loading"], [data-state="failed"]) .lyrctl__status {
+.lyrctl:not([data-state="loading"], [data-state="failed"]) .lyrctl__status,
+.lyrlist:not([data-state="loading"], [data-state="failed"]) .lyrlist__status {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -7434,7 +7445,8 @@ dialog.palette {
   white-space: nowrap;
 }
 
-.lyrctl[data-state="loading"] .lyrctl__status::before {
+.lyrctl[data-state="loading"] .lyrctl__status::before,
+.lyrlist[data-state="loading"] .lyrlist__status::before {
   content: "";
   display: inline-block;
   width: 0.85em;
@@ -7454,14 +7466,16 @@ dialog.palette {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lyrctl[data-state="loading"] .lyrctl__status::before {
+  .lyrctl[data-state="loading"] .lyrctl__status::before,
+  .lyrlist[data-state="loading"] .lyrlist__status::before {
     animation: none;
     border-right-color: var(--edge);
     border-style: dotted;
   }
 }
 
-.lyrctl__retry {
+.lyrctl__retry,
+.lyrlist__retry {
   width: auto;
   margin: 0.5rem 0 0;
 }
@@ -7769,9 +7783,9 @@ mark.lyr--at {
   }
 }
 
-/* The legend, in the control's panel. One entry per source: its sample, its
- * name (a control that marks that source alone), what it did here, and the two
- * steps through its passages. */
+/* The list of sources, in the panel of the list after the text. One entry per
+ * source: its sample, its name (a control that marks that source alone), what
+ * it did here, and the two steps through its passages. */
 .srcs__list {
   list-style: none;
   margin: 0;
@@ -7875,7 +7889,7 @@ mark.lyr--at {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.25rem;
-  margin: 0.6rem 0 0;
+  margin: 0;
   padding: 0;
   border: 0;
   min-width: 0;
@@ -7928,11 +7942,16 @@ mark.lyr--at {
   margin-top: 0;
 }
 
-/* After the text: each provision's sources, as a table. */
+/* After the text: the list of sources, and in it each provision's sources as
+ * a table. */
 .lyr-after {
   max-width: var(--measure);
   margin: 1.5rem 0;
   font-family: var(--ui);
+}
+
+.lyrlist__panel .srcs-table {
+  margin-top: 0.75rem;
 }
 
 .srcs-table__summary {
@@ -8026,12 +8045,14 @@ mark.lyr--at {
   }
 }
 
-/* On paper: the marks and, when the view is open, the legend, with none of
- * the controls. `print-color-adjust: exact` on the marks keeps their tints. */
+/* On paper: the marks and, when the text is marked, the list of sources and
+ * the table, with none of the controls. `print-color-adjust: exact` on the
+ * marks keeps their tints. */
 @media print {
-  .lyrctl:not([open]),
-  .lyrctl__summary,
-  .lyrctl__retry,
+  .lyrctl,
+  body:not(:has(.lyrctl[open])) .lyr-after,
+  .lyrlist__summary,
+  .lyrlist__retry,
   .lyrcard,
   .srcs__nav,
   .srcs__options,
@@ -8041,9 +8062,14 @@ mark.lyr--at {
     display: none !important;
   }
 
-  .lyrctl__panel {
+  .lyrlist__panel {
     padding: 0;
     border: 0;
+  }
+
+  .lyrlist::details-content {
+    content-visibility: visible !important;
+    block-size: auto !important;
   }
 
   .srcs__name {

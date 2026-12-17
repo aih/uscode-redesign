@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124, 126]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -15,8 +15,9 @@ from.
 ## Showing the sources
 
 A section that has sources carries a **Sources** control under its heading, beside _Compare with…_.
-Opening it marks the text and lists the sources in a panel under the control. Closing it returns the
-page to the text alone.
+Opening it marks the text, and its panel holds the options of what is marked and a link to the list
+of sources. Closing it returns the page to the text alone. The list of sources is after the text,
+under **List of sources**, and starts closed.
 
 ```scenario
 id: sources-open
@@ -96,8 +97,8 @@ sources have been published for that text. Sections that have them:
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
-The sources are fetched when the control is first opened. The panel says _Loading sources…_ until
-they arrive. If they do not arrive it says so and offers **Try again**.
+The sources are fetched when the control or the list is first opened. The panel says _Loading
+sources…_ until they arrive. If they do not arrive it says so and offers **Try again**.
 
 <kbd>o</kbd> opens and closes the view from the keyboard. `?view=sources` in a page's address opens
 it on arrival, and the address gains or loses that parameter as the view is opened and closed.
@@ -148,7 +149,20 @@ steps:
 
 ## The list of sources
 
-The panel lists the Act that enacted the section, each Act that amended it in order of date, and
+**List of sources**, after the section's text, opens and closes on its own, whether the text is
+marked or not. **List of sources** in the control's panel opens it and moves to it.
+
+```scenario
+id: sources-list
+title: Open the list of sources after the text
+steps:
+  - goto: /app/us/usc/t16/s1241
+  - click: .lyrlist__summary
+  - expect: { selector: ".srcs__item", count: 4 }
+  - expect: { selector: "article.section-body mark.lyr", count: 0 }
+```
+
+The list gives the Act that enacted the section, each Act that amended it in order of date, and
 the editors. A row gives the source's key and mark, its name, its title, its date and its Statutes
 at Large citation. **The Act** opens that Act on the
 [Statutes at Large site](https://statutes.linkedlegislation.org).
@@ -176,33 +190,37 @@ id: sources-one
 title: Mark one Act's words alone
 steps:
   - goto: /app/us/usc/t16/s1241?view=sources
+  - click: .lyrlist__summary
   - click: ".srcs__item[data-source='pl-98-11'] .srcs__name"
-  - expect: { selector: ".lyrctl__status", contains: "Marking Pub. L. 98–11 alone: 4 passages." }
+  - expect: { selector: ".lyrlist__status", contains: "Marking Pub. L. 98–11 alone: 4 passages." }
   - expect: { selector: "article.section-body mark.lyr--t1", count: 0 }
 ```
 
 The arrows beside a source's count of passages step through its passages. Each step scrolls to the
-passage and opens its card.
+passage and opens its card. When the text is not marked, pressing a name or an arrow opens the
+**Sources** control and marks it.
 
 ```scenario
 id: sources-step
 title: Step through the editors' passages
 steps:
-  - goto: /app/us/usc/t16/s1241?view=sources
+  - goto: /app/us/usc/t16/s1241
+  - click: .lyrlist__summary
   - click: ".srcs__item[data-source='ed'] .srcs__go[aria-label^='Next']"
   - expect: { selector: ".lyrcard", contains: "1 of 5" }
   - expect: { selector: "article.section-body mark.lyr--at", inViewport: true }
 ```
 
-**Sources by provision**, at the foot of the panel, opens a table after the text: one row for each
-provision of the section, with the sources of its words and the notes they rest on.
+**Sources by provision**, at the foot of the list, opens a table: one row for each provision of the
+section, with the sources of its words and the notes they rest on.
 
 ```scenario
 id: sources-table
 title: Read the sources provision by provision
 steps:
-  - goto: /app/us/usc/t16/s1241?view=sources
-  - click: .srcs__tablelink
+  - goto: /app/us/usc/t16/s1241
+  - click: .lyrlist__summary
+  - click: .srcs-table__summary
   - expect: { selector: "#sources-by-provision tbody tr", count: 4 }
 ```
 

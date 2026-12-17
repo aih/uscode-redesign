@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(123 ADRs, numbered to 0125 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(124 ADRs, numbered to 0126 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -661,10 +661,12 @@ or spans are not that text, wraps ranges in `<mark class="lyr …">` and puts th
 back when the view is closed. Marks: `lyr--t1` to `lyr--t6` for amending Acts (a fill and a line
 style each, tokens `--mark-1` to `--mark-6` and their `-line` forms in both themes), `lyr--base`,
 `lyr--ed` (`--mark-ed`), `lyr--under`, `lyr--open`, `lyr--sic`, `lyr--at`; a key before a passage
-is `::before` content. The card is `div.lyrcard[role="dialog"]`, a sheet below 40em; the legend is
-in the control's panel; **Sources by provision** is a table after the article.
+is `::before` content. The card is `div.lyrcard[role="dialog"]`, a sheet below 40em. The control's
+panel holds the options of what is marked; the list of sources and **Sources by provision** are in
+`details.lyrlist` after the article (`LayerList.astro`), closed on every load, and either
+disclosure fetches the layer when first opened (ADR-0126).
 `contrast.json` is **55 pairs, 110 checks, 0 failures**. The section route's inline script is
-53,484 bytes (budget 54,000) and the code fetched on opening is 22,995 bytes under its own ceiling,
+53,970 bytes (budget 54,500) and the code fetched on opening is 23,141 bytes under its own ceiling,
 `on_demand.layers` in `docs/js-budgets.json`. `provenance/store/` holds the set
 `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681, the golden fixtures), written by
 `scripts/layer_fixture.py`; `deploy/layers_sync.py` takes `--from` more than once and

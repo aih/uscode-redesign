@@ -435,10 +435,11 @@ const STATE_SETUP: Record<string, { routeId: string; setup: (page: Page) => Prom
     routeId: "section-sources",
     setup: async (page) => {
       // The card over a passage (ADR-0103), opened the way a keyboard opens
-      // it: the legend's step to a source's next passage, which scrolls to
+      // it: the list's step to a source's next passage, which scrolls to
       // the passage and moves focus into the card.
       await page.goto(SOURCES, { waitUntil: "load" });
       await page.locator("mark.lyr").first().waitFor({ state: "attached", timeout: 20_000 });
+      await page.locator(".lyrlist__summary").click();
       await page.locator(".srcs__item[data-source='pl-95-625'] .srcs__go").last().click();
       await expect(page.locator(".lyrcard")).toBeVisible();
       await expect(page.locator(".lyrcard")).toBeFocused();
@@ -447,12 +448,13 @@ const STATE_SETUP: Record<string, { routeId: string; setup: (page: Page) => Prom
   "sources-keys": {
     routeId: "section-sources",
     setup: async (page) => {
-      // One source marked alone, which presses its name in the legend and
-      // disables two options, and keys printed in the text as generated
-      // content before each passage.
+      // One source marked alone, which presses its name in the list of
+      // sources (open) and disables two options, and keys printed in the
+      // text as generated content before each passage.
       await page.goto(SOURCES, { waitUntil: "load" });
       await page.locator("mark.lyr").first().waitFor({ state: "attached", timeout: 20_000 });
       await page.locator(".srcs__option", { hasText: "key" }).locator("input").check();
+      await page.locator(".lyrlist__summary").click();
       await page.locator(".srcs__item[data-source='pl-98-11'] .srcs__name").click();
       await expect(page.locator("article.section-body")).toHaveClass(/lyr-keys/u);
       await expect(page.locator(".srcs__name[aria-pressed='true']")).toHaveCount(1);
