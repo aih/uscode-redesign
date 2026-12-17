@@ -339,7 +339,7 @@
     },
     {
       "id": "back-to-top-shown",
-      "name": "the back-to-top button shown after a page has scrolled (ADR-0127)"
+      "name": "the back-to-top button shown after a page has scrolled (ADR-0128)"
     }
   ],
   "_excludedComment": "Reachable addresses deliberately not in the matrix, and why.",

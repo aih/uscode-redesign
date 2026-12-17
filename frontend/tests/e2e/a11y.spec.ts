@@ -463,7 +463,7 @@ const STATE_SETUP: Record<string, { routeId: string; setup: (page: Page) => Prom
   "back-to-top-shown": {
     routeId: "section",
     setup: async (page) => {
-      // The back-to-top button (ADR-0127), which is `hidden` until the page has
+      // The back-to-top button (ADR-0128), which is `hidden` until the page has
       // scrolled more than one window height.
       await page.goto(SECTION, { waitUntil: "load" });
       await page.locator("footer").scrollIntoViewIfNeeded();

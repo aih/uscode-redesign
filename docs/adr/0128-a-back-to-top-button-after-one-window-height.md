@@ -1,4 +1,4 @@
-# ADR-0127 — A back-to-top button after one window height
+# ADR-0128 — A back-to-top button after one window height
 
 **Status:** accepted (2026-12-17).
 
