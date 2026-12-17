@@ -1,0 +1,162 @@
+---
+/**
+ * `/app/verify` — check a copy of a section's text (ADR-0127).
+ *
+ * A reader pastes a section's text or its USLM XML. The page's script computes
+ * the `usc-text-v1` fingerprint in the browser with `verify-law-doc`, compares
+ * it with the section the address names (`?section=` and `?release=`), and
+ * sends the fingerprint alone to `GET /api/v1/fingerprints/{fingerprint}`,
+ * which lists every section and release point range with that text.
+ *
+ * `?cite=` is a citation typed into the page's second form. The server
+ * resolves it through `/api/v1/citation` and redirects to `?section=`, so the
+ * address of a comparison is always identifier-shaped.
+ *
+ * The textarea has no `name`, so a submission without the script sends
+ * nothing: the paste is not written into an address.
+ *
+ * The script is the reader's second processed `<script>` (after `LayerCode`):
+ * it imports the core library, which an `is:inline` script cannot.
+ */
+import Base from "../layouts/Base.astro";
+import { ApiError, fetchIdentifier, lookupCitation } from "../lib/api";
+import { setPublicCache } from "../lib/cache";
+import { resultCitation } from "../lib/cite";
+import type { Section } from "../lib/types";
+import { isToc } from "../lib/types";
+import { appHref, verifyHref } from "../lib/url";
+
+const params = Astro.url.searchParams;
+const cite = (params.get("cite") ?? "").trim();
+const release = (params.get("release") ?? "").trim() || null;
+const sectionId = (params.get("section") ?? "").trim() || null;
+
+let message: string | null = null;
+
+if (cite) {
+  try {
+    const found = await lookupCitation(cite, { release });
+    if (found.exists && found.kind === "section") {
+      return Astro.redirect(verifyHref(found.section_identifier, release), 302);
+    }
+    message = found.exists
+      ? `${cite} names a title or a chapter. Name a section, such as 16 U.S.C. 45f.`
+      : found.message ?? `${cite} names nothing this site holds.`;
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 422)) throw error;
+    message = `“${cite}” is not a citation. Name a section, such as 16 U.S.C. 45f.`;
+  }
+}
+
+let section: Section | null = null;
+if (sectionId) {
+  try {
+    const answer = await fetchIdentifier(sectionId, { release });
+    if (isToc(answer)) message = `${sectionId} is not a section.`;
+    else section = answer;
+  } catch (error) {
+    if (!(error instanceof ApiError && (error.status === 404 || error.status === 422))) throw error;
+    message = `No section ${sectionId}${release ? ` at ${release}` : ""}.`;
+  }
+}
+
+const label = section
+  ? (resultCitation(section.title_num, section.num, "section") ?? section.identifier).replace(
+      /\.$/u,
+      "",
+    ) + ` at ${section.served_from.label}`
+  : "";
+const expected = section?.text_fingerprint ?? null;
+
+if (message) Astro.response.status = 404;
+setPublicCache(Astro.response.headers, release, Boolean(section?.is_exact));
+---
+
+<Base title="Check a copy of a section · U.S. Code">
+  <h1 class="doc-title">Check a copy of a section</h1>
+
+  <p class="lede">
+    Paste the text or the USLM XML of a section. The page computes its fingerprint in your browser and
+    lists the sections and release points that have the same text.
+  </p>
+
+  {message && (
+    <div class="usa-alert usa-alert--warning usa-alert--slim" role="status">
+      <div class="usa-alert__body"><p class="usa-alert__text">{message}</p></div>
+    </div>
+  )}
+
+  {section && (
+    <p class="verify__against">
+      Comparing with{" "}
+      <a href={appHref(section.identifier, section.served_from.label)}>{label}</a>. Its fingerprint is{" "}
+      <code class="cite" data-expected-fingerprint>{expected ?? "not computed"}</code>.
+    </p>
+  )}
+
+  {!section && (
+    <form class="verify__cite" method="get" action={verifyHref()}>
+      <label class="usa-label" for="verify-cite">Compare with a section (optional)</label>
+      <span class="usa-hint" id="verify-cite-hint">A citation, such as 16 U.S.C. 45f</span>
+      <div class="verify__row">
+        <input
+          class="usa-input"
+          id="verify-cite"
+          name="cite"
+          type="text"
+          value={cite}
+          aria-describedby="verify-cite-hint"
+          autocomplete="off"
+        />
+        <button class="usa-button usa-button--outline" type="submit">Choose</button>
+      </div>
+    </form>
+  )}
+
+  <form
+    class="verify"
+    data-verify
+    data-expected={expected ?? undefined}
+    data-label={label || undefined}
+    aria-labelledby="verify-heading"
+  >
+    <h2 class="toc-group" id="verify-heading">Text to check</h2>
+    <label class="usa-label" for="verify-text">Section text or XML</label>
+    <span class="usa-hint" id="verify-text-hint">
+      The section's number, heading and text, without the source credit and notes. XML is read as XML
+      when it starts with a tag.
+    </span>
+    <textarea
+      class="usa-textarea verify__text"
+      id="verify-text"
+      rows="12"
+      spellcheck="false"
+      aria-describedby="verify-text-hint"></textarea>
+    <button class="usa-button" type="submit">Compute fingerprint</button>
+  </form>
+
+  <div class="verify__result" data-verify-result aria-live="polite"></div>
+
+  <noscript>
+    <p>
+      The check runs in the browser and needs JavaScript. Without it, compute the fingerprint with{" "}
+      <code>python -m verify_law_doc fingerprint FILE</code> and look it up at{" "}
+      <code>/api/v1/fingerprints/FINGERPRINT</code>.
+    </p>
+  </noscript>
+
+  <h2 class="toc-group">The fingerprint</h2>
+  <p>
+    A section's fingerprint is <code>sha256:</code> followed by the SHA-256 digest of its canonical
+    text under the <code>usc-text-v1</code> profile of{" "}
+    <a href="https://github.com/aih/verify-law-doc">verify-law-doc</a>. The canonical text is the
+    section's number, heading and text, without the source credit and the notes. Quotation marks,
+    dashes and runs of white space are written one way, so a copy that keeps the words and punctuation
+    has the same fingerprint as the section's XML. A section page shows its fingerprint under the
+    text, and the API returns it as <code>text_fingerprint</code>.
+  </p>
+</Base>
+
+<script>
+  import "../verify/index";
+</script>

@@ -20,6 +20,7 @@ from storage import (
     ClassificationFileInfo,
     ClassificationPage,
     EcctEntryRef,
+    FingerprintMatch,
     GuidResolution,
     LayerRef,
     LayerSet,
@@ -94,6 +95,7 @@ class DuplicateOccurrenceOut(BaseModel):
     guid: str | None = None
     seq_in_title: int
     source_credit: str | None = None
+    text_fingerprint: str | None = None
 
 
 class TocEntryOut(BaseModel):
@@ -251,6 +253,21 @@ class SectionOut(BaseModel):
         "The `ETag` of an answer that names a layer ends with the layer's "
         "version (ADR-0102).",
     )
+    text_fingerprint: str | None = Field(
+        default=None,
+        description="`sha256:` and 64 hex digits: the SHA-256 of the section's "
+        "canonical text under the `usc-text-v1` profile of `verify-law-doc`. "
+        "The text is the section's words without its source credit and notes, "
+        "normalized for quotation marks, dashes and spacing, so a copy of the "
+        "text from any faithful source gives the same value. Null for a "
+        "version stored before fingerprints were computed (ADR-0127).",
+        examples=["sha256:" + "0" * 64],
+    )
+    fingerprint_profile: Literal["usc-text-v1"] | None = Field(
+        default=None,
+        description="The `verify-law-doc` profile `text_fingerprint` is computed "
+        "under. Null when `text_fingerprint` is null.",
+    )
     is_exact: bool
     note: str | None = None
 
@@ -292,6 +309,7 @@ class SectionOut(BaseModel):
                     guid=other.guid,
                     seq_in_title=other.seq_in_title,
                     source_credit=other.source_credit,
+                    text_fingerprint=other.text_fingerprint,
                 )
                 for other in section.duplicates
             ],
@@ -307,6 +325,8 @@ class SectionOut(BaseModel):
             fetched_for=list(section.fetched_for),
             content_hash=section.content_hash,
             layers=[LayerRefOut.of(ref, section.content_hash) for ref in layers],
+            text_fingerprint=section.text_fingerprint,
+            fingerprint_profile="usc-text-v1" if section.text_fingerprint else None,
             is_exact=section.is_exact,
             note=note,
         )
@@ -650,6 +670,62 @@ class GuidOut(BaseModel):
                 else None
             ),
         )
+
+
+class FingerprintMatchOut(BaseModel):
+    """One stored version of a section whose canonical text has the fingerprint
+    asked about (ADR-0127)."""
+
+    identifier: str = Field(examples=["/us/usc/t16/s45f"])
+    title_num: str
+    num: str | None
+    heading: str | None
+    status: str | None = None
+    first_release: ReleaseOut = Field(
+        description="The earliest release point that publishes this version."
+    )
+    last_release: ReleaseOut = Field(
+        description="The latest release point that publishes this version."
+    )
+    release_count: int = Field(
+        description="How many release points publish this version. Fewer than "
+        "the span from `first_release` to `last_release` when the text left "
+        "the Code and came back."
+    )
+    url: str = Field(
+        description="The section at `last_release`, in this API.",
+        examples=["/api/v1/us/usc/t16/s45f?release=119-102not101"],
+    )
+
+    @classmethod
+    def of(cls, match: FingerprintMatch) -> "FingerprintMatchOut":
+        return cls(
+            identifier=match.identifier,
+            title_num=match.title_num,
+            num=match.num,
+            heading=match.heading,
+            status=match.status,
+            first_release=ReleaseOut.of(match.first_release),
+            last_release=ReleaseOut.of(match.last_release),
+            release_count=match.release_count,
+            url=f"/api/v1{match.identifier}?release={match.last_release.label}",
+        )
+
+
+class FingerprintOut(BaseModel):
+    """What the Code holds under one `usc-text-v1` fingerprint (ADR-0127)."""
+
+    fingerprint: str = Field(examples=["sha256:" + "0" * 64])
+    profile: Literal["usc-text-v1"] = "usc-text-v1"
+    matches: list[FingerprintMatchOut] = Field(
+        description="Every stored version with this fingerprint, by identifier "
+        "and then earliest release point. Empty, with status 200, when no "
+        "stored section has this text."
+    )
+    truncated: bool = Field(
+        default=False,
+        description="True when more versions match than the response lists.",
+    )
 
 
 class TitleOut(BaseModel):

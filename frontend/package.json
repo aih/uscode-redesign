@@ -17,7 +17,8 @@
     "@astrojs/node": "^9.5.5",
     "@xmldom/xmldom": "^0.9.10",
     "astro": "^5.18.2",
-    "diff-match-patch": "^1.0.5"
+    "diff-match-patch": "^1.0.5",
+    "verify-law-doc": "https://github.com/aih/verify-law-doc/archive/0f0e355d68e5d64f9b837fed48c22db8b5bc707e2df0da8744958d2ca89afe86.tar.gz"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

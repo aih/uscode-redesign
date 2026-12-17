@@ -8066,3 +8066,53 @@ mark.lyr--at {
     content: "";
   }
 }
+
+/* `/app/verify` (ADR-0127). */
+.verify__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.verify__row .usa-input {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+}
+
+.verify__row .usa-button {
+  width: auto;
+  margin-top: 0.5rem;
+}
+
+.verify__text {
+  max-width: var(--measure);
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.verify .usa-button {
+  width: auto;
+}
+
+.verify__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 1rem 0;
+}
+
+.verify__facts dt {
+  font-weight: 600;
+}
+
+.verify__facts dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.verify__subhead {
+  font-size: 1rem;
+  margin: 1.25rem 0 0.5rem;
+}

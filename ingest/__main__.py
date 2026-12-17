@@ -338,6 +338,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     headings_parser.add_argument("--quiet", action="store_true")
 
+    fingerprints_parser = subparsers.add_parser(
+        "fingerprints",
+        help="Compute the usc-text-v1 fingerprint of every stored section version "
+        "that has none (ADR-0127); resumable, one commit per window",
+    )
+    fingerprints_parser.add_argument("--title", help="One title only, e.g. 16 or 5a")
+    fingerprints_parser.add_argument(
+        "--recompute",
+        action="store_true",
+        help="Compute every row again, including rows that have a fingerprint",
+    )
+    fingerprints_parser.add_argument(
+        "--report", type=Path, help="Also write the counts as JSON to this path"
+    )
+    fingerprints_parser.add_argument("--quiet", action="store_true")
+
     positive_law_parser = subparsers.add_parser(
         "positive-law",
         help="Read whether each title is enacted as positive law from its newest "
@@ -509,6 +525,7 @@ def main(argv: list[str] | None = None) -> int:
         "version-changes": _cmd_version_changes,
         "sections-update": _cmd_sections_update,
         "headings": _cmd_headings,
+        "fingerprints": _cmd_fingerprints,
         "positive-law": _cmd_positive_law,
         "hf-export": _cmd_hf_export,
         "hf-upload": _cmd_hf_upload,
@@ -1131,6 +1148,29 @@ def _cmd_headings(args: argparse.Namespace) -> int:
     print(
         f"{verb} {stats.versions_changed:,} section versions and "
         f"{stats.nodes_changed:,} structure nodes"
+    )
+    return 0
+
+
+def _cmd_fingerprints(args: argparse.Namespace) -> int:
+    import json
+
+    from ingest import fingerprints
+
+    with SessionLocal() as session:
+        stats = fingerprints.run(
+            session,
+            title=args.title,
+            recompute=args.recompute,
+            on_event=None if args.quiet else print,
+        )
+    report = stats.as_dict()
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    print(
+        f"computed {stats.computed:,}; {stats.with_fingerprint:,} of {stats.versions:,} "
+        f"versions have a fingerprint, {stats.distinct:,} distinct"
     )
     return 0
 

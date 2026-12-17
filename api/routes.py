@@ -38,6 +38,8 @@ from api.schemas import (
     DiffOut,
     DiffSectionOut,
     ErrorOut,
+    FingerprintMatchOut,
+    FingerprintOut,
     GuidOut,
     NeighborsOut,
     ReleaseOut,
@@ -109,6 +111,10 @@ _limit_labels = rate_limit("labels", capacity=300, per_second=30.0)
 so this is the most generous of the three. What it bounds is the fan-out: the
 `identifier` list is now capped at 100, and this caps how often a caller may
 send a full one."""
+
+_limit_fingerprint = rate_limit("fingerprint", capacity=60, per_second=2.0)
+"""One indexed lookup per call (ADR-0127). Called from a reader's browser on
+`/app/verify`, so it is a person's budget."""
 
 _limit_diff = rate_limit("diff", capacity=5, per_second=0.2)
 """The tight one, and the reason this work exists. `api/diff.py` sets
@@ -779,6 +785,47 @@ def lookup_by_guid(
     if resolution is None:
         raise HTTPException(status_code=404, detail=f"no provision with @id {id!r}")
     return GuidOut.of(resolution)
+
+
+_FINGERPRINT = re.compile(r"^(?:sha256:)?(?P<hex>[0-9a-fA-F]{64})$")
+_FINGERPRINT_LIMIT = 100
+
+
+@api.get(
+    "/fingerprints/{fingerprint}",
+    response_model=FingerprintOut,
+    dependencies=[Depends(_limit_fingerprint)],
+    summary="The sections whose text has a fingerprint",
+    responses={422: {"model": ErrorOut}, 429: {"model": ErrorOut}},
+)
+def fingerprint_lookup(
+    fingerprint: str,
+    repository: RepositoryDep,
+) -> FingerprintOut:
+    """Which sections, at which release points, have the canonical text whose
+    `usc-text-v1` fingerprint is `fingerprint` (ADR-0127).
+
+    `fingerprint` is `sha256:` and 64 hex digits, as a section answer's
+    `text_fingerprint` gives it, or the 64 digits alone. Compute one for a copy
+    of a section's text with `verify-law-doc`:
+    `python -m verify_law_doc fingerprint --xml section.xml`, or the same
+    command without `--xml` for plain text.
+    """
+    match = _FINGERPRINT.match(fingerprint.strip())
+    if match is None:
+        raise HTTPException(
+            status_code=422,
+            detail="a fingerprint is sha256: followed by 64 hex digits",
+        )
+    hex_digits = match.group("hex").lower()
+    found = repository.fingerprint_matches(
+        bytes.fromhex(hex_digits), limit=_FINGERPRINT_LIMIT + 1
+    )
+    return FingerprintOut(
+        fingerprint="sha256:" + hex_digits,
+        matches=[FingerprintMatchOut.of(one) for one in found[:_FINGERPRINT_LIMIT]],
+        truncated=len(found) > _FINGERPRINT_LIMIT,
+    )
 
 
 @api.get(

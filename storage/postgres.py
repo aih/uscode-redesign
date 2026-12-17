@@ -21,8 +21,9 @@ import re
 from collections.abc import Sequence
 
 from lxml import etree
-from sqlalchemy import Select, and_, or_, select
+from sqlalchemy import Select, and_, func, or_, select
 from sqlalchemy.orm import Session
+from verify_law_doc import PREFIX as FINGERPRINT_PREFIX
 
 from db.models import (
     CorpusState,
@@ -43,6 +44,7 @@ from storage.repository import (
     AmbiguousReleaseError,
     CorpusHealth,
     DuplicateOccurrence,
+    FingerprintMatch,
     GuidResolution,
     Neighbors,
     Provision,
@@ -58,6 +60,12 @@ from storage.repository import (
     VersionChangePoints,
     VersionLawRef,
 )
+
+
+def fingerprint_label(digest: bytes | None) -> str | None:
+    """`sha256:` and the hex digits of a stored fingerprint (ADR-0127), or None."""
+    return None if digest is None else FINGERPRINT_PREFIX + digest.hex()
+
 
 _TITLE_IN_IDENTIFIER = re.compile(r"^/us/usc/t(?P<num>[0-9]+[a-zA-Z]?)(?:/|$)")
 _MIN_IDENTIFIER_PARTS = 4  # us, usc, tNN, sXX — anything shorter is not a section
@@ -367,6 +375,7 @@ class PostgresRepository:
                 guid=guid,
                 seq_in_title=other_placement.seq_in_title,
                 source_credit=other.source_credit,
+                text_fingerprint=fingerprint_label(other.text_fingerprint),
             )
             for other, other_placement in rows[1:]
         )
@@ -379,6 +388,7 @@ class PostgresRepository:
             status=version.status,
             xml=version.xml,
             content_hash=version.content_hash.hex(),
+            text_fingerprint=fingerprint_label(version.text_fingerprint),
             source_credit=version.source_credit,
             seq_in_title=placement.seq_in_title,
             parent_identifier=placement.parent_identifier,
@@ -819,6 +829,58 @@ class PostgresRepository:
             )
             for identifier, num, heading, status in rows
         }
+
+    def fingerprint_matches(self, digest: bytes, *, limit: int = 100) -> list[FingerprintMatch]:
+        first_seq = func.min(ReleasePoint.seq)
+        rows = self._session.execute(
+            select(
+                Section.identifier,
+                Title.num.label("title_num"),
+                SectionVersion.num,
+                SectionVersion.heading,
+                SectionVersion.status,
+                first_seq.label("first_seq"),
+                func.max(ReleasePoint.seq).label("last_seq"),
+                func.count().label("release_count"),
+            )
+            .join(Section, Section.id == SectionVersion.section_id)
+            .join(Title, Title.id == Section.title_id)
+            .join(SectionReleaseMap, SectionReleaseMap.section_version_id == SectionVersion.id)
+            .join(ReleasePoint, ReleasePoint.id == SectionReleaseMap.release_id)
+            .where(SectionVersion.text_fingerprint == digest)
+            .group_by(
+                SectionVersion.id,
+                Section.identifier,
+                Title.num,
+                SectionVersion.num,
+                SectionVersion.heading,
+                SectionVersion.status,
+            )
+            .order_by(Section.identifier, first_seq)
+            .limit(limit)
+        ).all()
+        if not rows:
+            return []
+        seqs = {row.first_seq for row in rows} | {row.last_seq for row in rows}
+        by_seq = {
+            release.seq: self._ref(release)
+            for release in self._session.scalars(
+                select(ReleasePoint).where(ReleasePoint.seq.in_(seqs))
+            )
+        }
+        return [
+            FingerprintMatch(
+                identifier=row.identifier,
+                title_num=row.title_num,
+                num=row.num,
+                heading=row.heading,
+                status=row.status,
+                first_release=by_seq[row.first_seq],
+                last_release=by_seq[row.last_seq],
+                release_count=int(row.release_count),
+            )
+            for row in rows
+        ]
 
     def versions(self, identifier: str) -> list[SectionVersionInfo]:
         match = self._longest_prefix_section(identifier)

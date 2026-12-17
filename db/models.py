@@ -211,6 +211,8 @@ class SectionVersion(Base):
         # Version-timeline queries. The unique constraint's index has content_hash
         # between these two columns, so it doesn't serve them (migration aef3da4cc2e9).
         Index("ix_section_versions_section_id_first_release_id", "section_id", "first_release_id"),
+        # `GET /api/v1/fingerprints/{sha256}`: every version with that text (ADR-0127).
+        Index("ix_section_versions_text_fingerprint", "text_fingerprint"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -235,6 +237,12 @@ class SectionVersion(Base):
     notes_hash: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     """sha256 of a stable serialization of `notes_text()` (topic/role/heading/
     text per note, joined with separators), all whitespace removed."""
+
+    text_fingerprint: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    """The 32-byte SHA-256 digest of the section's canonical text under the
+    `usc-text-v1` profile (ADR-0127) — the `sha256:` fingerprint shown on the
+    page and recomputable from a copy. Nullable so existing rows are filled by
+    `python -m ingest fingerprints`. Indexed for the lookup by fingerprint."""
 
 
 class SectionVersionChange(Base):

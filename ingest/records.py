@@ -10,6 +10,9 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 
+from verify_law_doc import PREFIX as FINGERPRINT_PREFIX
+from verify_law_doc import fingerprint_xml
+
 # Observed @status values. Not exhaustive and deliberately not an enum: Title 49
 # in the USLM 2.x samples carries `renumbered`, which Title 16 never does, and
 # early release points are expected to drift (CLAUDE.md gotcha 8).
@@ -169,6 +172,20 @@ def text_hash_of(plain_text: str) -> bytes:
     return hashlib.sha256(squash(plain_text).encode("utf-8")).digest()
 
 
+FINGERPRINT_PROFILE = "usc-text-v1"
+"""The `verify-law-doc` profile every stored fingerprint is computed under
+(ADR-0127). A new profile is a new column, never a recomputation of this one."""
+
+
+def text_fingerprint_of(fragment: object) -> bytes:
+    """The 32-byte digest of a section's `usc-text-v1` fingerprint (ADR-0127).
+
+    `fragment` is the section element (lxml) or its serialized XML.
+    """
+    value = fingerprint_xml(fragment, FINGERPRINT_PROFILE)
+    return bytes.fromhex(value.removeprefix(FINGERPRINT_PREFIX))
+
+
 def notes_hash_of(notes: tuple[NoteText, ...]) -> bytes:
     """sha256 of a stable serialization of `notes_text()` (ADR-0074).
 
@@ -227,6 +244,11 @@ class SectionRecord:
 
     notes_hash: bytes = b""
     """`notes_hash_of(notes_text())` — same role for the notes (ADR-0074)."""
+
+    text_fingerprint: bytes = b""
+    """The SHA-256 digest of the section's canonical text under the
+    `usc-text-v1` profile of `verify-law-doc` (ADR-0127): the 32 bytes of the
+    `sha256:` fingerprint a reader can recompute from a copy of the text."""
 
     source_credit: str | None = None
     notes: tuple[NoteRecord, ...] = ()

@@ -84,6 +84,16 @@
       "name": "citation box landing"
     },
     {
+      "id": "verify",
+      "path": "/app/verify",
+      "name": "check a copy of a section (ADR-0127)"
+    },
+    {
+      "id": "verify-section",
+      "path": "/app/verify?section=%2Fus%2Fusc%2Ft16%2Fs45f",
+      "name": "check a copy against one section"
+    },
+    {
       "id": "releases",
       "path": "/app/releases",
       "name": "release points / currency"

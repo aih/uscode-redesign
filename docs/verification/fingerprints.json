@@ -1,0 +1,811 @@
+{
+ "generated_by": "scripts/fingerprints.py",
+ "profile": "usc-text-v1",
+ "verify_law_doc": "0.1.0",
+ "files": [
+  {
+   "path": "tests/fixtures/usc16_slice.xml",
+   "schema": "uslm1",
+   "sections": 158,
+   "distinct": 158,
+   "fingerprints": [
+    {
+     "identifier": "/us/usc/t16/s1",
+     "fingerprint": "sha256:26a46470a1920040a2a38a1137140943ecf0492c5a8ec25fe2816e3190e75e8c"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a",
+     "fingerprint": "sha256:6db9bd745d55c650adbe47189b90cde13279b5a1d836378b6f057ff5511eeade"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–1",
+     "fingerprint": "sha256:423ebc7a7ae6edbce37267991b0b1bae74eba278dc9dfa51cc0a86a61f85d746"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–2",
+     "fingerprint": "sha256:cd057bd24e1aff8863386dde7fda41d5af292301f1e76dc8e1ca98f643101045"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–3",
+     "fingerprint": "sha256:9654f5b8aba2b91014568050f8aed8bf5bc40dff38257b7b639ae55422edc2d2"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–4",
+     "fingerprint": "sha256:234876748a8e4f703fd021a5d270ba3cc22eca7e099d80889b69e5fd67ef2355"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–5",
+     "fingerprint": "sha256:66576f479ff2f44ceb240dc4f1ca5be024a5c55b67ca7a16e1fcc766a56a3216"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–6",
+     "fingerprint": "sha256:d8a5a63ec3cdcc13fb55fc4786f405e7ff91e38e3129436dfb780012f1640b85"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–7",
+     "fingerprint": "sha256:3198b1b13bf714ec485e386dd52a49fdd7a87b9579896a13c2c736e41b3eff27"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–7a",
+     "fingerprint": "sha256:c1203e5f56b55d974499756fec9118f22f5a242b39549208b9a464b6ee5d59b0"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–7b",
+     "fingerprint": "sha256:da0faa37dd34173ecdd57747197542b9bce3f0ff3217f52948a4f7d19251d9e6"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–8",
+     "fingerprint": "sha256:15aee7c601115544b8ea9d61d87e1280c63101ba86a3907188bf57a0d350da77"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–9",
+     "fingerprint": "sha256:0282ab60af9b626cdc62d99acf1090b8997d8a6b14b30c8168c46b8bb2c11ef7"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–10",
+     "fingerprint": "sha256:f7c5f8fded43c000e6b1e53442d457d7ac10a419442c643d2b5c66964e271d04"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–11",
+     "fingerprint": "sha256:6a1d3e5bae9e4bed69c04beb060342b36a412e87c7f512906d90ca32ad608f2c"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–12",
+     "fingerprint": "sha256:467527a2ecb78cc6ee7da6c62d1d3a0ba1b6fdde4c124e73e98be956d41cc236"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–13",
+     "fingerprint": "sha256:f2edee07ac5d919ab072183063ca82f2b1651d456147eceee10bf2ffcab6195a"
+    },
+    {
+     "identifier": "/us/usc/t16/s1a–14",
+     "fingerprint": "sha256:151cf38eca9b08e5ada81e774088b456808b0a72abe0043c7e1d3a4fcb617098"
+    },
+    {
+     "identifier": "/us/usc/t16/s1b",
+     "fingerprint": "sha256:fb07654b26491e5c5f59a0b4bbef62b69bc7341d9e2ddf081b5f3b062fb7265c"
+    },
+    {
+     "identifier": "/us/usc/t16/s1c",
+     "fingerprint": "sha256:513eb2c3426535fe5752a1df023d5c35e92a374156ccdf93b1edb3a8d50f33e5"
+    },
+    {
+     "identifier": "/us/usc/t16/s1d",
+     "fingerprint": "sha256:4282a09a5a6faaeabcf0f97abc6da6327294aa773d03de35506d9985ac8ee955"
+    },
+    {
+     "identifier": "/us/usc/t16/s1e",
+     "fingerprint": "sha256:a6236dbc680be4ef63685d1a63b0256c4ba40c306e640e8d7240f2108c9acc90"
+    },
+    {
+     "identifier": "/us/usc/t16/s1f",
+     "fingerprint": "sha256:96c299dfd60653a252a0b3751e1dee9963e9fa5b8688bb74dbdd7603dc53b3b5"
+    },
+    {
+     "identifier": "/us/usc/t16/s1g",
+     "fingerprint": "sha256:ae32a96a16fb25a2719d96160560ce68cd51b65f1622ad0669a0eb74393ef382"
+    },
+    {
+     "identifier": "/us/usc/t16/s1h",
+     "fingerprint": "sha256:c84d8719c25943e39d0f7d3b81b114f732f9e4dbe80c614440822d31e2801f86"
+    },
+    {
+     "identifier": "/us/usc/t16/s1i",
+     "fingerprint": "sha256:3533deed08bb397d04bf94ecc6eed5cdb7be21e98fb086e63aaf2a79a2146f4b"
+    },
+    {
+     "identifier": "/us/usc/t16/s1j",
+     "fingerprint": "sha256:05ca0823085776cd6bd1a1f76ea3200cb586f1375a412c21caa2fbbcafdc7f73"
+    },
+    {
+     "identifier": "/us/usc/t16/s2",
+     "fingerprint": "sha256:b5e7817be6908bdf47c4561831a0963b518c6b74a959e0b4fa830499a1ff59a7"
+    },
+    {
+     "identifier": "/us/usc/t16/s3",
+     "fingerprint": "sha256:5f4d2c67737db22e89041b2b141126505be8fef821582dc1d040bb040496a9a9"
+    },
+    {
+     "identifier": "/us/usc/t16/s3a",
+     "fingerprint": "sha256:9d9b51e651a3c62572b1a16e67eceb3474f6d6268d0ffcdacc9566751be772d3"
+    },
+    {
+     "identifier": "/us/usc/t16/s3b",
+     "fingerprint": "sha256:519186fc1f66f550449e3cb7098b6e3fa32a2400f7dc1b8441a61fbf4e49a3de"
+    },
+    {
+     "identifier": "/us/usc/t16/s4",
+     "fingerprint": "sha256:ee9d000d762c7ecb63f9bc5ea6f82b1872280049dcad7e455e19f27c376f2229"
+    },
+    {
+     "identifier": "/us/usc/t16/s5",
+     "fingerprint": "sha256:3b3edadea3d9cb91a4ff8322b09064d04b78b3ae7ec24ec1ff5cb81a11a49299"
+    },
+    {
+     "identifier": "/us/usc/t16/s6",
+     "fingerprint": "sha256:de74ec31fcb1e86e6dd82d9f2f5b9f07922ec0ac7bf54adb61552a85f915d965"
+    },
+    {
+     "identifier": "/us/usc/t16/s6a",
+     "fingerprint": "sha256:d8e083262125df1a4fa2980f57f38cf4ba4177db42018c7b5afab899f6233298"
+    },
+    {
+     "identifier": "/us/usc/t16/s7",
+     "fingerprint": "sha256:dcc7f4d9c6dd031dff4ead7511423106a366335a7ecc3eb3eb74d6917de83a57"
+    },
+    {
+     "identifier": "/us/usc/t16/s7a",
+     "fingerprint": "sha256:d6efb10797c145be18415f10713ef69877b070b5069cdef4ed67f50a0b85768b"
+    },
+    {
+     "identifier": "/us/usc/t16/s7b",
+     "fingerprint": "sha256:b8337f706a29902672dcc2574c07be8657597b99fdc501be6a5a8a915dc38de3"
+    },
+    {
+     "identifier": "/us/usc/t16/s7c",
+     "fingerprint": "sha256:55c032239e73fe75d8a66107dedbab2c2afa9292625d031682df8361869b85d1"
+    },
+    {
+     "identifier": "/us/usc/t16/s7d",
+     "fingerprint": "sha256:2e0b55ef0d622f31d5e8b73f23d1bc86922b514c9cece9e0cf8473f8bbf5babc"
+    },
+    {
+     "identifier": "/us/usc/t16/s7e",
+     "fingerprint": "sha256:d6a32c110f77e92ef38c4805323309f2e0dbb01004ba3a4b9d3f3cbf9b03397b"
+    },
+    {
+     "identifier": "/us/usc/t16/s8",
+     "fingerprint": "sha256:59bfef877716bd25b2b50ce16ba3d7d3a54d43d800c9d851ca41c5d74b53a649"
+    },
+    {
+     "identifier": "/us/usc/t16/s8–1",
+     "fingerprint": "sha256:44640ed25d7697597a5ff3743e414d7523b582c8b8f690fa829627e1e63b1666"
+    },
+    {
+     "identifier": "/us/usc/t16/s8a",
+     "fingerprint": "sha256:d64a4bcdbb38799d6127db40222c8ce4594475d13e3c4ace7fe13118cc6a5966"
+    },
+    {
+     "identifier": "/us/usc/t16/s8b",
+     "fingerprint": "sha256:5e066d1fbdde2055584ec2f15398c7d2c01124707fc95a4ac71849503580db93"
+    },
+    {
+     "identifier": "/us/usc/t16/s8c",
+     "fingerprint": "sha256:eb36f4d383040ff4735edaab28777e41a73dcee704cac38c0cfdbdc8aa45295f"
+    },
+    {
+     "identifier": "/us/usc/t16/s8d",
+     "fingerprint": "sha256:a003519ab031591a34dd65b30f059f88e41461b2cc185c8c4aced9dd6ec624b6"
+    },
+    {
+     "identifier": "/us/usc/t16/s8e",
+     "fingerprint": "sha256:f8e09e73a3411c09798c2a19a10cfe856ba3038c5a1f4711533635b98065423e"
+    },
+    {
+     "identifier": "/us/usc/t16/s8f",
+     "fingerprint": "sha256:d2cc273b1b87af1000840bb574234eec25ccd6869797d203b5c7d1524d0fbf16"
+    },
+    {
+     "identifier": "/us/usc/t16/s9",
+     "fingerprint": "sha256:47ad9a6526c6a83a343240448d8428ec6731b95213f14797efb1db4c273c0d1b"
+    },
+    {
+     "identifier": "/us/usc/t16/s9a",
+     "fingerprint": "sha256:96ee6c49a2c5f859c2c0062ad30109ef77155532b3abb8847ff69fc272d37cd5"
+    },
+    {
+     "identifier": "/us/usc/t16/s10 /us/usc/t16/s10a",
+     "fingerprint": "sha256:4b715383c1f88670c9ec0bc4b593d095fe52f16be35c5a91c7c3a11c5385a740"
+    },
+    {
+     "identifier": "/us/usc/t16/s11",
+     "fingerprint": "sha256:653a518b0a22f830a3e7f62bef3952ef0d987ff08aec6b40c959d2c2da83369c"
+    },
+    {
+     "identifier": "/us/usc/t16/s12",
+     "fingerprint": "sha256:75416ff609820b5881f8a682645d917b271bf6ec6b80b55de56a5915f7d9f001"
+    },
+    {
+     "identifier": "/us/usc/t16/s13",
+     "fingerprint": "sha256:382872412376704a23b07bbbb9430fb55311cb1a5f9a43ad885212e90ebc5fd3"
+    },
+    {
+     "identifier": "/us/usc/t16/s14",
+     "fingerprint": "sha256:942ecf8ba078225bd62a982813bf27b0ec1c8104394e786d2acdd6f442a7b6a2"
+    },
+    {
+     "identifier": "/us/usc/t16/s14a",
+     "fingerprint": "sha256:4f18275fe624143f6aa77764f592345bfa95d7a0a25b7c7a65e49b705cb6e328"
+    },
+    {
+     "identifier": "/us/usc/t16/s14b",
+     "fingerprint": "sha256:a6d2d4ccea34b5188bd7ed030a29c05887c8b7569c19f4d502ab9ae047a01c21"
+    },
+    {
+     "identifier": "/us/usc/t16/s14c",
+     "fingerprint": "sha256:6c51693bc487c9009034cebec55da2cf09934fa96705183db38719b567390154"
+    },
+    {
+     "identifier": "/us/usc/t16/s14d",
+     "fingerprint": "sha256:f112705488d93a7a7198cb7cfbab56ad4c6c39a6cb5fd0b98c857c8b21cf6297"
+    },
+    {
+     "identifier": "/us/usc/t16/s14e",
+     "fingerprint": "sha256:b3fbe4d348166a8fea28a1e9c45e06a08c673257aa43efb907cf8564fc445e97"
+    },
+    {
+     "identifier": "/us/usc/t16/s15",
+     "fingerprint": "sha256:55727e040b6e95f0ec32c905df3ed06c8e2501cdec0e9def6791cbd3be6521bc"
+    },
+    {
+     "identifier": "/us/usc/t16/s16",
+     "fingerprint": "sha256:43816c4063981f2b6b61d3827a57f542df7f9b7d1fbf7c3c939db6e3bf6b54b7"
+    },
+    {
+     "identifier": "/us/usc/t16/s17",
+     "fingerprint": "sha256:6099d83f8816bad8384b91ccfa48504bc7ed2fd58a618f10fb18c09202d3ccca"
+    },
+    {
+     "identifier": "/us/usc/t16/s17a",
+     "fingerprint": "sha256:bbc4ec0d11a59739e4ab933fc3a096aa9c57af15dbb2ac7a1e530315a5cd43cf"
+    },
+    {
+     "identifier": "/us/usc/t16/s17b",
+     "fingerprint": "sha256:eab4f9e37e3ea001135069b341fb0e49ea8a20bc0957242325dbe780db013aa8"
+    },
+    {
+     "identifier": "/us/usc/t16/s17b–1",
+     "fingerprint": "sha256:060fe4464d1a7da60f8baf4f14c0a074976d51368e96e3e7b66ec0a18504a467"
+    },
+    {
+     "identifier": "/us/usc/t16/s17c",
+     "fingerprint": "sha256:7c728cb6fbfec3bf8c7daf990dc2e28cec3684c1284a82a1981647888ee4078f"
+    },
+    {
+     "identifier": "/us/usc/t16/s17d",
+     "fingerprint": "sha256:fe406f3764bf38f1eca56eb12acef85311a7974adb6187ead79a50b54fab3641"
+    },
+    {
+     "identifier": "/us/usc/t16/s17e",
+     "fingerprint": "sha256:f3232736621c88d915241d611d90801cdde18a9b595a0e86e29ae2df5cd9abaa"
+    },
+    {
+     "identifier": "/us/usc/t16/s17f",
+     "fingerprint": "sha256:b1c3f9a526e9d2bf6a3698c37d9a42d7a887a1c3ac39de341d5bcb58ab980af1"
+    },
+    {
+     "identifier": "/us/usc/t16/s17g",
+     "fingerprint": "sha256:fa3d5c4c1bea71845c76589e3e82959b8ffc8200c9512a47f4bf8c35b312f586"
+    },
+    {
+     "identifier": "/us/usc/t16/s17h",
+     "fingerprint": "sha256:bf30b299f468126c89a3e13e9ecb5dca6b07ce5403aeb60ede4780d1357ed29d"
+    },
+    {
+     "identifier": "/us/usc/t16/s17i",
+     "fingerprint": "sha256:74ac00315205c92853e13b0e281d0875f6a74d988d0bde337f3c0f039dd2a220"
+    },
+    {
+     "identifier": "/us/usc/t16/s17j",
+     "fingerprint": "sha256:cc3edccf2e66954dc81be46115d9098d7a96b823c95b7ba365764c2e046e6b0b"
+    },
+    {
+     "identifier": "/us/usc/t16/s17j–1",
+     "fingerprint": "sha256:69f292787f076e5cd0e89b26777306672306135afb44c444e4149643b675aea7"
+    },
+    {
+     "identifier": "/us/usc/t16/s17j–2",
+     "fingerprint": "sha256:6fe118228dc139fbf0536ecf3d0107a2a3e4aa62bcdcf2b011da8191b38b534b"
+    },
+    {
+     "identifier": "/us/usc/t16/s17k",
+     "fingerprint": "sha256:3b1a7d93cebe7f49a46d97a3c117a8837bd97ab926c1fdd5792ee2fa2e008712"
+    },
+    {
+     "identifier": "/us/usc/t16/s17l",
+     "fingerprint": "sha256:94c0d9899ec7c288889bf659c04d4a7ea6fb9c56eb0a6061f08b0e6f02a240f2"
+    },
+    {
+     "identifier": "/us/usc/t16/s17m",
+     "fingerprint": "sha256:ac766e8c6966b0f41067306fadd534eef5c2fe04a746f3b324ab37e7abed9e04"
+    },
+    {
+     "identifier": "/us/usc/t16/s17n",
+     "fingerprint": "sha256:a77db73128df379ba6f9b00115d4296f14fc6ee9a504110992dff9c07a2118e2"
+    },
+    {
+     "identifier": "/us/usc/t16/s17o",
+     "fingerprint": "sha256:1c70c8547b5678909b238b36df3528b0896cb7e3bcd469cbd992950f42be4568"
+    },
+    {
+     "identifier": "/us/usc/t16/s18",
+     "fingerprint": "sha256:c39c0fe0e521636eb266a1b5c874a01f46caac31c2646d8956161185d1068795"
+    },
+    {
+     "identifier": "/us/usc/t16/s18a",
+     "fingerprint": "sha256:b83c1731cc5dc6afa49b8229eb01c5a979c803504a044b05d49524b0e2d5cb5b"
+    },
+    {
+     "identifier": "/us/usc/t16/s18b",
+     "fingerprint": "sha256:6f9ee3160518053b95deb2a12cf9e25c40fc33d2100a3056cb9cbd7efd93d222"
+    },
+    {
+     "identifier": "/us/usc/t16/s18c",
+     "fingerprint": "sha256:14d5d51c93d5054ae4d267dbee51c5d8b6d3711dafa37cd888060466635bff51"
+    },
+    {
+     "identifier": "/us/usc/t16/s18d",
+     "fingerprint": "sha256:f14c9a23a08cff4948a03460b1b9f34ff5482bbb2fb0e5ba589221d1c5b9ced7"
+    },
+    {
+     "identifier": "/us/usc/t16/s18e",
+     "fingerprint": "sha256:ce61d336302e1091a219bb5075443fea53d71d5243cc8a54deef1224d4619a7a"
+    },
+    {
+     "identifier": "/us/usc/t16/s18f",
+     "fingerprint": "sha256:c5963153e387f44b366f0edf1cf4e8cc82f2cd44f8adc270167b636dc513b657"
+    },
+    {
+     "identifier": "/us/usc/t16/s18f–1",
+     "fingerprint": "sha256:57a58ccbee6aaa89a6f0ede84f4ce22b7923072db27b536375c5ac91de6aa1ca"
+    },
+    {
+     "identifier": "/us/usc/t16/s18f–2",
+     "fingerprint": "sha256:8240850d7e640435959c465aded2dc23d1add0855c21fa796b96d73fb8bc2cde"
+    },
+    {
+     "identifier": "/us/usc/t16/s18f–3",
+     "fingerprint": "sha256:1732f09edc9749e7de3fe6b6f0e147eb6857e8e14ed57a94e19354a0fd405a8f"
+    },
+    {
+     "identifier": "/us/usc/t16/s18g",
+     "fingerprint": "sha256:e8228f167c41356744d876a30c9270971c2488a464c38f33dd498e01a19ffb42"
+    },
+    {
+     "identifier": "/us/usc/t16/s18h",
+     "fingerprint": "sha256:19ca9fa438f7d9bf9ee622cabb194bd55decc73ba61416abf919e3a710bb7a5f"
+    },
+    {
+     "identifier": "/us/usc/t16/s18i",
+     "fingerprint": "sha256:0e28bffa7f096d84025ce45fa88a3408fc6adea7a2e0ce28c087398043de80e4"
+    },
+    {
+     "identifier": "/us/usc/t16/s18j",
+     "fingerprint": "sha256:ac28d41ee3f7f4e297f1518db79e70d8041e8e9f368615ec8968760803a7d50a"
+    },
+    {
+     "identifier": "/us/usc/t16/s19...19c",
+     "fingerprint": "sha256:dfb316586a4d6e38c26cab13b5fd1d29871effd332b2a6cc66b6f3a1ce89c6fa"
+    },
+    {
+     "identifier": "/us/usc/t16/s19d",
+     "fingerprint": "sha256:d3f63f31d17bc046767454e4038ff893cf61368b0fec21219b654fdcfddbbea5"
+    },
+    {
+     "identifier": "/us/usc/t16/s19e",
+     "fingerprint": "sha256:cb264b30a736f25d52f3935e5958f39e6f10b75da174c965835b97777afb5ac8"
+    },
+    {
+     "identifier": "/us/usc/t16/s19f",
+     "fingerprint": "sha256:2b6100731bbe86b2ecd493cb49714dad16a02888bebe4f3e36a8892e9ae5e261"
+    },
+    {
+     "identifier": "/us/usc/t16/s19g",
+     "fingerprint": "sha256:8ad2668345622f9c4d114560f33a5fa452df164fcaf8f60c89a44a1922ed057b"
+    },
+    {
+     "identifier": "/us/usc/t16/s19h",
+     "fingerprint": "sha256:42d2a866f18097b38609409c24c54a0b65620cf3fee9f6f70f4674d43fca5f3f"
+    },
+    {
+     "identifier": "/us/usc/t16/s19i",
+     "fingerprint": "sha256:7fb90c904db0675e565d737de63ebfefd403863abb538ec7745d77f9df36ce9f"
+    },
+    {
+     "identifier": "/us/usc/t16/s19j",
+     "fingerprint": "sha256:43601ca0ec99aca01d930b702ebcd115f6c20b0094aaf57f642ed9ed4028476e"
+    },
+    {
+     "identifier": "/us/usc/t16/s19k",
+     "fingerprint": "sha256:f7726ff4ea1091192665f8d06e01d97a399d23028e64967fcc8b91a18c5624a1"
+    },
+    {
+     "identifier": "/us/usc/t16/s19l",
+     "fingerprint": "sha256:9543425c99e157e4486103d1746ce3e6ae256f01f14741250a173955e5c013f4"
+    },
+    {
+     "identifier": "/us/usc/t16/s19m",
+     "fingerprint": "sha256:fc721eeb6f6a275020cb3af74cee1950eed6fae0e6abba61bab654fcc220bce3"
+    },
+    {
+     "identifier": "/us/usc/t16/s19n",
+     "fingerprint": "sha256:6d577f569b60ee98668f6fea988ce3f5117c88b2957e963e94311dd7daf0cc3a"
+    },
+    {
+     "identifier": "/us/usc/t16/s19o",
+     "fingerprint": "sha256:39c7f9cb4a7824a50ad1a0752717a75ac24606fc0ba2d0213854d09796454659"
+    },
+    {
+     "identifier": "/us/usc/t16/s19aa...19gg",
+     "fingerprint": "sha256:ce3803140dd35c14ed4a71b46da9594b4f63c1eb8943d20896c015bd5afde9f3"
+    },
+    {
+     "identifier": "/us/usc/t16/s19jj",
+     "fingerprint": "sha256:ab0c81c5cc2382f9bd2d8830aa7556c521dbdf3a0b57c8b5d2033065c6ce2a31"
+    },
+    {
+     "identifier": "/us/usc/t16/s19jj–1",
+     "fingerprint": "sha256:987e863703b31eef711958529fe42e7e0ffa3db3bb10f6f8a5daf85a4ab6a9f0"
+    },
+    {
+     "identifier": "/us/usc/t16/s19jj–2",
+     "fingerprint": "sha256:0f2f0e389804d2e11e1cafce3e0c1bc59bb3751fca193027de001090843db0a5"
+    },
+    {
+     "identifier": "/us/usc/t16/s19jj–3",
+     "fingerprint": "sha256:5e64fca692cb2e6dae88ef14f43046662b16f8f3f54b1c7e624311b93212fe6d"
+    },
+    {
+     "identifier": "/us/usc/t16/s19jj–4",
+     "fingerprint": "sha256:db137e9e978fd9376aa9760f3ce4f1cdd21909385ab41b31ddf7ef4055682de7"
+    },
+    {
+     "identifier": "/us/usc/t16/s20...20g",
+     "fingerprint": "sha256:4156aecfd92dd8c8d7acbebefa581ebab52994fff2a07905058de3a3c7f356bc"
+    },
+    {
+     "identifier": "/us/usc/t16/s21",
+     "fingerprint": "sha256:9a8e47037c4fab3b1a042e13f92fb6b055844d3401ac9bedc41456ab452b2da0"
+    },
+    {
+     "identifier": "/us/usc/t16/s21a",
+     "fingerprint": "sha256:96d0c65faa0c160f4da849782d28568fa819bec4dd44cbcf36efd7e88fa13f9b"
+    },
+    {
+     "identifier": "/us/usc/t16/s21b",
+     "fingerprint": "sha256:bc01a88846e2d3b9d14c0b8abfe4e43319406c24dbd9133f7cb73ec7ac29d801"
+    },
+    {
+     "identifier": "/us/usc/t16/s21c",
+     "fingerprint": "sha256:9d9289571d8a81a126e59cc63f213b67c421b7cad631ae99e8ea5bd4605dc969"
+    },
+    {
+     "identifier": "/us/usc/t16/s21d",
+     "fingerprint": "sha256:7df046b27d915cde4fcbfa6cac7f16b78355aae638f27a1ba1ca485923737f54"
+    },
+    {
+     "identifier": "/us/usc/t16/s22",
+     "fingerprint": "sha256:4b9a83c6c4629336f68b79ca5714cd2786dbad6a5199347f2ed6ee13d9946082"
+    },
+    {
+     "identifier": "/us/usc/t16/s23",
+     "fingerprint": "sha256:2b893e63495e48377f9772f890e642ec8f98d4672ab48e8a66c0c27c8f77dc42"
+    },
+    {
+     "identifier": "/us/usc/t16/s24",
+     "fingerprint": "sha256:2c3c43a6caafcebac7688a93683923c314db6affd39b0da4d6ca6678adec81a1"
+    },
+    {
+     "identifier": "/us/usc/t16/s25",
+     "fingerprint": "sha256:45a11a8bb008b597a936da767be99dca17f1f9823e05b7361a6d9957d21cc1aa"
+    },
+    {
+     "identifier": "/us/usc/t16/s26",
+     "fingerprint": "sha256:17a85007641a7f215d3847ab839d1ba82688cb9641732ec52851d091aa55291a"
+    },
+    {
+     "identifier": "/us/usc/t16/s27...29",
+     "fingerprint": "sha256:e6e89067a45c8862a910432dc60a5d24006dfb5dcade9eeb44e5d0a852b077c0"
+    },
+    {
+     "identifier": "/us/usc/t16/s30",
+     "fingerprint": "sha256:e7b5ea518324e541c68283469e6f8c776b2216044421b006d6bf3be6b984accc"
+    },
+    {
+     "identifier": "/us/usc/t16/s30a",
+     "fingerprint": "sha256:726e1a52e01061c736acea2a29a672c163027fc37ca98d1014a510c6e610bfec"
+    },
+    {
+     "identifier": "/us/usc/t16/s31",
+     "fingerprint": "sha256:7b25a8ab5f2a3dd5874e336cac1bc86e5e5eae261f1dbc02746bb7c3a896aa49"
+    },
+    {
+     "identifier": "/us/usc/t16/s32",
+     "fingerprint": "sha256:bb5709c52a604d3bd8ffdad28ef9c688587569a871c2e4a2207f3f31cbea0225"
+    },
+    {
+     "identifier": "/us/usc/t16/s33",
+     "fingerprint": "sha256:ccd42f5f5b46fca97995868e880ff031d2563e73f3a07296930e7d86613edeee"
+    },
+    {
+     "identifier": "/us/usc/t16/s34",
+     "fingerprint": "sha256:44abcfe371f1432d22b5494a60718cc333970994e96338eeb9108863664791a5"
+    },
+    {
+     "identifier": "/us/usc/t16/s35",
+     "fingerprint": "sha256:ceecf40b961bef3cb4557ac242a51c2256eb624bf765c21ef363eb35ad9d93c9"
+    },
+    {
+     "identifier": "/us/usc/t16/s36",
+     "fingerprint": "sha256:abeb00f290862d384311b0cffc01d95e35d4dbe27fbfbcb7d03afff1abb9f92f"
+    },
+    {
+     "identifier": "/us/usc/t16/s36a",
+     "fingerprint": "sha256:114a2eb011bfbcb4f8505945366b4af202c71539101232de0a2f75bf2ecc466c"
+    },
+    {
+     "identifier": "/us/usc/t16/s37",
+     "fingerprint": "sha256:a0651c1d7b58b2e35c8d3df704ae03ba0821f98a16edb2298e48cb3fc1afb607"
+    },
+    {
+     "identifier": "/us/usc/t16/s38",
+     "fingerprint": "sha256:a29c158e9825a26e94eab6c912bd8be4fa9e24833516e9e5f30eef452dc3b3c3"
+    },
+    {
+     "identifier": "/us/usc/t16/s39",
+     "fingerprint": "sha256:f6ecd35ebd3c872396eee7fbb2f8d0d9e09fa4c2fcaf217dda1e1caac3ced6e8"
+    },
+    {
+     "identifier": "/us/usc/t16/s40",
+     "fingerprint": "sha256:1a7af172c736efa72627b708ec95d710d485eccaf00e5f418bfdb1cbbd61799a"
+    },
+    {
+     "identifier": "/us/usc/t16/s40a",
+     "fingerprint": "sha256:bd53c889eb01ec9124dd11422b54417fddf5e42422d04e6371f94fd6c102d3bc"
+    },
+    {
+     "identifier": "/us/usc/t16/s40b",
+     "fingerprint": "sha256:ad822e9b63f7488a61fdf6798dabff96a1a87f316f24800de7ee99d3a802cd62"
+    },
+    {
+     "identifier": "/us/usc/t16/s40c",
+     "fingerprint": "sha256:2144b46aa06524bc8b2c124de02449b72d347edb7d563ea7d2cbca1f166b6124"
+    },
+    {
+     "identifier": "/us/usc/t16/s41",
+     "fingerprint": "sha256:ddee2e37d32d967d31b89202528896a8496e0d8e4a9482c2b8171b36fc8ca3dc"
+    },
+    {
+     "identifier": "/us/usc/t16/s42",
+     "fingerprint": "sha256:15b43f7a77b5db4883f292a489d06042d1644f51e58789f10cc1ebad5d1608dd"
+    },
+    {
+     "identifier": "/us/usc/t16/s43",
+     "fingerprint": "sha256:eb6fa49e6274ad9a56dfbd107a573de3ef0138ba6c0cb4d8a597586bc9d46f4a"
+    },
+    {
+     "identifier": "/us/usc/t16/s44 /us/usc/t16/s45",
+     "fingerprint": "sha256:4b5069c81f7cf6ec96a789cb3d78f5375e28afdf7d002e698adc458173cb4498"
+    },
+    {
+     "identifier": "/us/usc/t16/s45a",
+     "fingerprint": "sha256:a806584ee295fdb0ded730000234bae427d6e88c756f727f58bf79d57d3f5347"
+    },
+    {
+     "identifier": "/us/usc/t16/s45a–1",
+     "fingerprint": "sha256:39dc0404b2e40ee9c2321af046695dfd2ee74975af8a397e6055e0cbbfdbd9ca"
+    },
+    {
+     "identifier": "/us/usc/t16/s45a–2",
+     "fingerprint": "sha256:7d4009a160e1047f3001a58be0ac7c70f335cb6c8c40731ee1ebc2468a945b23"
+    },
+    {
+     "identifier": "/us/usc/t16/s45a–3",
+     "fingerprint": "sha256:6981bece56ef7375b8ea7525bf7cc52c8e51ae8b080389c2cc41a2d597ebf6f0"
+    },
+    {
+     "identifier": "/us/usc/t16/s45b",
+     "fingerprint": "sha256:d8b9fc76dd296a1b6e9edf9f99958830cf5434482dd1ea80e0f5820f959dee1f"
+    },
+    {
+     "identifier": "/us/usc/t16/s45c",
+     "fingerprint": "sha256:921a398bb32d8bb71e936425cce6b1d09f758217945b55ebf28df135af006222"
+    },
+    {
+     "identifier": "/us/usc/t16/s45d",
+     "fingerprint": "sha256:1a1fde6135d1f4ac398d9fbb273ec5c86ac2384c94b708598193ebc3a20e72a5"
+    },
+    {
+     "identifier": "/us/usc/t16/s45e",
+     "fingerprint": "sha256:caddd2240ef60413c6dc23ea007582b9ff159da0a7c357223fdf744127dcaafb"
+    },
+    {
+     "identifier": "/us/usc/t16/s45f",
+     "fingerprint": "sha256:6e59849a83216413e6a58d89453bf38b5dde7eec8d9ab72a8a2f7dcf02a750f0"
+    },
+    {
+     "identifier": "/us/usc/t16/s119",
+     "fingerprint": "sha256:498c054b9603f94d44931f51ebc6790a1b7faa01a3953f529aa7b7d3add5885d"
+    },
+    {
+     "identifier": "/us/usc/t16/s119a",
+     "fingerprint": "sha256:5025bc7c45bdd58167c017252139553a82a300e24931fb07848d1086dab89186"
+    }
+   ]
+  },
+  {
+   "path": "samples/uslm2/USLM2/usc01.xml",
+   "schema": "uslm2",
+   "sections": 39,
+   "distinct": 39,
+   "fingerprints": [
+    {
+     "identifier": "/us/usc/t1/s1",
+     "fingerprint": "sha256:1f3f52e0b459b1081f79235fd2487328b09093c4a0427f2655e40a945f9ce5e0"
+    },
+    {
+     "identifier": "/us/usc/t1/s2",
+     "fingerprint": "sha256:9fb1e191e14ff523da196be4c051ea347e9c09226ee85ec595f348ccd66f6ba8"
+    },
+    {
+     "identifier": "/us/usc/t1/s3",
+     "fingerprint": "sha256:bb029f97701719f013d6908eaf217d06c494ef24993c48e661d045e563c02712"
+    },
+    {
+     "identifier": "/us/usc/t1/s4",
+     "fingerprint": "sha256:4c87f7baaaabc5215a8648a2aecb8fd50177d934f154a91ee52ffc1bde5e333a"
+    },
+    {
+     "identifier": "/us/usc/t1/s5",
+     "fingerprint": "sha256:3073aba4271fcfae6fe58c5943eb8a0329cb0e06f214bd48ca2da4fd19b4333f"
+    },
+    {
+     "identifier": "/us/usc/t1/s6",
+     "fingerprint": "sha256:145813a9a5ec96f0605e583d4359e2c6d30a365597aba9abe912a3277a554422"
+    },
+    {
+     "identifier": "/us/usc/t1/s7",
+     "fingerprint": "sha256:89df2f6ce99fb093df9e919adf8cd841d98a1fd04ecf861ee9118ae28a03588a"
+    },
+    {
+     "identifier": "/us/usc/t1/s8",
+     "fingerprint": "sha256:98906a82e72c5d9297b9736839322e36c36b565c883e6da7237bfeb48f866f4d"
+    },
+    {
+     "identifier": "/us/usc/t1/s101",
+     "fingerprint": "sha256:65ed03c48df35acca7d6cf14bedbcfefc275527341e81696829b9fd0f1ee21e2"
+    },
+    {
+     "identifier": "/us/usc/t1/s102",
+     "fingerprint": "sha256:c39d955c1e91db704cb2946a719171fd58e81edb9c45cc78f953412f0ac25949"
+    },
+    {
+     "identifier": "/us/usc/t1/s103",
+     "fingerprint": "sha256:30bf95f1173bad60092fbe49e20257fd5feedd605924c66de66d210eb83ba18b"
+    },
+    {
+     "identifier": "/us/usc/t1/s104",
+     "fingerprint": "sha256:88b1a0f43e0cd512c763fc170a4796b91b209c5206aaeb1ec1597267ee35454f"
+    },
+    {
+     "identifier": "/us/usc/t1/s105",
+     "fingerprint": "sha256:2e7721ce26123fae7d12bc52fb8433468fdf96dc72bf62870266f84cde7d15dd"
+    },
+    {
+     "identifier": "/us/usc/t1/s106",
+     "fingerprint": "sha256:022672cfccbfda1cccd8bb6cb6beed27c88f38b4c4e747541a12668d9ac17dd3"
+    },
+    {
+     "identifier": "/us/usc/t1/s106a",
+     "fingerprint": "sha256:a58f8eb146ca8bfc0cdbcbaeb89a600df3f8b07f3aaa43d3c1f7c00902c840e2"
+    },
+    {
+     "identifier": "/us/usc/t1/s106b",
+     "fingerprint": "sha256:d37e7bac04ca936144ea7270253bf2f68c51885d9b8840e35f0f4c02bce0f1b3"
+    },
+    {
+     "identifier": "/us/usc/t1/s107",
+     "fingerprint": "sha256:b7492bf86ee841a1dfa2833b2de0a50f5085c9b37f749ee21009168eb9d254f8"
+    },
+    {
+     "identifier": "/us/usc/t1/s108",
+     "fingerprint": "sha256:cf45c93a78c5de7f5783c7c2aedb120d98ff710da69e53f89ac4bbfb8077918e"
+    },
+    {
+     "identifier": "/us/usc/t1/s109",
+     "fingerprint": "sha256:f387981546959a1d451c2a6c86abbd28cec5eeac27281f759690b812dd038d65"
+    },
+    {
+     "identifier": "/us/usc/t1/s110",
+     "fingerprint": "sha256:01a6e44df2f4938bd05a60a2e64c38304ce15b4ea6ded7f97aba3c3da1b2b82f"
+    },
+    {
+     "identifier": "/us/usc/t1/s111",
+     "fingerprint": "sha256:54591cca7791395f170d1e6c7c70e41201543d36c4815b95e9e8a820384b9a06"
+    },
+    {
+     "identifier": "/us/usc/t1/s112",
+     "fingerprint": "sha256:965b8beaffa9b4ede6f32afdf8a5fbf359ada816f02bdb08b39ebd70aea850ef"
+    },
+    {
+     "identifier": "/us/usc/t1/s112a",
+     "fingerprint": "sha256:d9ef7b027b5625c6b6cd62b6bfd8534f8ec2d04b7cce664d5f5c4f349c700649"
+    },
+    {
+     "identifier": "/us/usc/t1/s112b",
+     "fingerprint": "sha256:cc53f6ad0b2cae408a4ed675dedd9a02abd7376ab7cb9294f6fca82bc4f87c13"
+    },
+    {
+     "identifier": "/us/usc/t1/s113",
+     "fingerprint": "sha256:df97a93a64ef5a43f339ccab9815172d7e0310583985b3e56bdfb472824f00d4"
+    },
+    {
+     "identifier": "/us/usc/t1/s114",
+     "fingerprint": "sha256:b822358a6d01af7106ce2d93c74f9a7f480fd5a535cd996e1cf41a9db69eb112"
+    },
+    {
+     "identifier": "/us/usc/t1/s201",
+     "fingerprint": "sha256:9f72126afceb6012228971154d54dda4c7c6ff638823aa3efbb514bf38f01e35"
+    },
+    {
+     "identifier": "/us/usc/t1/s202",
+     "fingerprint": "sha256:dee5ee4a1c7e57d071d51c20cb188fc7922115faf5a2bbaebaa654a95a01f53e"
+    },
+    {
+     "identifier": "/us/usc/t1/s203",
+     "fingerprint": "sha256:a627c100f6be6337e6ef511012cef2cbf4123a7266ccceab29b2472545883fe2"
+    },
+    {
+     "identifier": "/us/usc/t1/s204",
+     "fingerprint": "sha256:09f2b390bf7c76a12061ec9f521c44cb16c32ca06d09f33e9d433a044c2bb230"
+    },
+    {
+     "identifier": "/us/usc/t1/s205",
+     "fingerprint": "sha256:ace380a8ec36e4bda57e9aa8259328a0cea4164028183957d0545a3641e5fc8f"
+    },
+    {
+     "identifier": "/us/usc/t1/s206",
+     "fingerprint": "sha256:d0009f299dd28de7051bd39d51edf1296b537ca47f4e437ad84538e3c9ad4f00"
+    },
+    {
+     "identifier": "/us/usc/t1/s207",
+     "fingerprint": "sha256:7a291b781cf0bfe163592e204a1248e440c9eeed5d94219fa202d2ac21d1abaf"
+    },
+    {
+     "identifier": "/us/usc/t1/s208",
+     "fingerprint": "sha256:d2119aed05641e1eb8d46d9c942c84cb1c50402f0406c0f3c9a1fcd51cc2e3cd"
+    },
+    {
+     "identifier": "/us/usc/t1/s209",
+     "fingerprint": "sha256:4bbd9e1478fcf812d9658b0ac71a083eae5247ef30a1bea8f9c0e9bc1f161a10"
+    },
+    {
+     "identifier": "/us/usc/t1/s210",
+     "fingerprint": "sha256:1fb71f8ad093ef932a4c812114466e917d0fbc1fd235788caebb216c324fa54b"
+    },
+    {
+     "identifier": "/us/usc/t1/s211",
+     "fingerprint": "sha256:595db8e5de98979c107573c610bcffb8f1a1df78c021b3564be87a0658a592a6"
+    },
+    {
+     "identifier": "/us/usc/t1/s212",
+     "fingerprint": "sha256:157ce566afd78ecb958683d21f4b3870e5c5c3dad497e80103dcdf0edcd33281"
+    },
+    {
+     "identifier": "/us/usc/t1/s213",
+     "fingerprint": "sha256:d5470a81844ba06abda59343166e823f037b0a11fe02c2e76cc5fcf15fcc1e43"
+    }
+   ]
+  }
+ ]
+}

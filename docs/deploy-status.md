@@ -709,6 +709,21 @@ ADR-0082 is deployed, that load of title 42 is the same kill again and the same 
 
 ## Still owed
 
+**Section text fingerprints (ADR-0127).** The deploy that carries ADR-0127 applies migration
+`f2c7a9e4b1d6` (`section_versions.text_fingerprint`) and runs `python -m ingest fingerprints`
+after the positive-law pass, bounded at 30 minutes and never fatal. It commits every 2,000
+versions, so a run the timeout stops continues on the next deploy. Locally it filled 5,097
+versions in 7.3 seconds; the box's 489,738 have not been timed. After that deploy:
+
+```bash
+grep -A2 'filling section text fingerprints' /var/lib/uscode/logs/deploy.log | tail -3
+curl -s https://uscode.linkedlegislation.org/api/v1/us/usc/t16/s45f | jq -r .text_fingerprint
+curl -s https://uscode.linkedlegislation.org/api/v1/fingerprints/$(curl -s https://uscode.linkedlegislation.org/api/v1/us/usc/t16/s45f | jq -r .text_fingerprint) | jq '.matches[] | [.identifier, .first_release.label, .last_release.label, .release_count]'
+```
+
+The last line of the log reads `N of M versions have a fingerprint`; N equals M when the pass has
+finished.
+
 **The store of redlines (ADR-0120).** After the deploy that carries ADR-0120, on the box:
 `sudo bash deploy/install-crons.sh` (adds the daily `deploy/diffs-build.sh` at 08:13 UTC), then
 `bash deploy/diffs-build.sh 42` once by hand and read `$DATA_ROOT/logs/diffs-build.log` for its

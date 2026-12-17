@@ -32,6 +32,7 @@ from ingest.records import (
     TextBlock,
     TextStream,
     notes_hash_of,
+    text_fingerprint_of,
     text_hash_of,
     utf16_length,
 )
@@ -570,6 +571,7 @@ class StreamingSectionParser:
             # fragment via `plain_text()`/`notes_text()` (ADR-0074).
             text_hash=text_hash_of(self.plain_text(element)),
             notes_hash=notes_hash_of(self.notes_text(element)),
+            text_fingerprint=text_fingerprint_of(element),
             source_credit=self._normalize(
                 element.find(self._q(self.elements.source_credit))
             ),
