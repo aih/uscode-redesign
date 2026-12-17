@@ -460,6 +460,16 @@ const STATE_SETUP: Record<string, { routeId: string; setup: (page: Page) => Prom
       await expect(page.locator(".srcs__name[aria-pressed='true']")).toHaveCount(1);
     },
   },
+  "back-to-top-shown": {
+    routeId: "section",
+    setup: async (page) => {
+      // The back-to-top button (ADR-0127), which is `hidden` until the page has
+      // scrolled more than one window height.
+      await page.goto(SECTION, { waitUntil: "load" });
+      await page.locator("footer").scrollIntoViewIfNeeded();
+      await expect(page.locator(".totop")).toBeVisible();
+    },
+  },
   "footnote-open": {
     routeId: "section",
     setup: async (page) => {

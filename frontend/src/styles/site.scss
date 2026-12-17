@@ -1271,6 +1271,77 @@
   display: none;
 }
 
+/* The back-to-top button (ADR-0127), `BackToTop.astro`. Bottom right, under
+ * the shortcut status line's z-index and every sheet and card. An arrow alone
+ * below 40em; from 40em the word and the key `t` as well. */
+.totop {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 0.75rem;
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 0.85rem;
+  line-height: 1;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 1.375rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  cursor: pointer;
+}
+
+.totop[hidden] {
+  display: none;
+}
+
+.totop:hover {
+  background: var(--field);
+}
+
+.totop:focus-visible {
+  outline: 0.25rem solid var(--target-edge);
+  outline-offset: 0;
+}
+
+.totop__icon {
+  flex: none;
+}
+
+.totop__label,
+.totop__kbd {
+  display: none;
+}
+
+.totop__kbd {
+  padding: 0.1rem 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  background: var(--page);
+  border: 1px solid var(--rule);
+  border-radius: 0.2rem;
+}
+
+@media (min-width: 40em) {
+  .totop__label,
+  .totop__kbd {
+    display: inline;
+  }
+}
+
+@media print {
+  .totop {
+    display: none;
+  }
+}
+
 /* The accelerator on the shortcuts row, at the far end of it the way a desktop
  * menu prints one. Its own `--panel` against the panel's `--page` so it reads
  * as a key rather than as text, in both themes and on a hovered row — where the
