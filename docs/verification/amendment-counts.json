@@ -1,0 +1,336 @@
+{
+ "generated_by": "scripts/amendment_counts.py",
+ "counts": {
+  "amending_acts": "the Acts a section's source credit cites other than the Acts the section came from, each once",
+  "other_instruments": "the reorganization plans, executive orders, proclamations and resolutions of one House the credit cites after its first citation",
+  "changes_noted": "the paragraphs of the section's Amendments notes"
+ },
+ "files": [
+  {
+   "file": "tests/fixtures/usc16_slice.xml",
+   "release_point": "119-102not101",
+   "sections": 158,
+   "with_source_credit": 38
+  },
+  {
+   "file": "samples/uslm2/USLM2/usc01.xml",
+   "release_point": null,
+   "sections": 39,
+   "with_source_credit": 39
+  }
+ ],
+ "sections": 197,
+ "with_source_credit": 77,
+ "amended": 25,
+ "citations": 123,
+ "amending_acts": 40,
+ "other_instruments": 6,
+ "changes_noted": 38,
+ "sections_by_amending_acts": {
+  "0": 52,
+  "1": 17,
+  "2": 5,
+  "3": 1,
+  "4": 1,
+  "6": 1
+ },
+ "titles": [
+  {
+   "title": "1",
+   "with_source_credit": 39,
+   "amended": 13,
+   "amending_acts": 22,
+   "most": {
+    "citation": "1 U.S.C. 112b",
+    "amending_acts": 6
+   }
+  },
+  {
+   "title": "16",
+   "with_source_credit": 38,
+   "amended": 12,
+   "amending_acts": 18,
+   "most": {
+    "citation": "16 U.S.C. 17j–2",
+    "amending_acts": 4
+   }
+  }
+ ],
+ "most_amended": [
+  {
+   "citation": "1 U.S.C. 112b",
+   "identifier": "/us/usc/t1/s112b",
+   "heading": "United States international agreements; transmission to Congress",
+   "status": "",
+   "enacted": 1972,
+   "amending_acts": 6,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 10
+  },
+  {
+   "citation": "16 U.S.C. 17j–2",
+   "identifier": "/us/usc/t16/s17j–2",
+   "heading": "Authorization of appropriations for road maintenance and repair, etc.",
+   "status": "",
+   "enacted": 1946,
+   "amending_acts": 4,
+   "other_instruments": 0,
+   "last_amended": 2014,
+   "changes_noted": 3
+  },
+  {
+   "citation": "1 U.S.C. 112a",
+   "identifier": "/us/usc/t1/s112a",
+   "heading": "United States Treaties and Other International Agreements; contents; admissibility in evidence",
+   "status": "",
+   "enacted": 1950,
+   "amending_acts": 3,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 3
+  },
+  {
+   "citation": "1 U.S.C. 113",
+   "identifier": "/us/usc/t1/s113",
+   "heading": "“Little and Brown’s” edition of laws and treaties; slip laws; Treaties and Other International Acts Series; admissibility in evidence",
+   "status": "",
+   "enacted": 1947,
+   "amending_acts": 2,
+   "other_instruments": 0,
+   "last_amended": 1984,
+   "changes_noted": 2
+  },
+  {
+   "citation": "1 U.S.C. 201",
+   "identifier": "/us/usc/t1/s201",
+   "heading": "Publication and distribution of Code of Laws of United States and Supplements and District of Columbia Code and Supplements",
+   "status": "",
+   "enacted": 1947,
+   "amending_acts": 2,
+   "other_instruments": 1,
+   "last_amended": 2014,
+   "changes_noted": 2
+  },
+  {
+   "citation": "16 U.S.C. 30",
+   "identifier": "/us/usc/t16/s30",
+   "heading": "Jail building; office of magistrate judge",
+   "status": "",
+   "enacted": 1894,
+   "amending_acts": 2,
+   "other_instruments": 0,
+   "last_amended": 1990,
+   "changes_noted": 0
+  },
+  {
+   "citation": "16 U.S.C. 32",
+   "identifier": "/us/usc/t16/s32",
+   "heading": "Lease of lands within park",
+   "status": "",
+   "enacted": 1894,
+   "amending_acts": 2,
+   "other_instruments": 0,
+   "last_amended": 1907,
+   "changes_noted": 0
+  },
+  {
+   "citation": "16 U.S.C. 45f",
+   "identifier": "/us/usc/t16/s45f",
+   "heading": "Mineral King Valley addition authorized",
+   "status": "",
+   "enacted": 1978,
+   "amending_acts": 2,
+   "other_instruments": 0,
+   "last_amended": 2004,
+   "changes_noted": 3
+  },
+  {
+   "citation": "1 U.S.C. 1",
+   "identifier": "/us/usc/t1/s1",
+   "heading": "Words denoting number, gender, and so forth",
+   "status": "",
+   "enacted": 1947,
+   "amending_acts": 1,
+   "other_instruments": 2,
+   "last_amended": 2012,
+   "changes_noted": 3
+  },
+  {
+   "citation": "1 U.S.C. 7",
+   "identifier": "/us/usc/t1/s7",
+   "heading": "Marriage",
+   "status": "",
+   "enacted": 1996,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 1
+  },
+  {
+   "citation": "1 U.S.C. 105",
+   "identifier": "/us/usc/t1/s105",
+   "heading": "Title of appropriation Acts",
+   "status": "",
+   "enacted": 1947,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 1974,
+   "changes_noted": 1
+  },
+  {
+   "citation": "1 U.S.C. 106a",
+   "identifier": "/us/usc/t1/s106a",
+   "heading": "Promulgation of laws",
+   "status": "",
+   "enacted": 1951,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 1984,
+   "changes_noted": 1
+  },
+  {
+   "citation": "1 U.S.C. 106b",
+   "identifier": "/us/usc/t1/s106b",
+   "heading": "Amendments to Constitution",
+   "status": "",
+   "enacted": 1951,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 1984,
+   "changes_noted": 1
+  },
+  {
+   "citation": "1 U.S.C. 112",
+   "identifier": "/us/usc/t1/s112",
+   "heading": "Statutes at Large; contents; admissibility in evidence",
+   "status": "",
+   "enacted": 1947,
+   "amending_acts": 1,
+   "other_instruments": 2,
+   "last_amended": 1984,
+   "changes_noted": 3
+  },
+  {
+   "citation": "1 U.S.C. 205",
+   "identifier": "/us/usc/t1/s205",
+   "heading": "Codes and Supplement; where printed; form and style; ancillaries",
+   "status": "",
+   "enacted": 1947,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 2014,
+   "changes_noted": 0
+  },
+  {
+   "citation": "1 U.S.C. 207",
+   "identifier": "/us/usc/t1/s207",
+   "heading": "Copies of acts and resolutions in slip form; additional number printed for Committee on the Judiciary of House of Representatives",
+   "status": "",
+   "enacted": 1947,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 2014,
+   "changes_noted": 0
+  },
+  {
+   "citation": "1 U.S.C. 209",
+   "identifier": "/us/usc/t1/s209",
+   "heading": "Copies of Supplements to Code of Laws of United States and of District of Columbia Code and Supplements; conclusive evidence of original",
+   "status": "",
+   "enacted": 1947,
+   "amending_acts": 1,
+   "other_instruments": 1,
+   "last_amended": 2014,
+   "changes_noted": 1
+  },
+  {
+   "citation": "16 U.S.C. 1a–7b",
+   "identifier": "/us/usc/t16/s1a–7b",
+   "heading": "Protection of right of individuals to bear arms",
+   "status": "",
+   "enacted": 2009,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 2014,
+   "changes_noted": 2
+  },
+  {
+   "citation": "16 U.S.C. 21a",
+   "identifier": "/us/usc/t16/s21a",
+   "heading": "Revision of boundaries; contiguous national forests; jurisdiction of forests",
+   "status": "",
+   "enacted": 1929,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 1930,
+   "changes_noted": 1
+  },
+  {
+   "citation": "16 U.S.C. 23",
+   "identifier": "/us/usc/t16/s23",
+   "heading": "Detail of troops for protection of park",
+   "status": "",
+   "enacted": 1883,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 1947,
+   "changes_noted": 0
+  },
+  {
+   "citation": "16 U.S.C. 26",
+   "identifier": "/us/usc/t16/s26",
+   "heading": "Regulations for hunting and fishing in park; punishment for violations; forfeitures",
+   "status": "",
+   "enacted": 1894,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 1916,
+   "changes_noted": 0
+  },
+  {
+   "citation": "16 U.S.C. 30a",
+   "identifier": "/us/usc/t16/s30a",
+   "heading": "Existing laws as affected",
+   "status": "",
+   "enacted": 1894,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 1947,
+   "changes_noted": 0
+  },
+  {
+   "citation": "16 U.S.C. 35",
+   "identifier": "/us/usc/t16/s35",
+   "heading": "Private use of electricity from lighting and power plant",
+   "status": "",
+   "enacted": 1903,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 1947,
+   "changes_noted": 0
+  },
+  {
+   "citation": "16 U.S.C. 38",
+   "identifier": "/us/usc/t16/s38",
+   "heading": "Exchange for State or private lands authorized",
+   "status": "",
+   "enacted": 1926,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 1960,
+   "changes_noted": 0
+  },
+  {
+   "citation": "16 U.S.C. 119a",
+   "identifier": "/us/usc/t16/s119a",
+   "heading": "Boundaries",
+   "status": "",
+   "enacted": 1958,
+   "amending_acts": 1,
+   "other_instruments": 0,
+   "last_amended": 1986,
+   "changes_noted": 1
+  }
+ ]
+}

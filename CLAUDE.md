@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,362** Python tests; `make test-web` = **635** frontend tests; `make test-e2e` = **842**
+`make test` = **1,378** Python tests; `make test-web` = **635** frontend tests; `make test-e2e` = **842**
 Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(122 ADRs, numbered to 0124 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(123 ADRs, numbered to 0125 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -982,6 +982,24 @@ quote more than once and ends with other words is a fault. A review request show
 as `'s' (the occurrence that ends '…')`. The prompts are unchanged. 42 U.S.C. 203, held in
 `held-1` for three such letters, passed its first review in `t42-ch6a-4`.
 
+**A section's amendments are counted from its source credit** (ADR-0125).
+`scripts/amendment_counts.py` reads title files through the parsers and `apparatus()` and calls
+no model. A credit's citations are the parts a semicolon separates. The section came from the
+first Act of the first citation and from each further Act of that citation that follows "as
+added" or does not follow "amended"; every other Act the credit cites is an amending Act,
+counted once. Reorganization plans, executive orders, proclamations and resolutions of one House
+are counted apart as other instruments, and `changes_noted` is the paragraphs of the Amendments
+notes. A row has `citation`, `identifier`, `heading`, `status`, `enacted`, `amending_acts`,
+`other_instruments`, `last_amended` and `changes_noted`; `--layers provenance/store` adds
+`layer` (the set that holds a sources layer for the section's `content_hash`) and `acts_in_text`
+(the sources of that layer's `amendment` spans). With no path it writes
+`docs/verification/amendment-counts.json` from the fixtures, which
+`tests/test_amendment_counts.py` holds current. `docs/verification/amendment-counts-119-154.json`
+is the Code at 119-154 from OLRC's `xml_uscAll@119-154.zip`: 60,493 sections, 51,019 with a
+credit, 25,679 with an amending Act, 93,348 amending Acts in all; 5 U.S.C. 5315 has 180, the
+most, and 29 U.S.C. 206 has 14. For 10,879 of the 10,881 sections whose version has a layer in
+`provenance/store`, the program's Acts are the layer's sources with `in_credit`.
+
 **A law's `title` in a layer is the short title the law gives itself** (ADR-0117, amending
 ADR-0101). The Statutes at Large site lists the short titles a law's file marks, at most eight, in
 the order of its text; the first is a part's in an omnibus law (`Child Pornography Prevention Act
@@ -1408,6 +1426,12 @@ bash deploy/layers-build.sh SET | --resume | --status
 python3 deploy/layers_sync.py --root DIR --from s3://…|DIR [--stage ID]
                 # the published sets into the directory LAYERS_DIR names, and live.json.
                 # On the box: bash deploy/layers-sync.sh
+uv run python scripts/amendment_counts.py [PATH…] [--csv OUT] [--json OUT] [--layers DIR] [--top N]
+                # the Acts that have amended each section, counted from its source credit
+                # (ADR-0125). With no path: the fixtures → docs/verification/
+                # amendment-counts.json. A path is a title's XML file or a zip of them;
+                # --csv writes a row per section, --layers adds the layer columns.
+                # No database, no network, no model.
 uv run python scripts/inline_elements.py
                 # recount which USLM elements occur in running prose across the committed
                 # samples → docs/verification/inline-elements.json, which tests/uslm.test.ts
