@@ -126,5 +126,18 @@
   "/us/usc/t42/s1395jjj",
   "/us/usc/t42/s1395lll",
   "/us/usc/t42/s1395mmm"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch7-2/manifest.json.gz",
+  "sha256": "70cf54ddb54aa823424d30ab6108f4bef4f6716c8f32bb9c65443becf582c935",
+  "sections": 108,
+  "bytes": 739063,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }
