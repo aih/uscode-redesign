@@ -1,0 +1,30 @@
+---
+/**
+ * The list of a layer's sources, after a section's text (ADR-0126): a
+ * `<details>` that starts closed. Opening it fetches the layer as opening the
+ * control does (`LayerControl`'s script runs both), and the view draws into
+ * its panel the sources, each with the steps through its passages, and the
+ * table of sources by provision. It is open or closed whether or not the text
+ * is marked; a step to a passage marks the text.
+ */
+import type { LayerOffer } from "../lib/layers";
+
+interface Props {
+  offer: LayerOffer;
+}
+
+const { layer } = Astro.props.offer;
+---
+
+<section class="lyr-after" aria-label={`${layer.label} of this section`}>
+  <details class="lyrlist" id={`${layer.name}-list`} data-layer-list>
+    <summary class="lyrlist__summary">List of {layer.label.toLowerCase()}</summary>
+    <div class="lyrlist__panel">
+      <p class="lyrlist__status" role="status" data-layer-status></p>
+      <button type="button" class="usa-button usa-button--outline lyrlist__retry" data-layer-retry hidden>
+        Try again
+      </button>
+      <div data-layer-panel></div>
+    </div>
+  </details>
+</section>

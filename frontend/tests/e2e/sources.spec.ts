@@ -12,6 +12,9 @@
  * the 1968 Act that enacted it, the 1978 and 1983 Acts that amended it, and
  * the Code's editors.
  *
+ * The control under the heading marks the text; the list of sources after the
+ * text is a disclosure of its own that starts closed (ADR-0126).
+ *
  * Needs the site running: `make dev-all`.
  */
 import { expect, test, type Page } from "@playwright/test";
@@ -20,6 +23,9 @@ const SECTION = "/app/us/usc/t16/s1241";
 const LAYERS = "**/api/v1/layers/**";
 const ARTICLE = "article.section-body";
 const MARKS = `${ARTICLE} mark.lyr`;
+/** The live regions of the control and of the list. */
+const STATUS = ".lyrctl__status";
+const LIST_STATUS = ".lyrlist__status";
 
 /** The article's text and markup, for comparing before and after. */
 async function article(page: Page): Promise<{ text: string; html: string }> {
@@ -44,6 +50,11 @@ async function openView(page: Page): Promise<void> {
   await expect(page.locator(MARKS).first()).toBeAttached();
 }
 
+async function openList(page: Page): Promise<void> {
+  await page.locator(".lyrlist__summary").click();
+  await expect(page.locator(".srcs__item").first()).toBeVisible();
+}
+
 test.describe("a page load", () => {
   test("asks for no layer and none of the view's code", async ({ page }) => {
     const asked: string[] = [];
@@ -66,6 +77,7 @@ test.describe("a page load", () => {
   test("of a section with no layer carries no control and no code", async ({ page }) => {
     await page.goto("/app/us/usc/t16/s45f");
     await expect(page.locator(".lyrctl")).toHaveCount(0);
+    await expect(page.locator(".lyrlist")).toHaveCount(0);
     await expect(page.locator("template[data-layer-code]")).toHaveCount(0);
   });
 
@@ -94,7 +106,7 @@ test.describe("opening the control", () => {
     const script = await heldScript(page);
 
     await page.locator(".lyrctl__summary").click();
-    const status = page.locator("[data-layer-status]");
+    const status = page.locator(STATUS);
     await expect(status).toHaveText("Loading sources…");
     await expect(status).toBeVisible();
     await expect(page.locator(".lyrctl")).toHaveAttribute("aria-busy", "true");
@@ -123,7 +135,6 @@ test.describe("opening the control", () => {
 
     await expect(page.locator(MARKS)).toHaveCount(0);
     expect((await article(page)).html).toBe(before.html);
-    await expect(page.locator("[data-layer-table]")).toBeHidden();
     await expect(page).toHaveURL(new RegExp(`${SECTION}$`, "u"));
 
     // A second opening asks for nothing again.
@@ -169,10 +180,10 @@ test.describe("a layer that does not arrive", () => {
     const before = await article(page);
     await page.locator(".lyrctl__summary").click();
 
-    const status = page.locator("[data-layer-status]");
+    const status = page.locator(STATUS);
     await expect(status).toHaveText("Sources could not be loaded.");
     await expect(status).toBeVisible();
-    const retry = page.locator("[data-layer-retry]");
+    const retry = page.locator(".lyrctl__retry");
     await expect(retry).toBeVisible();
     expect((await article(page)).html).toBe(before.html);
 
@@ -186,8 +197,8 @@ test.describe("a layer that does not arrive", () => {
     await page.route(LAYERS, (route) => route.fulfill({ status: 429, body: "{}" }));
     await page.goto(SECTION);
     await page.locator(".lyrctl__summary").click();
-    await expect(page.locator("[data-layer-status]")).toContainText("Too many requests");
-    await expect(page.locator("[data-layer-retry]")).toBeVisible();
+    await expect(page.locator(STATUS)).toContainText("Too many requests");
+    await expect(page.locator(".lyrctl__retry")).toBeVisible();
   });
 
   test("built over another text marks nothing and says so", async ({ page }) => {
@@ -203,9 +214,61 @@ test.describe("a layer that does not arrive", () => {
 
     await page.locator(".lyrctl__summary").click();
 
-    await expect(page.locator(".srcs__none")).toHaveText("Sources are not available for this version of the text.");
+    await expect(page.locator(".lyrctl .srcs__none")).toHaveText("Sources are not available for this version of the text.");
+    await page.locator(".lyrlist__summary").click();
+    await expect(page.locator(".lyrlist .srcs__none")).toHaveText("Sources are not available for this version of the text.");
     await expect(page.locator("mark.lyr")).toHaveCount(0);
     expect((await article(page)).html).toBe(before.html);
+  });
+});
+
+test.describe("the list of sources", () => {
+  test("is after the text, closed, and opens without marking the text", async ({ page }) => {
+    const asked: string[] = [];
+    page.on("request", (request) => asked.push(new URL(request.url()).pathname));
+    await page.goto(`${SECTION}?view=sources`);
+    await expect(page.locator(MARKS).first()).toBeAttached();
+
+    const list = page.locator(".lyrlist");
+    await expect(list).not.toHaveAttribute("open", "");
+    await expect(page.locator(".srcs__item").first()).toBeHidden();
+    const order = await page.evaluate(() => {
+      const text = document.querySelector("article.section-body")!;
+      const after = document.querySelector(".lyrlist")!;
+      return text.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING;
+    });
+    expect(order, "the list follows the article").toBeTruthy();
+
+    // Closing the marks leaves the list as it was, and opening the list asks
+    // for nothing again and marks nothing.
+    await page.locator(".lyrctl__summary").click();
+    await expect(page.locator(MARKS)).toHaveCount(0);
+    await openList(page);
+    await expect(page.locator(".srcs__item")).toHaveCount(4);
+    await expect(page.locator(MARKS)).toHaveCount(0);
+    expect(asked.filter((path) => path.startsWith("/api/v1/layers"))).toHaveLength(1);
+  });
+
+  test("opened first fetches the sources, and a step to a passage marks the text", async ({ page }) => {
+    await page.goto(SECTION);
+    await settled(page);
+    await openList(page);
+    await expect(page.locator(".lyrctl")).not.toHaveAttribute("open", "");
+    await expect(page.locator(MARKS)).toHaveCount(0);
+
+    await page.locator(".srcs__item[data-source='pl-95-625'] .srcs__go").last().click();
+    await expect(page.locator(".lyrctl")).toHaveAttribute("open", "");
+    await expect(page.locator(".lyrcard")).toContainText("1 of 4");
+    await expect(page.locator(`${MARKS}.lyr--at`).first()).toBeInViewport();
+    await expect(page).toHaveURL(/[?&]view=sources$/u);
+  });
+
+  test("links from the control's panel, and the link opens it", async ({ page }) => {
+    await page.goto(`${SECTION}?view=sources`);
+    await expect(page.locator(MARKS).first()).toBeAttached();
+    await page.locator(".srcs__listlink").click();
+    await expect(page.locator(".lyrlist")).toHaveAttribute("open", "");
+    await expect(page.locator(".srcs__item").first()).toBeInViewport();
   });
 });
 
@@ -214,6 +277,7 @@ test.describe("the legend", () => {
     await page.goto(SECTION);
     await settled(page);
     await openView(page);
+    await openList(page);
   });
 
   test("lists the Act that enacted the section, the Acts that amended it, and the editors", async ({ page }) => {
@@ -257,7 +321,7 @@ test.describe("the legend", () => {
       ...new Set(marks.map((mark) => (mark as HTMLElement).dataset.s)),
     ]);
     expect(sources).toEqual(["pl-98-11"]);
-    await expect(page.locator("[data-layer-status]")).toHaveText("Marking Pub. L. 98–11 alone: 4 passages.");
+    await expect(page.locator(LIST_STATUS)).toHaveText("Marking Pub. L. 98–11 alone: 4 passages.");
 
     await name.click();
     await expect(name).toHaveAttribute("aria-pressed", "false");
@@ -351,10 +415,10 @@ test.describe("the legend", () => {
     for (const mark of await keyed.all()) await expect(mark).toBeVisible();
   });
 
-  test("puts a table of each provision's sources after the text", async ({ page }) => {
-    const table = page.locator("#sources-by-provision");
+  test("puts a table of each provision's sources in the list", async ({ page }) => {
+    const table = page.locator(".lyrlist #sources-by-provision");
     await expect(table).toBeAttached();
-    await page.locator(".srcs__tablelink").click();
+    await page.locator(".srcs-table__summary").click();
     await expect(table).toHaveAttribute("open", "");
     // The section's own number and heading, then subsections (a), (b) and (c).
     await expect(table.locator("tbody tr")).toHaveCount(4);

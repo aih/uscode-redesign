@@ -6,19 +6,19 @@
   "on_demand": {
     "counts": "The minified bytes of each file in src/layers, minified alone. The bundle is a little smaller: it drops what nothing imports.",
     "layers": {
-      "bytes": 22995,
+      "bytes": 23141,
       "files": {
         "engine.ts": 1895,
         "format.ts": 0,
         "index.ts": 376,
         "sha256.ts": 1736,
         "sources.ts": 6756,
-        "view.ts": 12232
+        "view.ts": 12378
       }
     }
   },
   "validated_against": "The rendered page — see docs/adr/0046 for the comparison against a live /app/us/usc/… response.",
-  "total_bytes": 650623,
+  "total_bytes": 651109,
   "routes": [
     {
       "route": "/app/",
@@ -420,7 +420,7 @@
     {
       "route": "/app/us/usc",
       "page": "pages/us/usc/[...identifier].astro",
-      "bytes": 53484,
+      "bytes": 53970,
       "scripts": 18,
       "components": [
         "ApparatusDisclosure.astro",

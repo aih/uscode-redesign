@@ -21,6 +21,7 @@ import Neighbors from "../../../components/Neighbors.astro";
 import SectionContents from "../../../components/SectionContents.astro";
 import CompareWith from "../../../components/CompareWith.astro";
 import LayerControl from "../../../components/LayerControl.astro";
+import LayerList from "../../../components/LayerList.astro";
 import StatusBadge from "../../../components/StatusBadge.astro";
 import WatchButton from "../../../components/WatchButton.astro";
 import {
@@ -492,8 +493,8 @@ const releaseContext = served
 
         <article class="section-body" set:html={sectionHtml} />
 
-        {/* Where an open layer view puts what it draws after the text. */}
-        {layerOffer && <div class="lyr-after" data-layer-table hidden />}
+        {/* The list of sources and the table of sources by provision (ADR-0126). */}
+        {layerOffer && <LayerList offer={layerOffer} />}
 
         {section.duplicates?.map((other, index) => (
           <>

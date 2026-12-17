@@ -1,8 +1,10 @@
 ---
 /**
- * A layer's control on a section page (ADR-0103): a `<details>` whose open
- * state is the view's. Open, the section's text is marked from the layer and
- * the panel holds the legend. Closed, the text is as the server sent it.
+ * A layer's control on a section page (ADR-0103, ADR-0126): a `<details>`
+ * whose open state is the marks'. Open, the section's text is marked from the
+ * layer and the panel holds the options of what is marked. Closed, the text is
+ * as the server sent it. The list of sources is `LayerList`, after the text,
+ * a disclosure of its own that starts closed; this script runs both.
  *
  * The page carries the control, this component's inline script and an inert
  * copy of the overlay's script tag (`LayerCode`). The layer file and the
@@ -61,17 +63,22 @@ const { layer, href } = offer;
   {
     const start = () => {
       const control = document.querySelector("details[data-layer-control]");
+      const list = document.querySelector("details[data-layer-list]");
       const article = document.querySelector("article.section-body");
       if (!control || !article) return;
       const name = control.dataset.layer;
-      const status = control.querySelector("[data-layer-status]");
-      const retry = control.querySelector("[data-layer-retry]");
+      const boxes = list ? [control, list] : [control];
+      const all = (selector) => boxes.map((box) => box.querySelector(selector));
+      const statuses = all("[data-layer-status]");
+      const retries = all("[data-layer-retry]");
       const mount = {
         article,
         panel: control.querySelector("[data-layer-panel]"),
-        status,
-        table: document.querySelector("[data-layer-table]"),
+        status: statuses[0],
+        list: list && list.querySelector("[data-layer-panel]"),
+        listStatus: statuses[1] || null,
         guide: control.dataset.guide || null,
+        open: () => (control.open = true),
       };
       let view = null;
       let pending = null;
@@ -95,25 +102,30 @@ const { layer, href } = offer;
           return answer.json();
         });
 
+      const state = (value, said, busy) => {
+        for (const box of boxes) {
+          box.dataset.state = value;
+          if (busy) box.setAttribute("aria-busy", "true");
+          else box.removeAttribute("aria-busy");
+        }
+        for (const status of statuses) status.textContent = said;
+        for (const retry of retries) retry.hidden = value !== "failed";
+      };
+
       const load = () => {
-        status.textContent = control.dataset.loading;
-        control.dataset.state = "loading";
-        control.setAttribute("aria-busy", "true");
-        retry.hidden = true;
+        if (view || pending) return;
+        state("loading", control.dataset.loading, true);
         pending = Promise.all([file(), code()])
           .then(([layer]) => {
             view = window.uscLayers.start(name, mount, layer);
             if (!view) throw new Error("view");
-            control.dataset.state = "ready";
+            state("ready", "", false);
             if (control.open) view.show();
           })
           .catch((error) => {
-            status.textContent = error.status === 429 ? control.dataset.busy : control.dataset.failed;
-            control.dataset.state = "failed";
-            retry.hidden = false;
+            state("failed", error.status === 429 ? control.dataset.busy : control.dataset.failed, false);
           })
           .finally(() => {
-            control.removeAttribute("aria-busy");
             pending = null;
           });
       };
@@ -124,11 +136,10 @@ const { layer, href } = offer;
         else url.searchParams.delete("view");
         history.replaceState(history.state, "", url);
         if (view) control.open ? view.show() : view.hide();
-        else if (control.open && !pending) load();
+        else if (control.open) load();
       });
-      retry.addEventListener("click", () => {
-        if (!pending) load();
-      });
+      list?.addEventListener("toggle", () => list.open && load());
+      for (const retry of retries) retry.addEventListener("click", load);
       document.addEventListener("usc:layer", (event) => {
         if (event.detail !== name) return;
         event.preventDefault();
