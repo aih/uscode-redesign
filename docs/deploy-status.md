@@ -960,7 +960,22 @@ tables of costs above list `t42-03` with the 560 sections it had until 2026-12-1
 chapter 7, subchapters I to III, 47 sections. On 2026-12-16 the site lists no staged `t42-03`.
 `bash deploy/layers-build.sh --status` on the box lists a build that is waiting, and a build reads
 its set's descriptor from the checkout at each run, so a `t42-03` that is waiting continues with
-the 47 sections after the deploy.
+the 47 sections after the deploy. The deploy of commit `97eecadd` on 2026-12-16 carried the six
+sets: on 2026-12-17 at 00:04 UTC `/api/v1/layers` lists 53 sets, all live, with those six counts,
+and the section answers of 42 U.S.C. 203, 241, 300d, 300aa–15, 300gg–4 and 300mm–64 each list a
+sources layer. The four pages were not opened in a browser.
+
+**Title 42, chapter 21.** `t42-ch21` (78 of the 81 sections of chapter 21, Civil Rights, that
+`t42-06` listed until 2026-12-16) and `held-7` (the 3 it held: 42 U.S.C. 1997e, 2000e–4 and
+2000e–5) are in `provenance/store` with `published` descriptors. The two were built in a session
+and have no bill. After the deploy that carries them, `/api/v1/layers` should list
+`t42-ch21 true 78` and `held-7 true 3` (55 live sets), the section answers of 42 U.S.C. 1981,
+1983, 1997e, 2000e and 2000e–5 should each list a sources layer, and
+`/app/us/usc/t42/s1983?view=sources`, `/app/us/usc/t42/s1997e?view=sources` and
+`/app/us/usc/t42/s2000e?view=sources` should open with the text marked. Each of the 91 sections
+in force of chapter 21 then has a layer, ten of them from `demo-sections`. The two tables of
+costs above list `t42-06` with the 984 sections it had until 2026-12-16; it is now chapters 9 to
+42 other than chapter 21, 903 sections. On 2026-12-17 the site lists no staged `t42-06`.
 
 **Title 5.** `t5-01` to `t5-06` (1,103 of the 1,126 sections in force of Title 5 other than
 3108), `held-4` (the 14 sections `t5-01` to `t5-04` held) and `held-5` (the 9 `t5-05` held) are
