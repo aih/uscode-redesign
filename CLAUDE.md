@@ -713,7 +713,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds fifty-three sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds fifty-five sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -751,9 +751,12 @@ of Title 17 other than 115, whose text is over 12,000 words), `held-3` (17 U.S.C
 42 U.S.C. chapter 6A, subchapters II to IX, built on the box through Message Batches),
 `t42-ch6a-1` to `t42-ch6a-3` (502 of the 513 sections in force of chapter 6A, subchapters X to
 XXXI: 159 of 164, 209 of 213 and 134 of 136), `t42-ch6a-4` (23 of the 27 sections of chapter 6A
-that `t42-01`, `held-1` and `t42-02` held, 42 U.S.C. 203 among the 23), and `held-6` (the 15
-sections those four held). With them every section in force of chapter 6A, the Public Health
-Service Act, 1,392 sections, has a layer. The
+that `t42-01`, `held-1` and `t42-02` held, 42 U.S.C. 203 among the 23), `held-6` (the 15
+sections those four held), `t42-ch21` (78 of the 81 sections in force of 42 U.S.C. chapter 21,
+Civil Rights, other than 2000d to 2000d–7 and 2000e–2, which `demo-sections` holds), and
+`held-7` (the 3 it held: 42 U.S.C. 1997e, 2000e–4 and 2000e–5). With them every section in
+force of chapter 6A, the Public Health Service Act, 1,392 sections, and of chapter 21, 91
+sections, has a layer. The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9`,
 `t4`, `t35`, `t3` and `t17` the same way on 2026-12-12: the 119 sections of the first three passed their
@@ -766,7 +769,11 @@ six sets of Title 5 were built the same way on 2026-12-12 and 2026-12-13: 1,056 
 their first review and 47 their second, and the 23 of `held-4` and `held-5` passed the review of
 their return on a reader's findings. `t42-ch6a-1` to `t42-ch6a-4` were built the same way on
 2026-12-16: 474 of their 540 sections passed their first review and 51 their second, and the 15
-of `held-6` passed the review of their return on a reader's findings. `t50`, `t2`, `t2-2`,
+of `held-6` passed the review of their return on a reader's findings. `t42-ch21` was built the
+same way on 2026-12-16: 75 of its 81 sections passed their first review and 3 their second, and
+the 3 of `held-7` passed the review of their return on a reader's findings. The findings of 42
+U.S.C. 1997e give the headings of Pub. L. 104–134, title VIII, § 803(d), read from the Statutes
+at Large site, which the section's request does not hold. `t50`, `t2`, `t2-2`,
 `t48`, `t15-sb`, `held-1`, `t34-3`, `t6` and `held-2` were
 built on 2026-12-09 through Message Batches with `run --set ID --offline --count-stored --wait N`
 from a Claude Code session (ADR-0105's addendum): billed $47.92, $37.94, $0.53, $12.09, $19.89,

@@ -390,11 +390,12 @@ to 10 and 116 to 126, and of 35 U.S.C. 156, 200 to 211, 311 to 319 and 321 to
 329, each of which now holds the section an Act sets out in quoted text. The
 layers of the four sets are the ones built before that change.
 
-`t42-01.json` to `t42-10.json` and `t42-ch6a-1.json` to `t42-ch6a-3.json` are
-Title 42 in thirteen parts: 6,638 of the 6,673 sections in force at 119-149,
-listed by identifier in the order of the site's table of contents. A part
-ends at a chapter boundary, or at a subchapter boundary in chapters 6A and 7,
-and has 1,000 sections or fewer. `t42-01` to `t42-10` are built with
+`t42-01.json` to `t42-10.json`, `t42-ch6a-1.json` to `t42-ch6a-3.json` and
+`t42-ch21.json` are Title 42 in fourteen parts: 6,638 of the 6,673 sections in
+force at 119-149, listed by identifier in the order of the site's table of
+contents. A part ends at a chapter boundary, or at a subchapter boundary in
+chapters 6A and 7, and has 1,000 sections or fewer. `t42-ch21` is one chapter
+from the middle of `t42-06`. `t42-01` to `t42-10` are built with
 `deploy/layers-build.sh`. `t42-01` was built on the box through Message
 Batches, and `python -m provenance record --set t42-01 --store
 provenance/store --write` copied it into `provenance/store` and wrote its
@@ -417,7 +418,8 @@ report counts 1,808 requests and $62.06: 813 attributions, 105 returns and
 | `t42-03` | 47 | Chapter 7, subchapters I to III | 301 to 506 |
 | `t42-04` | 300 | Chapter 7, subchapters IV to XVII | 601 to 1394 |
 | `t42-05` | 339 | Chapter 7, subchapter XVIII to chapter 8C | 1395 to 1490v |
-| `t42-06` | 984 | Chapters 9 to 42 | 1501 to 3402 |
+| `t42-06` | 903 | Chapters 9 to 42 other than chapter 21 | 1501 to 3402 |
+| `t42-ch21` | 81 | Chapter 21 | 1981 to 2000h–6 |
 | `t42-07` | 901 | Chapters 43 to 81 | 3501 to 6892 |
 | `t42-08` | 954 | Chapters 82 to 107 | 6901 to 10008 |
 | `t42-09` | 940 | Chapters 108 to 148 | 10101 to 15707 |
@@ -476,6 +478,38 @@ and the words between them stood before the change. In 300ff–13 "grant" for
 "grants" leaves nothing to mark. In 300x–21 one mark is two as the review
 says, and one stands whole against the review with its citation in the
 Code's form, which the note gives as the Act's insertion.
+
+`t42-ch21.json` is the 81 sections of chapter 21, Civil Rights, that `t42-06`
+listed until 2026-12-16. It was built in a session that day like the four
+sets of chapter 6A: 81 attributions, 81 reviews, 6 returns and 6 second
+reviews, answered by 14 workers. The first review confirmed every entry of 75
+sections and returned 6 with 9 disputes and 13 missed changes. 42 U.S.C.
+2000e, 2000e–1 and 2000e–7 passed their second review, the set has 78 layers
+and no `findings`, and 1997e, 2000e–4 and 2000e–5 are held. The 81
+attribution requests are 73,861 words. 42 U.S.C. 1981 to 1983, 1985 to 1992
+and 1994 have the Revised Statutes as their base (ADR-0110), and their
+headings are the editors' with basis `form`.
+
+`held-7.json` is the three sections `t42-ch21` held, with `"review":
+"informed"` and a reader's findings for each: 3 returns and 3 reviews,
+answered by 4 workers, and 3 passed. The findings of 2000e–4 and 2000e–5 are
+the last review's. In 2000e–4 a mark leaves out a period that stood before
+the change, two marks are "s and entities" where the note gives "such person
+or entity" in the old words, and the comma after "judges" is a mark. In
+2000e–5 "subchapter" in subsection (k) has basis `form` and no `orig`, since
+the request holds no text of that subsection as enacted.
+
+The request of 42 U.S.C. 1997e holds no text of Pub. L. 104–134, which
+amended the section generally: the Statutes at Large site holds four sections
+under `/us/pl/104/134/tI/s101`. The first review disputed the headings as
+that Act's, and the second disputed them as the editors'. The findings give
+the headings of section 803(d) of the Act's title VIII, read from the
+Statutes at Large site at `/us/pl/104/134/tVIII/s803` (110 Stat. 1321–71):
+the section's heading and those of subsections (a) to (g) are the Act's with
+basis `statute`, "“Prisoner” defined" is the editors' where the Act has
+"Definition", and six of the editors' citations have the Act's words as
+their `orig`. With the ten sections of `demo-sections`, each of the 91
+sections in force of chapter 21 has a layer.
 
 The parts leave out the ten sections `demo-sections` holds (42 U.S.C. 2000d to
 2000d–7 and 2000e–2) and the 25 sections whose text is over 12,000 words: 42
