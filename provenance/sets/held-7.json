@@ -1,0 +1,41 @@
+{
+ "id": "held-7",
+ "title": "Sections of Title 42, chapter 21, that its set t42-ch21 held on 2026-12-16",
+ "sections": [
+  "/us/usc/t42/s1997e",
+  "/us/usc/t42/s2000e–4",
+  "/us/usc/t42/s2000e–5"
+ ],
+ "review": "informed",
+ "findings": {
+  "42 U.S.C. 1997e": [
+   "The headings H1 to H8 are Pub. L. 104–134's and H9 is the editors': the base `H*` takes source pl-104-134 with basis statute, and a base for H9 takes source ed with basis statute. The last review's finding on B2 is right that nothing in this request shows whose the headings are. The Act's text is read here from the Statutes at Large site, which holds it at /us/pl/104/134/tVIII/s803 (110 Stat. 1321–71 to 1321–73).",
+   "Section 803(d) of title VIII of Pub. L. 104–134 amended section 7 of the Act to read as a section headed “SEC. 7. SUITS BY PRISONERS.”, whose subsections begin “(a) Applicability of Administrative Remedies.—”, “(b) Failure of State To Adopt or Adhere to Administrative Grievance Procedure.—”, “(c) Dismissal.—”, “(d) Attorney’s Fees.—”, “(e) Limitation on Recovery.—”, “(f) Hearings.—”, “(g) Waiver of Reply.—” and “(h) Definition.—”. Allowing for capitals, those are H1 to H8. H9 reads “Prisoner” defined where the Act reads “Definition”.",
+   "The Act's text gives the words the editors' citations stand in place of. M1, M3, M8 and M9 (“section 1983 of this title” in S1, S4, S17 and S20) take basis statute and orig “section 1979 of the Revised Statutes of the United States (42 U.S.C. 1983)”. M2 in S2 takes basis statute and orig “section 3 or 5 of this Act”. M5 in S8 takes basis statute and orig “section 2 of the Revised Statutes”, the Act's words in subsec. (d)(1)(A). M4, M6, M7 and the three entries of `errors` stand as they are, with the same words.",
+   "The Act's text differs from the Code's in nothing else that takes a mark. In S13 the Act reads “section 3006A of title 18, United States Code,”: the editors struck three words and supplied none. “plaintiffs rights” in the site's text of subsec. (d)(1)(A) is a fault of its scan."
+  ],
+  "42 U.S.C. 2000e–4": [
+   "The review's findings on M2, M37 and M39 and the change it lists as missed are right, and every other entry stands as it is, with the same words.",
+   "M2 in S1 is “for a term of five years”, without the period after it. The 1964 text ends the sentence “by and with the advice and consent of the Senate.”, and section 8(d) of Pub. L. 92–261 put the five words before that period.",
+   "N4.1 gives “such person or entity” in the old words of cls. (ii) and (iii) and “such persons and entities” in the new. “such person” stood before each change and stands after it. M37 in S37 and M39 in S38 are each “s and entities”, with `within` “persons and entities”.",
+   "Add a mark in S1 for the comma after “judges”, with `within` “judges,”, source pl-92-261, kind amendment and basis note N4.7. The 1964 text reads “attorneys, and employees”, the text of section 8(d) of Pub. L. 92–261 has “hearing examiners,” after “attorneys,”, and Pub. L. 95–251 put “administrative law judges” in place of the two words (N4.5)."
+  ],
+  "42 U.S.C. 2000e–5": [
+   "The review's finding on M34 is right, and every entry other than M34 stands as it is, with the same words.",
+   "M34 in S27 stays the mark “subchapter”, with source ed and kind editorial, and takes basis form and no orig. This request holds no text of section 706(k) as Pub. L. 88–352 enacted it, and no note quotes it. Say in its why that the Code writes “this subchapter” where title VII of the Civil Rights Act of 1964 speaks of itself, as the Acts' texts show for M9, M10 and M20."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-7/manifest.json.gz",
+  "sha256": "4dd65ed0dfa52fa6744b69875e7621a7070fc300c5aaac255366bff0ecb6d6a5",
+  "sections": 3,
+  "bytes": 18491,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}
