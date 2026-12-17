@@ -690,3 +690,16 @@ export function provisionLabel(remainder: string): string {
     .map((segment) => `(${segment})`)
     .join("");
 }
+
+/**
+ * `/app/verify` — check a copy of a section's text against its fingerprint
+ * (ADR-0127). With `identifier`, the page compares the copy with that section
+ * at `release` (the newest release point when it is omitted).
+ */
+export function verifyHref(identifier?: string | null, release?: string | null): string {
+  const params = new URLSearchParams();
+  if (identifier) params.set("section", identifier);
+  if (identifier && release) params.set("release", release);
+  const query = params.toString();
+  return `${APP}/verify${query ? `?${query}` : ""}`;
+}

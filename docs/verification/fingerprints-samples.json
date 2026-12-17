@@ -1,0 +1,42 @@
+{
+ "generated_by": "scripts/fingerprints.py --samples",
+ "profile": "usc-text-v1",
+ "verify_law_doc": "0.1.0",
+ "digest": "SHA-256 over one line per section, in document order: identifier and fingerprint, tab-separated, each line ended by a line feed",
+ "sections": 11512,
+ "files": [
+  {
+   "path": "samples/uslm1/usc16.xml",
+   "schema": "uslm1",
+   "sections": 5095,
+   "distinct": 5095,
+   "sha256": "fc9c5a32f914fcaa69c0de2023fb4314eddb096df20bf4833394415b10492f37"
+  },
+  {
+   "path": "samples/uslm2/USLM2/usc16.xml",
+   "schema": "uslm2",
+   "sections": 5028,
+   "distinct": 5028,
+   "sha256": "358f93fe2903087120a9f226b0ee8817b73600cc611706d7bf460070939e1659"
+  },
+  {
+   "path": "samples/uslm2/USLM2/usc49.xml",
+   "schema": "uslm2",
+   "sections": 1350,
+   "distinct": 1350,
+   "sha256": "d5c3d4ba8eeb08bde6544572f17da826e8f22743d330602023906e9ff1068d42"
+  },
+  {
+   "path": "samples/uslm2/USLM2/usc01.xml",
+   "schema": "uslm2",
+   "sections": 39,
+   "distinct": 39,
+   "sha256": "33c7539d82710001f65db55da291ed08d019ab448aa376c9fda378a9fb32ffc6"
+  }
+ ],
+ "title_16_across_generations": {
+  "note": "The USLM 1.x and 2.x samples of Title 16 are from different release points, and 2.x writes a subsection heading in title case followed by '.—', where 1.x writes it in sentence case with no separator.",
+  "identifiers_in_both": 4996,
+  "same_fingerprint": 3218
+ }
+}

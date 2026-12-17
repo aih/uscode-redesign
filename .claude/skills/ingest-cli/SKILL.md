@@ -1,6 +1,6 @@
 ---
 name: ingest-cli
-description: The `python -m ingest` command-line reference for this project — inventory, fetch, backfill, mirror push/pull, load-all, load, reindex_search, verify, verify-downloads, classification, classification-check, version-changes, sections-update, headings, positive-law — plus scripts/vendor_apidocs.py. Use when running, resuming, or debugging any corpus download, load, search-index, classification-table, or verification job.
+description: The `python -m ingest` command-line reference for this project — inventory, fetch, backfill, mirror push/pull, load-all, load, reindex_search, verify, verify-downloads, classification, classification-check, version-changes, sections-update, headings, positive-law, fingerprints — plus scripts/vendor_apidocs.py. Use when running, resuming, or debugging any corpus download, load, search-index, classification-table, or verification job.
 ---
 
 # `python -m ingest` — command reference
@@ -159,6 +159,14 @@ The `make` targets stay in `CLAUDE.md`; this file covers the module CLI beneath 
   file is not on disk, or whose file states no flag (USLM 2.x), is listed and left as stored.
   `load` sets the flag from a file that is the title's newest, so this is for rows written
   before that. `deploy/deploy-on-box.sh` runs it on every deploy.
+
+## python -m ingest fingerprints [--title N] [--recompute] [--report PATH] [--quiet]
+  Fills `section_versions.text_fingerprint`, the `usc-text-v1` fingerprint of each stored
+  version's canonical text (ADR-0127), for the rows that have none: those stored before the
+  column existed. A load writes it for every new version. Reads the stored XML 2,000 ids at a
+  time and commits after each window, so an interrupted run continues. `--recompute` computes
+  every row again; `--report` writes the counts as JSON. Title 16's 5,097 versions: 7.3 s.
+  `deploy/deploy-on-box.sh` runs it on every deploy under `timeout 1800`.
 
 ## python -m ingest version-changes [--title N]... [--recompute] [--reattribute] [--report] [--out DIR]
   Classifies every version transition — `text` / `notes` / `structure`, `initial` for a

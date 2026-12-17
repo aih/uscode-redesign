@@ -473,7 +473,25 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,378** Python tests; `make test-web` = **635** frontend tests; `make test-e2e` = **842**
+**A section version carries the fingerprint of its canonical text** (ADR-0127, Phase 1 of
+`aih/verify-law-doc`'s `docs/plan.md`). `section_versions.text_fingerprint` is the 32-byte SHA-256
+of the section's text under the `usc-text-v1` profile of `verify-law-doc` — number, heading and
+text without the source credit and notes, with quotation marks, dashes and white space written one
+way — computed by the parser beside `text_hash` and filled for older rows by `python -m ingest
+fingerprints` (every deploy, `timeout 1800`). The section answer carries `text_fingerprint`
+(`sha256:…`) and `fingerprint_profile`; `GET /api/v1/fingerprints/{fingerprint}` lists every
+stored version with that text and its first and last release point. The section page prints it
+under the text with a **Check a copy** link to `/app/verify`, which computes a paste's fingerprint
+in the browser (text, or USLM XML when it starts with a tag), compares it with `?section=`, and
+sends only the fingerprint to the lookup; its script is the reader's second processed `<script>`.
+The core is pinned by tarball URL in both `pyproject.toml` and `frontend/package.json`, because
+the repository uses SHA-256 commit ids and `git+https` refuses them. Python and JavaScript agree
+on all 11,512 sections of the four samples (`docs/verification/fingerprints-samples.json`;
+`docs/verification/fingerprints.json` for the fixtures on every push). Title 16 in the two USLM
+generations shares a fingerprint for 3,218 of 4,996 identifiers: 2.x writes a subsection heading
+in title case followed by `.—`.
+
+`make test` = **1,385** Python tests; `make test-web` = **646** frontend tests; `make test-e2e` = **842**
 Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +499,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(123 ADRs, numbered to 0125 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(124 ADRs, numbered to 0127 — there is no ADR-0048, and 0077 and 0126 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.

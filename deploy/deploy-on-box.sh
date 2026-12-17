@@ -195,6 +195,16 @@ timeout 300 docker compose -f docker-compose.prod.yml run --rm --no-deps api \
     uv run python -m ingest positive-law \
     || echo "(the positive-law pass did not finish; the stored flags are unchanged)"
 
+# The usc-text-v1 fingerprint of every stored section version that has none
+# (ADR-0127). A load writes the fingerprint of each new version; this fills the
+# rows stored before the column existed. It commits every 2,000 versions, so a
+# run stopped by the timeout continues on the next deploy, and a run with
+# nothing to fill reads one index. Never fatal.
+echo "=== filling section text fingerprints ==="
+timeout 1800 docker compose -f docker-compose.prod.yml run --rm --no-deps api \
+    uv run python -m ingest fingerprints --quiet \
+    || echo "(the fingerprint pass did not finish; the next deploy continues it)"
+
 echo "=== pruning old images ==="
 # `docker image prune -f` removes only *dangling* images, and every deploy tags
 # what it pulls with a sha — so the image each previous deploy ran stays tagged,

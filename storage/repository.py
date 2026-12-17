@@ -167,6 +167,8 @@ class DuplicateOccurrence:
     guid: str | None
     seq_in_title: int
     source_credit: str | None
+    text_fingerprint: str | None = None
+    """`sha256:…` under `usc-text-v1` (ADR-0127), or None when not computed."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -225,6 +227,12 @@ class SectionResult:
     sections the tables name for the laws `served_from` adds were fetched, and
     every other section is the text it had at `assembled_from`. `None` for a
     title loaded from its file."""
+
+    text_fingerprint: str | None = None
+    """The `sha256:…` fingerprint of the section's canonical text under the
+    `usc-text-v1` profile of `verify-law-doc` (ADR-0127). None for a version
+    stored before the column existed and not yet filled by
+    `python -m ingest fingerprints`."""
 
     fetched_for: tuple[str, ...] = ()
     """On an assembled title, the public laws (`119-121`) whose classification
@@ -556,6 +564,25 @@ class CorpusHealth:
         return len(self.incomplete_loads) + len(self.unloaded_titles)
 
 
+@dataclass(frozen=True, slots=True)
+class FingerprintMatch:
+    """One stored version of a section whose canonical text has a given
+    fingerprint (ADR-0127), with the release points that publish it."""
+
+    identifier: str
+    title_num: str
+    num: str | None
+    heading: str | None
+    status: str | None
+    first_release: ReleaseRef
+    """The earliest release point mapped to this version."""
+    last_release: ReleaseRef
+    """The latest release point mapped to this version."""
+    release_count: int
+    """How many release points publish this version. Fewer than the span from
+    `first_release` to `last_release` when the text left and came back."""
+
+
 class Repository(Protocol):
     """Everything the API needs. Implemented by `PostgresRepository` today."""
 
@@ -652,6 +679,12 @@ class Repository(Protocol):
         Keyed by version id. A version with no change row — a corpus loaded but
         not back-filled — is absent. One call answers a page of search results.
         """
+        ...
+
+    def fingerprint_matches(self, digest: bytes, *, limit: int = 100) -> list[FingerprintMatch]:
+        """Every stored section version whose `usc-text-v1` fingerprint is
+        `digest` (32 bytes), by identifier and then earliest release point, at
+        most `limit` of them (ADR-0127). Empty when nothing matches."""
         ...
 
     def labels(

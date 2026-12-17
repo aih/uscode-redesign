@@ -4,8 +4,8 @@ title: Checking this site
 order: 9
 summary: How to verify that what you are reading is what the OLRC published, and what this site does not guarantee.
 covers:
-  routes: ["/app/design", "/app/data/version-changes", "/app/accessibility"]
-  adrs: [7, 13, 39, 42, 53, 76, 111]
+  routes: ["/app/design", "/app/data/version-changes", "/app/accessibility", "/app/verify"]
+  adrs: [7, 13, 39, 42, 53, 76, 111, 127]
 ---
 
 This chapter is how to check the text on this site against the official sources.
@@ -18,6 +18,74 @@ verbatim, not a re-serialisation — which compares byte for byte against what t
 
 Every ingest also writes a provenance manifest: the source URL, the download timestamp, the sha256
 of the zip, and per-title element counts. Anyone can re-download the same zip and confirm the hash.
+
+## Check a copy of a section
+
+Every section has a text fingerprint: `sha256:` followed by the SHA-256 digest of the section's
+canonical text under the `usc-text-v1` profile of
+[verify-law-doc](https://github.com/aih/verify-law-doc). The canonical text is the section's number,
+heading and text, without the source credit and the notes, with quotation marks, dashes and runs of
+white space each written one way. Two copies with the same words and punctuation have the same
+fingerprint, whatever their line breaks or quotation marks.
+
+A section page prints the fingerprint under the text, after **Cite this exact text**, with a
+**Check a copy** link. The API returns it as `text_fingerprint` in a section's JSON.
+
+```scenario
+id: verify-fingerprint-on-section
+title: A section page prints its text fingerprint
+steps:
+  - goto: /app/us/usc/t16/s791a
+  - expect:
+      selector: "[data-text-fingerprint]"
+      contains: "sha256:"
+```
+
+[/app/verify](/app/verify) takes a paste of a section's text or of its USLM XML. The page computes
+the fingerprint in the browser and lists every section and range of release points with that text.
+A paste that starts with a tag is read as XML. From a section's **Check a copy** link, or after a
+citation is entered in **Compare with a section**, the page also says whether the paste matches that
+section. The paste stays in the browser; the lookup sends only the fingerprint.
+
+```scenario
+id: verify-a-copy
+title: A copy of a section's text matches the section
+steps:
+  - goto: /app/verify?section=%2Fus%2Fusc%2Ft16%2Fs791a
+  - fill:
+      selector: "#verify-text"
+      value: "§ 791a. Short title\n\nThis chapter may be cited as the \"Federal Power Act\"."
+  - click: "form[data-verify] button[type=submit]"
+  - expect:
+      selector: ".verify__verdict"
+      contains: "Match."
+  - expect:
+      selector: ".verify__matches"
+      contains: "16 U.S.C. § 791a"
+```
+
+A copy that differs in a word has a different fingerprint, and no section matches it.
+
+```scenario
+id: verify-a-changed-copy
+title: A changed copy matches no section
+steps:
+  - goto: /app/verify
+  - fill:
+      selector: "#verify-text"
+      value: "§ 791a. Short title This chapter may be cited as the \"Federal Water Power Act\"."
+  - click: "form[data-verify] button[type=submit]"
+  - expect:
+      selector: ".verify__matches"
+      contains: "No section this site holds has this text"
+```
+
+The same lookup is `GET /api/v1/fingerprints/{fingerprint}`. To compute a fingerprint without the
+site, install verify-law-doc and run `python -m verify_law_doc fingerprint --xml section.xml`, or the
+same command without `--xml` for a text file.
+
+A fingerprint covers the section's text and nothing around it. A footnote marker copied from the
+page is not part of the canonical text, so a copy that includes one does not match.
 
 ## What the numbers mean
 

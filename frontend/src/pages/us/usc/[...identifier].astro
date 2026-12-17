@@ -58,6 +58,7 @@ import {
   citationHref,
   provisionLabel,
   trimNum,
+  verifyHref,
   versionsHref,
 } from "../../../lib/url";
 import type { OutlineEntry, SectionHeading } from "../../../lib/uslm";
@@ -542,6 +543,14 @@ const releaseContext = served
             <a class="cite" href={`/us/usc/?id=${section.guid}`}>
               /us/usc/?id={section.guid}
             </a>
+          </p>
+        )}
+
+        {section.text_fingerprint && (
+          <p class="formats">
+            Text fingerprint:
+            <span class="cite" data-text-fingerprint>{section.text_fingerprint}</span>
+            <a href={verifyHref(section.identifier, linked)}>Check a copy</a>
           </p>
         )}
 

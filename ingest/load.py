@@ -164,6 +164,7 @@ class VersionStore:
                 source_credit=record.source_credit,
                 text_hash=record.text_hash or None,
                 notes_hash=record.notes_hash or None,
+                text_fingerprint=record.text_fingerprint or None,
             )
             session.add(version)
             session.flush()

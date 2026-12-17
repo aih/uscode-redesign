@@ -85,6 +85,9 @@ export interface DuplicateOccurrence {
   guid: string | null;
   seq_in_title: number;
   source_credit: string | null;
+  /** `sha256:…` under `usc-text-v1` (ADR-0127). Optional: an API older than
+   *  the field omits it. */
+  text_fingerprint?: string | null;
 }
 
 /** A layer published for a section's text (ADR-0102): data laid over the
@@ -131,6 +134,11 @@ export interface Section {
   /** The layers published for this text. Optional: an API older than the
    *  field omits it. */
   layers?: LayerRef[];
+  /** `sha256:` and 64 hex digits: the SHA-256 of the section's canonical text
+   *  under the `usc-text-v1` profile of `verify-law-doc` (ADR-0127). Null for a
+   *  version not yet fingerprinted; optional, since an API older than the
+   *  field omits it. */
+  text_fingerprint?: string | null;
   is_exact: boolean;
   note: string | null;
 }
@@ -641,4 +649,25 @@ export interface OpenApiSchema {
   info: { title: string; version: string; summary?: string; description?: string };
   paths: Record<string, Record<string, OpenApiOperation>>;
   components?: { schemas?: Record<string, JsonSchema> };
+}
+
+/** One stored version of a section with a given fingerprint (ADR-0127). */
+export interface FingerprintMatch {
+  identifier: string;
+  title_num: string;
+  num: string | null;
+  heading: string | null;
+  status: string | null;
+  first_release: Release;
+  last_release: Release;
+  release_count: number;
+  url: string;
+}
+
+/** `GET /api/v1/fingerprints/{fingerprint}` (ADR-0127). */
+export interface FingerprintLookup {
+  fingerprint: string;
+  profile: "usc-text-v1";
+  matches: FingerprintMatch[];
+  truncated: boolean;
 }

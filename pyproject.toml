@@ -15,6 +15,10 @@ dependencies = [
     "redis>=6",
     "sqlalchemy>=2.0.51",
     "uvicorn[standard]>=0.51.0",
+    # Canonical text and fingerprints (ADR-0127). Pinned to a commit by its
+    # archive URL: the repository uses the SHA-256 object format, which
+    # `git+https` installs cannot fetch.
+    "verify-law-doc @ https://github.com/aih/verify-law-doc/archive/0f0e355d68e5d64f9b837fed48c22db8b5bc707e2df0da8744958d2ca89afe86.tar.gz",
 ]
 
 [dependency-groups]

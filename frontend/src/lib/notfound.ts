@@ -45,6 +45,7 @@ export const STATIC_PAGES: readonly string[] = [
   "/app/settings",
   "/app/signup",
   "/app/us/usc",
+  "/app/verify",
 ];
 
 /** Routes under `src/pages` that are not pages a reader is sent to. */
