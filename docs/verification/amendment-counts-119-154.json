@@ -1,0 +1,2086 @@
+{
+ "generated_by": "scripts/amendment_counts.py",
+ "counts": {
+  "amending_acts": "the Acts a section's source credit cites other than the Acts the section came from, each once",
+  "other_instruments": "the reorganization plans, executive orders, proclamations and resolutions of one House the credit cites after its first citation",
+  "changes_noted": "the paragraphs of the section's Amendments notes"
+ },
+ "files": [
+  {
+   "file": "xml_uscAll@119-154.zip:usc01.xml",
+   "release_point": "119-154",
+   "sections": 39,
+   "with_source_credit": 39
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc02.xml",
+   "release_point": "119-154",
+   "sections": 1612,
+   "with_source_credit": 1028
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc03.xml",
+   "release_point": "119-154",
+   "sections": 64,
+   "with_source_credit": 58
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc04.xml",
+   "release_point": "119-154",
+   "sections": 47,
+   "with_source_credit": 47
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc05.xml",
+   "release_point": "119-154",
+   "sections": 1163,
+   "with_source_credit": 1129
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc05A.xml",
+   "release_point": "119-154",
+   "sections": 0,
+   "with_source_credit": 0
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc06.xml",
+   "release_point": "119-154",
+   "sections": 569,
+   "with_source_credit": 552
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc07.xml",
+   "release_point": "119-154",
+   "sections": 2926,
+   "with_source_credit": 2465
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc08.xml",
+   "release_point": "119-154",
+   "sections": 376,
+   "with_source_credit": 286
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc09.xml",
+   "release_point": "119-154",
+   "sections": 33,
+   "with_source_credit": 33
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc10.xml",
+   "release_point": "119-154",
+   "sections": 4033,
+   "with_source_credit": 3529
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc11.xml",
+   "release_point": "119-154",
+   "sections": 280,
+   "with_source_credit": 278
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc11a.xml",
+   "release_point": "119-154",
+   "sections": 0,
+   "with_source_credit": 0
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc12.xml",
+   "release_point": "119-154",
+   "sections": 1999,
+   "with_source_credit": 1686
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc13.xml",
+   "release_point": "119-154",
+   "sections": 70,
+   "with_source_credit": 65
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc14.xml",
+   "release_point": "119-154",
+   "sections": 449,
+   "with_source_credit": 446
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc15.xml",
+   "release_point": "119-154",
+   "sections": 2702,
+   "with_source_credit": 2505
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc16.xml",
+   "release_point": "119-154",
+   "sections": 5106,
+   "with_source_credit": 4461
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc17.xml",
+   "release_point": "119-154",
+   "sections": 153,
+   "with_source_credit": 150
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc18.xml",
+   "release_point": "119-154",
+   "sections": 1399,
+   "with_source_credit": 1321
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc18a.xml",
+   "release_point": "119-154",
+   "sections": 26,
+   "with_source_credit": 26
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc19.xml",
+   "release_point": "119-154",
+   "sections": 1111,
+   "with_source_credit": 873
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc20.xml",
+   "release_point": "119-154",
+   "sections": 2029,
+   "with_source_credit": 1564
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc21.xml",
+   "release_point": "119-154",
+   "sections": 757,
+   "with_source_credit": 664
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc22.xml",
+   "release_point": "119-154",
+   "sections": 3492,
+   "with_source_credit": 2984
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc23.xml",
+   "release_point": "119-154",
+   "sections": 172,
+   "with_source_credit": 149
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc24.xml",
+   "release_point": "119-154",
+   "sections": 162,
+   "with_source_credit": 59
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc25.xml",
+   "release_point": "119-154",
+   "sections": 2400,
+   "with_source_credit": 1183
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc26.xml",
+   "release_point": "119-154",
+   "sections": 2162,
+   "with_source_credit": 1900
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc27.xml",
+   "release_point": "119-154",
+   "sections": 45,
+   "with_source_credit": 22
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc28.xml",
+   "release_point": "119-154",
+   "sections": 806,
+   "with_source_credit": 767
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc28a.xml",
+   "release_point": "119-154",
+   "sections": 0,
+   "with_source_credit": 0
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc29.xml",
+   "release_point": "119-154",
+   "sections": 845,
+   "with_source_credit": 715
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc30.xml",
+   "release_point": "119-154",
+   "sections": 626,
+   "with_source_credit": 580
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc31.xml",
+   "release_point": "119-154",
+   "sections": 498,
+   "with_source_credit": 489
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc32.xml",
+   "release_point": "119-154",
+   "sections": 78,
+   "with_source_credit": 73
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc33.xml",
+   "release_point": "119-154",
+   "sections": 1569,
+   "with_source_credit": 1322
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc34.xml",
+   "release_point": "119-154",
+   "sections": 796,
+   "with_source_credit": 787
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc35.xml",
+   "release_point": "119-154",
+   "sections": 175,
+   "with_source_credit": 168
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc36.xml",
+   "release_point": "119-154",
+   "sections": 1173,
+   "with_source_credit": 1172
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc37.xml",
+   "release_point": "119-154",
+   "sections": 234,
+   "with_source_credit": 178
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc38.xml",
+   "release_point": "119-154",
+   "sections": 1198,
+   "with_source_credit": 1154
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc39.xml",
+   "release_point": "119-154",
+   "sections": 181,
+   "with_source_credit": 175
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc40.xml",
+   "release_point": "119-154",
+   "sections": 459,
+   "with_source_credit": 453
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc41.xml",
+   "release_point": "119-154",
+   "sections": 241,
+   "with_source_credit": 241
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc42.xml",
+   "release_point": "119-154",
+   "sections": 8482,
+   "with_source_credit": 6673
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc43.xml",
+   "release_point": "119-154",
+   "sections": 1464,
+   "with_source_credit": 1184
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc44.xml",
+   "release_point": "119-154",
+   "sections": 356,
+   "with_source_credit": 349
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc45.xml",
+   "release_point": "119-154",
+   "sections": 294,
+   "with_source_credit": 213
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc46.xml",
+   "release_point": "119-154",
+   "sections": 1032,
+   "with_source_credit": 1004
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc47.xml",
+   "release_point": "119-154",
+   "sections": 432,
+   "with_source_credit": 403
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc48.xml",
+   "release_point": "119-154",
+   "sections": 661,
+   "with_source_credit": 383
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc49.xml",
+   "release_point": "119-154",
+   "sections": 1371,
+   "with_source_credit": 1311
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc50.xml",
+   "release_point": "119-154",
+   "sections": 1360,
+   "with_source_credit": 939
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc50A.xml",
+   "release_point": "119-154",
+   "sections": 0,
+   "with_source_credit": 0
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc51.xml",
+   "release_point": "119-154",
+   "sections": 249,
+   "with_source_credit": 247
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc52.xml",
+   "release_point": "119-154",
+   "sections": 171,
+   "with_source_credit": 171
+  },
+  {
+   "file": "xml_uscAll@119-154.zip:usc54.xml",
+   "release_point": "119-154",
+   "sections": 366,
+   "with_source_credit": 366
+  }
+ ],
+ "sections": 60493,
+ "with_source_credit": 51019,
+ "amended": 25679,
+ "citations": 144911,
+ "amending_acts": 93348,
+ "other_instruments": 828,
+ "changes_noted": 216783,
+ "sections_by_amending_acts": {
+  "0": 25340,
+  "1": 10184,
+  "2": 5232,
+  "3": 3001,
+  "4": 1895,
+  "5": 1226,
+  "6": 867,
+  "7": 602,
+  "8": 447,
+  "9": 365,
+  "10": 277,
+  "11": 220,
+  "12": 190,
+  "13": 141,
+  "14": 139,
+  "15": 95,
+  "16": 76,
+  "17": 86,
+  "18": 73,
+  "19": 60,
+  "20": 51,
+  "21": 46,
+  "22": 27,
+  "23": 22,
+  "24": 33,
+  "25": 27,
+  "26": 28,
+  "27": 21,
+  "28": 23,
+  "29": 16,
+  "30": 17,
+  "31": 14,
+  "32": 16,
+  "33": 9,
+  "34": 15,
+  "35": 7,
+  "36": 13,
+  "37": 11,
+  "38": 9,
+  "39": 7,
+  "40": 12,
+  "41": 6,
+  "42": 5,
+  "43": 3,
+  "44": 3,
+  "45": 2,
+  "46": 6,
+  "47": 4,
+  "48": 5,
+  "49": 1,
+  "50": 5,
+  "51": 2,
+  "52": 2,
+  "53": 2,
+  "54": 2,
+  "55": 2,
+  "56": 5,
+  "57": 1,
+  "58": 1,
+  "59": 1,
+  "60": 2,
+  "61": 1,
+  "62": 1,
+  "63": 1,
+  "64": 2,
+  "68": 3,
+  "69": 1,
+  "71": 2,
+  "73": 1,
+  "80": 1,
+  "85": 2,
+  "92": 1,
+  "95": 1,
+  "137": 1,
+  "180": 1
+ },
+ "titles": [
+  {
+   "title": "1",
+   "with_source_credit": 39,
+   "amended": 13,
+   "amending_acts": 28,
+   "most": {
+    "citation": "1 U.S.C. 112b",
+    "amending_acts": 6
+   }
+  },
+  {
+   "title": "2",
+   "with_source_credit": 1028,
+   "amended": 453,
+   "amending_acts": 1234,
+   "most": {
+    "citation": "2 U.S.C. 4575",
+    "amending_acts": 36
+   }
+  },
+  {
+   "title": "3",
+   "with_source_credit": 58,
+   "amended": 27,
+   "amending_acts": 63,
+   "most": {
+    "citation": "3 U.S.C. 104",
+    "amending_acts": 9
+   }
+  },
+  {
+   "title": "4",
+   "with_source_credit": 47,
+   "amended": 17,
+   "amending_acts": 25,
+   "most": {
+    "citation": "4 U.S.C. 6",
+    "amending_acts": 4
+   }
+  },
+  {
+   "title": "5",
+   "with_source_credit": 1129,
+   "amended": 665,
+   "amending_acts": 3128,
+   "most": {
+    "citation": "5 U.S.C. 5315",
+    "amending_acts": 180
+   }
+  },
+  {
+   "title": "6",
+   "with_source_credit": 552,
+   "amended": 181,
+   "amending_acts": 359,
+   "most": {
+    "citation": "6 U.S.C. 113",
+    "amending_acts": 13
+   }
+  },
+  {
+   "title": "7",
+   "with_source_credit": 2465,
+   "amended": 1264,
+   "amending_acts": 4646,
+   "most": {
+    "citation": "7 U.S.C. 608c",
+    "amending_acts": 46
+   }
+  },
+  {
+   "title": "8",
+   "with_source_credit": 286,
+   "amended": 178,
+   "amending_acts": 944,
+   "most": {
+    "citation": "8 U.S.C. 1101",
+    "amending_acts": 71
+   }
+  },
+  {
+   "title": "9",
+   "with_source_credit": 33,
+   "amended": 7,
+   "amending_acts": 9,
+   "most": {
+    "citation": "9 U.S.C. 10",
+    "amending_acts": 3
+   }
+  },
+  {
+   "title": "10",
+   "with_source_credit": 3529,
+   "amended": 2586,
+   "amending_acts": 10057,
+   "most": {
+    "citation": "10 U.S.C. 138",
+    "amending_acts": 40
+   }
+  },
+  {
+   "title": "11",
+   "with_source_credit": 278,
+   "amended": 184,
+   "amending_acts": 770,
+   "most": {
+    "citation": "11 U.S.C. 101",
+    "amending_acts": 20
+   }
+  },
+  {
+   "title": "12",
+   "with_source_credit": 1686,
+   "amended": 978,
+   "amending_acts": 4352,
+   "most": {
+    "citation": "12 U.S.C. 1703",
+    "amending_acts": 80
+   }
+  },
+  {
+   "title": "13",
+   "with_source_credit": 65,
+   "amended": 35,
+   "amending_acts": 59,
+   "most": {
+    "citation": "13 U.S.C. 301",
+    "amending_acts": 6
+   }
+  },
+  {
+   "title": "14",
+   "with_source_credit": 446,
+   "amended": 371,
+   "amending_acts": 1130,
+   "most": {
+    "citation": "14 U.S.C. 504",
+    "amending_acts": 24
+   }
+  },
+  {
+   "title": "15",
+   "with_source_credit": 2505,
+   "amended": 1066,
+   "amending_acts": 3445,
+   "most": {
+    "citation": "15 U.S.C. 636",
+    "amending_acts": 85
+   }
+  },
+  {
+   "title": "16",
+   "with_source_credit": 4461,
+   "amended": 1697,
+   "amending_acts": 3831,
+   "most": {
+    "citation": "16 U.S.C. 1274",
+    "amending_acts": 68
+   }
+  },
+  {
+   "title": "17",
+   "with_source_credit": 150,
+   "amended": 78,
+   "amending_acts": 259,
+   "most": {
+    "citation": "17 U.S.C. 119",
+    "amending_acts": 19
+   }
+  },
+  {
+   "title": "18",
+   "with_source_credit": 1321,
+   "amended": 930,
+   "amending_acts": 2857,
+   "most": {
+    "citation": "18 U.S.C. 1114",
+    "amending_acts": 36
+   }
+  },
+  {
+   "title": "18a",
+   "with_source_credit": 26,
+   "amended": 5,
+   "amending_acts": 5,
+   "most": {
+    "citation": "Pub. L. 96–456, § 7 (18 U.S.C. App.)",
+    "amending_acts": 1
+   }
+  },
+  {
+   "title": "19",
+   "with_source_credit": 873,
+   "amended": 431,
+   "amending_acts": 1594,
+   "most": {
+    "citation": "19 U.S.C. 58c",
+    "amending_acts": 69
+   }
+  },
+  {
+   "title": "20",
+   "with_source_credit": 1564,
+   "amended": 862,
+   "amending_acts": 2258,
+   "most": {
+    "citation": "20 U.S.C. 1078",
+    "amending_acts": 28
+   }
+  },
+  {
+   "title": "21",
+   "with_source_credit": 664,
+   "amended": 341,
+   "amending_acts": 1277,
+   "most": {
+    "citation": "21 U.S.C. 331",
+    "amending_acts": 47
+   }
+  },
+  {
+   "title": "22",
+   "with_source_credit": 2984,
+   "amended": 1110,
+   "amending_acts": 3276,
+   "most": {
+    "citation": "22 U.S.C. 2321h",
+    "amending_acts": 39
+   }
+  },
+  {
+   "title": "23",
+   "with_source_credit": 149,
+   "amended": 124,
+   "amending_acts": 779,
+   "most": {
+    "citation": "23 U.S.C. 104",
+    "amending_acts": 28
+   }
+  },
+  {
+   "title": "24",
+   "with_source_credit": 59,
+   "amended": 30,
+   "amending_acts": 92,
+   "most": {
+    "citation": "24 U.S.C. 411",
+    "amending_acts": 8
+   }
+  },
+  {
+   "title": "25",
+   "with_source_credit": 1183,
+   "amended": 406,
+   "amending_acts": 801,
+   "most": {
+    "citation": "25 U.S.C. 415",
+    "amending_acts": 50
+   }
+  },
+  {
+   "title": "26",
+   "with_source_credit": 1900,
+   "amended": 1562,
+   "amending_acts": 10761,
+   "most": {
+    "citation": "26 U.S.C. 6103",
+    "amending_acts": 85
+   }
+  },
+  {
+   "title": "27",
+   "with_source_credit": 22,
+   "amended": 9,
+   "amending_acts": 27,
+   "most": {
+    "citation": "27 U.S.C. 205",
+    "amending_acts": 8
+   }
+  },
+  {
+   "title": "28",
+   "with_source_credit": 767,
+   "amended": 436,
+   "amending_acts": 1516,
+   "most": {
+    "citation": "28 U.S.C. 524",
+    "amending_acts": 32
+   }
+  },
+  {
+   "title": "29",
+   "with_source_credit": 715,
+   "amended": 339,
+   "amending_acts": 1125,
+   "most": {
+    "citation": "29 U.S.C. 1021",
+    "amending_acts": 27
+   }
+  },
+  {
+   "title": "30",
+   "with_source_credit": 580,
+   "amended": 231,
+   "amending_acts": 503,
+   "most": {
+    "citation": "30 U.S.C. 184",
+    "amending_acts": 19
+   }
+  },
+  {
+   "title": "31",
+   "with_source_credit": 489,
+   "amended": 234,
+   "amending_acts": 753,
+   "most": {
+    "citation": "31 U.S.C. 1105",
+    "amending_acts": 34
+   }
+  },
+  {
+   "title": "32",
+   "with_source_credit": 73,
+   "amended": 48,
+   "amending_acts": 173,
+   "most": {
+    "citation": "32 U.S.C. 709",
+    "amending_acts": 11
+   }
+  },
+  {
+   "title": "33",
+   "with_source_credit": 1322,
+   "amended": 673,
+   "amending_acts": 1674,
+   "most": {
+    "citation": "33 U.S.C. 1321",
+    "amending_acts": 24
+   }
+  },
+  {
+   "title": "34",
+   "with_source_credit": 787,
+   "amended": 346,
+   "amending_acts": 940,
+   "most": {
+    "citation": "34 U.S.C. 10261",
+    "amending_acts": 30
+   }
+  },
+  {
+   "title": "35",
+   "with_source_credit": 168,
+   "amended": 127,
+   "amending_acts": 447,
+   "most": {
+    "citation": "35 U.S.C. 41",
+    "amending_acts": 18
+   }
+  },
+  {
+   "title": "36",
+   "with_source_credit": 1172,
+   "amended": 132,
+   "amending_acts": 187,
+   "most": {
+    "citation": "36 U.S.C. 2101",
+    "amending_acts": 4
+   }
+  },
+  {
+   "title": "37",
+   "with_source_credit": 178,
+   "amended": 149,
+   "amending_acts": 1556,
+   "most": {
+    "citation": "37 U.S.C. 403",
+    "amending_acts": 47
+   }
+  },
+  {
+   "title": "38",
+   "with_source_credit": 1154,
+   "amended": 915,
+   "amending_acts": 5229,
+   "most": {
+    "citation": "38 U.S.C. 1710",
+    "amending_acts": 63
+   }
+  },
+  {
+   "title": "39",
+   "with_source_credit": 175,
+   "amended": 71,
+   "amending_acts": 257,
+   "most": {
+    "citation": "39 U.S.C. 410",
+    "amending_acts": 17
+   }
+  },
+  {
+   "title": "40",
+   "with_source_credit": 453,
+   "amended": 130,
+   "amending_acts": 226,
+   "most": {
+    "citation": "40 U.S.C. 502",
+    "amending_acts": 6
+   }
+  },
+  {
+   "title": "41",
+   "with_source_credit": 241,
+   "amended": 65,
+   "amending_acts": 109,
+   "most": {
+    "citation": "41 U.S.C. 2313",
+    "amending_acts": 5
+   }
+  },
+  {
+   "title": "42",
+   "with_source_credit": 6673,
+   "amended": 3395,
+   "amending_acts": 12876,
+   "most": {
+    "citation": "42 U.S.C. 1396a",
+    "amending_acts": 92
+   }
+  },
+  {
+   "title": "43",
+   "with_source_credit": 1184,
+   "amended": 341,
+   "amending_acts": 679,
+   "most": {
+    "citation": "43 U.S.C. 2241",
+    "amending_acts": 13
+   }
+  },
+  {
+   "title": "44",
+   "with_source_credit": 349,
+   "amended": 206,
+   "amending_acts": 397,
+   "most": {
+    "citation": "44 U.S.C. 906",
+    "amending_acts": 13
+   }
+  },
+  {
+   "title": "45",
+   "with_source_credit": 213,
+   "amended": 103,
+   "amending_acts": 405,
+   "most": {
+    "citation": "45 U.S.C. 352",
+    "amending_acts": 24
+   }
+  },
+  {
+   "title": "46",
+   "with_source_credit": 1004,
+   "amended": 445,
+   "amending_acts": 1099,
+   "most": {
+    "citation": "46 U.S.C. 2101",
+    "amending_acts": 28
+   }
+  },
+  {
+   "title": "47",
+   "with_source_credit": 403,
+   "amended": 185,
+   "amending_acts": 584,
+   "most": {
+    "citation": "47 U.S.C. 309",
+    "amending_acts": 26
+   }
+  },
+  {
+   "title": "48",
+   "with_source_credit": 383,
+   "amended": 156,
+   "amending_acts": 306,
+   "most": {
+    "citation": "48 U.S.C. 1806",
+    "amending_acts": 10
+   }
+  },
+  {
+   "title": "49",
+   "with_source_credit": 1311,
+   "amended": 724,
+   "amending_acts": 2438,
+   "most": {
+    "citation": "49 U.S.C. 106",
+    "amending_acts": 41
+   }
+  },
+  {
+   "title": "50",
+   "with_source_credit": 939,
+   "amended": 451,
+   "amending_acts": 1442,
+   "most": {
+    "citation": "50 U.S.C. 4564",
+    "amending_acts": 56
+   }
+  },
+  {
+   "title": "51",
+   "with_source_credit": 247,
+   "amended": 60,
+   "amending_acts": 133,
+   "most": {
+    "citation": "51 U.S.C. 50915",
+    "amending_acts": 13
+   }
+  },
+  {
+   "title": "52",
+   "with_source_credit": 171,
+   "amended": 69,
+   "amending_acts": 178,
+   "most": {
+    "citation": "52 U.S.C. 30104",
+    "amending_acts": 10
+   }
+  },
+  {
+   "title": "54",
+   "with_source_credit": 366,
+   "amended": 38,
+   "amending_acts": 50,
+   "most": {
+    "citation": "54 U.S.C. 308103",
+    "amending_acts": 5
+   }
+  }
+ ],
+ "most_amended": [
+  {
+   "citation": "5 U.S.C. 5315",
+   "identifier": "/us/usc/t5/s5315",
+   "heading": "Positions at level IV",
+   "status": "",
+   "enacted": 1966,
+   "amending_acts": 180,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 230
+  },
+  {
+   "citation": "5 U.S.C. 5314",
+   "identifier": "/us/usc/t5/s5314",
+   "heading": "Positions at level III",
+   "status": "",
+   "enacted": 1966,
+   "amending_acts": 137,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 159
+  },
+  {
+   "citation": "5 U.S.C. 5316",
+   "identifier": "/us/usc/t5/s5316",
+   "heading": "Positions at level V",
+   "status": "",
+   "enacted": 1966,
+   "amending_acts": 95,
+   "other_instruments": 0,
+   "last_amended": 2018,
+   "changes_noted": 123
+  },
+  {
+   "citation": "42 U.S.C. 1396a",
+   "identifier": "/us/usc/t42/s1396a",
+   "heading": "State plans for medical assistance",
+   "status": "",
+   "enacted": 1965,
+   "amending_acts": 92,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 766
+  },
+  {
+   "citation": "15 U.S.C. 636",
+   "identifier": "/us/usc/t15/s636",
+   "heading": "Additional powers",
+   "status": "",
+   "enacted": 1958,
+   "amending_acts": 85,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 491
+  },
+  {
+   "citation": "26 U.S.C. 6103",
+   "identifier": "/us/usc/t26/s6103",
+   "heading": "Confidentiality and disclosure of returns and return information",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 85,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 402
+  },
+  {
+   "citation": "12 U.S.C. 1703",
+   "identifier": "/us/usc/t12/s1703",
+   "heading": "Insurance of financial institutions",
+   "status": "",
+   "enacted": 1934,
+   "amending_acts": 80,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 150
+  },
+  {
+   "citation": "12 U.S.C. 1715l",
+   "identifier": "/us/usc/t12/s1715l",
+   "heading": "Housing for moderate income and displaced families",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 73,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 170
+  },
+  {
+   "citation": "8 U.S.C. 1101",
+   "identifier": "/us/usc/t8/s1101",
+   "heading": "Definitions",
+   "status": "",
+   "enacted": 1952,
+   "amending_acts": 71,
+   "other_instruments": 1,
+   "last_amended": 2023,
+   "changes_noted": 242
+  },
+  {
+   "citation": "12 U.S.C. 1709",
+   "identifier": "/us/usc/t12/s1709",
+   "heading": "Insurance of mortgages",
+   "status": "",
+   "enacted": 1934,
+   "amending_acts": 71,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 233
+  },
+  {
+   "citation": "19 U.S.C. 58c",
+   "identifier": "/us/usc/t19/s58c",
+   "heading": "Fees for certain customs services",
+   "status": "",
+   "enacted": 1986,
+   "amending_acts": 69,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 278
+  },
+  {
+   "citation": "16 U.S.C. 1274",
+   "identifier": "/us/usc/t16/s1274",
+   "heading": "Component rivers and adjacent lands",
+   "status": "",
+   "enacted": 1968,
+   "amending_acts": 68,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 144
+  },
+  {
+   "citation": "26 U.S.C. 3121",
+   "identifier": "/us/usc/t26/s3121",
+   "heading": "Definitions",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 68,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 273
+  },
+  {
+   "citation": "42 U.S.C. 1396b",
+   "identifier": "/us/usc/t42/s1396b",
+   "heading": "Payment to States",
+   "status": "",
+   "enacted": 1965,
+   "amending_acts": 68,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 411
+  },
+  {
+   "citation": "8 U.S.C. 1182",
+   "identifier": "/us/usc/t8/s1182",
+   "heading": "Inadmissible aliens",
+   "status": "",
+   "enacted": 1952,
+   "amending_acts": 64,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 330
+  },
+  {
+   "citation": "26 U.S.C. 4081",
+   "identifier": "/us/usc/t26/s4081",
+   "heading": "Imposition of tax",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 64,
+   "other_instruments": 0,
+   "last_amended": 2024,
+   "changes_noted": 159
+  },
+  {
+   "citation": "38 U.S.C. 1710",
+   "identifier": "/us/usc/t38/s1710",
+   "heading": "Eligibility for hospital, nursing home, and domiciliary care",
+   "status": "",
+   "enacted": 1958,
+   "amending_acts": 63,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 182
+  },
+  {
+   "citation": "26 U.S.C. 9503",
+   "identifier": "/us/usc/t26/s9503",
+   "heading": "Highway Trust Fund",
+   "status": "",
+   "enacted": 1983,
+   "amending_acts": 62,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 315
+  },
+  {
+   "citation": "26 U.S.C. 9502",
+   "identifier": "/us/usc/t26/s9502",
+   "heading": "Airport and Airway Trust Fund",
+   "status": "",
+   "enacted": 1982,
+   "amending_acts": 61,
+   "other_instruments": 0,
+   "last_amended": 2024,
+   "changes_noted": 181
+  },
+  {
+   "citation": "42 U.S.C. 1395l",
+   "identifier": "/us/usc/t42/s1395l",
+   "heading": "Payment of benefits",
+   "status": "",
+   "enacted": 1965,
+   "amending_acts": 60,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 701
+  },
+  {
+   "citation": "42 U.S.C. 1396d",
+   "identifier": "/us/usc/t42/s1396d",
+   "heading": "Definitions",
+   "status": "",
+   "enacted": 1965,
+   "amending_acts": 60,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 316
+  },
+  {
+   "citation": "12 U.S.C. 1464",
+   "identifier": "/us/usc/t12/s1464",
+   "heading": "Federal savings associations",
+   "status": "",
+   "enacted": 1933,
+   "amending_acts": 59,
+   "other_instruments": 0,
+   "last_amended": 2010,
+   "changes_noted": 275
+  },
+  {
+   "citation": "42 U.S.C. 1395ww",
+   "identifier": "/us/usc/t42/s1395ww",
+   "heading": "Payments to hospitals for inpatient hospital services",
+   "status": "",
+   "enacted": 1982,
+   "amending_acts": 58,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 910
+  },
+  {
+   "citation": "26 U.S.C. 170",
+   "identifier": "/us/usc/t26/s170",
+   "heading": "Charitable, etc., contributions and gifts",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 57,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 235
+  },
+  {
+   "citation": "5 U.S.C. 8339",
+   "identifier": "/us/usc/t5/s8339",
+   "heading": "Computation of annuity",
+   "status": "",
+   "enacted": 1966,
+   "amending_acts": 56,
+   "other_instruments": 0,
+   "last_amended": 2009,
+   "changes_noted": 131
+  },
+  {
+   "citation": "26 U.S.C. 4261",
+   "identifier": "/us/usc/t26/s4261",
+   "heading": "Imposition of tax",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 56,
+   "other_instruments": 0,
+   "last_amended": 2024,
+   "changes_noted": 108
+  },
+  {
+   "citation": "42 U.S.C. 402",
+   "identifier": "/us/usc/t42/s402",
+   "heading": "Old-age and survivors insurance benefit payments",
+   "status": "",
+   "enacted": 1935,
+   "amending_acts": 56,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 628
+  },
+  {
+   "citation": "42 U.S.C. 1395x",
+   "identifier": "/us/usc/t42/s1395x",
+   "heading": "Definitions",
+   "status": "",
+   "enacted": 1965,
+   "amending_acts": 56,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 606
+  },
+  {
+   "citation": "50 U.S.C. 4564",
+   "identifier": "/us/usc/t50/s4564",
+   "heading": "Termination of chapter",
+   "status": "",
+   "enacted": 1950,
+   "amending_acts": 56,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 64
+  },
+  {
+   "citation": "5 U.S.C. 5313",
+   "identifier": "/us/usc/t5/s5313",
+   "heading": "Positions at level II",
+   "status": "",
+   "enacted": 1966,
+   "amending_acts": 55,
+   "other_instruments": 0,
+   "last_amended": 2021,
+   "changes_noted": 62
+  },
+  {
+   "citation": "42 U.S.C. 1485",
+   "identifier": "/us/usc/t42/s1485",
+   "heading": "Housing and related facilities for elderly persons and families or other persons and families of low income",
+   "status": "",
+   "enacted": 1962,
+   "amending_acts": 55,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 126
+  },
+  {
+   "citation": "26 U.S.C. 6501",
+   "identifier": "/us/usc/t26/s6501",
+   "heading": "Limitations on assessment and collection",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 54,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 129
+  },
+  {
+   "citation": "42 U.S.C. 4026",
+   "identifier": "/us/usc/t42/s4026",
+   "heading": "Expiration of program",
+   "status": "",
+   "enacted": 1968,
+   "amending_acts": 54,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 55
+  },
+  {
+   "citation": "15 U.S.C. 637",
+   "identifier": "/us/usc/t15/s637",
+   "heading": "Additional powers",
+   "status": "",
+   "enacted": 1958,
+   "amending_acts": 53,
+   "other_instruments": 0,
+   "last_amended": 2024,
+   "changes_noted": 212
+  },
+  {
+   "citation": "26 U.S.C. 501",
+   "identifier": "/us/usc/t26/s501",
+   "heading": "Exemption from tax on corporations, certain trusts, etc.",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 53,
+   "other_instruments": 0,
+   "last_amended": 2019,
+   "changes_noted": 124
+  },
+  {
+   "citation": "15 U.S.C. 633",
+   "identifier": "/us/usc/t15/s633",
+   "heading": "Small Business Administration",
+   "status": "",
+   "enacted": 1958,
+   "amending_acts": 52,
+   "other_instruments": 0,
+   "last_amended": 2017,
+   "changes_noted": 74
+  },
+  {
+   "citation": "42 U.S.C. 1437f",
+   "identifier": "/us/usc/t42/s1437f",
+   "heading": "Low-income housing assistance",
+   "status": "",
+   "enacted": 1974,
+   "amending_acts": 52,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 358
+  },
+  {
+   "citation": "26 U.S.C. 7701",
+   "identifier": "/us/usc/t26/s7701",
+   "heading": "Definitions",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 51,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 141
+  },
+  {
+   "citation": "42 U.S.C. 405",
+   "identifier": "/us/usc/t42/s405",
+   "heading": "Evidence, procedure, and certification for payments",
+   "status": "",
+   "enacted": 1935,
+   "amending_acts": 51,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 233
+  },
+  {
+   "citation": "12 U.S.C. 24",
+   "identifier": "/us/usc/t12/s24",
+   "heading": "Corporate powers of associations",
+   "status": "",
+   "enacted": 1874,
+   "amending_acts": 50,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 60
+  },
+  {
+   "citation": "12 U.S.C. 1717",
+   "identifier": "/us/usc/t12/s1717",
+   "heading": "Federal National Mortgage Association and Government National Mortgage Association",
+   "status": "",
+   "enacted": 1934,
+   "amending_acts": 50,
+   "other_instruments": 0,
+   "last_amended": 2018,
+   "changes_noted": 71
+  },
+  {
+   "citation": "25 U.S.C. 415",
+   "identifier": "/us/usc/t25/s415",
+   "heading": "Leases of restricted lands",
+   "status": "",
+   "enacted": 1955,
+   "amending_acts": 50,
+   "other_instruments": 0,
+   "last_amended": 2023,
+   "changes_noted": 61
+  },
+  {
+   "citation": "42 U.S.C. 410",
+   "identifier": "/us/usc/t42/s410",
+   "heading": "Definitions relating to employment",
+   "status": "",
+   "enacted": 1946,
+   "amending_acts": 50,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 134
+  },
+  {
+   "citation": "42 U.S.C. 1395w–4",
+   "identifier": "/us/usc/t42/s1395w–4",
+   "heading": "Payment for physicians’ services",
+   "status": "",
+   "enacted": 1989,
+   "amending_acts": 50,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 449
+  },
+  {
+   "citation": "42 U.S.C. 1395y",
+   "identifier": "/us/usc/t42/s1395y",
+   "heading": "Exclusions from coverage and medicare as secondary payer",
+   "status": "",
+   "enacted": 1965,
+   "amending_acts": 49,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 235
+  },
+  {
+   "citation": "12 U.S.C. 1748h–1",
+   "identifier": "/us/usc/t12/s1748h–1",
+   "heading": "Civilian employees of Armed Forces",
+   "status": "",
+   "enacted": 1956,
+   "amending_acts": 48,
+   "other_instruments": 0,
+   "last_amended": 1992,
+   "changes_noted": 56
+  },
+  {
+   "citation": "26 U.S.C. 3306",
+   "identifier": "/us/usc/t26/s3306",
+   "heading": "Definitions",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 48,
+   "other_instruments": 0,
+   "last_amended": 2020,
+   "changes_noted": 115
+  },
+  {
+   "citation": "26 U.S.C. 4041",
+   "identifier": "/us/usc/t26/s4041",
+   "heading": "Imposition of tax",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 48,
+   "other_instruments": 0,
+   "last_amended": 2021,
+   "changes_noted": 248
+  },
+  {
+   "citation": "38 U.S.C. 1114",
+   "identifier": "/us/usc/t38/s1114",
+   "heading": "Rates of wartime disability compensation",
+   "status": "",
+   "enacted": 1958,
+   "amending_acts": 48,
+   "other_instruments": 0,
+   "last_amended": 2010,
+   "changes_noted": 494
+  },
+  {
+   "citation": "38 U.S.C. 1311",
+   "identifier": "/us/usc/t38/s1311",
+   "heading": "Dependency and indemnity compensation to a surviving spouse",
+   "status": "",
+   "enacted": 1958,
+   "amending_acts": 48,
+   "other_instruments": 0,
+   "last_amended": 2010,
+   "changes_noted": 165
+  },
+  {
+   "citation": "21 U.S.C. 331",
+   "identifier": "/us/usc/t21/s331",
+   "heading": "Prohibited acts",
+   "status": "",
+   "enacted": 1938,
+   "amending_acts": 47,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 111
+  },
+  {
+   "citation": "37 U.S.C. 403",
+   "identifier": "/us/usc/t37/s403",
+   "heading": "Basic allowance for housing",
+   "status": "",
+   "enacted": 1962,
+   "amending_acts": 47,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 313
+  },
+  {
+   "citation": "38 U.S.C. 101",
+   "identifier": "/us/usc/t38/s101",
+   "heading": "Definitions",
+   "status": "",
+   "enacted": 1958,
+   "amending_acts": 47,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 78
+  },
+  {
+   "citation": "42 U.S.C. 409",
+   "identifier": "/us/usc/t42/s409",
+   "heading": "“Wages” defined",
+   "status": "",
+   "enacted": 1935,
+   "amending_acts": 47,
+   "other_instruments": 0,
+   "last_amended": 2014,
+   "changes_noted": 108
+  },
+  {
+   "citation": "5 U.S.C. 8334",
+   "identifier": "/us/usc/t5/s8334",
+   "heading": "Deductions, contributions, and deposits",
+   "status": "",
+   "enacted": 1966,
+   "amending_acts": 46,
+   "other_instruments": 0,
+   "last_amended": 2018,
+   "changes_noted": 96
+  },
+  {
+   "citation": "7 U.S.C. 608c",
+   "identifier": "/us/usc/t7/s608c",
+   "heading": "Orders",
+   "status": "",
+   "enacted": 1935,
+   "amending_acts": 46,
+   "other_instruments": 1,
+   "last_amended": 2018,
+   "changes_noted": 84
+  },
+  {
+   "citation": "12 U.S.C. 1748h–2",
+   "identifier": "/us/usc/t12/s1748h–2",
+   "heading": "Insurance of mortgages for defense housing for impacted areas",
+   "status": "",
+   "enacted": 1959,
+   "amending_acts": 46,
+   "other_instruments": 0,
+   "last_amended": 1988,
+   "changes_noted": 55
+  },
+  {
+   "citation": "15 U.S.C. 632",
+   "identifier": "/us/usc/t15/s632",
+   "heading": "Definitions",
+   "status": "",
+   "enacted": 1958,
+   "amending_acts": 46,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 122
+  },
+  {
+   "citation": "26 U.S.C. 401",
+   "identifier": "/us/usc/t26/s401",
+   "heading": "Qualified pension, profit-sharing, and stock bonus plans",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 46,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 414
+  },
+  {
+   "citation": "26 U.S.C. 1402",
+   "identifier": "/us/usc/t26/s1402",
+   "heading": "Definitions",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 46,
+   "other_instruments": 0,
+   "last_amended": 2018,
+   "changes_noted": 123
+  },
+  {
+   "citation": "26 U.S.C. 6412",
+   "identifier": "/us/usc/t26/s6412",
+   "heading": "Floor stocks refunds",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 45,
+   "other_instruments": 0,
+   "last_amended": 2021,
+   "changes_noted": 54
+  },
+  {
+   "citation": "42 U.S.C. 1395cc",
+   "identifier": "/us/usc/t42/s1395cc",
+   "heading": "Agreements with providers of services; enrollment processes",
+   "status": "",
+   "enacted": 1965,
+   "amending_acts": 45,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 193
+  },
+  {
+   "citation": "26 U.S.C. 48",
+   "identifier": "/us/usc/t26/s48",
+   "heading": "Energy credit",
+   "status": "",
+   "enacted": 1962,
+   "amending_acts": 44,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 308
+  },
+  {
+   "citation": "26 U.S.C. 9504",
+   "identifier": "/us/usc/t26/s9504",
+   "heading": "Sport Fish Restoration and Boating Trust Fund",
+   "status": "",
+   "enacted": 1984,
+   "amending_acts": 44,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 120
+  },
+  {
+   "citation": "37 U.S.C. 308",
+   "identifier": "/us/usc/t37/s308",
+   "heading": "Special pay: reenlistment bonus",
+   "status": "",
+   "enacted": 1962,
+   "amending_acts": 44,
+   "other_instruments": 0,
+   "last_amended": 2017,
+   "changes_noted": 72
+  },
+  {
+   "citation": "5 U.S.C. 8331",
+   "identifier": "/us/usc/t5/s8331",
+   "heading": "Definitions",
+   "status": "",
+   "enacted": 1966,
+   "amending_acts": 43,
+   "other_instruments": 0,
+   "last_amended": 2020,
+   "changes_noted": 76
+  },
+  {
+   "citation": "15 U.S.C. 644",
+   "identifier": "/us/usc/t15/s644",
+   "heading": "Awards or contracts",
+   "status": "",
+   "enacted": 1958,
+   "amending_acts": 43,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 232
+  },
+  {
+   "citation": "26 U.S.C. 62",
+   "identifier": "/us/usc/t26/s62",
+   "heading": "Adjusted gross income defined",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 43,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 76
+  },
+  {
+   "citation": "12 U.S.C. 1713",
+   "identifier": "/us/usc/t12/s1713",
+   "heading": "Rental housing insurance",
+   "status": "",
+   "enacted": 1934,
+   "amending_acts": 42,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 108
+  },
+  {
+   "citation": "16 U.S.C. 777c",
+   "identifier": "/us/usc/t16/s777c",
+   "heading": "Division of annual appropriations",
+   "status": "",
+   "enacted": 1950,
+   "amending_acts": 42,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 104
+  },
+  {
+   "citation": "26 U.S.C. 168",
+   "identifier": "/us/usc/t26/s168",
+   "heading": "Accelerated cost recovery system",
+   "status": "",
+   "enacted": 1981,
+   "amending_acts": 42,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 517
+  },
+  {
+   "citation": "42 U.S.C. 1395u",
+   "identifier": "/us/usc/t42/s1395u",
+   "heading": "Provisions relating to the administration of part B",
+   "status": "",
+   "enacted": 1965,
+   "amending_acts": 42,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 431
+  },
+  {
+   "citation": "42 U.S.C. 1786",
+   "identifier": "/us/usc/t42/s1786",
+   "heading": "Special supplemental nutrition program for women, infants, and children",
+   "status": "",
+   "enacted": 1972,
+   "amending_acts": 42,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 381
+  },
+  {
+   "citation": "12 U.S.C. 1749aaa",
+   "identifier": "/us/usc/t12/s1749aaa",
+   "heading": "Insurance of mortgages",
+   "status": "",
+   "enacted": 1966,
+   "amending_acts": 41,
+   "other_instruments": 0,
+   "last_amended": 1988,
+   "changes_noted": 46
+  },
+  {
+   "citation": "16 U.S.C. 590h",
+   "identifier": "/us/usc/t16/s590h",
+   "heading": "Payments and grants of aid",
+   "status": "",
+   "enacted": 1936,
+   "amending_acts": 41,
+   "other_instruments": 0,
+   "last_amended": 2018,
+   "changes_noted": 58
+  },
+  {
+   "citation": "16 U.S.C. 1244",
+   "identifier": "/us/usc/t16/s1244",
+   "heading": "National scenic and national historic trails",
+   "status": "",
+   "enacted": 1968,
+   "amending_acts": 41,
+   "other_instruments": 0,
+   "last_amended": 2023,
+   "changes_noted": 88
+  },
+  {
+   "citation": "42 U.S.C. 1396r–4",
+   "identifier": "/us/usc/t42/s1396r–4",
+   "heading": "Adjustment in payment for inpatient hospital services furnished by disproportionate share hospitals",
+   "status": "",
+   "enacted": 1935,
+   "amending_acts": 41,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 168
+  },
+  {
+   "citation": "42 U.S.C. 1758",
+   "identifier": "/us/usc/t42/s1758",
+   "heading": "Program requirements",
+   "status": "",
+   "enacted": 1946,
+   "amending_acts": 41,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 164
+  },
+  {
+   "citation": "49 U.S.C. 106",
+   "identifier": "/us/usc/t49/s106",
+   "heading": "Federal Aviation Administration",
+   "status": "",
+   "enacted": 1983,
+   "amending_acts": 41,
+   "other_instruments": 0,
+   "last_amended": 2024,
+   "changes_noted": 231
+  },
+  {
+   "citation": "5 U.S.C. 8332",
+   "identifier": "/us/usc/t5/s8332",
+   "heading": "Creditable service",
+   "status": "",
+   "enacted": 1966,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 2024,
+   "changes_noted": 65
+  },
+  {
+   "citation": "8 U.S.C. 1184",
+   "identifier": "/us/usc/t8/s1184",
+   "heading": "Admission of nonimmigrants",
+   "status": "",
+   "enacted": 1952,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 2020,
+   "changes_noted": 148
+  },
+  {
+   "citation": "10 U.S.C. 138",
+   "identifier": "/us/usc/t10/s138",
+   "heading": "Assistant Secretaries of Defense",
+   "status": "",
+   "enacted": 1962,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 115
+  },
+  {
+   "citation": "10 U.S.C. 1079",
+   "identifier": "/us/usc/t10/s1079",
+   "heading": "Contracts for medical care for spouses and children: plans",
+   "status": "",
+   "enacted": 1958,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 2024,
+   "changes_noted": 153
+  },
+  {
+   "citation": "12 U.S.C. 1715z",
+   "identifier": "/us/usc/t12/s1715z",
+   "heading": "Homeownership or membership in cooperative association for lower income families",
+   "status": "",
+   "enacted": 1968,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 1989,
+   "changes_noted": 129
+  },
+  {
+   "citation": "16 U.S.C. 1276",
+   "identifier": "/us/usc/t16/s1276",
+   "heading": "Rivers constituting potential additions to national wild and scenic rivers system",
+   "status": "",
+   "enacted": 1968,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 85
+  },
+  {
+   "citation": "26 U.S.C. 162",
+   "identifier": "/us/usc/t26/s162",
+   "heading": "Trade or business expenses",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 166
+  },
+  {
+   "citation": "26 U.S.C. 6427",
+   "identifier": "/us/usc/t26/s6427",
+   "heading": "Fuels not used for taxable purposes",
+   "status": "",
+   "enacted": 1970,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 334
+  },
+  {
+   "citation": "26 U.S.C. 6652",
+   "identifier": "/us/usc/t26/s6652",
+   "heading": "Failure to file certain information returns, registration statements, etc.",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 2019,
+   "changes_noted": 110
+  },
+  {
+   "citation": "42 U.S.C. 1395f",
+   "identifier": "/us/usc/t42/s1395f",
+   "heading": "Conditions of and limitations on payment for services",
+   "status": "",
+   "enacted": 1965,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 175
+  },
+  {
+   "citation": "42 U.S.C. 1395m",
+   "identifier": "/us/usc/t42/s1395m",
+   "heading": "Special payment rules for particular items and services",
+   "status": "",
+   "enacted": 1987,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 450
+  },
+  {
+   "citation": "49 U.S.C. 47107",
+   "identifier": "/us/usc/t49/s47107",
+   "heading": "Project grant application approval conditioned on assurances about airport operations",
+   "status": "",
+   "enacted": 1994,
+   "amending_acts": 40,
+   "other_instruments": 0,
+   "last_amended": 2024,
+   "changes_noted": 94
+  },
+  {
+   "citation": "10 U.S.C. 101",
+   "identifier": "/us/usc/t10/s101",
+   "heading": "Definitions",
+   "status": "",
+   "enacted": 1956,
+   "amending_acts": 39,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 69
+  },
+  {
+   "citation": "12 U.S.C. 1828",
+   "identifier": "/us/usc/t12/s1828",
+   "heading": "Regulations governing insured depository institutions",
+   "status": "",
+   "enacted": 1950,
+   "amending_acts": 39,
+   "other_instruments": 0,
+   "last_amended": 2018,
+   "changes_noted": 151
+  },
+  {
+   "citation": "22 U.S.C. 2321h",
+   "identifier": "/us/usc/t22/s2321h",
+   "heading": "Stockpiling of defense articles for foreign countries",
+   "status": "",
+   "enacted": 1974,
+   "amending_acts": 39,
+   "other_instruments": 0,
+   "last_amended": 2026,
+   "changes_noted": 60
+  },
+  {
+   "citation": "26 U.S.C. 72",
+   "identifier": "/us/usc/t26/s72",
+   "heading": "Annuities; certain proceeds of endowment and life insurance contracts",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 39,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 225
+  },
+  {
+   "citation": "26 U.S.C. 1016",
+   "identifier": "/us/usc/t26/s1016",
+   "heading": "Adjustments to basis",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 39,
+   "other_instruments": 0,
+   "last_amended": 2025,
+   "changes_noted": 110
+  },
+  {
+   "citation": "42 U.S.C. 1383",
+   "identifier": "/us/usc/t42/s1383",
+   "heading": "Procedure for payment of benefits",
+   "status": "",
+   "enacted": 1972,
+   "amending_acts": 39,
+   "other_instruments": 0,
+   "last_amended": 2018,
+   "changes_noted": 211
+  },
+  {
+   "citation": "42 U.S.C. 4056",
+   "identifier": "/us/usc/t42/s4056",
+   "heading": "Emergency implementation of flood insurance program; applicability of other provisions of law",
+   "status": "",
+   "enacted": 1969,
+   "amending_acts": 39,
+   "other_instruments": 0,
+   "last_amended": 2012,
+   "changes_noted": 42
+  },
+  {
+   "citation": "5 U.S.C. 5108",
+   "identifier": "/us/usc/t5/s5108",
+   "heading": "Classification of positions above GS–15",
+   "status": "",
+   "enacted": 1966,
+   "amending_acts": 38,
+   "other_instruments": 0,
+   "last_amended": 2009,
+   "changes_noted": 54
+  },
+  {
+   "citation": "26 U.S.C. 402",
+   "identifier": "/us/usc/t26/s402",
+   "heading": "Taxability of beneficiary of employees’ trust",
+   "status": "",
+   "enacted": 1954,
+   "amending_acts": 38,
+   "other_instruments": 0,
+   "last_amended": 2022,
+   "changes_noted": 244
+  }
+ ]
+}
