@@ -5,7 +5,7 @@ order: 2
 summary: Going to a provision by its citation, moving around it and inside it from the keyboard, and reading what the badges and notes on it mean.
 covers:
   routes: ["/app/us/usc", "/us/usc"]
-  adrs: [9, 10, 21, 25, 40, 43, 50, 52, 54, 55, 56, 58, 59, 60, 61, 63, 64, 79, 80, 81, 113, 115]
+  adrs: [9, 10, 21, 25, 40, 43, 50, 52, 54, 55, 56, 58, 59, 60, 61, 63, 64, 79, 80, 81, 113, 115, 128]
 ---
 
 ## The address of a provision
@@ -309,6 +309,32 @@ steps:
   - goto: /app/us/usc/t16/s45f
   - click: .sectionbar__top
   - expect: { url: "#main" }
+```
+
+Once a page has scrolled more than one window height, a **Top** button appears in the bottom right
+corner. It goes to the top of the page's content, as <kbd>t</kbd> does from the keyboard, and
+prints the key beside its name. On a narrow screen it is an arrow alone. It hides again near the
+top of the page.
+
+```scenario
+id: back-to-top-hidden
+title: The back-to-top button is hidden at the top of a page
+steps:
+  - goto: /app/us/usc/t16/s45f
+  - expect: { selector: ".totop", visible: false }
+```
+
+```scenario
+id: back-to-top
+title: Return to the top of a page with the back-to-top button
+steps:
+  - goto: /app/us/usc/t16/s45f
+  - scroll: footer
+  - expect: { selector: ".totop", visible: true }
+  - click: .totop
+  - expect: { selector: "#main:focus", visible: true }
+  - expect: { selector: ".doc-title", inViewport: true }
+  - expect: { selector: ".totop", visible: false }
 ```
 
 ## Keyboard shortcuts

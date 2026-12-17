@@ -229,6 +229,16 @@ const targets = {
       }
     }
 
+    // ADR-0128.
+    const up = document.querySelector("[data-totop]");
+    if (up) {
+      const show = () => (up.hidden = scrollY <= innerHeight);
+      up.onclick = () => run("top");
+      addEventListener("scroll", show, { passive: true });
+      addEventListener("resize", show);
+      show();
+    }
+
     document.addEventListener("keydown", (event) => {
       if (event.altKey) return;
       // Any modal, not just the help dialog: the palette is a second one, and a
