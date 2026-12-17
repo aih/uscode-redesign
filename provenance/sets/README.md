@@ -390,12 +390,13 @@ to 10 and 116 to 126, and of 35 U.S.C. 156, 200 to 211, 311 to 319 and 321 to
 329, each of which now holds the section an Act sets out in quoted text. The
 layers of the four sets are the ones built before that change.
 
-`t42-01.json` to `t42-10.json`, `t42-ch6a-1.json` to `t42-ch6a-3.json` and
-`t42-ch21.json` are Title 42 in fourteen parts: 6,638 of the 6,673 sections in
-force at 119-149, listed by identifier in the order of the site's table of
-contents. A part ends at a chapter boundary, or at a subchapter boundary in
-chapters 6A and 7, and has 1,000 sections or fewer. `t42-ch21` is one chapter
-from the middle of `t42-06`. `t42-01` to `t42-10` are built with
+`t42-01.json` to `t42-10.json`, `t42-ch6a-1.json` to `t42-ch6a-3.json`,
+`t42-ch7-1.json` to `t42-ch7-3.json` and `t42-ch21.json` are Title 42 in
+seventeen parts: 6,638 of the 6,673 sections in force at 119-149, listed by
+identifier in the order of the site's table of contents. A part ends at a
+chapter boundary, or at a subchapter boundary in chapters 6A and 7, and has
+1,000 sections or fewer. `t42-ch21` is one chapter from the middle of
+`t42-06`. `t42-01` to `t42-10` are built with
 `deploy/layers-build.sh`. `t42-01` was built on the box through Message
 Batches, and `python -m provenance record --set t42-01 --store
 provenance/store --write` copied it into `provenance/store` and wrote its
@@ -406,7 +407,7 @@ check after one return. The build was 184 requests and $5.63.
 `t42-02` was built on the box the same way and copied into the store with
 `record` on 2026-12-16. 787 of its 813 sections passed and 26 are held. Its
 report counts 1,808 requests and $62.06: 813 attributions, 105 returns and
-890 reviews. `t42-03` to `t42-10` have no `published`.
+890 reviews. `t42-05` to `t42-10` have no `published`.
 
 | Set | Sections | Chapters | Sections, first to last |
 |---|---|---|---|
@@ -416,8 +417,11 @@ report counts 1,808 requests and $62.06: 813 attributions, 105 returns and
 | `t42-ch6a-2` | 213 | Chapter 6A, subchapters XVII to XXIV | 300w to 300ff–140 |
 | `t42-ch6a-3` | 136 | Chapter 6A, subchapters XXV to XXXI | 300gg to 300mm–64 |
 | `t42-03` | 47 | Chapter 7, subchapters I to III | 301 to 506 |
-| `t42-04` | 300 | Chapter 7, subchapters IV to XVII | 601 to 1394 |
-| `t42-05` | 339 | Chapter 7, subchapter XVIII to chapter 8C | 1395 to 1490v |
+| `t42-04` | 149 | Chapter 7, subchapters IV to X | 601 to 1206 |
+| `t42-ch7-1` | 151 | Chapter 7, subchapters XI to XVII | 1301 to 1394 |
+| `t42-ch7-2` | 124 | Chapter 7, subchapter XVIII | 1395 to 1395mmm |
+| `t42-ch7-3` | 101 | Chapter 7, subchapters XIX to XXI | 1396 to 1397mm |
+| `t42-05` | 114 | Chapters 8 to 8C | 1404a to 1490v |
 | `t42-06` | 903 | Chapters 9 to 42 other than chapter 21 | 1501 to 3402 |
 | `t42-ch21` | 81 | Chapter 21 | 1981 to 2000h–6 |
 | `t42-07` | 901 | Chapters 43 to 81 | 3501 to 6892 |
@@ -511,9 +515,92 @@ basis `statute`, "“Prisoner” defined" is the editors' where the Act has
 their `orig`. With the ten sections of `demo-sections`, each of the 91
 sections in force of chapter 21 has a layer.
 
+`t42-03`, `t42-04`, `t42-ch7-1`, `t42-ch7-2` and `t42-ch7-3` are the 572
+sections in force of chapter 7, Social Security, other than the 20 whose text
+is over 12,000 words. `t42-ch7-1` to `t42-ch7-3` are the sections of
+subchapters XI to XXI that `t42-04` and `t42-05` listed until 2026-12-17. The
+five were built in a session on 2026-12-17 like the sets of chapter 6A.
+
+| Set | Sections | Passed the first review | Returned | Passed the second review | Held |
+|---|---|---|---|---|---|
+| `t42-03` | 47 | 22 | 25 | 13 | 306, 403, 409, 410, 411, 415, 416, 418, 423, 424a, 425, 426–1 |
+| `t42-04` | 149 | 110 | 39 | 33 | 603, 671, 672, 1104, 1201, 1203 |
+| `t42-ch7-1` | 151 | 121 | 30 | 20 | 1308, 1320a–5, 1320a–7, 1320a–7a, 1320a–7d, 1322, 1352, 1382, 1382d, 1383c |
+| `t42-ch7-2` | 124 | 80 | 44 | 28 | 1395c, 1395d, 1395f, 1395i, 1395i–4, 1395p, 1395r, 1395v, 1395w–3a, 1395w–112, 1395y, 1395aa, 1395cc, 1395dd, 1395ff, 1395bbb |
+| `t42-ch7-3` | 101 | 81 | 20 | 13 | 1396r–5, 1396u–2, 1396u–7, 1397b, 1397ee, 1397ii, 1397jj |
+
+The build was 572 attributions, 572 reviews, 158 returns and 158 second
+reviews, answered by 421 `claude-opus-5-5` workers. The first review
+confirmed every entry of 414 sections and returned 158 with 303 disputes and
+319 missed changes. 107 sections passed their second review, the five sets
+have 521 layers and no `findings`, and 51 sections are held. The 572
+attribution requests are 3,763,148 words. Those of 42 U.S.C. 415, 403, 1395y,
+1395cc, 1395f and 1396r–4 are 99,340, 64,036, 59,963, 59,554, 47,579 and
+46,679 words. A group of attribution requests or of returns held at most
+30,300 words and a group of reviews at most 25,200, and a request over the
+limit was a group of its own.
+
+`held-8.json` is the 51 sections those five held, with `"review": "informed"`
+and a reader's findings for each: 51 returns and 51 reviews, answered by 67
+workers. The review confirmed every entry of 45 sections, and held 42 U.S.C.
+403, 410, 425, 1382, 1395y and 1395aa with 4 disputes and 8 missed changes.
+`held-9.json` is those six, each with its findings of `held-8` and findings on
+the review that held it: 6 returns and 6 reviews, answered by 11 workers. Five
+passed, and the review held 42 U.S.C. 1395y with one dispute and one missed
+change. `held-10.json` is 42 U.S.C. 1395y with its findings of `held-9` and one
+more, 1 return and 1 review, and it passed. The run of each of the three read
+the answers the five sets stored, so a section's return in `held-9` or
+`held-10` starts from the answer its second review read. Each of the 572
+sections has a layer.
+
+The findings of 42 sections in `held-8` are the last review's. The findings
+apply these rules to all 51:
+
+- A Code citation, or "subchapter", in words an Act inserted or in a phrase an
+  Act substituted for other words is the editors', with the Act's words as its
+  `orig`, although a note quotes the words in the Code's form (1308, 1352,
+  1382 and 1397ii among them). It is the Act's amendment, with the note as basis and no
+  `orig`, where a note says the Act substituted one Code citation or Code word
+  for another, and then only the part of the citation that changed is the
+  Act's (1320a–7d, 1395f, 1395cc, 1396u–7).
+- A number or a year takes the smallest run of digits that changed: "2" of
+  "1992" (1395bbb), "86" of "1986" (1322), "7" and ".50" of "$37.50" (1203),
+  "3" of "0.3" (1395f), "6" and "7" of "(16) and (17)" (1395aa, in `held-9`).
+- Words that stood before and after a substitution are not the substituting
+  Act's, at the edge of a mark or inside it (403, 411, 426–1, 672, 1104,
+  1382d, 1395c, 1395d, 1395r and 1397b among them).
+- A heading that differs from the Act's by a word has the editors as its base
+  (410, 603, 1395i–4, 1397jj).
+- Where a note names a provision of one Act that a second Act added to it, the
+  source of the change is the first Act (1395v).
+
+Nine lists set a finding of the last review aside. "65" in 306 is Pub. L.
+89–97's on the statute text. 409 and 418 take no mark the review listed as
+missed: "Commissioner of Social Security" in 409(k)(1) and (k)(2) is the
+words of the provisions' base, and the comma in 418 stood in the words struck
+and in the words inserted. In 410 a heading stays the editors', "subchapter"
+stays the editors' and "of" stays Pub. L. 98–369's. A mark of 424a whose quote
+begins with a space stands. In 1203 two marks of Pub. L. 103–66 stand apart,
+and the words between them stood before the change. In 1308 seven marks and
+eight places the review listed stay as they are: each is a Code citation or
+"subchapter" in an Act's words. In 1320a–7d "or" is Pub. L. 105–277's and the
+citation after it is the editors'. In 1395v the source of two changes stays
+Pub. L. 100–360. The findings of 1352, 1383c, 1395bbb and 1397ii follow the
+last review where the first review had found the opposite.
+
+The findings `held-9` adds follow the review of `held-8`: four citations in
+403 are the editors', a heading of 410 is the editors', "(a)" in 425 is Pub.
+L. 96–265's, "(C)" in 1382(e)(1)(A) is Pub. L. 94–566's, a comma in 1395y is
+Pub. L. 96–611's, and "6" and "7" of "(16) and (17)" in 1395aa(a) are Pub. L.
+105–33's. They set aside its finding on the heading
+"Maximum benefits" of 403(a): note N3.174 lists the changes Pub. L. 85–840
+made, so the heading keeps the Act of Aug. 28, 1950. The finding `held-10`
+adds is that review's: "s" of "subsections" in 1395y(b)(3)(C) is Pub. L.
+103–432's.
+
 The parts leave out the ten sections `demo-sections` holds (42 U.S.C. 2000d to
-2000d–7 and 2000e–2) and the 25 sections whose text is over 12,000 words: 42
-U.S.C. 402, 405, 1383, 1395i–3, 1395l, 1395m, 1395u, 1395w–4, 1395w–23, 1395w–104, 1395x, 1395ss, 1395ww, 1396a, 1396b, 1396d, 1396n, 1396r, 1396r–8, 1397dd, 1437f, 1786, 6295, 7412 and 7545. An answer is at most
+2000d–7 and 2000e–2) and the 25 sections whose text is over 12,000 words, 20
+of them in chapter 7: 42 U.S.C. 402, 405, 1383, 1395i–3, 1395l, 1395m, 1395u, 1395w–4, 1395w–23, 1395w–104, 1395x, 1395ss, 1395ww, 1396a, 1396b, 1396d, 1396n, 1396r, 1396r–8, 1397dd, 1437f, 1786, 6295, 7412 and 7545. An answer is at most
 32,000 tokens (`MAX_TOKENS` in `provenance/attribute.py`).
 
 `findings` in a descriptor maps a citation of the set to sentences that

@@ -49,5 +49,18 @@
   "/us/usc/t42/s504",
   "/us/usc/t42/s505",
   "/us/usc/t42/s506"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-03/manifest.json.gz",
+  "sha256": "daeb2e91cf77f9aafd7b94eff26a07b9c79d3a3aeb76f49de7300dc5a83589fb",
+  "sections": 35,
+  "bytes": 194247,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }

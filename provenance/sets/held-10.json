@@ -1,0 +1,29 @@
+{
+ "id": "held-10",
+ "title": "42 U.S.C. 1395y, which held-9 held on 2026-12-17",
+ "sections": [
+  "/us/usc/t42/s1395y"
+ ],
+ "review": "informed",
+ "findings": {
+  "42 U.S.C. 1395y": [
+   "The review's finding on M98 is right: M98 becomes “[42 U.S.C. 14401 et seq.]”, square brackets included. The text of Pub. L. 105–12, § 9(a)(1), ends at “Assisted Suicide Funding Restriction Act of 1997.”.",
+   "Add the mark “,” at the end of S3, with `within` “body member,”, with source pl-96-611, kind amendment, basis note and note N4.215: Pub. L. 96–611 inserted words that begin with that comma after “of a malformed body member”, and the comma now ends subpar. (A), whose other words stood before (note N4.201).",
+   "In S108 the mark “subsections” of Pub. L. 103–432 becomes the mark “s”, with `within` “s (a)”, with the same source and note N4.105. Note N4.105 gives “(other than subsections (a) and (b))” for “(other than the first sentence of subsection (a) and other than subsection (b))”, so “subsection” stood before the change and the final “s” is the Act's.",
+   "Every other entry stands as it is, with the same words."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-10/manifest.json.gz",
+  "sha256": "d5528d9a32c857c893d2dc0d8d9fadab4df42e6be1f7c2eee2f79a8b278bc8e6",
+  "sections": 1,
+  "bytes": 43869,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}
