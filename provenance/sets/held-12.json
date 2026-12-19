@@ -1,0 +1,37 @@
+{
+ "id": "held-12",
+ "title": "42 U.S.C. 6923 and 9611, which held-11 held on 2026-12-19",
+ "sections": [
+  "/us/usc/t42/s6923",
+  "/us/usc/t42/s9611"
+ ],
+ "review": "informed",
+ "findings": {
+  "42 U.S.C. 6923": [
+   "The review's finding on M9 is right. M9 in S6 keeps its words, source, kind and note, and its orig becomes the Act's words as Pub. L. 94–580 prints them: “the Hazardous Materials Transportation Act (88 Stat. 2156; 49 U.S.C. 1801 and following)”. The citation in square brackets that note N3.1 quotes is the Code's earlier form.",
+   "A citation the editors rewrote is one run that begins with its first word, and orig begins with the same word of the Act. In S4, “6922(5) [^F1] of this title” becomes “section 6922(5) [^F1] of this title”, with orig “section 3002(5)”. In S7, “6921 of this title” in “6921 of this title, or” and in “6921 of this title and” each becomes “section 6921 of this title”, with orig “section 3001”. Pub. L. 94–580 reads “referred to in section 3002(5)”, and section 204(b)(2) of Pub. L. 98–616 reads “identified or listed under section 3001” twice.",
+   "Every other entry stands as it is, with the same words."
+  ],
+  "42 U.S.C. 9611": [
+   "The review's findings are right. M19 in S4 becomes “subsection 9612(c)(3) of this title”, with orig “subsection 112(c)(3) of this title”, as M18 gives the citation before it.",
+   "A mark is added in S6 for “section 9617(e) of this title”: the editors', editorial, on the statute text, with orig “section 117(e)”. Section 111(a)(5) of the Act as amended, read from the Statute Compilations on the Statutes at Large site at /us/sComp/96/510/tI/s111, which the request does not hold, reads “The cost of grants under section 117(e) (relating to public participation grants for technical assistance).”",
+   "M23 in S10 becomes “(1)”, with its parentheses: Pub. L. 99–499 designated the existing provisions of subsection (b) as paragraph (1) (note N3.11), and the whole designator is that Act's.",
+   "A citation the editors rewrote is one run that begins with its first word, and orig begins with the same word of the Act. The citations in the headings of subsections (c) and (n) are given their first word, and the Act's words are given from section 111 of the Act as amended, read from the Statute Compilations on the Statutes at Large site at /us/sComp/96/510/tI/s111. It heads those provisions “(7) Evaluation costs under petition provisions of section 105(d).—”, “(8) Contract costs under section 104(a)(1).—”, “(9) Acquisition costs under section 104(j).—”, “(10) Research, development, and demonstration costs under section 311.—”, “(13) Awards under section 109.—”, “(1) Section 311(b).—”, “(2) Section 311(a).—” and “(3) Section 311(d).—”.",
+   "M45 in H11 becomes “section 9605(d)”, with orig “section 105(d)”. M47 in H12 becomes “section 9604(a)(1)”, with orig “section 104(a)(1)”. M49 in H13 becomes “section 9604(j)”, with orig “section 104(j)”. M51 in H14 becomes “section 9660”, with orig “section 311”. M58 in H17 becomes “section 9609”, with orig “section 109”. M77 in H30 becomes “Section 9660(b)”, with orig “Section 311(b)”. M80 in H31 becomes “Section 9660(a)”, with orig “Section 311(a)”. M83 in H32 becomes “Section 9660(d)”, with orig “Section 311(d)”. Each takes the statute text as its basis.",
+   "Every other entry stands as it is, with the same words."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-12/manifest.json.gz",
+  "sha256": "6387e12eb6ebb315541a4067b5647c276b24aaf598d5dad8997d9515e9813148",
+  "sections": 2,
+  "bytes": 13594,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

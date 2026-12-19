@@ -391,12 +391,13 @@ to 10 and 116 to 126, and of 35 U.S.C. 156, 200 to 211, 311 to 319 and 321 to
 layers of the four sets are the ones built before that change.
 
 `t42-01.json` to `t42-10.json`, `t42-ch6a-1.json` to `t42-ch6a-3.json`,
-`t42-ch7-1.json` to `t42-ch7-3.json` and `t42-ch21.json` are Title 42 in
-seventeen parts: 6,638 of the 6,673 sections in force at 119-149, listed by
-identifier in the order of the site's table of contents. A part ends at a
-chapter boundary, or at a subchapter boundary in chapters 6A and 7, and has
-1,000 sections or fewer. `t42-ch21` is one chapter from the middle of
-`t42-06`. `t42-01` to `t42-10` are built with
+`t42-ch7-1.json` to `t42-ch7-3.json`, `t42-ch21.json` and the 24 files from
+`t42-ch21a.json` to `t42-ch157.json` are Title 42 in 41 parts: 6,638 of the
+6,673 sections in force at 119-149, listed by identifier in the order of the
+site's table of contents. A part ends at a chapter boundary, or at a
+subchapter boundary in chapters 6A and 7, and has 1,000 sections or fewer.
+`t42-ch21` and the 24 are single chapters that `t42-06` to `t42-10` listed
+before. `t42-01` to `t42-10` are built with
 `deploy/layers-build.sh`. `t42-01` was built on the box through Message
 Batches, and `python -m provenance record --set t42-01 --store
 provenance/store --write` copied it into `provenance/store` and wrote its
@@ -422,12 +423,36 @@ report counts 1,808 requests and $62.06: 813 attributions, 105 returns and
 | `t42-ch7-2` | 124 | Chapter 7, subchapter XVIII | 1395 to 1395mmm |
 | `t42-ch7-3` | 101 | Chapter 7, subchapters XIX to XXI | 1396 to 1397mm |
 | `t42-05` | 114 | Chapters 8 to 8C | 1404a to 1490v |
-| `t42-06` | 903 | Chapters 9 to 42 other than chapter 21 | 1501 to 3402 |
+| `t42-06` | 859 | Chapters 9 to 42 other than chapters 21 to 21G | 1501 to 3402 |
 | `t42-ch21` | 81 | Chapter 21 | 1981 to 2000h–6 |
-| `t42-07` | 901 | Chapters 43 to 81 | 3501 to 6892 |
-| `t42-08` | 954 | Chapters 82 to 107 | 6901 to 10008 |
-| `t42-09` | 940 | Chapters 108 to 148 | 10101 to 15707 |
-| `t42-10` | 768 | Chapters 149 to 165 | 15801 to 19531 |
+| `t42-ch21a` | 6 | Chapter 21A | 2000aa to 2000aa–12 |
+| `t42-ch21b` | 5 | Chapter 21B | 2000bb to 2000bb–4 |
+| `t42-ch21c` | 6 | Chapter 21C | 2000cc to 2000cc–5 |
+| `t42-ch21d` | 4 | Chapter 21D | 2000dd to 2000dd–2 |
+| `t42-ch21e` | 4 | Chapter 21E | 2000ee to 2000ee–3 |
+| `t42-ch21f` | 12 | Chapter 21F | 2000ff to 2000ff–11 |
+| `t42-ch21g` | 7 | Chapter 21G | 2000gg to 2000gg–6 |
+| `t42-07` | 591 | Chapters 43 to 81 other than chapters 45, 50, 55, 63, 63A, 65, 68 and 76 | 3501 to 6892 |
+| `t42-ch45` | 24 | Chapter 45 | 3601 to 3631 |
+| `t42-ch50` | 74 | Chapter 50 | 4001 to 4131 |
+| `t42-ch55` | 59 | Chapter 55 | 4321 to 4370m–11 |
+| `t42-ch63` | 7 | Chapter 63 | 4821 to 4846 |
+| `t42-ch63a` | 15 | Chapter 63A | 4851 to 4856 |
+| `t42-ch65` | 17 | Chapter 65 | 4901 to 4918 |
+| `t42-ch68` | 106 | Chapter 68 | 5121 to 5207 |
+| `t42-ch76` | 8 | Chapter 76 | 6101 to 6107 |
+| `t42-ch82` | 115 | Chapter 82 | 6901 to 6992k |
+| `t42-08` | 782 | Chapters 84 to 107 other than chapters 86 and 103 | 7101 to 10008 |
+| `t42-ch86` | 12 | Chapter 86 | 7701 to 7709 |
+| `t42-ch103` | 45 | Chapter 103 | 9601 to 9675 |
+| `t42-09` | 801 | Chapters 108 to 148 other than chapters 110, 114, 126, 133 and 144 | 10101 to 15707 |
+| `t42-ch110` | 14 | Chapter 110 | 10401 to 10414 |
+| `t42-ch114` | 16 | Chapter 114 | 10801 to 10851 |
+| `t42-ch126` | 52 | Chapter 126 | 12101 to 12213 |
+| `t42-ch133` | 9 | Chapter 133 | 13101 to 13109 |
+| `t42-ch144` | 48 | Chapter 144 | 15001 to 15115 |
+| `t42-10` | 724 | Chapters 149 to 165 other than chapter 157 | 15801 to 19531 |
+| `t42-ch157` | 44 | Chapter 157 | 18001 to 18122 |
 
 `t42-ch6a-1`, `t42-ch6a-2` and `t42-ch6a-3` are the 513 sections of chapter 6A
 that `t42-03` listed until 2026-12-16, and `t42-ch6a-4.json` is 27 sections
@@ -597,6 +622,117 @@ Pub. L. 96–611's, and "6" and "7" of "(16) and (17)" in 1395aa(a) are Pub. L.
 made, so the heading keeps the Act of Aug. 28, 1950. The finding `held-10`
 adds is that review's: "s" of "subsections" in 1395y(b)(3)(C) is Pub. L.
 103–432's.
+
+`t42-ch21a.json` to `t42-ch157.json` are the 709 sections in force of 24
+chapters: 21A to 21G, 45 (Fair Housing), 50 (National Flood Insurance), 55
+(National Environmental Policy), 63 and 63A (lead-based paint), 65 (Noise
+Control), 68 (Disaster Relief), 76 (Age Discrimination in Federally Assisted
+Programs), 82 (Solid Waste Disposal), 86 (Earthquake Hazards Reduction), 103
+(Comprehensive Environmental Response, Compensation, and Liability), 110
+(Family Violence Prevention and Services), 114 (Protection and Advocacy for
+Individuals with Mental Illness), 126 (Equal Opportunity for Individuals with
+Disabilities), 133 (Pollution Prevention), 144 (Developmental Disabilities
+Assistance and Bill of Rights) and 157 (Quality, Affordable Health Care for
+All Americans). No section of them is over 12,000 words. They were built in a
+session on 2026-12-19 like the sets of chapter 7.
+
+| Set | Sections | Passed the first review | Returned | Passed the second review | Held |
+|---|---|---|---|---|---|
+| `t42-ch21a` | 6 | 6 | 0 | 0 | none |
+| `t42-ch21b` | 5 | 5 | 0 | 0 | none |
+| `t42-ch21c` | 6 | 6 | 0 | 0 | none |
+| `t42-ch21d` | 4 | 4 | 0 | 0 | none |
+| `t42-ch21e` | 4 | 4 | 0 | 0 | none |
+| `t42-ch21f` | 12 | 12 | 0 | 0 | none |
+| `t42-ch21g` | 7 | 6 | 1 | 1 | none |
+| `t42-ch45` | 24 | 23 | 1 | 1 | none |
+| `t42-ch50` | 74 | 63 | 11 | 10 | 4104 |
+| `t42-ch55` | 59 | 56 | 3 | 2 | 4370m–1 |
+| `t42-ch63` | 7 | 6 | 1 | 0 | 4822 |
+| `t42-ch63a` | 15 | 15 | 0 | 0 | none |
+| `t42-ch65` | 17 | 13 | 4 | 4 | none |
+| `t42-ch68` | 106 | 103 | 3 | 2 | 5177 |
+| `t42-ch76` | 8 | 7 | 1 | 0 | 6103 |
+| `t42-ch82` | 115 | 97 | 18 | 14 | 6923, 6941, 6948, 6991b |
+| `t42-ch86` | 12 | 8 | 4 | 2 | 7704, 7706 |
+| `t42-ch103` | 45 | 32 | 13 | 9 | 9604, 9611, 9614, 9651 |
+| `t42-ch110` | 14 | 14 | 0 | 0 | none |
+| `t42-ch114` | 16 | 15 | 1 | 1 | none |
+| `t42-ch126` | 52 | 47 | 5 | 5 | none |
+| `t42-ch133` | 9 | 9 | 0 | 0 | none |
+| `t42-ch144` | 48 | 45 | 3 | 3 | none |
+| `t42-ch157` | 44 | 35 | 9 | 5 | 18042, 18052, 18054, 18071 |
+
+The build was 709 attributions, 709 reviews, 78 returns and 78 second
+reviews, answered by 94 `claude-opus-5-5` workers. The first review confirmed
+every entry of 631 sections and returned 78 with 79 disputes and 96 missed
+changes. 59 sections passed their second review, the 24 sets have 690 layers
+and no `findings`, and 19 sections are held. The 709 attribution requests are
+1,296,118 words. Those of 42 U.S.C. 9604, 7704, 9601 and 9607 are 21,912,
+20,692, 19,299 and 17,351 words. A group held the requests of several sets.
+It was packed to at most 45 requests and 45,000 words of attribution
+requests, 44,000 of reviews or 60,000 of returns, and six small groups were
+then added to others by hand.
+
+`held-11.json` is the 19 sections those sets held, with `"review":
+"informed"` and a reader's findings for each. The review confirmed every
+entry of 17 and held 42 U.S.C. 6923 and 9611 with 12 disputes, each a
+citation marked from its number or a designator marked without its
+parentheses. `held-12.json` is those two, each with its findings of `held-11`
+and findings on that review, and both passed. The findings of 17 sections in
+`held-11` follow the last review. They apply these rules:
+
+- A citation the editors rewrote is one run that begins with its first word,
+  "section" or "Part", and its `orig` begins with the same word of the Act
+  (6941, 9611, 9614, 18042, 18052, 18054, 18071, and 6923 in `held-12`).
+- A designator an Act inserted is marked with its parentheses (4370m–1, and
+  9611 in `held-12`).
+- Words that stood before and after a substitution are not the substituting
+  Act's: "The" and the period of a replaced sentence (4104), "under" (4822),
+  "to States", "solid waste disposal" and "paragraph (1)" (6948), "Section"
+  (7704), "Health" (6103).
+- A Code citation, or "title 26", in words an Act inserted is the editors',
+  with the Act's words as its `orig` (5177, 6991b).
+- An `orig` is the Act's words where a note quotes the Code's earlier form
+  with a citation in square brackets (6923).
+- "and Technology" in 7706 is an editorial change under section 5115(c) of
+  Pub. L. 100–418, on the statute text; note N3.34 records "Institute" for
+  "Bureau" alone.
+
+Two lists set a finding of the last review aside. The period at the end of
+4822(c)(2) takes no mark: the words struck ended with a period too. Four
+dates in 9604 are not `open`: the Acts' texts show each is the Act's own
+word, and the four marks are removed.
+
+The Statutes at Large site holds no Pub. L. 99–499, the Superfund Amendments
+and Reauthorization Act of 1986, so 39 of the 45 requests of chapter 103 and
+those of 42 U.S.C. 6926, 6928, 6939d, 6991b and 6991g have no text of that
+Act. The findings of 9604, 9611 and 9614 give the Act's words from the
+Statute Compilations on that site, where `/us/sComp/96/510` is the
+Comprehensive Environmental Response, Compensation, and Liability Act of 1980
+as amended. The request of 9604 has no text of Pub. L. 115–141, § 7, which
+the note cites without its division, and the findings give it from
+`/us/pl/115/141/dN/s7`.
+
+`t42-ch103-2.json` is twelve sections that Pub. L. 99–499 added to that Act
+and no later Act has amended: 42 U.S.C. 9616, 9617, 9618, 9624, 9625, 9626,
+9661 and 9671 to 9675. Each passed in `t42-ch103` with the editors as the
+base of its headings on the basis `form`. Its findings give the 61 headings
+to Pub. L. 99–499 on the basis `statute`, with the compiled Act's words:
+"SEC. 116. SCHEDULES." and "(a) Assessment and Listing of Facilities.—" for
+the Code's "Schedules" and "Assessment and listing of facilities". Three
+headings have a mark of the editors: "Section 6921(b)(3)(A)(i)" in 9625, and
+"subchapter" for the Act's "title" twice in 9672. Six sections passed. The
+review held 9616, 9617, 9618, 9625, 9626 and 9661 for 17 citations marked
+from their numbers, and `t42-ch103-3.json` is those six with their findings
+of `t42-ch103-2` and each citation's first word and `orig`; all six passed.
+The two sets sort after `t42-ch103`, so their layers are the ones served. 42
+U.S.C. 9662 is section 3 of Pub. L. 99–499 itself and keeps its layer of
+`t42-ch103`.
+
+The four sets were 39 returns and 39 reviews, answered by 9 workers. With
+them each of the 709 sections has a layer, and so does every section in
+force of chapters 21 to 21G.
 
 The parts leave out the ten sections `demo-sections` holds (42 U.S.C. 2000d to
 2000d–7 and 2000e–2) and the 25 sections whose text is over 12,000 words, 20

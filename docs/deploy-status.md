@@ -998,6 +998,28 @@ with the 339 they had until 2026-12-17; `t42-04` is now chapter 7, subchapters I
 sections, and `t42-05` is chapters 8 to 8C, 114 sections. On 2026-12-17 the site lists no staged
 set. `deploy/layers-build.sh` refuses `t42-03` and `t42-04`, whose descriptors have `published`,
 and a `t42-05` built on the box after the deploy has the 114 sections.
+The merge of pull request 148 carried the eight sets: on 2026-12-19 `/api/v1/layers` lists 63
+sets, all live, with the eight at the section counts above, and the section answers of 42 U.S.C.
+301 and 1395y each list a sources layer. The three pages were not opened in a browser.
+
+**Title 42, 24 smaller chapters.** `t42-ch21a` to `t42-ch21g`, `t42-ch45`, `t42-ch50`,
+`t42-ch55`, `t42-ch63`, `t42-ch63a`, `t42-ch65`, `t42-ch68`, `t42-ch76`, `t42-ch82`, `t42-ch86`,
+`t42-ch103`, `t42-ch110`, `t42-ch114`, `t42-ch126`, `t42-ch133`, `t42-ch144` and `t42-ch157`
+(690 of the 709 sections in force of those chapters), `held-11` (17 of the 19 they held),
+`held-12` (42 U.S.C. 6923 and 9611), `t42-ch103-2` and `t42-ch103-3` (6 sections each of
+chapter 103) are in `provenance/store` with `published` descriptors. The 28 were built in a
+session and have no bill. After the deploy that carries them, `/api/v1/layers` should list 91
+live sets, among them `t42-ch50 true 73`, `t42-ch68 true 105`, `t42-ch82 true 111`,
+`t42-ch103 true 41`, `t42-ch126 true 52`, `t42-ch157 true 40`, `held-11 true 17`,
+`held-12 true 2`, `t42-ch103-2 true 6` and `t42-ch103-3 true 6`. The section answers of 42
+U.S.C. 2000bb, 3604, 4321, 5121, 6901, 9601, 9604, 9616, 12101 and 18001 should each list a
+sources layer, and `/app/us/usc/t42/s12101?view=sources`, `/app/us/usc/t42/s9604?view=sources`
+and `/app/us/usc/t42/s9616?view=sources` should open with the text marked. The layer the site
+serves for 42 U.S.C. 9616 is the one of `t42-ch103-3`, whose headings have Pub. L. 99–499 as
+their source. The two tables of costs above list `t42-06` to `t42-10` with the sections they had
+until 2026-12-19; they are now 859, 591, 782, 801 and 724 sections
+(`provenance/sets/README.md`). `deploy/layers-build.sh` refuses the 28 sets, whose descriptors
+have `published`.
 
 **Title 5.** `t5-01` to `t5-06` (1,103 of the 1,126 sections in force of Title 5 other than
 3108), `held-4` (the 14 sections `t5-01` to `t5-04` held) and `held-5` (the 9 `t5-05` held) are

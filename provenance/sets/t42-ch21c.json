@@ -1,0 +1,25 @@
+{
+ "id": "t42-ch21c",
+ "title": "Title 42, chapter 21C, Protection of Religious Exercise in Land Use and by Institutionalized Persons: the sections in force",
+ "sections": [
+  "/us/usc/t42/s2000cc",
+  "/us/usc/t42/s2000cc–1",
+  "/us/usc/t42/s2000cc–2",
+  "/us/usc/t42/s2000cc–3",
+  "/us/usc/t42/s2000cc–4",
+  "/us/usc/t42/s2000cc–5"
+ ],
+ "published": {
+  "manifest": "sets/t42-ch21c/manifest.json.gz",
+  "sha256": "1afcdf600e6d76e26a96362a6f47d17f679f57b7c09082bbe9a9e805ef6421e0",
+  "sections": 6,
+  "bytes": 9817,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

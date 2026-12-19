@@ -1,0 +1,26 @@
+{
+ "id": "t42-ch21g",
+ "title": "Title 42, chapter 21G, Pregnant Worker Fairness: the sections in force",
+ "sections": [
+  "/us/usc/t42/s2000gg",
+  "/us/usc/t42/s2000gg–1",
+  "/us/usc/t42/s2000gg–2",
+  "/us/usc/t42/s2000gg–3",
+  "/us/usc/t42/s2000gg–4",
+  "/us/usc/t42/s2000gg–5",
+  "/us/usc/t42/s2000gg–6"
+ ],
+ "published": {
+  "manifest": "sets/t42-ch21g/manifest.json.gz",
+  "sha256": "e85114afaaedf76d5801be13f80ce6d3a920f599cccf341b1461b943353e4347",
+  "sections": 7,
+  "bytes": 9792,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

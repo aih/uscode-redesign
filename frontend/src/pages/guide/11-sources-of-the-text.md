@@ -68,8 +68,40 @@ sources have been published for that text. Sections that have them:
 - Title 42, chapter 7, the sections in force other than 402, 405, 1383, 1395i–3, 1395l, 1395m,
   1395u, 1395w–4, 1395w–23, 1395w–104, 1395x, 1395ss, 1395ww, 1396a, 1396b, 1396d, 1396n, 1396r,
   1396r–8 and 1397dd, from [42 U.S.C. 301](/app/us/usc/t42/s301?view=sources) to 1397mm;
-- Title 42, chapter 21, the sections in force, from
-  [42 U.S.C. 1981](/app/us/usc/t42/s1981?view=sources) to 2000h–6;
+- Title 42, chapters 21 to 21G, the sections in force, from
+  [42 U.S.C. 1981](/app/us/usc/t42/s1981?view=sources) to 2000gg–6;
+- Title 42, chapter 45, the sections in force, from
+  [42 U.S.C. 3601](/app/us/usc/t42/s3601?view=sources) to 3631;
+- Title 42, chapter 50, the sections in force, from
+  [42 U.S.C. 4001](/app/us/usc/t42/s4001?view=sources) to 4131;
+- Title 42, chapter 55, the sections in force, from
+  [42 U.S.C. 4321](/app/us/usc/t42/s4321?view=sources) to 4370m–11;
+- Title 42, chapters 63 and 63A, the sections in force, from
+  [42 U.S.C. 4821](/app/us/usc/t42/s4821?view=sources) to 4856;
+- Title 42, chapter 65, the sections in force, from
+  [42 U.S.C. 4901](/app/us/usc/t42/s4901?view=sources) to 4918;
+- Title 42, chapter 68, the sections in force, from
+  [42 U.S.C. 5121](/app/us/usc/t42/s5121?view=sources) to 5207;
+- Title 42, chapter 76, the sections in force, from
+  [42 U.S.C. 6101](/app/us/usc/t42/s6101?view=sources) to 6107;
+- Title 42, chapter 82, the sections in force, from
+  [42 U.S.C. 6901](/app/us/usc/t42/s6901?view=sources) to 6992k;
+- Title 42, chapter 86, the sections in force, from
+  [42 U.S.C. 7701](/app/us/usc/t42/s7701?view=sources) to 7709;
+- Title 42, chapter 103, the sections in force, from
+  [42 U.S.C. 9601](/app/us/usc/t42/s9601?view=sources) to 9675;
+- Title 42, chapter 110, the sections in force, from
+  [42 U.S.C. 10401](/app/us/usc/t42/s10401?view=sources) to 10414;
+- Title 42, chapter 114, the sections in force, from
+  [42 U.S.C. 10801](/app/us/usc/t42/s10801?view=sources) to 10851;
+- Title 42, chapter 126, the sections in force, from
+  [42 U.S.C. 12101](/app/us/usc/t42/s12101?view=sources) to 12213;
+- Title 42, chapter 133, the sections in force, from
+  [42 U.S.C. 13101](/app/us/usc/t42/s13101?view=sources) to 13109;
+- Title 42, chapter 144, the sections in force, from
+  [42 U.S.C. 15001](/app/us/usc/t42/s15001?view=sources) to 15115;
+- Title 42, chapter 157, the sections in force, from
+  [42 U.S.C. 18001](/app/us/usc/t42/s18001?view=sources) to 18122;
 - Title 50, the sections in force other than 3806 and 4565, from
   [50 U.S.C. 1](/app/us/usc/t50/s1?view=sources) to 4852;
 - Title 2, the sections in force, from

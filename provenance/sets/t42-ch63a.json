@@ -1,0 +1,34 @@
+{
+ "id": "t42-ch63a",
+ "title": "Title 42, chapter 63A, Residential Lead-Based Paint Hazard Reduction: the sections in force",
+ "sections": [
+  "/us/usc/t42/s4851",
+  "/us/usc/t42/s4851a",
+  "/us/usc/t42/s4851b",
+  "/us/usc/t42/s4852",
+  "/us/usc/t42/s4852a",
+  "/us/usc/t42/s4852b",
+  "/us/usc/t42/s4852c",
+  "/us/usc/t42/s4852d",
+  "/us/usc/t42/s4853",
+  "/us/usc/t42/s4853a",
+  "/us/usc/t42/s4854",
+  "/us/usc/t42/s4854a",
+  "/us/usc/t42/s4854b",
+  "/us/usc/t42/s4855",
+  "/us/usc/t42/s4856"
+ ],
+ "published": {
+  "manifest": "sets/t42-ch63a/manifest.json.gz",
+  "sha256": "ecb3751f469b1c68785166c26503536caef894f1d77158aebf56dcd0bf3c3f4b",
+  "sections": 15,
+  "bytes": 28809,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}

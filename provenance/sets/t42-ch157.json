@@ -1,0 +1,63 @@
+{
+ "id": "t42-ch157",
+ "title": "Title 42, chapter 157, Quality, Affordable Health Care for All Americans: the sections in force",
+ "sections": [
+  "/us/usc/t42/s18001",
+  "/us/usc/t42/s18002",
+  "/us/usc/t42/s18003",
+  "/us/usc/t42/s18011",
+  "/us/usc/t42/s18012",
+  "/us/usc/t42/s18013",
+  "/us/usc/t42/s18014",
+  "/us/usc/t42/s18021",
+  "/us/usc/t42/s18022",
+  "/us/usc/t42/s18023",
+  "/us/usc/t42/s18024",
+  "/us/usc/t42/s18031",
+  "/us/usc/t42/s18032",
+  "/us/usc/t42/s18033",
+  "/us/usc/t42/s18041",
+  "/us/usc/t42/s18042",
+  "/us/usc/t42/s18043",
+  "/us/usc/t42/s18044",
+  "/us/usc/t42/s18051",
+  "/us/usc/t42/s18052",
+  "/us/usc/t42/s18053",
+  "/us/usc/t42/s18054",
+  "/us/usc/t42/s18061",
+  "/us/usc/t42/s18062",
+  "/us/usc/t42/s18063",
+  "/us/usc/t42/s18071",
+  "/us/usc/t42/s18081",
+  "/us/usc/t42/s18082",
+  "/us/usc/t42/s18083",
+  "/us/usc/t42/s18084",
+  "/us/usc/t42/s18091",
+  "/us/usc/t42/s18092",
+  "/us/usc/t42/s18111",
+  "/us/usc/t42/s18112",
+  "/us/usc/t42/s18113",
+  "/us/usc/t42/s18114",
+  "/us/usc/t42/s18115",
+  "/us/usc/t42/s18116",
+  "/us/usc/t42/s18117",
+  "/us/usc/t42/s18118",
+  "/us/usc/t42/s18119",
+  "/us/usc/t42/s18120",
+  "/us/usc/t42/s18121",
+  "/us/usc/t42/s18122"
+ ],
+ "published": {
+  "manifest": "sets/t42-ch157/manifest.json.gz",
+  "sha256": "3f37374f8c65257ababdcb5b0f89eacfd291d5dbd888415ad5ed1e58923a2c99",
+  "sections": 40,
+  "bytes": 105699,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}
