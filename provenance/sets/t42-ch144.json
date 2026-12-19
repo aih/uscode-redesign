@@ -50,5 +50,18 @@
   "/us/usc/t42/s15113",
   "/us/usc/t42/s15114",
   "/us/usc/t42/s15115"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch144/manifest.json.gz",
+  "sha256": "57e313f0aebed50827ec94dd74e02e25ba154a2d3b8adf2d8b463022db312d9a",
+  "sections": 48,
+  "bytes": 98589,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }

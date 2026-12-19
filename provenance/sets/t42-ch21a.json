@@ -8,5 +8,18 @@
   "/us/usc/t42/s2000aa–7",
   "/us/usc/t42/s2000aa–11",
   "/us/usc/t42/s2000aa–12"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch21a/manifest.json.gz",
+  "sha256": "bf02b6cee739f323957e622946f74cb38262efad848f14fef65b6aed61126b46",
+  "sections": 6,
+  "bytes": 8924,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }

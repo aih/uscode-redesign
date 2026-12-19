@@ -46,5 +46,18 @@
   "/us/usc/t42/s18120",
   "/us/usc/t42/s18121",
   "/us/usc/t42/s18122"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch157/manifest.json.gz",
+  "sha256": "3f37374f8c65257ababdcb5b0f89eacfd291d5dbd888415ad5ed1e58923a2c99",
+  "sections": 40,
+  "bytes": 105699,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }

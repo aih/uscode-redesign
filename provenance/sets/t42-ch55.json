@@ -61,5 +61,18 @@
   "/us/usc/t42/s4370m–9",
   "/us/usc/t42/s4370m–10",
   "/us/usc/t42/s4370m–11"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch55/manifest.json.gz",
+  "sha256": "06bdb0e544eb055de19fe2b6f1c5428b69d4f4423119c542179b9e6c2a2a1944",
+  "sections": 58,
+  "bytes": 103230,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }

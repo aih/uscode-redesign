@@ -117,5 +117,18 @@
   "/us/usc/t42/s6992i",
   "/us/usc/t42/s6992j",
   "/us/usc/t42/s6992k"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch82/manifest.json.gz",
+  "sha256": "c18f4a306162cfac1e7f2f9aaf91a951a3b5a5299ab3ca991a52a50e10eb0cb1",
+  "sections": 111,
+  "bytes": 306602,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
 }
