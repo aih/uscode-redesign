@@ -97,7 +97,15 @@ description, and a changed row carries no `id`:
 ```
 
 The date is read from "current through Public Law {label} (…)" and a changed row's title from the
-XML zip link in the same `uscitem`.
+XML zip link in the same `uscitem`. A label with an excluded law is written as its last law and
+the exception after the date (`download_except.html`, captured 2026-12-22, for `119-162not155`):
+
+```html
+<h3 class="releasepointinformation">Public Law 119-162, except for Public Law 119-155</h3>
+… All files are current through Public Law 119-162 (December 12, 2026), except for Public Law 119-155. …
+```
+
+so the date is read after the label or after its last law alone (`{congress}-{law}`).
 
 ## Classification index
 

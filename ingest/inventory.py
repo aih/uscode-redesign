@@ -91,7 +91,10 @@ _ENTRY_RE = re.compile(
 )
 _HREF_RE = re.compile(r"releasepoints/us/pl/\d+/[^/]+/usc-rp@(?P<label>[^.]+)\.htm")
 _LABEL_HTML_HREF_RE = re.compile(r"^(?:download/)?(?P<label>\d+-[0-9a-z]+)\.html$")
-_CURRENT_THROUGH_RE = r"current through Public Law\s+{label}\s*\((?P<date>[^)]*)\)"
+_CURRENT_THROUGH_RE = r"current through Public Law\s+(?:{label}|{law})\s*\((?P<date>[^)]*)\)"
+"""`{label}` is the release point's own label; `{law}` is its last law alone, which is
+how the description writes a label with excluded laws: `119-162not155` is "current
+through Public Law 119-162 (December 12, 2026), except for Public Law 119-155"."""
 _CODE_CURRENT_THROUGH_RE = re.compile(
     r"United States Code Online is current through Public Law\s+"
     r"(?P<law>\d+-\d+)\s*\((?P<date>[^)]*)\)",
@@ -450,8 +453,13 @@ def _parse_undated_section(html: str, url: str) -> ReleasePointEntry:
 
     heading = _CURRENT_HEADING_RE.search(html)
     heading_text = _clean_text(heading.group("text")) if heading else ""
+    parsed = parse_label(label)
     through = re.search(
-        _CURRENT_THROUGH_RE.format(label=re.escape(label)), _clean_text(html), re.IGNORECASE
+        _CURRENT_THROUGH_RE.format(
+            label=re.escape(label), law=re.escape(f"{parsed.congress}-{parsed.law_num}")
+        ),
+        _clean_text(html),
+        re.IGNORECASE,
     )
     currency_date = _parse_date(through.group("date")) if through else None
     if currency_date is None:
