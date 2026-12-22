@@ -388,6 +388,18 @@ def test_the_undated_current_page_reads_changed_titles_from_their_zip_links(unda
     assert undated_current.titles_affected == ("16", "29")
 
 
+def test_the_current_page_reads_the_date_of_a_release_point_with_an_excluded_law():
+    """Captured 2026-12-22: the description names the last law alone and the
+    excluded one after it, "current through Public Law 119-162 (December 12,
+    2026), except for Public Law 119-155"."""
+    entry = parse_current_release_point((FIXTURES / "download_except.html").read_text())
+    assert entry.label == "119-162not155"
+    assert entry.currency_date == date(2026, 12, 12)
+    assert entry.description.startswith(
+        "Public Law 119-162, except for Public Law 119-155 (12/12/2026)"
+    )
+
+
 def test_a_changed_appendix_row_reads_its_title_from_its_zip_link():
     page = (
         '<h3 class="releasepointinformation">Public Law 119-130</h3>'
