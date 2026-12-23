@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(131 ADRs, numbered to 0134 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(132 ADRs, numbered to 0135 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -717,7 +717,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds 207 sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds 208 sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -777,6 +777,8 @@ U.S.C. 1437f, 1786 and 6295), `held-13`, `held-14` and `held-15` (the other 4: 4
 1501, 9877, 1864 and 10270), and `t42-long-1`, `t42-long-2`, `t42-long-3` and `held-16` (the 25
 sections of Title 42 whose text is over 12,000 words, asked in parts, ADR-0132: 13, 5, 5 and 2).
 With them every section in force of Title 42 has a layer: 6,673.
+`t54` is the 366 sections in force of Title 54, built in a session on 2026-12-23 by
+`claude-opus-5-6` workers on the fifth prompts (ADR-0133): all 366 passed their first review.
 The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9`,
@@ -1083,7 +1085,18 @@ most `PAGES_BACK` (3) pages and on at most `PAGES_READ` (6). The label ends `(11
 1654A–495)`. Where the bracket names no section or no page shows it, the text is the last
 printed page, whole, and the label ends `the page as printed`. A note's reference to the same
 provision takes the credit's pages. 165 sections of Titles 16, 25, 33, 43 and 54 have such a
-reference in their credit.
+reference in their credit. A reference the Code renumbers in brackets (`Pub. L. 102–488,
+§ 2(4)[(3)]`) is read at the Act's own number, the one before the brackets (`_enacted_at`, the
+addendum).
+
+**The collector reads several sections at once** (ADR-0135, amending ADR-0105 and ADR-0131).
+`collect`, `sizes` and `run` take `--at-once N`, default 1: `packets_for` in
+`provenance/__main__.py` gives each section to one of N threads and returns the packets in the
+order the set lists them. The threads share one `Fetcher` (`provenance/http.py`): requests to a
+host start its pause apart whichever thread sends them, an address two threads ask for is
+fetched once, and an answer is written beside its place in the cache and moved there. A run
+that reads the cache alone reads one section at a time. The Statutes at Large site's entry for
+this collector is `uscode-layers-2`, scale 50.
 
 **A section's amendments are counted from its source credit** (ADR-0125).
 `scripts/amendment_counts.py` reads title files through the parsers and `apparatus()` and calls
@@ -1505,6 +1518,9 @@ uv run python -m provenance run --set ID --session [--offline]
 uv run python -m provenance run --set ID --session --offline --carry-from LABEL
                 # the same, reading the answer stored for a request at release point LABEL
                 # where the store has none for it (ADR-0122).
+uv run python -m provenance run --set ID --session --at-once 4
+                # the same, reading four sections at the same time (ADR-0135); collect and
+                # sizes take --at-once too.
 uv run python -m provenance check-answer CITATION FILE | check-answer --review REQUEST FILE
                 # an answer file's form, and for an attribution the step-3 checks.
 uv run python -m provenance collect|check-answer IDENTIFIER [FILE] --part N --words LIMIT

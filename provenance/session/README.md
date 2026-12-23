@@ -21,3 +21,10 @@ file's check line for a part ends `--part N --words 6000`. The attribution brief
 part's faults are and that the ids of a part's note paragraphs have gaps. Both briefs have a
 worker make a directory with `mktemp -d` for a scratch file, and the review brief has a reviewer
 write its answer file without a script.
+
+Since the build of Title 54 (2026-12-23) a worker's report is short. An attribution worker
+replies in at most four lines: the requests answered and the checks that printed `ok`, the
+faults that remain, what looks wrong in a packet, the model. A reviewer replies in at most
+three: the counts of entries confirmed, disputed and missed, the citations of the sections
+with a dispute or a missed change, the model. The check line of both briefs unsets
+`LAYERS_ANTHROPIC_API_KEY`.

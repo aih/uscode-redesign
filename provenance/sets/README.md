@@ -1176,6 +1176,15 @@ characters on the source they have in the layers built whole.
 
 With these four sets every section in force of Title 42 has a layer: 6,673.
 
+`t54.json` is the 366 sections in force of Title 54, National Park Service and
+Related Programs, from 54 U.S.C. 100101 to 320303, listed by identifier. The
+Code site serves the title at release point 119-134. It was built in a session
+on 2026-12-23 by `claude-opus-5-6` workers on `attribute-5` and `review-5`
+(ADR-0133), from packets read by the collector of ADR-0134: 366 attributions
+and 366 reviews, and all 366 sections passed their first review. The
+attribution requests are 236,472 words. The 366 layers have 3,784 spans:
+3,184 `enacted`, 395 `editorial` and 205 `amendment`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).

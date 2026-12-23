@@ -26,7 +26,7 @@ Read these two files completely. Your group file names them:
 4. Check it:
 
    ```
-   cd /home/user/uscode-redesign && LAYERS_WORK_DIR=/home/user/layers-work uv run python -m provenance check-answer --review <request file> <answer file>
+   cd /home/user/uscode-redesign && env -u LAYERS_ANTHROPIC_API_KEY LAYERS_WORK_DIR=/home/user/layers-work uv run python -m provenance check-answer --review <request file> <answer file>
    ```
 
    It prints `ok`, or one `fault:` line for each problem: an entry with no verdict, a verdict for
@@ -55,5 +55,7 @@ Read these two files completely. Your group file names them:
 
 ## When you have finished
 
-Reply with one line for each request: the citation, then the number of entries confirmed, the
-number disputed and the number missed. Then one last line: the model id you are running as.
+Reply in at most three lines and nothing else: how many requests you reviewed, and in all how
+many entries you confirmed, how many you disputed and how many changes you listed as missed; the
+citations of the sections with a dispute or a missed change, or `none`; the model id you are
+running as.
