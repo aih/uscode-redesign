@@ -113,6 +113,7 @@ _PART_WORDS = (("st", "subtitle"), ("ch", "ch."), ("pt", "part"), ("d", "div."),
 #: sets out prints that provision in brackets: `Pub. L. 106–398, § 1 [div. C,
 #: title XXXVI, § 3602]`, `Pub. L. 105–277, div. A, § 101(f) [title VIII, §
 #: 405(b)]`. `§ 2[(1)]` is a designation the editors supply and is not one.
+_SUPPLIED = re.compile(r"[\d)]\[\((\w+)\)\]$")
 _SET_OUT_WORDS = re.compile(r"\[(?:div\.|title|subtitle|part|ch\.|§)")
 #: A section as a part of a reference's path, and a level of an Act as one.
 _SECTION_PART = re.compile(r"s\d[^/]*$")
@@ -787,7 +788,8 @@ def _statute_text(
     (`_set_out`) is read at its own address where the site holds it there,
     and otherwise from the pages the credit prints for it, `printed`
     (`_on_pages`)."""
-    answer = fetcher.get(quote(STATUTES_API, ref.href))
+    address = _enacted_at(ref)
+    answer = fetcher.get(quote(STATUTES_API, address))
     body = answer.body if isinstance(answer.body, dict) else {}
     record = body.get("law") or {}
     if answer.status != 200:
@@ -796,7 +798,7 @@ def _statute_text(
             compiled = _compiled(ref, law, fetcher, parts, placed, numbers=numbers, whole=whole, positive=positive)
         return compiled or (_none(ref, f"the Statutes at Large site answered {answer.status}"), record)
 
-    tail = ref.href[len(law) :]
+    tail = address[len(law) :]
     section = _SECTION.search(tail)
     set_out = _set_out(ref, law)
     if set_out and not _served_there(body, set_out[1]):
@@ -1077,6 +1079,18 @@ def _placed(credit: str, refs: tuple[Reference, ...]) -> dict[str, dict[str, str
     "/us/pl/104/208/dC/tIII"}}` from `Pub. L. 104–208, div. C, title III, §§
     305(a)(3), 306(a)(1)`."""
     return _read_credit(credit, refs).placed
+
+
+def _enacted_at(ref: Reference) -> str:
+    """The address of a provision as its Act numbers it. Where an Act misnumbers
+    a provision the Code prints the number it should have in brackets after
+    the Act's own, `Pub. L. 102–488, § 2(4)[(3)]`, and the reference's target
+    ends with that number as a section, `/us/pl/102/488/s2/4/s3`. The Act
+    holds the provision at `/us/pl/102/488/s2/4`."""
+    supplied = _SUPPLIED.search(ref.text)
+    if supplied and ref.href.endswith("/s" + supplied.group(1)):
+        return ref.href[: -len(supplied.group(1)) - 2]
+    return ref.href
 
 
 def _set_out(ref: Reference, law: str) -> tuple[str, str] | None:

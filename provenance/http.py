@@ -17,6 +17,11 @@ JSON that maps a host to `{"token": …, "delay": …}`: the token goes to that 
 alone as `Authorization: Bearer`, and `delay` is the seconds between requests
 to it in place of the fetcher's own.
 
+A fetcher is shared by the threads that collect several sections at once
+(ADR-0135). The pause is between the starts of two requests to a host,
+whichever threads send them. An address two threads ask for at the same time
+is fetched once, and the second reads the cached answer.
+
 One failure is kept as an answer. An address that answers 500 at every try,
 on a site that then answers 200 for the last address this run read from it,
 is the site failing on that address and not the site being down: its 500 is
@@ -28,6 +33,8 @@ from __future__ import annotations
 import hashlib
 import http.client
 import json
+import os
+import threading
 import os
 import time
 import urllib.error
@@ -118,8 +125,12 @@ class Fetcher:
         self.refresh = refresh
         self.backoff = backoff
         self._refreshed: set[str] = set()
-        self._last: dict[str, float] = {}
+        self._slot: dict[str, float] = {}
+        """By host, when the next request to it may start."""
         self._answered: dict[str, str] = {}
+        self._lock = threading.Lock()
+        self._reading: dict[str, threading.Lock] = {}
+        """A lock for each address asked for, held while it is read."""
         self.requests = 0
         self.failed: dict[str, None] = {}
         """The addresses read in this run that are kept with a 500."""
@@ -138,13 +149,20 @@ class Fetcher:
         return self._get(url, parse=False)
 
     def _get(self, url: str, *, parse: bool) -> Response:
+        with self._lock:
+            reading = self._reading.setdefault(url, threading.Lock())
+        with reading:
+            return self._read(url, parse=parse)
+
+    def _read(self, url: str, *, parse: bool) -> Response:
         path = self.path_for(url)
-        again = (
-            bool(self.refresh)
-            and not self.offline
-            and url not in self._refreshed
-            and url.startswith(self.refresh)
-        )
+        with self._lock:
+            again = (
+                bool(self.refresh)
+                and not self.offline
+                and url not in self._refreshed
+                and url.startswith(self.refresh)
+            )
         if path.exists() and not again:
             stored = json.loads(path.read_text(encoding="utf-8"))
             self._note(url, stored["status"])
@@ -158,25 +176,32 @@ class Fetcher:
                 raise
             status, body = 500, None
         self._note(url, status)
-        self._refreshed.add(url)
+        with self._lock:
+            self._refreshed.add(url)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
+        # Written beside its place and moved there, so a run that is stopped
+        # leaves no part of an answer under the address.
+        scratch = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.part")
+        scratch.write_text(
             json.dumps({"url": url, "status": status, "body": body}, ensure_ascii=False),
             encoding="utf-8",
         )
+        os.replace(scratch, path)
         return Response(url, status, body, cached=False)
 
     def _note(self, url: str, status: int) -> None:
-        if status == 200:
-            self._answered[urllib.parse.urlsplit(url).netloc] = url
-        elif status == 500:
-            self.failed[url] = None
+        with self._lock:
+            if status == 200:
+                self._answered[urllib.parse.urlsplit(url).netloc] = url
+            elif status == 500:
+                self.failed[url] = None
 
     def _answers(self, url: str) -> bool:
         """Whether the site that failed on `url` answers now: the last address
         of that host this run read a 200 for, from the cache or the site, is
         asked for once more. False where the run has read none."""
-        known = self._answered.get(urllib.parse.urlsplit(url).netloc)
+        with self._lock:
+            known = self._answered.get(urllib.parse.urlsplit(url).netloc)
         return known is not None and known != url and self._once(known)[0] == 200
 
     def _fetch(self, url: str, *, parse: bool = True) -> tuple[int, Any]:
@@ -202,17 +227,21 @@ class Fetcher:
 
     def _once(self, url: str) -> tuple[int | None, bytes, float | None]:
         """One request: the status and body, or no status where the site gave
-        no answer, and the seconds a `Retry-After` names."""
+        no answer, and the seconds a `Retry-After` names. It starts at least
+        the host's pause after the last request to that host started."""
         host = urllib.parse.urlsplit(url).netloc
         token, pace = self.callers.get(host, (None, None))
-        wait = self._last.get(host, 0.0) + (self.delay if pace is None else pace) - time.monotonic()
-        if wait > 0:
-            time.sleep(wait)
+        with self._lock:
+            now = time.monotonic()
+            start = max(now, self._slot.get(host, 0.0))
+            self._slot[host] = start + (self.delay if pace is None else pace)
+            self.requests += 1
+        if start > now:
+            time.sleep(start - now)
         headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
         if token and url.startswith("https://"):
             headers["Authorization"] = f"Bearer {token}"
         request = urllib.request.Request(url, headers=headers)
-        self.requests += 1
         try:
             with urllib.request.urlopen(request, timeout=60) as answer:  # noqa: S310 - https only, see quote()
                 return answer.status, answer.read(), None
@@ -224,8 +253,6 @@ class Fetcher:
                 return error.code, b"", later
         except (urllib.error.URLError, http.client.HTTPException, OSError):
             return None, b"", None
-        finally:
-            self._last[host] = time.monotonic()
 
 
 def quote(base: str, path: str) -> str:

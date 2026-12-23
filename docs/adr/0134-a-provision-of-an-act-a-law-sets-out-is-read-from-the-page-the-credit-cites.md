@@ -78,3 +78,11 @@ and `num`, and `unit_on_page`, the unit the top of the page is in.
 - The Statutes at Large site's 500 for a section number under `/us/pl/106/398`, its unserved
   `/us/stat/…` unit identifiers and the later occurrences of a shared identifier are as they
   were. A site that served them would be read at decision 2.
+
+## Addendum (2026-12-23): a provision the Code renumbers in brackets
+
+A source credit writes `Pub. L. 102–488, § 2(4)[(3)]`: the Act's own designator, then the
+editors' in brackets. The Code's reference for it ends `/s2/4/s3`, an address the Statutes at
+Large site does not hold. `_enacted_at` in `provenance/collect.py` reads such a reference at
+the address before the bracketed designator, `/us/pl/102/488/s2/4`. `Pub. L. 102–587, title V,
+§ 5206[(1)]` is read the same way. Four requests of `t16-02` changed.

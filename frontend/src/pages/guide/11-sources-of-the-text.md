@@ -88,7 +88,9 @@ sources have been published for that text. Sections that have them:
 - Title 17, the sections in force, from
   [17 U.S.C. 101](/app/us/usc/t17/s101?view=sources) to 1511;
 - Title 5, the sections in force other than 3108, from
-  [5 U.S.C. 101](/app/us/usc/t5/s101?view=sources) to 13146.
+  [5 U.S.C. 101](/app/us/usc/t5/s101?view=sources) to 13146;
+- Title 54, the sections in force, from
+  [54 U.S.C. 100101](/app/us/usc/t54/s100101?view=sources) to 320303.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 

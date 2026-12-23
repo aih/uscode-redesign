@@ -24,7 +24,7 @@ Read these two files completely. Your group file names them:
    this form, and for a part it ends `--part N --words LIMIT`:
 
    ```
-   cd /home/user/uscode-redesign && LAYERS_WORK_DIR=/home/user/layers-work uv run python -m provenance check-answer "<citation>" <answer file>
+   cd /home/user/uscode-redesign && env -u LAYERS_ANTHROPIC_API_KEY LAYERS_WORK_DIR=/home/user/layers-work uv run python -m provenance check-answer "<citation>" <answer file>
    ```
 
    It prints `ok: N spans`, or one `fault:` line for each problem: a quote that is not in its
@@ -53,5 +53,7 @@ Read these two files completely. Your group file names them:
 
 ## When you have finished
 
-Reply with one line for each request: the citation, then `ok` and the number of spans, or the
-faults that remain. Then one last line: the model id you are running as.
+Reply in at most four lines and nothing else: how many requests you answered and how many checks
+printed `ok`; the citation and the faults of each answer whose faults remain, or `no faults
+remain`; anything in a packet that looks wrong (a statute text of another provision, a text cut
+off, a text that is missing), in one sentence, or `no remarks`; the model id you are running as.
