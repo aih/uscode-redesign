@@ -10,5 +10,18 @@
   "/us/usc/t42/s1396r",
   "/us/usc/t42/s1396r–8",
   "/us/usc/t42/s1397dd"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-long-2/manifest.json.gz",
+  "sha256": "ca4c8bd560832e0eaf9c09158a363348eaa5d832970fd23fc91beb2fcbb9a30c",
+  "sections": 5,
+  "bytes": 225871,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }
