@@ -1,0 +1,22 @@
+{
+ "id": "t33-long",
+ "title": "Title 33, Navigation and Navigable Waters: sections 1321 and 1322, whose texts are over 12,000 words",
+ "parts": 6000,
+ "sections": [
+  "/us/usc/t33/s1321",
+  "/us/usc/t33/s1322"
+ ],
+ "published": {
+  "manifest": "sets/t33-long/manifest.json.gz",
+  "sha256": "5fcf10f9a3d38cf92c3f05e497b67a366342960c33073c75843706fd20f084f2",
+  "sections": 2,
+  "bytes": 84015,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

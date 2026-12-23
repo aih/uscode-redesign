@@ -1,0 +1,38 @@
+{
+ "id": "held-18",
+ "title": "33 U.S.C. 449, 686, 893c and 2315a, which t33-01, t33-02 and t33-03 held on 2026-12-23",
+ "sections": [
+  "/us/usc/t33/s449",
+  "/us/usc/t33/s686",
+  "/us/usc/t33/s893c",
+  "/us/usc/t33/s2315a"
+ ],
+ "review": "informed",
+ "findings": {
+  "33 U.S.C. 449": [
+   "a reader of the set: The last review's finding of a missed change is set aside. The statute text of the Act of June 29, 1888, is `ocr` text, no note states a change of “five dollars” to “$5”, and a figure for a number in words is not one of the editors' regular substitutions the method lists, so under the method's rule for `ocr` text the difference is not a change. “$5” keeps the Act of June 29, 1888, as its source and is not marked. Every entry of the previous answer stays as it is."
+  ],
+  "33 U.S.C. 686": [
+   "a reader of the set: The last review's findings on M4 and M5 are right. Note N2.2 shows that the Act of Mar. 3, 1899, read “look solely to that State”. Note N2.3 says the Act of July 1, 1898, authorized an agreement that the contractor look solely to California, and the text of that Act is not in the request, so nothing here settles who supplied “the” and “of California”. M4 (“the”, the occurrence within “look solely to the State”) and M5 (“of California”, the occurrence within “look solely to the State of California”) are each kind `open` with no source and no `orig`, basis `note`, note N2.3, with a `why` that says the text of the Act of July 1, 1898 (30 Stat. 631), is missing, as M3 and M6 have. “State” keeps the Act of Mar. 3, 1899. Every other entry of the previous answer stays as it is."
+  ],
+  "33 U.S.C. 893c": [
+   "a reader of the set: The last review's finding of a missed change is right. Pub. L. 111–358, § 303(c), reads “the date of enactment of this Act”, for which the editors put “January 4, 2011”. Pub. L. 117–263 substituted “December 23, 2022” (note N2.15), and the characters “, 20” stand in both dates and keep the editors as their source. In S12, “, 20” (the occurrence within “December 23, 2022”) is a mark: source `ed`, kind `editorial`, basis `statute`, no `orig`. M16 (“December 23”) and M17 (“22”) stay Pub. L. 117–263's. Every other entry of the previous answer stays as it is."
+  ],
+  "33 U.S.C. 2315a": [
+   "a reader of the set: The last review's finding on B2 is set aside. Section 1012 of Pub. L. 113–121 is headed “TRANSPARENCY IN ACCOUNTING AND ADMINISTRATIVE EXPENSES.” in GPO's text of the Act on the Statutes at Large site (/us/pl/113/121/tI/s1012, 128 Stat. 1218), which the request does not hold: its statute text is subsection (a) alone. The Code's heading is the Act's word for word. B2 stays `pl-113-121` for H*, basis `credit`. Every entry of the previous answer stays as it is."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-18/manifest.json.gz",
+  "sha256": "af95934d66de0d5ed14fe53e1b87359d6ffaf0b5fd6fe35faf5a1486514891f2",
+  "sections": 4,
+  "bytes": 8317,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
