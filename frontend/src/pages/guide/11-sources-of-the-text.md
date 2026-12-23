@@ -90,7 +90,9 @@ sources have been published for that text. Sections that have them:
 - Title 5, the sections in force other than 3108, from
   [5 U.S.C. 101](/app/us/usc/t5/s101?view=sources) to 13146;
 - Title 54, the sections in force, from
-  [54 U.S.C. 100101](/app/us/usc/t54/s100101?view=sources) to 320303.
+  [54 U.S.C. 100101](/app/us/usc/t54/s100101?view=sources) to 320303;
+- Title 16, the sections in force other than 616, from
+  [16 U.S.C. 1a–7b](/app/us/usc/t16/s1a%E2%80%937b?view=sources) to 8574.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 

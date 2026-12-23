@@ -1185,6 +1185,28 @@ and 366 reviews, and all 366 sections passed their first review. The
 attribution requests are 236,472 words. The 366 layers have 3,784 spans:
 3,184 `enacted`, 395 `editorial` and 205 `amendment`.
 
+`t16-01.json` to `t16-11.json` are 4,457 sections in force of Title 16,
+Conservation, from 16 U.S.C. 1a–7b to 8574, listed by identifier in the order
+of the title's table of contents: 439, 458, 334, 449, 402, 452, 440, 440, 452,
+451 and 140 sections. `t16-long.json` is 16 U.S.C. 1244 and 1274, whose texts
+are over 12,000 words, asked at `"parts": 6000` in 3 and 7 parts (ADR-0132).
+`demo-hand` holds 16 U.S.C. 1241, and 16 U.S.C. 616 is in no set: its source
+credit, `(Apr. 12, 1926, § 1, ch. 117, 44 Stat. 242.)`, has no reference to a
+law. The Code site serves the title at release point 119-154. The twelve sets
+were built in a session on 2026-12-23 by `claude-opus-5-6` workers on
+`attribute-5` and `review-5`, from packets the collector read four sections
+at once (ADR-0135): 4,467 attributions, 60 returns and 4,527 reviews. 4,399
+sections passed their first review and 56 their second, and 16 U.S.C. 430i,
+460l–18, 515 and 1002 were held. The attribution requests are 5,489,610
+words.
+
+`held-17.json` is those 4 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 4 passed the review of their return on
+the findings. With it 4,460 of the 4,461 sections in force of Title 16 have a
+layer. The 4,459 layers of the thirteen sets have 81,040 spans: 41,085
+`enacted`, 21,955 `editorial`, 16,858 `amendment`, 1,100
+`editorial-under-law` and 42 `open`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).
