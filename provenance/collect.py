@@ -109,6 +109,28 @@ _PUBLIC_LAW = re.compile(r"^/us/pl/(\d+)/(\d+)$")
 #: The levels of a law above a section, as a source credit prints them.
 _PART_WORDS = (("st", "subtitle"), ("ch", "ch."), ("pt", "part"), ("d", "div."), ("t", "title"))
 
+#: A reference to a provision of an Act that a section of the law enacts or
+#: sets out prints that provision in brackets: `Pub. L. 106–398, § 1 [div. C,
+#: title XXXVI, § 3602]`, `Pub. L. 105–277, div. A, § 101(f) [title VIII, §
+#: 405(b)]`. `§ 2[(1)]` is a designation the editors supply and is not one.
+_SET_OUT_WORDS = re.compile(r"\[(?:div\.|title|subtitle|part|ch\.|§)")
+#: A section as a part of a reference's path, and a level of an Act as one.
+_SECTION_PART = re.compile(r"s\d[^/]*$")
+_LEVEL_PART = re.compile(r"(?:d(?:[A-Z]+|\d+)|t(?:[IVXLCDM]+|\d+)|st[A-Z]+|pt[A-Z0-9]+|ch\d+[A-Za-z]?|s\d[^/]*)$")
+#: A page of the Statutes at Large as a credit's reference names it, whatever its label.
+_STAT_PAGE = re.compile(r"^/us/stat/(\d+[A-Za-z]?)/[^/]+$")
+#: A page as a credit prints it after the first: `3009–41`, `1654A–495`, `1848`.
+_PAGE_LABEL = re.compile(r"[A-Z]?\d+[A-Z]?(?:[–-][A-Z]?\d+)?$")
+#: The number a page's label ends with.
+_PAGE_NUMBER = re.compile(r"\d+$")
+#: Where a section begins in a page's text, by its number, and where any does.
+#: A section an amendment quotes begins after a quotation mark and is not one.
+_SECTION_MARK = r"(?<![“\"‘(])\b(?:SEC\.|Sec\.|SECTION) ?%s\."
+_NEXT_SECTION = re.compile(r"(?<![“\"‘(])\b(?:SEC|Sec)\. ?(\d+[A-Za-z]*)\.")
+#: The most pages read for one provision, and the most read back to find where its section begins.
+PAGES_READ = 6
+PAGES_BACK = 3
+
 _LAW = re.compile(r"^/us/(?:pl/\d+/\d+|act/\d{4}-\d{2}-\d{2}/ch\d+[a-z]?)(?=/|$)", re.IGNORECASE)
 _PAGE = re.compile(r"^/us/stat/(\d+[A-Za-z]?)/([A-Za-z]?\d+(?:-[A-Za-z]?\d+)?)$")
 _SECTION = re.compile(r"/s[^/]+")
@@ -456,6 +478,7 @@ def _sources(
                     numbers=own,
                     whole=law == own_law,
                     positive=number is not None,
+                    printed=_printed_for(ref, law, credit.pages),
                 )
                 record = record or law_record
                 if text.kind == "none" and any(ref is one for one in listed):
@@ -741,6 +764,7 @@ def _statute_text(
     numbers: tuple[str, ...] = (),
     whole: bool = False,
     positive: bool = False,
+    printed: tuple[tuple[str, str], ...] = (),
 ) -> tuple[StatuteText, dict[str, Any]]:
     """The text of one cited provision. `parts` are the divisions and titles of
     the law that the Code names, and `placed` is the one the source credit puts
@@ -757,7 +781,12 @@ def _statute_text(
     own law, is carried up to `SECTION_CHARS`.
 
     A provision of a public law the site does not hold is read from the
-    site's Statute Compilation of the law, where it has one (`_compiled`)."""
+    site's Statute Compilation of the law, where it has one (`_compiled`).
+
+    A provision of an Act that a section of the law enacts or sets out
+    (`_set_out`) is read at its own address where the site holds it there,
+    and otherwise from the pages the credit prints for it, `printed`
+    (`_on_pages`)."""
     answer = fetcher.get(quote(STATUTES_API, ref.href))
     body = answer.body if isinstance(answer.body, dict) else {}
     record = body.get("law") or {}
@@ -769,7 +798,11 @@ def _statute_text(
 
     tail = ref.href[len(law) :]
     section = _SECTION.search(tail)
-    if section and body.get("resolution") in ("prefix", "section_number"):
+    set_out = _set_out(ref, law)
+    if set_out and not _served_there(body, set_out[1]):
+        limit = SECTION_CHARS if whole else STATUTE_CHARS
+        return _on_pages(ref, law, set_out, printed, fetcher, record, _text_kind(body), limit), record
+    if section and not set_out and body.get("resolution") in ("prefix", "section_number"):
         # Not at the path the Code cites it by: a subtitle or a part stands
         # between the title and the section, or the Code gives the section's
         # number alone. The site finds a section by its number alone, whatever
@@ -937,6 +970,11 @@ class _Credit:
     added_by: str | None
     """The law after `as added`, where those words follow the first law."""
 
+    pages: dict[str, tuple[tuple[str, str], ...]]
+    """The pages the credit prints for each of its references to a law, by
+    the reference's target: the volume and the page as printed, `("114",
+    "1654A–495")`."""
+
 
 def _read_credit(credit: str, refs: tuple[Reference, ...]) -> _Credit:
     """A source credit's words between its references. `Pub. L. 104–208, div.
@@ -1008,7 +1046,29 @@ def _read_credit(credit: str, refs: tuple[Reference, ...]) -> _Credit:
                 below = rest if _CREDIT_BELOW.fullmatch(rest) else ""
                 words_for = f"{_path_words(path, law)}, § {last}{below}"
                 listed.setdefault(law, []).append(Reference(f"{path}/s{last}{_below(below)}", words_for))
-    return _Credit(placed, {law: tuple(held) for law, held in listed.items()}, former, first, added_by)
+    pages: dict[str, tuple[tuple[str, str], ...]] = {}
+    for n, (ref, _, _) in enumerate(found):
+        if not law_of(ref.href):
+            continue
+        printed: list[tuple[str, str]] = []
+        for m in range(n + 1, len(found)):
+            later, _, later_end = found[m]
+            if law_of(later.href):
+                break
+            volume = _STAT_PAGE.match(later.href)
+            if not volume:
+                continue
+            # `114 Stat. 1654`, and the pages printed after it: `, 1654A–495.)`
+            labels = [later.text.rsplit("Stat.", 1)[-1].strip()]
+            after = credit[later_end : found[m + 1][1] if m + 1 < len(found) else len(credit)]
+            for token in after.split(";")[0].split(",")[1:]:
+                label = token.strip().rstrip(".)").strip()
+                if not _PAGE_LABEL.fullmatch(label):
+                    break
+                labels.append(label)
+            printed += [(volume.group(1), label) for label in labels if label]
+        pages.setdefault(ref.href, tuple(printed))
+    return _Credit(placed, {law: tuple(held) for law, held in listed.items()}, former, first, added_by, pages)
 
 
 def _placed(credit: str, refs: tuple[Reference, ...]) -> dict[str, dict[str, str]]:
@@ -1017,6 +1077,193 @@ def _placed(credit: str, refs: tuple[Reference, ...]) -> dict[str, dict[str, str
     "/us/pl/104/208/dC/tIII"}}` from `Pub. L. 104–208, div. C, title III, §§
     305(a)(3), 306(a)(1)`."""
     return _read_credit(credit, refs).placed
+
+
+def _set_out(ref: Reference, law: str) -> tuple[str, str] | None:
+    """For a reference to a provision of an Act that a section of the law
+    enacts or sets out, the section with what the reference names below it,
+    and the provision's path in that Act: `/us/pl/106/398/s1` and
+    `dC/tXXXVI/s3602` for `Pub. L. 106–398, § 1 [div. C, title XXXVI, §
+    3602]`; `/us/pl/105/277/dA/s101/f` and `tVIII/s405/b` for `Pub. L.
+    105–277, div. A, § 101(f) [title VIII, § 405(b)]`. None for any other
+    reference."""
+    if not _SET_OUT_WORDS.search(ref.text):
+        return None
+    parts = ref.href[len(law) :].strip("/").split("/")
+    section = next((n for n, part in enumerate(parts) if _SECTION_PART.match(part)), None)
+    if section is None:
+        return None
+    inner = next((n for n in range(section + 1, len(parts)) if _LEVEL_PART.match(parts[n])), None)
+    if inner is None:
+        return None
+    return "/".join([law, *parts[:inner]]), "/".join(parts[inner:])
+
+
+def _set_out_section(inner: str) -> tuple[str, str] | None:
+    """The section a path inside a set-out Act names, and the path up to it:
+    `3602` and `dC/tXXXVI/s3602` for `dC/tXXXVI/s3602/a`. None where the
+    path names a title and no section."""
+    parts = inner.split("/")
+    at = next((n for n, part in enumerate(parts) if _SECTION_PART.match(part)), None)
+    return None if at is None else (parts[at][1:], "/".join(parts[: at + 1]))
+
+
+def _served_there(body: dict[str, Any], inner: str) -> bool:
+    """Whether the site's answer for a set-out provision is that provision's
+    own section, and not the section that sets its Act out or a section the
+    site found by number."""
+    named = _set_out_section(inner)
+    served = str(body.get("served_identifier") or "")
+    return bool(
+        named
+        and body.get("level") == "section"
+        and body.get("resolution") in ("exact", "alias", "prefix")
+        and served.lower().endswith("/" + named[1].lower())
+    )
+
+
+def _printed_for(
+    ref: Reference, law: str, pages: dict[str, tuple[tuple[str, str], ...]]
+) -> tuple[tuple[str, str], ...]:
+    """The pages the credit prints for a reference. A note's reference to a
+    set-out provision takes the pages of the credit's reference to the same
+    section of the same Act, whatever each names below that section and
+    above the section that sets the Act out (`Pub. L. 105–277, § 101(f)
+    [title VIII, § 405(b)(1)]` in a note, `Pub. L. 105–277, div. A, § 101(f)
+    [title VIII, § 405(b)]` in the credit)."""
+    if ref.href in pages:
+        return pages[ref.href]
+
+    def place(href: str) -> tuple[str, tuple[str, str]] | None:
+        set_out = _set_out(Reference(href, ref.text), law) if href.startswith(law + "/") else None
+        named = _set_out_section(set_out[1]) if set_out else None
+        return (_section_tail(set_out[0], law), named) if set_out and named else None
+
+    mine = place(ref.href)
+    return next((printed for href, printed in pages.items() if mine and place(href) == mine), ())
+
+
+def _page_document(fetcher: Fetcher, volume: str, label: str, names: set[str | None]) -> dict[str, Any] | None:
+    """What one page prints of the law, as the Statutes at Large site serves
+    it: the page's text and the units that are on it. The site names a page
+    as the volume prints it, in lower case: `/us/stat/114/1654a–495`."""
+    answer = fetcher.get(quote(STATUTES_API, f"/us/stat/{volume}/{label.lower()}"))
+    documents = answer.body.get("documents", []) if answer.status == 200 and isinstance(answer.body, dict) else []
+    return next((d for d in documents if d.get("identifier") in names), None)
+
+
+def _page_beside(label: str, step: int) -> str | None:
+    """The label of the page `step` pages on: `2681–418` after `2681–417`."""
+    number = _PAGE_NUMBER.search(label)
+    if not number or int(number.group(0)) + step < 1:
+        return None
+    return label[: number.start()] + str(int(number.group(0)) + step)
+
+
+def _on_pages(
+    ref: Reference,
+    law: str,
+    set_out: tuple[str, str],
+    printed: tuple[tuple[str, str], ...],
+    fetcher: Fetcher,
+    record: dict[str, Any],
+    kind: str,
+    limit: int = STATUTE_CHARS,
+) -> StatuteText:
+    """A provision of an Act that a section of the law enacts or sets out,
+    read from the pages the credit prints for it. The site holds such an Act
+    under addresses of its own (`/us/stat/114/1654A–1/dC/tXXXVI/s3602` for a
+    bill a law enacts by reference) or under an address several Acts in the
+    law share, and serves neither; it does serve each page with the units on
+    it. The credit prints the page the law begins on and then the page of the
+    provision, so the pages are tried from the last.
+
+    The text is the provision's section, from where its number is printed
+    (`Sec. 405.`) to where the next section begins, over the pages it runs
+    on. Where the reference names no section, or no page shows a section of
+    that number, it is the last page the credit prints, whole, and the label
+    says so; that needs two printed pages, since one alone is the page the
+    law begins on."""
+    names = {law, record.get("identifier"), *(record.get("aliases") or [])}
+    named = _set_out_section(set_out[1])
+    for volume, label in reversed(printed) if named else ():
+        document = _page_document(fetcher, volume, label, names)
+        units = (document or {}).get("units") or []
+        unit = next(
+            (u for u in units if u.get("is_section") and str(u.get("num") or "").lower() == named[0].lower()),  # type: ignore[index]
+            None,
+        )
+        if not document or not unit:
+            continue
+        text = _section_on_pages(document, unit, named[0], volume, label, fetcher, names, limit)  # type: ignore[index]
+        if text:
+            return _cut(ref.href, unit.get("identifier"), f"{ref.text} ({volume} Stat. {label})", kind, text, limit)
+    if len(printed) > 1:
+        volume, label = printed[-1]
+        document = _page_document(fetcher, volume, label, names)
+        text = squeeze((document or {}).get("text") or "")
+        if text:
+            said = f"{ref.text} ({volume} Stat. {label}, the page as printed)"
+            return _cut(ref.href, None, said, kind, text, limit)
+    if not printed:
+        return _none(ref, "in an Act the law sets out, and no page is cited for it")
+    return _none(ref, "in an Act the law sets out, and the pages the credit cites do not show it")
+
+
+def _section_on_pages(
+    document: dict[str, Any],
+    unit: dict[str, Any],
+    number: str,
+    volume: str,
+    label: str,
+    fetcher: Fetcher,
+    names: set[str | None],
+    limit: int,
+) -> str:
+    """The text of the section numbered `number` that is on a page, from the
+    page's text and its neighbours': from the section's number to the next
+    section's. A section that runs on from the page before is read back to
+    its number, at most `PAGES_BACK` pages, and otherwise from the top of the
+    page. Empty where the page's text does not show where the section begins."""
+    mark = re.compile(_SECTION_MARK % re.escape(number))
+    identifier = unit.get("identifier")
+    text = squeeze(document.get("text") or "")
+    begins = mark.search(text)
+    if begins:
+        body = text[begins.start() :]
+        opening = begins.end() - begins.start()
+    elif document.get("unit_on_page") == identifier:
+        # The section runs on from an earlier page.
+        body, opening = text, 0
+        before, earlier = "", label
+        for _ in range(PAGES_BACK):
+            earlier = _page_beside(earlier, -1) or ""
+            previous = _page_document(fetcher, volume, earlier, names) if earlier else None
+            if not previous:
+                break
+            words = squeeze(previous.get("text") or "")
+            starts = list(mark.finditer(words))
+            if starts:
+                body = f"{words[starts[-1].start() :]} {before}{text}"
+                opening = starts[-1].end() - starts[-1].start()
+                break
+            before = f"{words} {before}"
+    else:
+        return ""
+    # To the next section's number, on this page or on the pages after it.
+    following = label
+    for _ in range(PAGES_READ):
+        ends = next((m for m in _NEXT_SECTION.finditer(body, opening) if m.group(1).lower() != number.lower()), None)
+        if ends:
+            return body[: ends.start()].strip()
+        if len(body) > limit:
+            break
+        following = _page_beside(following, 1) or ""
+        after = _page_document(fetcher, volume, following, names) if following else None
+        if not after or after.get("unit_on_page") != identifier:
+            break
+        body = f"{body} {squeeze(after.get('text') or '')}"
+    return body.strip()
 
 
 def _below(designators: str) -> str:

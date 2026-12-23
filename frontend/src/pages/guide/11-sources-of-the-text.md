@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124, 126, 129, 130, 132]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124, 126, 129, 130, 132, 133, 134]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -270,7 +270,8 @@ preview.
    begin with the 113th Congress, or from volume 117 of the Statutes at Large or later. Earlier
    text on the Statutes at Large site is read from page images, and a difference between it and
    the Code is not recorded as a change.
-6. A heading is the Act's where the Act's text carries it and the editors' otherwise. The section
+6. A heading is the Act's where the Act's text carries it word for word and the editors'
+   otherwise: a heading that leaves out "the" of the Act's heading is the editors'. The section
    number is the editors'.
 7. Where the Code notes an error in the statute, the words keep their source and carry the
    error mark.
@@ -298,6 +299,12 @@ preview.
     provisions and the Act texts those paragraphs cite, and the parts' attributions are joined
     into the section's one layer. The 25 such sections of Title 42 are read that way:
     [42 U.S.C. 1395ww](/app/us/usc/t42/s1395ww?view=sources) in 12 parts.
+14. Where the Code leaves out words of an Act and puts none in their place, the words on either
+    side keep their source: "title 5" where the Act reads "title 5, United States Code" is the
+    Act's.
+15. Where the Code cites a provision of an Act that a law enacts by reference or sets out
+    (`Pub. L. 106–398, § 1 [div. C, title XXXVI, § 3602]`), the provision is read from the page
+    of the Statutes at Large that the source credit cites for it (`114 Stat. 1654A–495`).
 
 The view does not test the Code's editorial decisions.
 
