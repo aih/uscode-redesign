@@ -3047,5 +3047,13 @@ def test_an_answer_file_for_a_part_is_checked_against_the_part(packet, answer, t
     with pytest.raises(SystemExit):
         check_answer(part=1)
     assert "is a segment of another part" in capsys.readouterr().out
+    # N3.1 is `Subsec. (a)(6)(A).`: the first part's request leaves it out.
+    first = part_answers(pieces, answer)[0]
+    first["bases"][0] = {**first["bases"][0], "basis": "note", "note": "N3.1"}
+    assert check.build(pieces[0], first).faults == []
+    path.write_text(json.dumps(first), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        check_answer(part=1)
+    assert capsys.readouterr().out == "fault: B1: N3.1 is a note paragraph this part's request does not give\n"
     with pytest.raises(SystemExit, match="the section has no part 5 at 300 words"):
         check_answer(part=5)

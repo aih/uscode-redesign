@@ -485,8 +485,11 @@ def command_publish(args: argparse.Namespace) -> None:
 def command_check_answer(args: argparse.Namespace) -> None:
     """Say whether an answer file holds up, before a run reads it: the form
     of the answer, and for an attribution the checks of step 3 against the
-    section's packet, read from the cache. For a review, `--review REQUEST`
-    names the request file and every entry it lists must have a verdict."""
+    section's packet, read from the cache. For a part of a section (`--part N
+    --words LIMIT`) an entry that rests on a note paragraph the part's request
+    leaves out is a fault here; a run leaves it to the review. For a review,
+    `--review REQUEST` names the request file and every entry it lists must
+    have a verdict."""
     text = Path(args.path).read_text(encoding="utf-8")
     problem = batches.unfit(text, review.REVIEW_SCHEMA if args.review else attribute.ANSWER_SCHEMA)
     faults = [problem] if problem else []
@@ -506,7 +509,7 @@ def command_check_answer(args: argparse.Namespace) -> None:
                 raise SystemExit(f"the section has no part {args.part} at {getattr(args, 'words', None)} words")
             packet = pieces[args.part - 1]
         built = check.build(packet, json.loads(text))
-        faults = list(built.faults)
+        faults = [*built.faults, *parts.not_given(packet, json.loads(text))]
         if not faults and built.layer is not None:
             print(f"ok: {len(built.layer['spans'])} spans")
             return

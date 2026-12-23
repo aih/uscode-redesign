@@ -29,7 +29,9 @@ Read these two files completely. Your group file names them:
 
    It prints `ok: N spans`, or one `fault:` line for each problem: a quote that is not in its
    segment or is there more than once, marks that overlap, a source or a note id that does not
-   exist, an answer that is not in the schema's form. Correct the answer and check again, at
+   exist, for a part a note paragraph its request does not give, an answer that is not in the
+   schema's form. A note paragraph is named by the id printed before it (`N4.17`); in a part
+   the ids have gaps. Correct the answer and check again, at
    most three times. If faults remain after that, leave your best answer in place.
 
 ## Rules
@@ -40,7 +42,9 @@ Read these two files completely. Your group file names them:
   layer files: each answer has to be independent work.
 - Open each file by the exact path your group file gives. Use no wildcard and no listing of a
   directory: the directories hold other files for the same sections.
-- Change no file other than your answer files.
+- Change no file other than your answer files. If you need a scratch file, make a directory of
+  your own with `mktemp -d` and write it there: other workers run at the same time, and a fixed
+  name under /tmp is shared with them.
 - A quote is copied from its segment character for character. The packet uses typographic
   quotation marks and dashes.
 - Read every note paragraph that the packet gives in full against the text before you answer.

@@ -22,6 +22,7 @@ Read these two files completely. Your group file names them:
    Amendments note in turn and find what it did to the text as it now stands, then the notes on
    the editors' changes, then each footnote, then each entry against the method.
 3. Write the answer to the answer file with the Write tool: one JSON object and nothing else.
+   Do not write it with a script.
 4. Check it:
 
    ```
@@ -40,7 +41,9 @@ Read these two files completely. Your group file names them:
   layer files.
 - Open each file by the exact path your group file gives. Use no wildcard and no listing of a
   directory: the directories hold other files for the same sections.
-- Change no file other than your answer files.
+- Change no file other than your answer files. If you need a scratch file, make a directory of
+  your own with `mktemp -d` and write it there: other workers run at the same time, and a fixed
+  name under /tmp is shared with them.
 - Every entry in ATTRIBUTION gets a verdict, `confirm` or `dispute`. Confirm an entry only when
   the packet supports its place, source, kind and basis. A dispute names the note paragraph or
   the statute text that shows the fault.

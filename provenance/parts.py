@@ -664,6 +664,25 @@ _MORE = re.compile(r"\s*(?:\([0-9A-Za-z]+\))+")
 _NEXT = re.compile(r",\s+and\s+|,\s+|\s+and\s+|\s+(?=\()")
 
 
+def not_given(packet: Packet, answer: dict[str, Any]) -> list[str]:
+    """The entries of a part's answer that rest on a note paragraph the
+    part's request leaves out, as faults for `check-answer`. The paragraph is
+    one of the section's, so the checks of step 3 take it."""
+    part = packet.part
+    if part is None:
+        return []
+    cited = [
+        *((f"B{number}", base.get("note", "")) for number, base in enumerate(answer.get("bases", []), 1)),
+        *((f"M{number}", mark.get("note", "")) for number, mark in enumerate(answer.get("marks", []), 1)),
+        *((f"E{number}", error.get("ref", "")) for number, error in enumerate(answer.get("errors", []), 1)),
+    ]
+    return [
+        f"{where}: {note} is a note paragraph this part's request does not give"
+        for where, note in cited
+        if isinstance(note, str) and note.strip() in part.left_out
+    ]
+
+
 def sections_after(text: str) -> list[str]:
     """The sections a citation lists after a law's name, each as its section
     and what the citation names below it: `/s307/a/1` and `/s308` for

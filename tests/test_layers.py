@@ -714,7 +714,8 @@ def test_the_hand_set_is_the_fixture_layers():
 
 def test_a_set_built_in_a_session_says_so_in_its_report():
     """A set the store holds with a report names the transport that answered
-    its requests, how many answers each step read, and every section's outcome."""
+    its requests, how many answers each step read, and every section's outcome.
+    A section asked in parts has an attribution answer for each part (ADR-0132)."""
     held = REPO_ROOT / "provenance" / "store"
     for set_id, descriptor_file in held_sets().items():
         manifest = publish.read_manifest(held, set_id)
@@ -726,7 +727,8 @@ def test_a_set_built_in_a_session_says_so_in_its_report():
         assert report["passed"] == len(manifest["members"])
         assert report["passed"] + report["held"] == report["sections"]
         assert report["priced_as"] in {"session", "batch", "standard"}
-        assert report["answers"]["attribute"] == report["sections"]
+        asked = sum(entry.get("parts", 1) for entry in report["by_section"].values())
+        assert report["answers"]["attribute"] == asked
         held_back = [entry for entry in report["by_section"].values() if entry["status"] != "passed"]
         assert all(entry["held_for"] for entry in held_back)
 
