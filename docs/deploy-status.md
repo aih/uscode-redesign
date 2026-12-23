@@ -1002,6 +1002,30 @@ The merge of pull request 148 carried the eight sets: on 2026-12-19 `/api/v1/lay
 sets, all live, with the eight at the section counts above, and the section answers of 42 U.S.C.
 301 and 1395y each list a sources layer. The three pages were not opened in a browser.
 
+**Titles 33, 43 and 25.** `t33-01` to `t33-04`, `t33-long` and `held-18` (the 1,322 sections in
+force of Title 33), `t43-01` to `t43-04` and `held-19` (the 1,184 of Title 43) and `t25-01` to
+`t25-03` and `held-20` (1,182 of the 1,184 of Title 25) are in `provenance/store` with `published`
+descriptors, built in a session by `claude-opus-5-6` workers on `attribute-5` and `review-5`
+(ADR-0133), with no bill. After the deploy that carries them `/api/v1/layers` should list 236
+sets, among them `t33-01 true 402`, `t43-03 true 454`, `t25-02 true 448` and `held-20 true 3`,
+the section answers of 33 U.S.C. 1, 1321 and 4282, 43 U.S.C. 2 and 3208, and 25 U.S.C. 1 and 5903
+should each list a sources layer, and `/app/us/usc/t33/s1251?view=sources` should open with the
+text marked. No page was opened in a browser. The site serves 25 U.S.C. 5329 at 119-121 with no
+number, heading or text, where OLRC's file has them (BUILDLOG 190): the section has no layer, and
+the loader's reading of a `<section>` nested in a section outside `quotedContent` is not looked
+into.
+
+**Titles 54 and 16.** `t54` (the 366 sections in force of Title 54) is live: pull request 160 was
+merged on 2026-12-23, and after its deploy `/api/v1/layers` lists 208 sets, `t54` among them, and
+the section answer of 54 U.S.C. 100101 lists a sources layer. `t16-01` to `t16-11`, `t16-long`
+and `held-17` are in `provenance/store` with `published` descriptors: 4,459 of the 4,461 sections
+in force of Title 16, built in a session by `claude-opus-5-6` workers on `attribute-5` and
+`review-5` (ADR-0133), with no bill. After the deploy that carries them `/api/v1/layers` should
+list 221 sets, among them `t16-01 true 439`, `t16-long true 2` and `held-17 true 4`, the section
+answers of 16 U.S.C. 1a–7b, 1274, 1536 and 8574 should each list a sources layer, and
+`/app/us/usc/t16/s1536?view=sources` should open with the text marked. No page was opened in a
+browser.
+
 **Title 42, the 25 sections over 12,000 words.** `t42-long-1`, `t42-long-2`, `t42-long-3` and
 `held-16` are in `provenance/store` with `published` descriptors: 13, 5, 5 and 2 sections, built
 in parts in a session by `claude-opus-5-6` workers (ADR-0132), with no bill. Pull request 157

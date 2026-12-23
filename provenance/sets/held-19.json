@@ -1,0 +1,26 @@
+{
+ "id": "held-19",
+ "title": "43 U.S.C. 421c, which t43-02 held on 2026-12-23",
+ "sections": [
+  "/us/usc/t43/s421c"
+ ],
+ "review": "informed",
+ "findings": {
+  "43 U.S.C. 421c": [
+   "a reader of the set: The last review's finding on M13 is right. Section 3 of the Act of July 4, 1955, reads “repayment of the loans” and the Act of May 14, 1956, “repayment of a loan under this Act”. The word “loan” stands in both and keeps the Act of July 4, 1955, as its source. M13 becomes two marks, each the Act of May 14, 1956, `amendment`, basis `statute`: “a” (the occurrence within “repayment of a loan”) and “under” (the occurrence within “loan under sections 421a to 421h of this title”). Every other entry of the previous answer stays as it is."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-19/manifest.json.gz",
+  "sha256": "bdc39a06f11d3727d59bc50f8a659dcd33f56d5ad57f218882781b6678aeae44",
+  "sections": 1,
+  "bytes": 3347,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

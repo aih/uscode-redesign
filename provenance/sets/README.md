@@ -1185,6 +1185,80 @@ and 366 reviews, and all 366 sections passed their first review. The
 attribution requests are 236,472 words. The 366 layers have 3,784 spans:
 3,184 `enacted`, 395 `editorial` and 205 `amendment`.
 
+`t16-01.json` to `t16-11.json` are 4,457 sections in force of Title 16,
+Conservation, from 16 U.S.C. 1a–7b to 8574, listed by identifier in the order
+of the title's table of contents: 439, 458, 334, 449, 402, 452, 440, 440, 452,
+451 and 140 sections. `t16-long.json` is 16 U.S.C. 1244 and 1274, whose texts
+are over 12,000 words, asked at `"parts": 6000` in 3 and 7 parts (ADR-0132).
+`demo-hand` holds 16 U.S.C. 1241, and 16 U.S.C. 616 is in no set: its source
+credit, `(Apr. 12, 1926, § 1, ch. 117, 44 Stat. 242.)`, has no reference to a
+law. The Code site serves the title at release point 119-154. The twelve sets
+were built in a session on 2026-12-23 by `claude-opus-5-6` workers on
+`attribute-5` and `review-5`, from packets the collector read four sections
+at once (ADR-0135): 4,467 attributions, 60 returns and 4,527 reviews. 4,399
+sections passed their first review and 56 their second, and 16 U.S.C. 430i,
+460l–18, 515 and 1002 were held. The attribution requests are 5,489,610
+words.
+
+`held-17.json` is those 4 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 4 passed the review of their return on
+the findings. With it 4,460 of the 4,461 sections in force of Title 16 have a
+layer. The 4,459 layers of the thirteen sets have 81,040 spans: 41,085
+`enacted`, 21,955 `editorial`, 16,858 `amendment`, 1,100
+`editorial-under-law` and 42 `open`.
+
+`t33-01.json` to `t33-04.json` are 1,320 sections in force of Title 33,
+Navigation and Navigable Waters, from 33 U.S.C. 1 to 4282, listed by
+identifier in the order of the title's table of contents: 404, 445, 456 and
+15 sections. `t33-long.json` is 33 U.S.C. 1321 and 1322, whose texts are over
+12,000 words, asked at `"parts": 6000` in 4 and 3 parts (ADR-0132). The Code
+site serves the title at release point 119-121. The five sets were built in a
+session on 2026-12-23 by `claude-opus-5-6` workers on `attribute-5` and
+`review-5`: 1,327 attributions, 21 returns and 1,348 reviews. 1,301 sections
+passed their first review and 17 their second, and 33 U.S.C. 449, 686, 893c
+and 2315a were held. The attribution requests are 2,117,283 words.
+
+`held-18.json` is those 4 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 4 passed the review of their return on
+the findings. With it every section in force of Title 33 has a layer: 1,322.
+The 1,322 layers of the six sets have 29,763 spans: 13,698 `enacted`, 9,229
+`amendment`, 6,460 `editorial`, 366 `editorial-under-law` and 10 `open`.
+
+`t43-01.json` to `t43-04.json` are the 1,184 sections in force of Title 43,
+Public Lands, from 43 U.S.C. 2 to 3208, listed by identifier in the order of
+the title's table of contents: 172, 447, 454 and 111 sections. The Code site
+serves the title at release point 119-121. The four sets were built in a
+session on 2026-12-23 by `claude-opus-5-6` workers on `attribute-5` and
+`review-5`: 1,184 attributions, 7 returns and 1,191 reviews. 1,177 sections
+passed their first review and 6 their second, and 43 U.S.C. 421c was held.
+The attribution requests are 1,339,330 words.
+
+`held-19.json` is that section, with a reader's finding and
+`"review": "informed"` (ADR-0121): it passed the review of its return on the
+finding. With it every section in force of Title 43 has a layer: 1,184. The
+1,184 layers of the five sets have 18,047 spans: 8,915 `enacted`, 6,032
+`editorial`, 2,797 `amendment`, 294 `editorial-under-law` and 9 `open`.
+
+`t25-01.json` to `t25-03.json` are 1,182 sections in force of Title 25,
+Indians, from 25 U.S.C. 1 to 5903, listed by identifier in the order of the
+title's table of contents: 423, 450 and 309 sections. Two sections in force
+are in no set. 25 U.S.C. 5807 has no source credit. The Code site serves 25
+U.S.C. 5329 with no number, heading or text: its XML there is the section's
+element with an empty `<section/>`, the source credit and the notes, where
+OLRC's file of release point 119-121 has the section's text and, in it, one
+`<section>` outside `quotedContent`. The Code site serves the title at
+release point 119-121. The three sets were built in a session on 2026-12-23
+by `claude-opus-5-6` workers on `attribute-5` and `review-5`: 1,182
+attributions, 21 returns and 1,203 reviews. 1,161 sections passed their first
+review and 18 their second, and 25 U.S.C. 1801, 2411 and 5346 were held. The
+attribution requests are 1,476,991 words.
+
+`held-20.json` is those 3 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 3 passed the review of their return on
+the findings. With it 1,182 of the 1,184 sections in force of Title 25 have a
+layer. The 1,182 layers of the four sets have 20,782 spans: 10,626 `enacted`,
+5,677 `editorial`, 4,396 `amendment`, 77 `editorial-under-law` and 6 `open`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).

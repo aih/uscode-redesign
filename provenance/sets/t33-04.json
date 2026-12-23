@@ -1,0 +1,34 @@
+{
+ "id": "t33-04",
+ "title": "Title 33, Navigation and Navigable Waters: sections 4101 to 4282 in force",
+ "sections": [
+  "/us/usc/t33/s4101",
+  "/us/usc/t33/s4102",
+  "/us/usc/t33/s4103",
+  "/us/usc/t33/s4104",
+  "/us/usc/t33/s4105",
+  "/us/usc/t33/s4106",
+  "/us/usc/t33/s4201",
+  "/us/usc/t33/s4251",
+  "/us/usc/t33/s4261",
+  "/us/usc/t33/s4262",
+  "/us/usc/t33/s4263",
+  "/us/usc/t33/s4264",
+  "/us/usc/t33/s4265",
+  "/us/usc/t33/s4281",
+  "/us/usc/t33/s4282"
+ ],
+ "published": {
+  "manifest": "sets/t33-04/manifest.json.gz",
+  "sha256": "82a1fc4bbfe1616c6927ca913ccca2a7d4dc4f75e9657f5c0b61b74470743d62",
+  "sections": 15,
+  "bytes": 27846,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
