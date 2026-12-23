@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(124 ADRs, numbered to 0126 — there is no ADR-0048, and 0077 is claimed on an open branch). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(128 ADRs, numbered to 0131 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -621,7 +621,7 @@ layer file is `usc-layer/1` (`provenance/schema/usc-layer-1.schema.json`,
 `provenance.layer.validate`): spans `{t, s, k, b, ref, orig, sic}` that tile the stream, a closed
 list of sources, the note paragraphs and footnotes the spans point to, and the blocks. `provenance/`
 builds layers from what this site and the statutes site serve over HTTPS: collect, one
-`claude-opus-5-5` request per section through Message Batches, a check and build with no model, a
+`claude-opus-5-6` request per section (ADR-0129) through Message Batches, a check and build with no model, a
 second request that reviews it. It imports the parsers and nothing from `api/`, `storage/` or `db/`.
 The golden layer is `tests/fixtures/layers/t20-s1681.layer.json`, rebuilt by
 `scripts/layer_fixture.py`. 7 of Title 16's 5,095 sections hold two provisions under
@@ -700,15 +700,15 @@ each set's manifest `sha256` and serves `/api/v1/layers/sets/{id}/manifest` and 
 `python -m provenance record --set ID --write` reads a staged set from the site into its
 descriptor, and `--store provenance/store` copies its manifest, report and layers into the store,
 each compared with its digest (ADR-0105's addendum of 2026-12-09: `make ci-layers` exits 1 for a
-published set the store does not hold). A build uses the prompts `attribute-3`, `review-3` and `method-3` (ADR-0108); a changed prompt
+published set the store does not hold). A build uses `claude-opus-5-6` and the prompts `attribute-4`, `review-4` and `method-4` (ADR-0129); a changed prompt
 gets a new number. `run --refresh` reads the Code's sections again whatever the cache holds. The
-script refuses a set whose descriptor has `published`. `provenance/sets/t42-01.json` to `t42-10.json` are
-ten parts of Title 42 for that script. `t42-01` is built (75 of 79 sections; 42 U.S.C. 98, 201,
+script refuses a set whose descriptor has `published`. `provenance/sets/t42-01.json` to `t42-04.json` are
+four parts of Title 42 for that script. `t42-01` is built (75 of 79 sections; 42 U.S.C. 98, 201,
 203 and 233 are held; 184 requests, $5.63, $0.0712 a section) and copied into `provenance/store`,
 and so is `t42-02` (787 of 813 sections; 1,808 requests, $62.06, $0.0763 a section), copied on
 2026-12-16. `t42-03` and `t42-04` (chapter 7, subchapters I to X) were built in a session, and
-`t42-05` (chapters 8 to 8C, 114 sections) to `t42-10` are not built; 24 chapters that `t42-06` to
-`t42-10` listed are sets of their own, `t42-ch21a` to `t42-ch157`.
+each chapter after chapter 7 is a set of its own, `t42-ch8` to `t42-ch165`: 107 of them, 3,676
+sections, have no `published`.
 
 **A run can take its answers from the session that runs it** (ADR-0106). `python -m provenance
 run --set ID --session` writes each request under `{LAYERS_WORK_DIR}/session/{set}/`
@@ -717,7 +717,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds ninety-one sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds ninety-three sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -769,7 +769,9 @@ Security, other than the 20 whose text is over 12,000 words: 35 of 47, 143 of 14
 42), `held-11` (17 of the 19 those sets held), `held-12` (the other 2: 42 U.S.C. 6923 and 9611),
 and `t42-ch103-2` and `t42-ch103-3` (6 and 6 sections of chapter 103 that Pub. L. 99–499 added,
 with that Act as the base of their headings; the two sort after `t42-ch103` and supply those
-sections). With them every section in force of chapter 6A, the Public Health Service Act, 1,392
+sections), and `t42-ch85` and `t42-ch116` (the 177 sections in force of 42 U.S.C. chapter 85,
+Air Pollution Prevention and Control, other than 7412 and 7545, and the 18 of chapter 116,
+Emergency Planning and Community Right-To-Know). With them every section in force of chapter 6A, the Public Health Service Act, 1,392
 sections, of chapters 21 to 21G, 135 sections, and of those other chapters has a layer, and so
 do 572 of the 592 sections in force of chapter 7. The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
@@ -798,7 +800,10 @@ passed their first review and 59 their second, 17 of the 19 of `held-11` passed 
 their return on a reader's findings, and the other 2 passed in `held-12`. The Statutes at Large
 site holds no Pub. L. 99–499, and the findings of 42 U.S.C. 9604, 9611 and 9614 and of
 `t42-ch103-2` and `t42-ch103-3` give that Act's words from the Statute Compilations on that
-site (`/us/sComp/96/510`). `t50`, `t2`, `t2-2`,
+site (`/us/sComp/96/510`). `t42-ch85` and `t42-ch116` were built in a session on 2026-12-23 by
+`claude-opus-5-6` workers on the fourth prompts (ADR-0129): 170 of chapter 85's 177 sections
+passed their first review and 7 their second, and the 18 of chapter 116 passed their first, each
+with its section of Pub. L. 99–499 read from the Statute Compilation (ADR-0130). `t50`, `t2`, `t2-2`,
 `t48`, `t15-sb`, `held-1`, `t34-3`, `t6` and `held-2` were
 built on 2026-12-09 through Message Batches with `run --set ID --offline --count-stored --wait N`
 from a Claude Code session (ADR-0105's addendum): billed $47.92, $37.94, $0.53, $12.09, $19.89,
@@ -997,6 +1002,35 @@ amending ADR-0101's form of an answer). `Segment.locate` in `provenance/packet.p
 quote more than once and ends with other words is a fault. A review request shows such an entry
 as `'s' (the occurrence that ends '…')`. The prompts are unchanged. 42 U.S.C. 203, held in
 `held-1` for three such letters, passed its first review in `t42-ch6a-4`.
+
+**Layers are built by `claude-opus-5-6` on the fourth prompts** (ADR-0129, amending ADR-0101 and
+ADR-0108). `provenance.attribute.MODEL` is `claude-opus-5-6`, and the prompts are `attribute-4`,
+`review-4` and `method-4`. `method-4` is `method-3` with **Settled points**: the words that stand
+in both sides of a substitution keep their source, a number takes the smallest run of digits that
+changed, a citation the editors rewrote is one run from its first word with an `orig` that begins
+with the same word, a Code citation inside words an Act inserted is the editors', and a designator
+an Act inserted is marked with its parentheses. `docs/verification/layer-models.json` is forty
+built sections answered again by `claude-opus-5-6` on the requests of the earlier builds: 40 of
+40 attributions passed the check at the first try, 37 passed their first review and 3 their
+second, and 271,051 of 273,356 characters are as in the served layers (272,114 for the first
+`claude-opus-5-5` answers). The layers built before stay as published. A worker's brief
+(`provenance/session/`) has it open each file by the exact path its group file gives.
+
+**A public law the Statutes at Large site does not hold is read from its Statute Compilation**
+(ADR-0130, amending ADR-0101's collector). Where the site answers 404 for a cited provision of
+`/us/pl/{c}/{n}` and `/us/sComp/{c}/{n}` names that law as its own and not loaded, `_compiled` in
+`provenance/collect.py` reads the provision there the way a law is read. The text's kind is
+`compiled`, its label ends "as compiled with amendments through Pub. L. 116–92", and a layer's
+source has `text: "none"` where its only text is compiled. The law is named from the compilation's
+first section (`_compilation`, also in `act_name`), and a law the site has no record of takes the
+date the source credit prints for it (`_credit_date`). `/us/pl/99/499` is such a law: the 18
+sections of 42 U.S.C. chapter 116 are its title III.
+
+**The collector sends a token to a site that knows it** (ADR-0131). `LAYERS_API_TOKENS` is JSON,
+a host to `{"token": …, "delay": …}`: `provenance.http.Fetcher` sends the token as a bearer token
+to that host alone and waits `delay` seconds between requests to it in place of one second. A 401
+or 403 from a host that was sent a token raises `FetchError` and is not cached. The Statutes at
+Large site's entry for the collector is `uscode-layers` in its `api-tokens.json`.
 
 **A section's amendments are counted from its source credit** (ADR-0125).
 `scripts/amendment_counts.py` reads title files through the parsers and `apparatus()` and calls
@@ -1431,6 +1465,14 @@ uv run python -m provenance names [--set ID] [--store DIR] [--offline] [--write]
                 # how many layers of each set in provenance/store change when each law takes
                 # the name the collector reads now (ADR-0117); --write writes those sets,
                 # records their manifests and deletes the objects no manifest names.
+uv run python scripts/layer_text.py SET… [--store DIR] [--offline] [--out FILE]
+                # each layer of the sets with the XML the Code site serves for its section,
+                # and the layer's content hash against the site's; exits 1 when one differs.
+                # The reader's check of the text over that file:
+                # cd frontend && LAYER_TEXT=FILE npx vitest run tests/layertext.test.ts
+LAYERS_API_TOKENS='{"statutes.linkedlegislation.org": {"token": "…", "delay": 0.1}}'
+                # in the environment of a collector run: the token and the pause for a host
+                # that knows the caller (ADR-0131).
 uv run python scripts/layer_cost.py [--sizes SIZES.json …]
                 # a section's bill fitted to the input tokens of its attribution request,
                 # over the sets in provenance/store built through Message Batches →

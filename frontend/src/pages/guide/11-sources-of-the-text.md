@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124, 126]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124, 126, 129, 130]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -86,6 +86,8 @@ sources have been published for that text. Sections that have them:
   [42 U.S.C. 6101](/app/us/usc/t42/s6101?view=sources) to 6107;
 - Title 42, chapter 82, the sections in force, from
   [42 U.S.C. 6901](/app/us/usc/t42/s6901?view=sources) to 6992k;
+- Title 42, chapter 85, the sections in force other than 7412 and 7545, from
+  [42 U.S.C. 7401](/app/us/usc/t42/s7401?view=sources) to 7675;
 - Title 42, chapter 86, the sections in force, from
   [42 U.S.C. 7701](/app/us/usc/t42/s7701?view=sources) to 7709;
 - Title 42, chapter 103, the sections in force, from
@@ -94,6 +96,8 @@ sources have been published for that text. Sections that have them:
   [42 U.S.C. 10401](/app/us/usc/t42/s10401?view=sources) to 10414;
 - Title 42, chapter 114, the sections in force, from
   [42 U.S.C. 10801](/app/us/usc/t42/s10801?view=sources) to 10851;
+- Title 42, chapter 116, the sections in force, from
+  [42 U.S.C. 11001](/app/us/usc/t42/s11001?view=sources) to 11050;
 - Title 42, chapter 126, the sections in force, from
   [42 U.S.C. 12101](/app/us/usc/t42/s12101?view=sources) to 12213;
 - Title 42, chapter 133, the sections in force, from
@@ -324,6 +328,12 @@ preview.
     names in a list (`§§ 308(g)(8)(D), 384`) is read like the first. In a title enacted as positive
     law the section is read under its number in the Code, also where the Act sets the title out
     without quotation marks.
+12. Where the Statutes at Large site holds no text of a public law and holds its Statute
+    Compilation, the Act's words are read from the compilation, which prints the Act with its
+    later amendments carried out. The source credit and the notes decide which Act supplied each
+    word. The sections of Title 42, chapter 116, are read that way: in
+    [42 U.S.C. 11001](/app/us/usc/t42/s11001?view=sources) "October 17, 1986" is the editors' for
+    the Act's "the date of the enactment of this title".
 
 The view does not test the Code's editorial decisions.
 

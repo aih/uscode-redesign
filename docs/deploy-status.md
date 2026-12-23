@@ -1002,6 +1002,20 @@ The merge of pull request 148 carried the eight sets: on 2026-12-19 `/api/v1/lay
 sets, all live, with the eight at the section counts above, and the section answers of 42 U.S.C.
 301 and 1395y each list a sources layer. The three pages were not opened in a browser.
 
+**Title 42, chapters 85 and 116.** `t42-ch85` (the 177 sections in force of chapter 85, Air
+Pollution Prevention and Control, other than 7412 and 7545) and `t42-ch116` (the 18 of chapter
+116, Emergency Planning and Community Right-To-Know) are in `provenance/store` with `published`
+descriptors. Both were built in a session by `claude-opus-5-6` workers on `attribute-4` and
+`review-4` (ADR-0129) and have no bill. On 2026-12-23 `/api/v1/layers` lists 91 sets, all live.
+After the deploy that carries the two it should list 93, among them `t42-ch85 true 177` and
+`t42-ch116 true 18`, the section answers of 42 U.S.C. 7401, 7410, 7521 and 11001 should each
+list a sources layer, and `/app/us/usc/t42/s7410?view=sources` and
+`/app/us/usc/t42/s11001?view=sources` should open with the text marked. `t42-05` to `t42-10`,
+which the two tables of costs above list, are removed: each chapter after chapter 7 has a
+descriptor of its own, and 107 of them, 3,676 sections, have no `published`
+(`provenance/sets/README.md`). The Statutes at Large site knows the collector's token (ADR-0131)
+after the deploy of statutes-at-large pull request 49.
+
 **Title 42, 24 smaller chapters.** `t42-ch21a` to `t42-ch21g`, `t42-ch45`, `t42-ch50`,
 `t42-ch55`, `t42-ch63`, `t42-ch63a`, `t42-ch65`, `t42-ch68`, `t42-ch76`, `t42-ch82`, `t42-ch86`,
 `t42-ch103`, `t42-ch110`, `t42-ch114`, `t42-ch126`, `t42-ch133`, `t42-ch144` and `t42-ch157`

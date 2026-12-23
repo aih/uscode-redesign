@@ -390,14 +390,16 @@ to 10 and 116 to 126, and of 35 U.S.C. 156, 200 to 211, 311 to 319 and 321 to
 329, each of which now holds the section an Act sets out in quoted text. The
 layers of the four sets are the ones built before that change.
 
-`t42-01.json` to `t42-10.json`, `t42-ch6a-1.json` to `t42-ch6a-3.json`,
-`t42-ch7-1.json` to `t42-ch7-3.json`, `t42-ch21.json` and the 24 files from
-`t42-ch21a.json` to `t42-ch157.json` are Title 42 in 41 parts: 6,638 of the
+`t42-01.json` to `t42-04.json`, `t42-ch6a-1.json` to `t42-ch6a-3.json`,
+`t42-ch7-1.json` to `t42-ch7-3.json` and the 134 files named for one chapter,
+`t42-ch8.json` to `t42-ch165.json`, are Title 42 in 144 parts: 6,638 of the
 6,673 sections in force at 119-149, listed by identifier in the order of the
 site's table of contents. A part ends at a chapter boundary, or at a
 subchapter boundary in chapters 6A and 7, and has 1,000 sections or fewer.
-`t42-ch21` and the 24 are single chapters that `t42-06` to `t42-10` listed
-before. `t42-01` to `t42-10` are built with
+`t42-05.json` to `t42-10.json` listed the chapters after chapter 7 that were
+not built, and were removed on 2026-12-23, when each of those chapters became
+a descriptor of its own. 107 of the chapter descriptors have no `published`:
+3,676 sections. `t42-01` and `t42-02` were built with
 `deploy/layers-build.sh`. `t42-01` was built on the box through Message
 Batches, and `python -m provenance record --set t42-01 --store
 provenance/store --write` copied it into `provenance/store` and wrote its
@@ -408,7 +410,7 @@ check after one return. The build was 184 requests and $5.63.
 `t42-02` was built on the box the same way and copied into the store with
 `record` on 2026-12-16. 787 of its 813 sections passed and 26 are held. Its
 report counts 1,808 requests and $62.06: 813 attributions, 105 returns and
-890 reviews. `t42-05` to `t42-10` have no `published`.
+890 reviews.
 
 | Set | Sections | Chapters | Sections, first to last |
 |---|---|---|---|
@@ -422,8 +424,19 @@ report counts 1,808 requests and $62.06: 813 attributions, 105 returns and
 | `t42-ch7-1` | 151 | Chapter 7, subchapters XI to XVII | 1301 to 1394 |
 | `t42-ch7-2` | 124 | Chapter 7, subchapter XVIII | 1395 to 1395mmm |
 | `t42-ch7-3` | 101 | Chapter 7, subchapters XIX to XXI | 1396 to 1397mm |
-| `t42-05` | 114 | Chapters 8 to 8C | 1404a to 1490v |
-| `t42-06` | 859 | Chapters 9 to 42 other than chapters 21 to 21G | 1501 to 3402 |
+| `t42-ch8` | 65 | Chapter 8 | 1404a to 1440 |
+| `t42-ch8a` | 49 | Chapter 8A | 1441 to 1490v |
+| `t42-ch9` | 61 | Chapter 9 | 1501 to 1594f |
+| `t42-ch11` | 5 | Chapter 11 | 1651 to 1655 |
+| `t42-ch12` | 13 | Chapter 12 | 1701 to 1717 |
+| `t42-ch13` | 32 | Chapter 13 | 1751 to 1769j |
+| `t42-ch13a` | 21 | Chapter 13A | 1771 to 1793 |
+| `t42-ch15a` | 11 | Chapter 15A | 1856 to 1856o |
+| `t42-ch16` | 107 | Chapter 16 | 1861 to 1887 |
+| `t42-ch16b` | 3 | Chapter 16B | 1900 to 1900b |
+| `t42-ch18` | 5 | Chapter 18 | 1921 to 1926 |
+| `t42-ch19b` | 54 | Chapter 19B | 1962 to 1962d–22 |
+| `t42-ch20a` | 5 | Chapter 20A | 1975 to 1975d |
 | `t42-ch21` | 81 | Chapter 21 | 1981 to 2000h–6 |
 | `t42-ch21a` | 6 | Chapter 21A | 2000aa to 2000aa–12 |
 | `t42-ch21b` | 5 | Chapter 21B | 2000bb to 2000bb–4 |
@@ -432,27 +445,119 @@ report counts 1,808 requests and $62.06: 813 attributions, 105 returns and
 | `t42-ch21e` | 4 | Chapter 21E | 2000ee to 2000ee–3 |
 | `t42-ch21f` | 12 | Chapter 21F | 2000ff to 2000ff–11 |
 | `t42-ch21g` | 7 | Chapter 21G | 2000gg to 2000gg–6 |
-| `t42-07` | 591 | Chapters 43 to 81 other than chapters 45, 50, 55, 63, 63A, 65, 68 and 76 | 3501 to 6892 |
+| `t42-ch22` | 13 | Chapter 22 | 2001 to 2005f |
+| `t42-ch23` | 236 | Chapter 23 | 2011 to 2297h–13 |
+| `t42-ch24` | 52 | Chapter 24 | 2301 to 2394 |
+| `t42-ch25` | 1 | Chapter 25 | 2414 to 2414 |
+| `t42-ch27` | 1 | Chapter 27 | 2495 to 2495 |
+| `t42-ch31` | 3 | Chapter 31 | 2641 to 2643 |
+| `t42-ch32` | 3 | Chapter 32 | 2651 to 2653 |
+| `t42-ch34` | 35 | Chapter 34 | 2704 to 2996l |
+| `t42-ch35` | 117 | Chapter 35 | 3001 to 3058ff |
+| `t42-ch37` | 6 | Chapter 37 | 3101 to 3108 |
+| `t42-ch38` | 58 | Chapter 38 | 3121 to 3233 |
+| `t42-ch40` | 4 | Chapter 40 | 3271 to 3274 |
+| `t42-ch41` | 11 | Chapter 41 | 3331 to 3374 |
+| `t42-ch42` | 2 | Chapter 42 | 3401 to 3402 |
+| `t42-ch43` | 24 | Chapter 43 | 3501 to 3515e |
+| `t42-ch44` | 26 | Chapter 44 | 3531 to 3550 |
 | `t42-ch45` | 24 | Chapter 45 | 3601 to 3631 |
+| `t42-ch49` | 11 | Chapter 49 | 3931 to 3941 |
 | `t42-ch50` | 74 | Chapter 50 | 4001 to 4131 |
+| `t42-ch51` | 7 | Chapter 51 | 4151 to 4156 |
+| `t42-ch53` | 9 | Chapter 53 | 4271 to 4279 |
 | `t42-ch55` | 59 | Chapter 55 | 4321 to 4370m–11 |
+| `t42-ch56` | 5 | Chapter 56 | 4371 to 4375 |
+| `t42-ch57` | 4 | Chapter 57 | 4391 to 4395 |
+| `t42-ch59` | 6 | Chapter 59 | 4501 to 4527 |
+| `t42-ch60` | 8 | Chapter 60 | 4541 to 4594 |
+| `t42-ch61` | 27 | Chapter 61 | 4601 to 4655 |
+| `t42-ch62` | 28 | Chapter 62 | 4701 to 4772 |
 | `t42-ch63` | 7 | Chapter 63 | 4821 to 4846 |
 | `t42-ch63a` | 15 | Chapter 63A | 4851 to 4856 |
 | `t42-ch65` | 17 | Chapter 65 | 4901 to 4918 |
+| `t42-ch66` | 51 | Chapter 66 | 4950 to 5085 |
+| `t42-ch67` | 29 | Chapter 67 | 5101 to 5116i |
 | `t42-ch68` | 106 | Chapter 68 | 5121 to 5207 |
+| `t42-ch69` | 26 | Chapter 69 | 5301 to 5324 |
+| `t42-ch70` | 25 | Chapter 70 | 5401 to 5426 |
+| `t42-ch71` | 18 | Chapter 71 | 5501 to 5556a |
+| `t42-ch73` | 37 | Chapter 73 | 5801 to 5891 |
+| `t42-ch74` | 20 | Chapter 74 | 5901 to 5916 |
 | `t42-ch76` | 8 | Chapter 76 | 6101 to 6107 |
+| `t42-ch77` | 128 | Chapter 77 | 6201 to 6422 |
+| `t42-ch78` | 8 | Chapter 78 | 6501 to 6507 |
+| `t42-ch79` | 32 | Chapter 79 | 6601 to 6687 |
+| `t42-ch80` | 24 | Chapter 80 | 6701 to 6736 |
+| `t42-ch81` | 38 | Chapter 81 | 6801 to 6892 |
 | `t42-ch82` | 115 | Chapter 82 | 6901 to 6992k |
-| `t42-08` | 782 | Chapters 84 to 107 other than chapters 86 and 103 | 7101 to 10008 |
+| `t42-ch84` | 197 | Chapter 84 | 7101 to 7385s–16 |
+| `t42-ch85` | 177 | Chapter 85 | 7401 to 7675 |
 | `t42-ch86` | 12 | Chapter 86 | 7701 to 7709 |
+| `t42-ch88` | 18 | Chapter 88 | 7901 to 7942 |
+| `t42-ch89` | 13 | Chapter 89 | 8001 to 8013 |
+| `t42-ch90` | 14 | Chapter 90 | 8101 to 8146 |
+| `t42-ch91` | 66 | Chapter 91 | 8201 to 8287d |
+| `t42-ch92` | 40 | Chapter 92 | 8301 to 8484 |
+| `t42-ch93` | 12 | Chapter 93 | 8501 to 8541 |
+| `t42-ch94` | 13 | Chapter 94 | 8621 to 8630 |
+| `t42-ch96` | 31 | Chapter 96 | 8801 to 8871 |
+| `t42-ch97` | 8 | Chapter 97 | 8901 to 8912 |
+| `t42-ch98` | 9 | Chapter 98 | 9001 to 9009 |
+| `t42-ch99` | 30 | Chapter 99 | 9101 to 9168 |
+| `t42-ch100` | 13 | Chapter 100 | 9201 to 9213 |
+| `t42-ch101` | 10 | Chapter 101 | 9301 to 9312 |
+| `t42-ch102` | 5 | Chapter 102 | 9401 to 9522 |
 | `t42-ch103` | 45 | Chapter 103 | 9601 to 9675 |
-| `t42-09` | 801 | Chapters 108 to 148 other than chapters 110, 114, 126, 133 and 144 | 10101 to 15707 |
+| `t42-ch104` | 8 | Chapter 104 | 9701 to 9708 |
+| `t42-ch105` | 84 | Chapter 105 | 9801 to 9877 |
+| `t42-ch106` | 26 | Chapter 106 | 9901 to 9926 |
+| `t42-ch107` | 8 | Chapter 107 | 10001 to 10008 |
+| `t42-ch108` | 92 | Chapter 108 | 10101 to 10270 |
+| `t42-ch109` | 10 | Chapter 109 | 10301 to 10310 |
+| `t42-ch109a` | 5 | Chapter 109A | 10341 to 10345 |
+| `t42-ch109b` | 11 | Chapter 109B | 10361 to 10371 |
 | `t42-ch110` | 14 | Chapter 110 | 10401 to 10414 |
+| `t42-ch113` | 13 | Chapter 113 | 10701 to 10713 |
 | `t42-ch114` | 16 | Chapter 114 | 10801 to 10851 |
+| `t42-ch115` | 5 | Chapter 115 | 10901 to 10905 |
+| `t42-ch116` | 18 | Chapter 116 | 11001 to 11050 |
+| `t42-ch117` | 15 | Chapter 117 | 11101 to 11152 |
+| `t42-ch118` | 15 | Chapter 118 | 11201 to 11294 |
+| `t42-ch119` | 69 | Chapter 119 | 11301 to 11435 |
+| `t42-ch120` | 5 | Chapter 120 | 11501 to 11505 |
+| `t42-ch122` | 14 | Chapter 122 | 11701 to 11714 |
+| `t42-ch123` | 14 | Chapter 123 | 11801 to 11851 |
+| `t42-ch124` | 13 | Chapter 124 | 11901 to 11925 |
+| `t42-ch125` | 7 | Chapter 125 | 12001 to 12007 |
 | `t42-ch126` | 52 | Chapter 126 | 12101 to 12213 |
+| `t42-ch127` | 27 | Chapter 127 | 12301 to 12377 |
+| `t42-ch128` | 8 | Chapter 128 | 12401 to 12408 |
+| `t42-ch129` | 118 | Chapter 129 | 12501 to 12682 |
+| `t42-ch130` | 97 | Chapter 130 | 12701 to 12898a |
+| `t42-ch131` | 12 | Chapter 131 | 12901 to 12912 |
 | `t42-ch133` | 9 | Chapter 133 | 13101 to 13109 |
+| `t42-ch134` | 145 | Chapter 134 | 13201 to 13574 |
+| `t42-ch135` | 23 | Chapter 135 | 13601 to 13664 |
+| `t42-ch137` | 16 | Chapter 137 | 14301 to 14336 |
+| `t42-ch138` | 8 | Chapter 138 | 14401 to 14408 |
+| `t42-ch139` | 5 | Chapter 139 | 14501 to 14505 |
+| `t42-ch143` | 21 | Chapter 143 | 14901 to 14954 |
 | `t42-ch144` | 48 | Chapter 144 | 15001 to 15115 |
-| `t42-10` | 724 | Chapters 149 to 165 other than chapter 157 | 15801 to 19531 |
+| `t42-ch145` | 8 | Chapter 145 | 15201 to 15208 |
+| `t42-ch148` | 7 | Chapter 148 | 15701 to 15707 |
+| `t42-ch149` | 284 | Chapter 149 | 15801 to 16539 |
+| `t42-ch152` | 142 | Chapter 152 | 17001 to 17392 |
+| `t42-ch156` | 20 | Chapter 156 | 17901 to 17953 |
 | `t42-ch157` | 44 | Chapter 157 | 18001 to 18122 |
+| `t42-ch158` | 4 | Chapter 158 | 18201 to 18204 |
+| `t42-ch159` | 44 | Chapter 159 | 18301 to 18445 |
+| `t42-ch160` | 1 | Chapter 160 | 18501 to 18501 |
+| `t42-ch161` | 23 | Chapter 161 | 18601 to 18655 |
+| `t42-ch162` | 48 | Chapter 162 | 18701 to 18861 |
+| `t42-ch163` | 145 | Chapter 163 | 18901 to 19351 |
+| `t42-ch164` | 4 | Chapter 164 | 19401 to 19404 |
+| `t42-ch165` | 9 | Chapter 165 | 19501 to 19531 |
 
 `t42-ch6a-1`, `t42-ch6a-2` and `t42-ch6a-3` are the 513 sections of chapter 6A
 that `t42-03` listed until 2026-12-16, and `t42-ch6a-4.json` is 27 sections
@@ -733,6 +838,30 @@ U.S.C. 9662 is section 3 of Pub. L. 99–499 itself and keeps its layer of
 The four sets were 39 returns and 39 reviews, answered by 9 workers. With
 them each of the 709 sections has a layer, and so does every section in
 force of chapters 21 to 21G.
+
+`t42-ch85.json` and `t42-ch116.json` are chapter 85, Air Pollution Prevention
+and Control (the Clean Air Act), 177 sections, and chapter 116, Emergency
+Planning and Community Right-To-Know, 18 sections. They were built in a
+session on 2026-12-23 by `claude-opus-5-6` workers on `attribute-4` and
+`review-4` (ADR-0129), the first sets with that model and those prompts.
+
+The build of chapter 85 was 177 attributions, 177 reviews, 7 returns and 7
+second reviews, answered by 36 workers. Every attribution passed the check at
+its first try. The first review confirmed every entry of 170 sections and
+returned 42 U.S.C. 7414, 7506, 7511a, 7546, 7607, 7651g and 7671o with 4
+disputes and 4 missed changes, and the 7 passed their second review. The
+second reviews of 7651g and 7671o were made twice: the first reviewer had
+opened the requests of their returns, which hold the first review's findings,
+and a second reviewer who read the assigned files alone confirmed the same
+entries. The 177 attribution requests are 630,041 words. Those of 42 U.S.C.
+7521, 7410, 7403 and 7511a are 25,693, 22,646, 21,928 and 18,443 words.
+
+Chapter 116 is title III of Pub. L. 99–499, which the Statutes at Large site
+does not hold. Each of its 18 requests has its section of the Act from the
+Statute Compilation at `/us/sComp/99/499`, labelled `compiled` (ADR-0130).
+The build was 18 attributions and 18 reviews, answered by 2 workers, and the
+review confirmed every entry. Neither set has `findings`, and none of their
+195 sections is held.
 
 The parts leave out the ten sections `demo-sections` holds (42 U.S.C. 2000d to
 2000d–7 and 2000e–2) and the 25 sections whose text is over 12,000 words, 20
