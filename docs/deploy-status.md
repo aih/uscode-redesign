@@ -1004,15 +1004,31 @@ sets, all live, with the eight at the section counts above, and the section answ
 
 **Title 42, the 25 sections over 12,000 words.** `t42-long-1`, `t42-long-2`, `t42-long-3` and
 `held-16` are in `provenance/store` with `published` descriptors: 13, 5, 5 and 2 sections, built
-in parts in a session by `claude-opus-5-6` workers (ADR-0132), with no bill. On 2026-12-23
-`/api/v1/layers` lists 138 sets, all live. After the deploy that carries pull request 157 and
-these four it should list 207, among them `t42-long-1 true 13` and `held-16 true 2`, the section
-answers of 42 U.S.C. 402, 1395ww, 1396a and 7412 should each list a sources layer, and every
-section in force of Title 42 then has one: 6,673. The largest layers are those of 42 U.S.C.
-1395ww (368,407 characters of text, 3,439 spans) and 1396a (275,173 characters, 3,335 spans, 96
-sources). `/app/us/usc/t42/s1395ww?view=sources` and `/app/us/usc/t42/s1396a?view=sources` have
-not been opened in a browser, and how long the view takes to mark a text of that size is not
-measured.
+in parts in a session by `claude-opus-5-6` workers (ADR-0132), with no bill. Pull request 157
+was merged on 2026-12-23 at 15:04 UTC (`79f7d87f`) and its Deploy run finished at 15:20. At 15:26
+`/api/v1/layers` lists 207 sets, all live, among them `t42-long-1 true 13`, `t42-long-2 true 5`,
+`t42-long-3 true 5`, `held-16 true 2`, `t42-ch23 true 236` and `held-15 true 2`, and the section
+answers of 42 U.S.C. 402, 1395ww, 1396a and 7412 at 119-149 each list a sources layer (versions
+`2d0d3394565fab4f`, `10a9cd18c3e19260`, `c7e2b5a0008d8efb` and `791c4a41e50b1c2b`). The site
+serves every set `provenance/store` holds, and the store has a layer for every section in force
+of Title 42: 6,673. The largest layers are those of 42 U.S.C. 1395ww (368,407 characters of text,
+3,439 spans) and 1396a (275,173 characters, 3,335 spans, 96 sources).
+
+**The Sources view on the largest sections of Title 42.** The deployed reader answers the
+session's container with Cloudflare's challenge page (403, "Just a moment..."), with the `usc_h`
+cookie, so `/app/us/usc/t42/s1395ww?view=sources` was not opened on the site. On 2026-12-23 the
+reader was run from `79f7d87f` with `astro dev` and
+`API_BASE_URL=https://uscode.linkedlegislation.org`, and the pages were opened in headless
+Chromium at 1280 by 900, the pages' own `/api/v1` requests answered by the deployed API. From
+the click on the Sources control to the first mark in the text, the fetch of the layer file and
+of the view's code included: 952 to 970 ms for 42 U.S.C. 7412 (three runs; 457 `mark.lyr`
+elements on the page, 4 sources), 1,214 and 1,265 ms for 1395ww (5,598 elements, 52 sources) and
+1,258 ms for 1396a (one run; 4,595 elements). The article's text is the same before the view is
+opened, while it is marked and after the control is closed, no mark is left in the article after
+closing (those that remain are the keys in the list of sources), and no run had a page error. A
+click on a passage of 1395ww that Pub. L. 98–21 added opened its card (`1983b`, 1 of 134). Not
+opened: the deployed reader's own pages, a window below 40em, **Sources by provision**, and any
+browser other than Chromium.
 
 **Title 42, the 107 other chapters after chapter 7.** The 19 chapter sets on housing, the 24 on
 nutrition, health and social programs, `held-13` and `held-14` are live: pull request 156 was
