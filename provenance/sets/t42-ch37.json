@@ -8,5 +8,18 @@
   "/us/usc/t42/s3106",
   "/us/usc/t42/s3107",
   "/us/usc/t42/s3108"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch37/manifest.json.gz",
+  "sha256": "7b18f10a1befb7e990681a463d3b5f582d653008fe39c4b664226b66b356ea64",
+  "sections": 6,
+  "bytes": 10278,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }
