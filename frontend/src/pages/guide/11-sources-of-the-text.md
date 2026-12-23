@@ -94,7 +94,9 @@ sources have been published for that text. Sections that have them:
 - Title 16, the sections in force other than 616, from
   [16 U.S.C. 1a–7b](/app/us/usc/t16/s1a%E2%80%937b?view=sources) to 8574;
 - Title 33, the sections in force, from
-  [33 U.S.C. 1](/app/us/usc/t33/s1?view=sources) to 4282.
+  [33 U.S.C. 1](/app/us/usc/t33/s1?view=sources) to 4282;
+- Title 43, the sections in force, from
+  [43 U.S.C. 2](/app/us/usc/t43/s2?view=sources) to 3208.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 

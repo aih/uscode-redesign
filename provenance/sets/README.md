@@ -1224,6 +1224,21 @@ the findings. With it every section in force of Title 33 has a layer: 1,322.
 The 1,322 layers of the six sets have 29,763 spans: 13,698 `enacted`, 9,229
 `amendment`, 6,460 `editorial`, 366 `editorial-under-law` and 10 `open`.
 
+`t43-01.json` to `t43-04.json` are the 1,184 sections in force of Title 43,
+Public Lands, from 43 U.S.C. 2 to 3208, listed by identifier in the order of
+the title's table of contents: 172, 447, 454 and 111 sections. The Code site
+serves the title at release point 119-121. The four sets were built in a
+session on 2026-12-23 by `claude-opus-5-6` workers on `attribute-5` and
+`review-5`: 1,184 attributions, 7 returns and 1,191 reviews. 1,177 sections
+passed their first review and 6 their second, and 43 U.S.C. 421c was held.
+The attribution requests are 1,339,330 words.
+
+`held-19.json` is that section, with a reader's finding and
+`"review": "informed"` (ADR-0121): it passed the review of its return on the
+finding. With it every section in force of Title 43 has a layer: 1,184. The
+1,184 layers of the five sets have 18,047 spans: 8,915 `enacted`, 6,032
+`editorial`, 2,797 `amendment`, 294 `editorial-under-law` and 9 `open`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).

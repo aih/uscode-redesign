@@ -717,7 +717,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds 227 sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds 232 sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -788,6 +788,9 @@ whose credit has no reference, has no layer.
 the 1,322 sections in force of Title 33, built the same way on 2026-12-23: 1,301 passed their
 first review, 17 their second, and 33 U.S.C. 449, 686, 893c and 2315a passed in `held-18` on a
 reader's findings.
+`t43-01` to `t43-04` and `held-19` are the 1,184 sections in force of Title 43, built the same
+way on 2026-12-23: 1,177 passed their first review, 6 their second, and 43 U.S.C. 421c passed
+in `held-19` on a reader's finding.
 The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9`,
