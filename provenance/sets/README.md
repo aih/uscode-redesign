@@ -1207,6 +1207,23 @@ layer. The 4,459 layers of the thirteen sets have 81,040 spans: 41,085
 `enacted`, 21,955 `editorial`, 16,858 `amendment`, 1,100
 `editorial-under-law` and 42 `open`.
 
+`t33-01.json` to `t33-04.json` are 1,320 sections in force of Title 33,
+Navigation and Navigable Waters, from 33 U.S.C. 1 to 4282, listed by
+identifier in the order of the title's table of contents: 404, 445, 456 and
+15 sections. `t33-long.json` is 33 U.S.C. 1321 and 1322, whose texts are over
+12,000 words, asked at `"parts": 6000` in 4 and 3 parts (ADR-0132). The Code
+site serves the title at release point 119-121. The five sets were built in a
+session on 2026-12-23 by `claude-opus-5-6` workers on `attribute-5` and
+`review-5`: 1,327 attributions, 21 returns and 1,348 reviews. 1,301 sections
+passed their first review and 17 their second, and 33 U.S.C. 449, 686, 893c
+and 2315a were held. The attribution requests are 2,117,283 words.
+
+`held-18.json` is those 4 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 4 passed the review of their return on
+the findings. With it every section in force of Title 33 has a layer: 1,322.
+The 1,322 layers of the six sets have 29,763 spans: 13,698 `enacted`, 9,229
+`amendment`, 6,460 `editorial`, 366 `editorial-under-law` and 10 `open`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).
