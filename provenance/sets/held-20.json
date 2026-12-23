@@ -1,0 +1,34 @@
+{
+ "id": "held-20",
+ "title": "25 U.S.C. 1801, 2411 and 5346, which t25-02 and t25-03 held on 2026-12-23",
+ "sections": [
+  "/us/usc/t25/s1801",
+  "/us/usc/t25/s2411",
+  "/us/usc/t25/s5346"
+ ],
+ "review": "informed",
+ "findings": {
+  "25 U.S.C. 1801": [
+   "a reader of the set: The last review's finding on M7 and its finding of a missed change are right. Pub. L. 105–244, § 102(a)(8)(B), struck “1201(a)” and inserted “101” in a reference to a section of another Act. The Code's citation for that reference was “section 1141(a) of title 20”, and note N3.7 says the Act substituted “section 1001” for “section 1141(a)”, one Code citation for another. The digits “00” are the part that changed and stay Pub. L. 105–244's (M6). The rest of the citation is the editors', and a citation the editors rewrote begins with its first word. In S6, “section 1” (the occurrence within “section 1001”) is a mark: source `ed`, kind `editorial`, basis `form`, no `orig`. M7 becomes “1 [^F1] of title 20”, the last digit of the number with the words after it: source `ed`, kind `editorial`, basis `form`, no `orig`. That mark covers the words on both sides of the footnote's marker. Every other entry of the previous answer stays as it is."
+  ],
+  "25 U.S.C. 2411": [
+   "a reader of the set: The last review's finding on M2 is right. Pub. L. 111–211, § 241(a)(1)(A)(i), inserted “Not later than 1 year after the date of enactment of the Tribal Law and Order Act of 2010”, and note N3.1 says the Act substituted “Not later than 1 year after July 29, 2010” for “Not later than 120 days after October 27, 1986”, one date of the Code for another, as note N3.6 says of subsection (d). M2 (“July 29, 2010” in S1) is Pub. L. 111–211's: source `pl-111-211`, kind `amendment`, basis `note`, note N3.1, no `orig`, as M16 is under N3.6. Every other entry of the previous answer stays as it is."
+  ],
+  "25 U.S.C. 5346": [
+   "a reader of the set: The last review's finding on M2 is set aside. Pub. L. 103–382 struck “section 305(b)(2)(B)(ii) of the Act of June 23, 1972 (86 Stat. 235)” and inserted “section 9104(c)(4) of the Elementary and Secondary Education Act of 1965”. The Code's citation stands in place of words an Act inserted and is the editors', and a citation the editors rewrote begins with its first word. Notes N4.3 and N4.2 give the amending Acts the number alone (M3, M4 and M5). What stands of the editors' citation is “section” before the number and “of title 20” after it. M2 stays `ed`, `editorial`, basis `statute`, with `orig` “section”, and M6 stays. Every entry of the previous answer stays as it is."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-20/manifest.json.gz",
+  "sha256": "b91aed5d4b8fcdad2ac526c2c5c9be51054a3d2b54f3f35d8e1a9e6c88ed2bcd",
+  "sections": 3,
+  "bytes": 9808,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
