@@ -100,6 +100,12 @@ _CREDIT_BELOW = re.compile(r"(?:\([0-9A-Za-z]+\))*")
 _CREDIT_FORMER = re.compile(r"formerly §§? ?(\d+[A-Za-z]*)((?:\([0-9A-Za-z]+\))*)")
 #: `§ 240, as added Pub. L. 104–208`: the law that follows put the section in.
 _AS_ADDED = re.compile(r"\bas added\b")
+#: A date as a source credit prints it after a law's citation.
+_CREDIT_DAY = re.compile(_RESOLUTION_DATE)
+#: Where the words a credit gives one law end: the next citation, or the law that added the section.
+_CREDIT_NEXT = re.compile(r";|\bas added\b|Pub\. L\. ")
+#: A public law, whose Statute Compilation the Statutes at Large site names by the same two numbers.
+_PUBLIC_LAW = re.compile(r"^/us/pl/(\d+)/(\d+)$")
 #: The levels of a law above a section, as a source credit prints them.
 _PART_WORDS = (("st", "subtitle"), ("ch", "ch."), ("pt", "part"), ("d", "div."), ("t", "title"))
 
@@ -124,7 +130,8 @@ class StatuteText:
     label: str
     kind: str
     """`gpo` for GPO's own text, `ocr` for a conversion of the scanned page,
-    `none` when there is no text to show."""
+    `compiled` for the provision as a Statute Compilation prints it with later
+    amendments carried out, `none` when there is no text to show."""
 
     text: str
     truncated: bool = False
@@ -432,16 +439,20 @@ def _sources(
             texts = [StatuteText(href=texts[0].href, served=None, label=texts[0].label, kind="none", text="", why=why)]
         if all(t.kind == "none" for t in texts):
             warnings.append(f"{law}: no statute text ({'; '.join(t.why or '' for t in texts)})")
+        # A public law the site does not hold is named from its Statute Compilation.
+        record = record or _compilation(law, fetcher) or {}
         titles = record.get("short_titles") or []
+        # A law the site has no record of takes the date the credit prints for it.
+        printed = _credit_date(apparatus.credit, cited[law]) if law in in_credit else None
         sources.append(
             Source(
                 id=source_id(law),
                 kind="law",
                 label=law_label(law),
                 href=law,
-                enacted=record.get("enacted") or _act_date(law),
+                enacted=record.get("enacted") or _act_date(law) or printed,
                 title=titles[0] if titles else None,
-                name=_act_name(law, titles, fetcher),
+                name=_act_name(record.get("compilation") or law, titles, fetcher),
                 stat=record.get("citation"),
                 in_credit=law in in_credit,
                 cited=tuple(dict.fromkeys(ref.text for ref in cited[law])),
@@ -581,9 +592,11 @@ def _act_name(law: str, titles: list[str], fetcher: Fetcher) -> str | None:
 
 
 def act_name(law: str, fetcher: Fetcher) -> str | None:
-    """The short title a law gives itself, by the law's identifier."""
-    record = _answer(fetcher, law).get("law") or {}
-    return _act_name(law, record.get("short_titles") or [], fetcher)
+    """The short title a law gives itself, by the law's identifier: read from
+    the law, or from the site's Statute Compilation of a public law the site
+    does not hold."""
+    record = _answer(fetcher, law).get("law") or _compilation(law, fetcher) or {}
+    return _act_name(record.get("compilation") or law, record.get("short_titles") or [], fetcher)
 
 
 def _revised_statutes(credit: str) -> Source | None:
@@ -654,6 +667,24 @@ def _act_date(law: str) -> str | None:
     return parts[3] if parts[2] == "act" else None
 
 
+def _credit_date(credit: str, refs: list[Reference]) -> str | None:
+    """The date the source credit prints for a law: `1986-10-17` from `Pub. L.
+    99–499, title III, § 301, Oct. 17, 1986, 100 Stat. 1729`. It is looked for
+    after the law's citation and before the next citation, or before the law
+    the credit says added the section."""
+    for ref in refs:
+        at = credit.find(ref.text)
+        if at < 0:
+            continue
+        start = at + len(ref.text)
+        following = _CREDIT_NEXT.search(credit, start)
+        printed = _CREDIT_DAY.search(credit, start, following.start() if following else len(credit))
+        if printed:
+            month, day, year = printed.group(0).replace(",", "").split()
+            return date(int(year), _MONTHS.index(month) + 1, int(day)).isoformat()
+    return None
+
+
 def _narrowest(refs: list[Reference]) -> list[Reference]:
     """One reference per distinct target, and where any names a section, only
     those: `Pub. L. 102–166, title I` gives way to `Pub. L. 102–166, § 105(a)`.
@@ -687,12 +718,18 @@ def _statute_text(
     provision's words before the quotation. For a title enacted as positive
     law, so is a section the provision sets out without quotation, under the
     title and chapters it enacts. That text, and a provision of the section's
-    own law, is carried up to `SECTION_CHARS`."""
+    own law, is carried up to `SECTION_CHARS`.
+
+    A provision of a public law the site does not hold is read from the
+    site's Statute Compilation of the law, where it has one (`_compiled`)."""
     answer = fetcher.get(quote(STATUTES_API, ref.href))
     body = answer.body if isinstance(answer.body, dict) else {}
     record = body.get("law") or {}
     if answer.status != 200:
-        return _none(ref, f"the Statutes at Large site answered {answer.status}"), record
+        compiled = None
+        if answer.status == 404:
+            compiled = _compiled(ref, law, fetcher, parts, placed, numbers=numbers, whole=whole, positive=positive)
+        return compiled or (_none(ref, f"the Statutes at Large site answered {answer.status}"), record)
 
     tail = ref.href[len(law) :]
     section = _SECTION.search(tail)
@@ -765,6 +802,76 @@ def _statute_text(
         label = f"{ref.text} ({', '.join(_page_label(p) for p in _expand(pages))})"
         return _cut(ref.href, None, label, kind, text), record
     return _none(ref, "the credit names the law without a section, and no cited page holds its text"), record
+
+
+def _compiled(
+    ref: Reference,
+    law: str,
+    fetcher: Fetcher,
+    parts: list[str] | None,
+    placed: dict[str, str] | None,
+    *,
+    numbers: tuple[str, ...],
+    whole: bool,
+    positive: bool,
+) -> tuple[StatuteText, dict[str, Any]] | None:
+    """The text of a cited provision of a public law the Statutes at Large
+    site does not hold, from the site's Statute Compilation of the law
+    (`/us/sComp/99/499` for `/us/pl/99/499`): the provision with the later
+    amendments of the Act carried out, in the Act's own words. Its kind is
+    `compiled`, and its label says through which law the compilation runs.
+
+    The compilation is read the way the law would be, with the same divisions,
+    titles and numbers. Nothing where the site has no compilation that names
+    the law as its own, or the compilation has no such provision. The record
+    returned is `_compilation`'s."""
+    record = _compilation(law, fetcher)
+    if not record:
+        return None
+    home = record["compilation"]
+
+    def there(href: str) -> str:
+        return home + href[len(law) :] if href.startswith(law) else href
+
+    text, _ = _statute_text(
+        Reference(there(ref.href), ref.text),
+        home,
+        [],
+        fetcher,
+        [there(part) for part in parts or []],
+        {number: there(part) for number, part in (placed or {}).items()},
+        numbers=numbers,
+        whole=whole,
+        positive=positive,
+    )
+    if text.kind == "none":
+        return None
+    through = record["through"]
+    amended = f"with amendments through Pub. L. {through.replace('-', '–')}" if through else "with later amendments"
+    return StatuteText(ref.href, text.served, f"{text.label}, as compiled {amended}", "compiled", text.text, text.truncated), record
+
+
+def _compilation(law: str, fetcher: Fetcher) -> dict[str, Any] | None:
+    """The site's Statute Compilation of a public law it does not hold, as a
+    record in the place of the law's: the law's identifier, the short titles
+    the compilation lists, where the compilation is (`compilation`) and the
+    law its amendments run through (`through`). Nothing for a law of another
+    form, a law the site holds, or numbers under which the site has no
+    compilation that names the law as its own."""
+    numbered = _PUBLIC_LAW.match(law)
+    if not numbered:
+        return None
+    home = f"/us/sComp/{numbered.group(1)}/{numbered.group(2)}"
+    root = _answer(fetcher, home)
+    its_law = root.get("law") or {}
+    if its_law.get("identifier") != law or its_law.get("loaded"):
+        return None
+    return {
+        "identifier": law,
+        "short_titles": (root.get("compilation") or {}).get("short_titles") or [],
+        "compilation": home,
+        "through": ((root.get("currency") or {}).get("current_through") or {}).get("pl"),
+    }
 
 
 def _answer(fetcher: Fetcher, identifier: str) -> dict[str, Any]:

@@ -32,6 +32,8 @@ from provenance.collect import (
     CODE_API,
     CollectError,
     _act_name,
+    _credit_date,
+    act_name,
     _placed,
     _positive_law,
     _read_credit,
@@ -1091,6 +1093,114 @@ def test_a_law_cited_twice_without_a_section_has_one_text():
     )
     law = _sources(apparatus, site, [])[0]
     assert [(t.href, t.kind) for t in law.texts] == [("/us/pl/104/208/dC/tIII", "none")]
+
+
+#: Pub. L. 99–499 as the site has it: no law, and its Statute Compilation.
+COMPILED = "/us/sComp/99/499"
+UNLOADED = {"congress": 99, "number": 499, "identifier": "/us/pl/99/499", "loaded": False}
+SARA = "Superfund Amendments and Reauthorization Act of 1986"
+COMPILATION = {
+    COMPILED: {
+        "served_identifier": COMPILED,
+        "resolution": "exact",
+        "level": "compilation",
+        "view": "compiled",
+        "law": UNLOADED,
+        "currency": {"kind": "compiled", "current_through": {"pl": "116-92", "enacted": "2019-12-20"}},
+        "compilation": {"short_titles": [SARA, "Emergency Planning and Community Right-To-Know Act of 1986"]},
+        "children": [
+            {"identifier": f"{COMPILED}/s1", "is_section": True},
+            {"identifier": f"{COMPILED}/tIII", "is_section": False},
+        ],
+    },
+    f"{COMPILED}/s1": {"text": f"SECTION 1. SHORT TITLE AND TABLE OF CONTENTS. This Act may be cited as the “{SARA}”."},
+    # Subtitle A stands between the title and the section.
+    f"{COMPILED}/tIII/s301": {"served_identifier": f"{COMPILED}/tIII", "resolution": "prefix", "level": "title", "law": UNLOADED},
+    f"{COMPILED}/s301": {
+        "served_identifier": f"{COMPILED}/tIII/stA/s301",
+        "resolution": "section_number",
+        "level": "section",
+        "law": UNLOADED,
+        "text": "SEC. 301. ESTABLISHMENT OF STATE COMMISSIONS. (a) Not later than six months after the date of the "
+        "enactment of this title, the Governor of each State shall appoint a State emergency response commission.",
+        "occurrences": 1,
+        "provision": None,
+    },
+}
+EPCRA_CREDIT = "(Pub. L. 99–499, title III, § 301, Oct. 17, 1986, 100 Stat. 1729.)"
+EPCRA_REFS = (
+    Reference("/us/pl/99/499/tIII/s301", "Pub. L. 99–499, title III, § 301"),
+    Reference("/us/stat/100/1729", "100 Stat. 1729"),
+)
+
+
+def test_a_law_the_site_does_not_hold_is_read_from_its_statute_compilation():
+    apparatus = Apparatus(credit=EPCRA_CREDIT, credit_refs=EPCRA_REFS, notes=())
+    site = _Statutes(COMPILATION)
+    warnings: list[str] = []
+    law = _sources(apparatus, site, warnings)[0]
+    assert warnings == []
+    [text] = law.texts
+    # The text keeps the address the Code cites it by, and says where it was read and through which law.
+    assert (text.href, text.served, text.kind) == ("/us/pl/99/499/tIII/s301", f"{COMPILED}/tIII/stA/s301", "compiled")
+    assert text.label == "Pub. L. 99–499, title III, § 301, as compiled with amendments through Pub. L. 116–92"
+    assert text.text.startswith("SEC. 301. ESTABLISHMENT OF STATE COMMISSIONS.")
+    # The law keeps its own address. Its date is the credit's, and its name the one the compilation's first section gives.
+    assert (law.id, law.href, law.enacted, law.title, law.name, law.stat) == (
+        "pl-99-499", "/us/pl/99/499", "1986-10-17", SARA, SARA, None,
+    )  # fmt: skip
+    # The law is asked for first, and the compilation where the site answers 404.
+    assert site.asked[0] == quote(STATUTES_API, "/us/pl/99/499/tIII/s301")
+    assert site.asked[1:4] == [COMPILED, f"{COMPILED}/tIII/s301", f"{COMPILED}/s301"]
+
+    # No compilation: no text, and the date is still the credit's.
+    warnings = []
+    bare = _sources(apparatus, _Statutes({}), warnings)[0]
+    assert [(t.kind, t.why) for t in bare.texts] == [("none", "the Statutes at Large site answered 404")]
+    assert (bare.enacted, bare.title, bare.name) == ("1986-10-17", None, None)
+    assert warnings == ["/us/pl/99/499: no statute text (the Statutes at Large site answered 404)"]
+    # A compilation under the same numbers that names another law as its own is not read.
+    other = COMPILATION | {COMPILED: COMPILATION[COMPILED] | {"law": {"identifier": "/us/act/1986-10-17/ch499"}}}
+    assert [t.kind for t in _sources(apparatus, _Statutes(other), [])[0].texts] == ["none"]
+    # A compilation without the provision gives no text, and still the law's name.
+    without = {key: COMPILATION[key] for key in (COMPILED, f"{COMPILED}/s1")}
+    unread = _sources(apparatus, _Statutes(without), [])[0]
+    assert ([t.kind for t in unread.texts], unread.name) == (["none"], SARA)
+    assert act_name("/us/pl/99/499", _Statutes(COMPILATION)) == SARA
+    # A law the site holds is not read from a compilation of it.
+    held = COMPILATION | {COMPILED: COMPILATION[COMPILED] | {"law": UNLOADED | {"loaded": True}}}
+    assert [t.kind for t in _sources(apparatus, _Statutes(held), [])[0].texts] == ["none"]
+
+
+def test_a_layer_says_a_law_read_from_a_compilation_has_no_text_as_enacted(packet, answer):
+    from dataclasses import replace
+
+    first = packet.sources[0]
+    compiled = tuple(replace(text, kind="compiled") for text in first.texts if text.kind != "none")
+    assert compiled
+    changed = replace(packet, sources=(replace(first, texts=compiled), *packet.sources[1:]))
+    request = attribute.render(changed)
+    assert f"pl-92-318 | {compiled[0].label} | compiled" in request
+    built = check.build(changed, answer, built={"prompt": "hand", "model": "none"})
+    assert built.faults == []
+    assert built.layer["sources"][0]["text"] == "none"
+    layer_format.validate(built.layer)
+
+
+def test_the_date_the_credit_prints_for_a_law():
+    credit = (
+        "(Pub. L. 96–510, title I, § 126, as added Pub. L. 99–499, title I, § 126(a), Oct. 17, 1986, 100 Stat. 1690; "
+        "amended Pub. L. 101–508, title VI, § 6301, Nov. 5, 1990, 104 Stat. 1388–319.)"
+    )
+
+    def printed(href, text):
+        return _credit_date(credit, [Reference(href, text)])
+
+    assert printed("/us/pl/99/499/tI/s126/a", "Pub. L. 99–499, title I, § 126(a)") == "1986-10-17"
+    assert printed("/us/pl/101/508/tVI/s6301", "Pub. L. 101–508, title VI, § 6301") == "1990-11-05"
+    # The date after "as added" is the adding law's.
+    assert printed("/us/pl/96/510/tI/s126", "Pub. L. 96–510, title I, § 126") is None
+    assert printed("/us/pl/100/1", "Pub. L. 100–1") is None
 
 
 def _naming(law, sections):
