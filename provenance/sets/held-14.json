@@ -1,0 +1,27 @@
+{
+ "id": "held-14",
+ "title": "42 U.S.C. 9877, which t42-ch105 held on 2026-12-23",
+ "sections": [
+  "/us/usc/t42/s9877"
+ ],
+ "review": "informed",
+ "findings": {
+  "42 U.S.C. 9877": [
+   "a reader of the set: The last review's finding on M6 is right. Pub. L. 114–95, § 9215(rrr), changed the reference in the original Act (note N3.1) and no word of the Code's text. In S10 the mark “7801” becomes two marks: “7” in “7801”, the amendment of Pub. L. 107–110 on note N3.2, as the last review's missed entry gives it; and “801” in “7801”, the editors' (`ed`, `editorial`, basis `statute`), with `orig` “8101”, the number in “section 8101 of the Elementary and Secondary Education Act of 1965”, which Pub. L. 114–95 put in the Act.",
+   "a reader of the set: The last review's finding on M13 is right. Pub. L. 103–382, § 394(l)(2), put “section 14101” in the Act, and “8801” was the editors' number for it. In S15 the mark “801” in “7801” becomes the editors' (`ed`, `editorial`, basis `statute`), with `orig` “9101”, the number Pub. L. 107–110 put in the Act. The mark “7” in S15 and every other entry of the previous answer stay as they are."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-14/manifest.json.gz",
+  "sha256": "17f6deae386d432bdba00466cf66dab9e28e27f76a892a3591ef856ec2b106e4",
+  "sections": 1,
+  "bytes": 3077,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

@@ -119,5 +119,18 @@
   "/us/usc/t42/s3058dd",
   "/us/usc/t42/s3058ee",
   "/us/usc/t42/s3058ff"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch35/manifest.json.gz",
+  "sha256": "dc9a0ddf314f6039be2bf7efea9955a896010022e335ca98898aa90cbdfc4865",
+  "sections": 117,
+  "bytes": 390438,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

@@ -31,5 +31,18 @@
   "/us/usc/t42/s5116g",
   "/us/usc/t42/s5116h",
   "/us/usc/t42/s5116i"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch67/manifest.json.gz",
+  "sha256": "b559ff51309322ea3bb9ed21dbfd9d87432173442bf734558e0d432b57e55ae7",
+  "sections": 29,
+  "bytes": 130475,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

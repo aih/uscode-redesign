@@ -15,5 +15,18 @@
   "/us/usc/t42/s2005d",
   "/us/usc/t42/s2005e",
   "/us/usc/t42/s2005f"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch22/manifest.json.gz",
+  "sha256": "45aef7d4d5159d4002096aa430aa36c2861dd454865dc34a90b52d4044a8c348",
+  "sections": 13,
+  "bytes": 16008,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

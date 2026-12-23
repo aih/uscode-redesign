@@ -4,5 +4,18 @@
  "sections": [
   "/us/usc/t42/s3401",
   "/us/usc/t42/s3402"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch42/manifest.json.gz",
+  "sha256": "9b657d40c7140b997ff50320215288479ce598834c5b10d9387bcf2e7d69808a",
+  "sections": 2,
+  "bytes": 1721,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }
