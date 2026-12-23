@@ -20,7 +20,7 @@ from provenance.attribute import BASES, KINDS, MAX_TOKENS, MODEL, _TEXT, _object
 from provenance.collect import Packet
 from provenance.packet import fold, squeeze
 
-PROMPT = "review-3"
+PROMPT = "review-4"
 
 REVIEW_SCHEMA: dict[str, Any] = _object(
     {
