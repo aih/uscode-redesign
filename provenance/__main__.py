@@ -28,6 +28,7 @@ files in, `data/layers` when it is not set.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import gzip
 import hashlib
 import http.client
@@ -73,7 +74,16 @@ def packets_for(args: argparse.Namespace, fetcher: Fetcher) -> list[Packet]:
         citations += load_set(args.set)["sections"]
     if not citations:
         raise SystemExit("name a section or a --set")
-    return [collect(citation, fetcher) for citation in citations]
+    at_once = min(getattr(args, "at_once", None) or 1, len(citations))
+    if at_once < 2 or fetcher.offline:
+        return [collect(citation, fetcher) for citation in citations]
+    # Several sections at once, each read by one thread through the one
+    # fetcher (ADR-0135). The packets come back in the order asked for.
+    pool = ThreadPoolExecutor(max_workers=at_once)
+    try:
+        return list(pool.map(lambda citation: collect(citation, fetcher), citations))
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
 
 
 def asked(args: argparse.Namespace, sections: dict[str, Packet]) -> tuple[dict[str, Packet], dict[str, list[str]]]:
@@ -682,6 +692,13 @@ def main() -> None:
         sub.add_argument("citation", nargs="*", help='a section, e.g. "20 U.S.C. 1681"')
         sub.add_argument("--set", help="a set descriptor in provenance/sets")
         sub.add_argument("--offline", action="store_true", help="read the two sites from the cache only")
+        sub.add_argument(
+            "--at-once",
+            type=int,
+            default=1,
+            metavar="N",
+            help="the sections read from the two sites at the same time (default 1)",
+        )
 
     def in_parts(sub: argparse.ArgumentParser) -> None:
         sub.add_argument("--words", type=int, help="the most words of text a part holds, as a set's `parts` gives it")

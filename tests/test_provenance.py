@@ -6,13 +6,17 @@ the model returns, the layer that answer builds, and the hand attribution of
 the same section from the Title IX report the feature is modelled on.
 """
 
+import argparse
 import copy
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import astuple
 import email.message
 import gzip
 import http.client
 import io
 import json
+import threading
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -284,6 +288,93 @@ def test_a_host_that_knows_the_caller_is_sent_its_token_at_its_own_pace(tmp_path
         Fetcher(tmp_path, offline=True).get("https://statutes.example/c")
     # A host that was sent no token keeps its 401 as the address's answer.
     assert fetcher.get("https://code.example/c").status == 401
+
+
+def test_requests_to_a_host_start_its_pause_apart_whichever_thread_sends_them(tmp_path, monkeypatch):
+    starts, lock = [], threading.Lock()
+    active = most = 0
+
+    def urlopen(request, timeout):
+        nonlocal active, most
+        with lock:
+            starts.append(time.monotonic())
+            active += 1
+            most = max(most, active)
+        time.sleep(0.1)
+        with lock:
+            active -= 1
+        return _Answer(200, {})
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    fetcher = Fetcher(tmp_path, delay=1.0, callers={"statutes.example": (None, 0.04)})
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        answers = list(pool.map(fetcher.get, [f"https://statutes.example/{n}" for n in range(8)]))
+    assert [answer.status for answer in answers] == [200] * 8 and fetcher.requests == 8
+    starts.sort()
+    assert all(later - earlier >= 0.035 for earlier, later in zip(starts, starts[1:]))
+    # Each request takes longer than the pause, so several are out at once.
+    assert 2 <= most <= 4
+
+
+def test_an_address_two_threads_ask_for_at_once_is_fetched_once(tmp_path, monkeypatch):
+    url = "https://statutes.example/api/v1/us/pl/105/277"
+    sent = []
+
+    def urlopen(request, timeout):
+        sent.append(request.full_url)
+        time.sleep(0.05)
+        return _Answer(200, {"text": "served"})
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    fetcher = Fetcher(tmp_path, delay=0)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        answers = list(pool.map(fetcher.get, [url] * 4))
+    assert sent == [url]
+    assert sorted(answer.cached for answer in answers) == [False, True, True, True]
+    assert [answer.body for answer in answers] == [{"text": "served"}] * 4
+    # The answer is written beside its place and moved there: the cache holds it and nothing else.
+    assert [path for path in tmp_path.rglob("*") if path.is_file()] == [fetcher.path_for(url)]
+
+
+def test_a_set_s_sections_are_collected_several_at_once_in_the_order_listed(tmp_path, monkeypatch):
+    import provenance.__main__ as cli
+
+    lock = threading.Lock()
+    active = most = 0
+
+    def collect(citation, fetcher):
+        nonlocal active, most
+        with lock:
+            active += 1
+            most = max(most, active)
+        time.sleep(0.03 if citation.endswith("1") else 0.01)  # the first of each ten is the slowest
+        with lock:
+            active -= 1
+        return citation
+
+    monkeypatch.setattr(cli, "collect", collect)
+    citations = [f"1 U.S.C. {n}" for n in range(1, 25)]
+    args = argparse.Namespace(citation=list(citations), set=None, at_once=4)
+    assert cli.packets_for(args, Fetcher(tmp_path, delay=0)) == citations
+    assert 2 <= most <= 4
+    # One at a time unless asked, and when nothing is read from the sites.
+    for quiet in (
+        (argparse.Namespace(citation=list(citations), set=None, at_once=1), Fetcher(tmp_path, delay=0)),
+        (argparse.Namespace(citation=list(citations), set=None), Fetcher(tmp_path, delay=0)),
+        (argparse.Namespace(citation=list(citations), set=None, at_once=4), Fetcher(tmp_path, offline=True)),
+    ):
+        most = 0
+        assert cli.packets_for(*quiet) == citations and most == 1
+
+    # A section that cannot be read stops the run with its error.
+    def failing(citation, fetcher):
+        if citation == "1 U.S.C. 3":
+            raise FetchError("https://code.example/x: no answer, 4 tries")
+        return citation
+
+    monkeypatch.setattr(cli, "collect", failing)
+    with pytest.raises(FetchError, match="no answer"):
+        cli.packets_for(args, Fetcher(tmp_path, delay=0))
 
 
 def _refusal(url, status, headers=None):
@@ -1280,6 +1371,45 @@ def test_a_set_out_provision_with_no_section_of_its_own_is_the_page_the_credit_c
     text, warnings = read(f"({said}, Oct. 12, 1984, 98 Stat. 1837.)")
     assert (text.kind, text.why) == ("none", "in an Act the law sets out, and the pages the credit cites do not show it")
     assert warnings == ["/us/pl/98/473: no statute text (in an Act the law sets out, and the pages the credit cites do not show it)"]
+
+
+def test_a_provision_the_code_renumbers_in_brackets_is_read_under_the_act_s_number():
+    from provenance.collect import _enacted_at
+
+    renumbered = Reference("/us/pl/102/488/s2/4/s3", "Pub. L. 102–488, § 2(4)[(3)]")
+    assert _enacted_at(renumbered) == "/us/pl/102/488/s2/4"
+    assert _enacted_at(Reference("/us/pl/102/488/s2/s1", "Pub. L. 102–488, § 2[(1)]")) == "/us/pl/102/488/s2"
+    # A target that does not end with the bracket's number is the provision's own.
+    for href, text in (
+        ("/us/pl/97/304/s5", "Pub. L. 97–304, § 5[(a)]"),
+        ("/us/pl/101/380/tIV/s4201/c", "Pub. L. 101–380, title IV, § 4201(c)[(d)]"),
+        ("/us/pl/106/398/s1/dC/tXXXVI/s3602", "Pub. L. 106–398, § 1 [div. C, title XXXVI, § 3602]"),
+        ("/us/pl/92/318/tIX/s901", "Pub. L. 92–318, title IX, § 901"),
+    ):
+        assert _enacted_at(Reference(href, text)) == href
+
+    asked = []
+
+    class Site:
+        offline = False
+
+        def get(self, url):
+            asked.append(url)
+            body = {
+                "law": {"identifier": "/us/pl/102/488"},
+                "level": "section",
+                "resolution": "exact",
+                "served_identifier": "/us/pl/102/488/s2",
+                "provision": {"found": True, "identifier": "/us/pl/102/488/s2/4", "xml": "<paragraph>(4) At the end of section 6 insert “For fiscal years after fiscal year 1991”.</paragraph>"},
+                "provenance": {"source": "STATUTE-106.xml"},
+            }
+            return Response(url, 200, body, cached=False)
+
+    from provenance.collect import _statute_text
+
+    text, _ = _statute_text(renumbered, "/us/pl/102/488", [], Site())
+    assert asked == ["https://statutes.linkedlegislation.org/api/v1/us/pl/102/488/s2/4"]
+    assert text.label == "Pub. L. 102–488, § 2(4)[(3)]" and text.text.startswith("(4) At the end of section 6 insert")
 
 
 def test_a_set_out_provision_the_site_holds_at_its_own_address_is_read_there():
