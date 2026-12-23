@@ -1,0 +1,38 @@
+{
+ "id": "held-17",
+ "title": "16 U.S.C. 430i, 460l–18, 515 and 1002, which t16-03, t16-04, t16-06 and t16-08 held on 2026-12-23",
+ "sections": [
+  "/us/usc/t16/s430i",
+  "/us/usc/t16/s460l–18",
+  "/us/usc/t16/s515",
+  "/us/usc/t16/s1002"
+ ],
+ "review": "informed",
+ "findings": {
+  "16 U.S.C. 430i": [
+   "a reader of the set: The last review's finding on M2 is right. The Act of Mar. 2, 1917, reads “is hereby declared to be a national military park” and the Code “shall be a national military park”. The word “be” stands in both and keeps the Act as its source. M2 is “shall” (the occurrence within “shall be a national military park”), `ed`, `editorial`, basis `statute`, with `orig` “is hereby declared to”. Every other entry of the previous answer stays as it is."
+  ],
+  "16 U.S.C. 460l–18": [
+   "a reader of the set: The last review's finding on M2 is right. Pub. L. 102–575, § 2804(e)(2), struck “subsection 3(b)” and inserted “subsection (b) or (c) of section 3”. The designator “(b)” stands in the words struck and in the words inserted, and keeps its source, Pub. L. 89–72. M2 is “or (c) of” (Pub. L. 102–575, `amendment`, basis `note`, note N2.1). Every other entry of the previous answer stays as it is."
+  ],
+  "16 U.S.C. 515": [
+   "a reader of the set: The last review's finding of a missed change is right. N4.1 gives the old words as “for the production of timber and to report to the National Forest Reservation Commission” and the new as “for the production of timber. No deed”, so Pub. L. 94–588 supplied the period that ends the first sentence. M5 begins at that period: its quote is “. No deed or other instrument of conveyance of lands referred to herein shall be accepted or approved by the Secretary of Agriculture under this Act until the legislature of the State in which the land lies shall have consented to the acquisition of such land by the United States for the purpose of preserving the navigability of navigable streams” (Pub. L. 94–588, `amendment`, basis `note`, note N4.1). M4, “or for the production of timber”, ends before the period. Every other entry of the previous answer stays as it is."
+  ],
+  "16 U.S.C. 1002": [
+   "a reader of the set: The last review's findings on M13 and M14 are right. The figure was “$250,000” in the Act of Aug. 7, 1956, “$1,000,000” under Pub. L. 95–113 (N2.6), “$5,000,000” under Pub. L. 97–98 (N2.5) and “$25,000,000” under Pub. L. 115–141 (N2.1). “$250,000” and “$1,000,000” both end “0,000”, so Pub. L. 95–113 put “1,00” in place of “25”, and of that run “,00” still stands. M13 is “,00” (the occurrence within “$25,00”), Pub. L. 95–113, `amendment`, basis `note`, note N2.6. M14 begins one digit earlier and is “0,000, or” (the occurrence within “$25,000,000, or”), Act of Aug. 7, 1956, `amendment`, basis `note`, note N2.10. M11, “2”, and M12, “5”, and every other entry of the previous answer stay as they are."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-17/manifest.json.gz",
+  "sha256": "28ef2f168061b2f648056c725e18446c644c450bed6a95eea25d1857523a07d1",
+  "sections": 4,
+  "bytes": 10073,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

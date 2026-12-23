@@ -1,0 +1,22 @@
+{
+ "id": "t16-long",
+ "title": "Title 16, Conservation: sections 1244 and 1274, whose texts are over 12,000 words",
+ "parts": 6000,
+ "sections": [
+  "/us/usc/t16/s1244",
+  "/us/usc/t16/s1274"
+ ],
+ "published": {
+  "manifest": "sets/t16-long/manifest.json.gz",
+  "sha256": "39a8788b70e69f78867cc6fd14e1ae7c6f783f650c4d988744f2782f7fc5ea37",
+  "sections": 2,
+  "bytes": 108878,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
