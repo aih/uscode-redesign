@@ -75,7 +75,9 @@ test.describe("a page load", () => {
   });
 
   test("of a section with no layer carries no control and no code", async ({ page }) => {
-    await page.goto("/app/us/usc/t16/s45f");
+    // 16 U.S.C. 1 is repealed, and the sets hold the sections in force.
+    await page.goto("/app/us/usc/t16/s1");
+    await expect(page.locator(".doc-title")).toBeVisible();
     await expect(page.locator(".lyrctl")).toHaveCount(0);
     await expect(page.locator(".lyrlist")).toHaveCount(0);
     await expect(page.locator("template[data-layer-code]")).toHaveCount(0);
