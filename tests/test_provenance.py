@@ -236,6 +236,49 @@ class _Answer:
         return False
 
 
+def test_a_host_that_knows_the_caller_is_sent_its_token_at_its_own_pace(tmp_path, monkeypatch):
+    from provenance.http import known_callers
+
+    setting = '{"statutes.example": {"token": "stat_abc", "delay": 0.25}, "slow.example": {"delay": 3}}'
+    callers = known_callers(setting)
+    assert callers == {"statutes.example": ("stat_abc", 0.25), "slow.example": (None, 3.0)}
+    assert known_callers("") == {}
+    monkeypatch.setenv("LAYERS_API_TOKENS", setting)
+    assert Fetcher(tmp_path).callers == callers
+
+    sent, waits = [], []
+
+    def urlopen(request, timeout):
+        sent.append((request.full_url, request.get_header("Authorization")))
+        return _Answer(200, {})
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr("provenance.http.time.sleep", waits.append)
+    fetcher = Fetcher(tmp_path, delay=1.0, callers=callers)
+    for url in ("https://statutes.example/a", "https://statutes.example/b", "https://code.example/a", "https://code.example/b"):
+        fetcher.get(url)
+    assert sent == [
+        ("https://statutes.example/a", "Bearer stat_abc"),
+        ("https://statutes.example/b", "Bearer stat_abc"),
+        ("https://code.example/a", None),
+        ("https://code.example/b", None),
+    ]
+    # One wait before the second request to each host: the caller's pace, then the fetcher's.
+    assert len(waits) == 2 and 0.2 < waits[0] <= 0.25 and 0.9 < waits[1] <= 1.0
+
+    # A token the site refuses is no answer for the address: the run stops and nothing is cached.
+    def refused(request, timeout):
+        raise _refusal(request.full_url, 401)
+
+    monkeypatch.setattr(urllib.request, "urlopen", refused)
+    with pytest.raises(FetchError, match="answered 401 to the caller's token"):
+        fetcher.get("https://statutes.example/c")
+    with pytest.raises(NotCached):
+        Fetcher(tmp_path, offline=True).get("https://statutes.example/c")
+    # A host that was sent no token keeps its 401 as the address's answer.
+    assert fetcher.get("https://code.example/c").status == 401
+
+
 def _refusal(url, status, headers=None):
     message = email.message.Message()
     for name, value in (headers or {}).items():

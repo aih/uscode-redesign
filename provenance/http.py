@@ -12,6 +12,11 @@ after the time the site's `Retry-After` names or the next of `BACKOFF`. When
 every try fails the fetch raises `FetchError`, and nothing is cached for that
 address.
 
+A site that knows the caller gives it a larger budget. `LAYERS_API_TOKENS` is
+JSON that maps a host to `{"token": …, "delay": …}`: the token goes to that host
+alone as `Authorization: Bearer`, and `delay` is the seconds between requests
+to it in place of the fetcher's own.
+
 One failure is kept as an answer. An address that answers 500 at every try,
 on a site that then answers 200 for the last address this run read from it,
 is the site failing on that address and not the site being down: its 500 is
@@ -23,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import http.client
 import json
+import os
 import time
 import urllib.error
 import urllib.parse
@@ -43,6 +49,19 @@ than there are waits."""
 
 LONGEST_WAIT = 120.0
 """The most a `Retry-After` is honoured for."""
+
+
+def known_callers(setting: str | None = None) -> dict[str, tuple[str | None, float | None]]:
+    """`LAYERS_API_TOKENS` by host: the bearer token the host is sent and the
+    seconds between requests to it, each `None` where the setting gives none."""
+    setting = os.environ.get("LAYERS_API_TOKENS", "") if setting is None else setting
+    if not setting.strip():
+        return {}
+    callers: dict[str, tuple[str | None, float | None]] = {}
+    for host, entry in json.loads(setting).items():
+        delay = entry.get("delay")
+        callers[host] = (entry.get("token") or None, None if delay is None else float(delay))
+    return callers
 
 
 class NotCached(RuntimeError):
@@ -90,9 +109,11 @@ class Fetcher:
         offline: bool = False,
         refresh: tuple[str, ...] = (),
         backoff: tuple[float, ...] = BACKOFF,
+        callers: dict[str, tuple[str | None, float | None]] | None = None,
     ) -> None:
         self.cache_dir = cache_dir
         self.delay = delay
+        self.callers = known_callers() if callers is None else callers
         self.offline = offline
         self.refresh = refresh
         self.backoff = backoff
@@ -165,6 +186,9 @@ class Fetcher:
         for attempt in range(tries):
             status, raw, later = self._once(url)
             statuses.append(status)
+            if status in (401, 403) and self.callers.get(urllib.parse.urlsplit(url).netloc, (None, None))[0]:
+                # The site refused the caller's token: nothing about the address, and not an answer to keep.
+                raise FetchError(f"{url}: answered {status} to the caller's token", (status,))
             if status is not None and status not in TRANSIENT:
                 try:
                     body = raw.decode("utf-8")
@@ -180,12 +204,14 @@ class Fetcher:
         """One request: the status and body, or no status where the site gave
         no answer, and the seconds a `Retry-After` names."""
         host = urllib.parse.urlsplit(url).netloc
-        wait = self._last.get(host, 0.0) + self.delay - time.monotonic()
+        token, pace = self.callers.get(host, (None, None))
+        wait = self._last.get(host, 0.0) + (self.delay if pace is None else pace) - time.monotonic()
         if wait > 0:
             time.sleep(wait)
-        request = urllib.request.Request(
-            url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
-        )
+        headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+        if token and url.startswith("https://"):
+            headers["Authorization"] = f"Bearer {token}"
+        request = urllib.request.Request(url, headers=headers)
         self.requests += 1
         try:
             with urllib.request.urlopen(request, timeout=60) as answer:  # noqa: S310 - https only, see quote()
