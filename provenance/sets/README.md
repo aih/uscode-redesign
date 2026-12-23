@@ -398,8 +398,8 @@ site's table of contents. A part ends at a chapter boundary, or at a
 subchapter boundary in chapters 6A and 7, and has 1,000 sections or fewer.
 `t42-05.json` to `t42-10.json` listed the chapters after chapter 7 that were
 not built, and were removed on 2026-12-23, when each of those chapters became
-a descriptor of its own. 107 of the chapter descriptors have no `published`:
-3,676 sections. `t42-01` and `t42-02` were built with
+a descriptor of its own. Each of the 134 has `published`. `t42-01` and
+`t42-02` were built with
 `deploy/layers-build.sh`. `t42-01` was built on the box through Message
 Batches, and `python -m provenance record --set t42-01 --store
 provenance/store --write` copied it into `provenance/store` and wrote its
@@ -862,6 +862,227 @@ Statute Compilation at `/us/sComp/99/499`, labelled `compiled` (ADR-0130).
 The build was 18 attributions and 18 reviews, answered by 2 workers, and the
 review confirmed every entry. Neither set has `findings`, and none of their
 195 sections is held.
+
+The 107 other chapters after chapter 7 were built in the same session on
+2026-12-23, by `claude-opus-5-6` workers on `attribute-4` and `review-4`, in
+four groups. A group of workers held the requests of several sets, packed as
+for the 24 sets of 2026-12-19.
+
+`t42-ch8`, `t42-ch8a`, `t42-ch9`, `t42-ch37`, `t42-ch41`, `t42-ch44`,
+`t42-ch49`, `t42-ch59`, `t42-ch69`, `t42-ch70`, `t42-ch89`, `t42-ch90`,
+`t42-ch119`, `t42-ch120`, `t42-ch124`, `t42-ch130`, `t42-ch131`, `t42-ch135`
+and `t42-ch165` are the 19 chapters on housing and community development,
+541 sections. Chapter 8 is without 42 U.S.C. 1437f.
+
+| Set | Sections | Passed the first review | Returned | Passed the second review | Held |
+|---|---|---|---|---|---|
+| `t42-ch8` | 65 | 64 | 1 | 1 | none |
+| `t42-ch8a` | 49 | 45 | 4 | 4 | none |
+| `t42-ch9` | 61 | 57 | 4 | 3 | 1501 |
+| `t42-ch37` | 6 | 6 | 0 | 0 | none |
+| `t42-ch41` | 11 | 11 | 0 | 0 | none |
+| `t42-ch44` | 26 | 26 | 0 | 0 | none |
+| `t42-ch49` | 11 | 11 | 0 | 0 | none |
+| `t42-ch59` | 6 | 5 | 1 | 1 | none |
+| `t42-ch69` | 26 | 23 | 3 | 3 | none |
+| `t42-ch70` | 25 | 23 | 2 | 2 | none |
+| `t42-ch89` | 13 | 13 | 0 | 0 | none |
+| `t42-ch90` | 14 | 14 | 0 | 0 | none |
+| `t42-ch119` | 69 | 68 | 1 | 1 | none |
+| `t42-ch120` | 5 | 5 | 0 | 0 | none |
+| `t42-ch124` | 13 | 13 | 0 | 0 | none |
+| `t42-ch130` | 97 | 93 | 4 | 4 | none |
+| `t42-ch131` | 12 | 12 | 0 | 0 | none |
+| `t42-ch135` | 23 | 23 | 0 | 0 | none |
+| `t42-ch165` | 9 | 9 | 0 | 0 | none |
+
+The build was 541 attributions, 541 reviews, 20 returns and 20 second
+reviews, answered by 85 workers. The first review confirmed every entry of
+521 sections and returned 20 with 26 disputes and 25 missed changes. 19
+passed their second review, and 42 U.S.C. 1501 was held on one dispute. The
+541 attribution requests are 1,349,731 words. Those of 42 U.S.C. 1437d,
+1437a, 5306 and 1485 are 44,849, 30,440, 28,511 and 28,027 words.
+
+`held-13.json` is 42 U.S.C. 1501 with `"review": "informed"` and a reader's
+findings, which follow the last review. Note N2.1 says the Act of Oct. 26,
+1942, substituted words that begin "and officers of the Army" for
+"(excluding officers)". The mark "and officers of the Army" is two marks,
+"and" and "of the Army", and "officers" between them keeps the Act of June
+28, 1940. The section passed.
+
+`t42-ch13`, `t42-ch13a`, `t42-ch22`, `t42-ch34`, `t42-ch35`, `t42-ch42`,
+`t42-ch43`, `t42-ch60`, `t42-ch66`, `t42-ch67`, `t42-ch102`, `t42-ch105`,
+`t42-ch106`, `t42-ch115`, `t42-ch117`, `t42-ch118`, `t42-ch122`, `t42-ch123`,
+`t42-ch127`, `t42-ch129`, `t42-ch138`, `t42-ch143`, `t42-ch156` and
+`t42-ch158` are 24 chapters on nutrition, health and social programs, 708
+sections. Chapter 13A is without 42 U.S.C. 1786.
+
+| Set | Sections | Passed the first review | Returned | Passed the second review | Held |
+|---|---|---|---|---|---|
+| `t42-ch13` | 32 | 31 | 1 | 1 | none |
+| `t42-ch13a` | 21 | 20 | 1 | 1 | none |
+| `t42-ch22` | 13 | 13 | 0 | 0 | none |
+| `t42-ch34` | 35 | 33 | 2 | 2 | none |
+| `t42-ch35` | 117 | 111 | 6 | 6 | none |
+| `t42-ch42` | 2 | 2 | 0 | 0 | none |
+| `t42-ch43` | 24 | 20 | 4 | 4 | none |
+| `t42-ch60` | 8 | 8 | 0 | 0 | none |
+| `t42-ch66` | 51 | 46 | 5 | 5 | none |
+| `t42-ch67` | 29 | 27 | 2 | 2 | none |
+| `t42-ch102` | 5 | 5 | 0 | 0 | none |
+| `t42-ch105` | 84 | 81 | 3 | 2 | 9877 |
+| `t42-ch106` | 26 | 25 | 1 | 1 | none |
+| `t42-ch115` | 5 | 5 | 0 | 0 | none |
+| `t42-ch117` | 15 | 15 | 0 | 0 | none |
+| `t42-ch118` | 15 | 15 | 0 | 0 | none |
+| `t42-ch122` | 14 | 14 | 0 | 0 | none |
+| `t42-ch123` | 14 | 14 | 0 | 0 | none |
+| `t42-ch127` | 27 | 27 | 0 | 0 | none |
+| `t42-ch129` | 118 | 111 | 7 | 7 | none |
+| `t42-ch138` | 8 | 8 | 0 | 0 | none |
+| `t42-ch143` | 21 | 21 | 0 | 0 | none |
+| `t42-ch156` | 20 | 20 | 0 | 0 | none |
+| `t42-ch158` | 4 | 4 | 0 | 0 | none |
+
+The build was 708 attributions, 708 reviews, 32 returns and 32 second
+reviews, answered by 107 workers. The first review confirmed every entry of
+676 sections and returned 32 with 40 disputes and 7 missed changes. 31 passed
+their second review, and 42 U.S.C. 9877 was held on two disputes and one
+missed change. The 708 attribution requests are 1,846,329 words. Those of 42
+U.S.C. 1766, 1758, 1761 and 3027 are 59,648, 52,569, 41,345 and 33,621 words.
+
+`held-14.json` is 42 U.S.C. 9877 with `"review": "informed"` and a reader's
+findings, which follow the last review. In the first "section 7801 of title
+20" the number is two marks: "7", the amendment of Pub. L. 107–110 on note
+N3.2, and "801", the editors' with `orig` "8101". In the second, "801" is
+the editors' with `orig` "9101". The section passed.
+
+`t42-ch16`, `t42-ch16b`, `t42-ch23`, `t42-ch24`, `t42-ch57`, `t42-ch71`,
+`t42-ch73`, `t42-ch74`, `t42-ch77` to `t42-ch79`, `t42-ch81`, `t42-ch84`,
+`t42-ch88`, `t42-ch91` to `t42-ch94`, `t42-ch96` to `t42-ch101`, `t42-ch104`,
+`t42-ch108`, `t42-ch109`, `t42-ch109b`, `t42-ch125`, `t42-ch128`,
+`t42-ch134`, `t42-ch137`, `t42-ch149`, `t42-ch152`, `t42-ch159` and
+`t42-ch161` to `t42-ch163` are 38 chapters on energy and science, 2,113
+sections. Chapter 77 is without 42 U.S.C. 6295.
+
+| Set | Sections | Passed the first review | Returned | Passed the second review | Held |
+|---|---|---|---|---|---|
+| `t42-ch16` | 107 | 105 | 2 | 1 | 1864 |
+| `t42-ch16b` | 3 | 3 | 0 | 0 | none |
+| `t42-ch23` | 236 | 227 | 9 | 9 | none |
+| `t42-ch24` | 52 | 52 | 0 | 0 | none |
+| `t42-ch57` | 4 | 4 | 0 | 0 | none |
+| `t42-ch71` | 18 | 16 | 2 | 2 | none |
+| `t42-ch73` | 37 | 37 | 0 | 0 | none |
+| `t42-ch74` | 20 | 20 | 0 | 0 | none |
+| `t42-ch77` | 128 | 124 | 4 | 4 | none |
+| `t42-ch78` | 8 | 8 | 0 | 0 | none |
+| `t42-ch79` | 32 | 31 | 1 | 1 | none |
+| `t42-ch81` | 38 | 35 | 3 | 3 | none |
+| `t42-ch84` | 197 | 188 | 9 | 9 | none |
+| `t42-ch88` | 18 | 17 | 1 | 1 | none |
+| `t42-ch91` | 66 | 63 | 3 | 3 | none |
+| `t42-ch92` | 40 | 39 | 1 | 1 | none |
+| `t42-ch93` | 12 | 12 | 0 | 0 | none |
+| `t42-ch94` | 13 | 12 | 1 | 1 | none |
+| `t42-ch96` | 31 | 31 | 0 | 0 | none |
+| `t42-ch97` | 8 | 8 | 0 | 0 | none |
+| `t42-ch98` | 9 | 9 | 0 | 0 | none |
+| `t42-ch99` | 30 | 30 | 0 | 0 | none |
+| `t42-ch100` | 13 | 13 | 0 | 0 | none |
+| `t42-ch101` | 10 | 10 | 0 | 0 | none |
+| `t42-ch104` | 8 | 8 | 0 | 0 | none |
+| `t42-ch108` | 92 | 89 | 3 | 2 | 10270 |
+| `t42-ch109` | 10 | 10 | 0 | 0 | none |
+| `t42-ch109b` | 11 | 11 | 0 | 0 | none |
+| `t42-ch125` | 7 | 7 | 0 | 0 | none |
+| `t42-ch128` | 8 | 8 | 0 | 0 | none |
+| `t42-ch134` | 145 | 142 | 3 | 3 | none |
+| `t42-ch137` | 16 | 15 | 1 | 1 | none |
+| `t42-ch149` | 284 | 281 | 3 | 3 | none |
+| `t42-ch152` | 142 | 141 | 1 | 1 | none |
+| `t42-ch159` | 44 | 44 | 0 | 0 | none |
+| `t42-ch161` | 23 | 23 | 0 | 0 | none |
+| `t42-ch162` | 48 | 48 | 0 | 0 | none |
+| `t42-ch163` | 145 | 144 | 1 | 1 | none |
+
+The build was 2,113 attributions, 2,113 reviews, 48 returns and 47 second
+reviews, answered by 191 workers. The first review confirmed every entry of
+2,065 sections and returned 48 with 50 disputes and 16 missed changes. 46
+passed their second review. The return of 42 U.S.C. 10270 left its answer as
+it was, so its second review is the first review read again, and the section
+was held; 42 U.S.C. 1864 was held on two disputes. The 2,113 attribution
+requests are 3,002,067 words. Those of 42 U.S.C. 2210, 6291, 8253 and 6313
+are 28,818, 24,593, 20,617 and 19,991 words.
+
+`held-15.json` is those two sections with `"review": "informed"` and a
+reader's findings, and both passed. The findings apply these rules:
+
+- A heading that differs from the Act's by a word has the editors as its
+  base: "Director of Foundation" for "Director of the Foundation" in both
+  Acts (1864), and "Termination of Board" for "termination of the board"
+  (10270). The findings of 10270 set the last review's finding aside.
+- Where the editors dropped ", United States Code" after "title 5" and
+  supplied no word, "title 5" is the Act's, and the mark of the words Pub. L.
+  90–407 inserted runs through it (1864).
+
+The Statutes at Large site answers 500 at every try for
+`/us/pl/106/398/tX/s1087`, and the run reads that as no answer. A source
+credit cites a provision of a law that enacts a bill by reference with
+brackets, `Pub. L. 106–398, § 1 [div. C, title XXXVI, § 3602]`, and a packet
+has no text for such a provision: its line reads "not in this law as
+enacted". 35 sections of chapter 84 and 9 of chapter 23 have such a line,
+for Pub. L. 106–377, 106–398 or 106–554. In the layers of the sections Pub.
+L. 106–398 enacted (42 U.S.C. 7384 and those after it), a heading that is the
+Act's has the basis `credit`, and an editorial mark with the basis `form` has
+no `orig`.
+
+`t42-ch11`, `t42-ch12`, `t42-ch15a`, `t42-ch18`, `t42-ch19b`, `t42-ch20a`,
+`t42-ch25`, `t42-ch27`, `t42-ch31`, `t42-ch32`, `t42-ch38`, `t42-ch40`,
+`t42-ch51`, `t42-ch53`, `t42-ch56`, `t42-ch61`, `t42-ch62`, `t42-ch80`,
+`t42-ch107`, `t42-ch109a`, `t42-ch113`, `t42-ch139`, `t42-ch145`,
+`t42-ch148`, `t42-ch160` and `t42-ch164` are the 26 other chapters, 314
+sections.
+
+| Set | Sections | Passed the first review | Returned | Passed the second review | Held |
+|---|---|---|---|---|---|
+| `t42-ch11` | 5 | 5 | 0 | 0 | none |
+| `t42-ch12` | 13 | 13 | 0 | 0 | none |
+| `t42-ch15a` | 11 | 11 | 0 | 0 | none |
+| `t42-ch18` | 5 | 5 | 0 | 0 | none |
+| `t42-ch19b` | 54 | 51 | 3 | 3 | none |
+| `t42-ch20a` | 5 | 5 | 0 | 0 | none |
+| `t42-ch25` | 1 | 1 | 0 | 0 | none |
+| `t42-ch27` | 1 | 1 | 0 | 0 | none |
+| `t42-ch31` | 3 | 3 | 0 | 0 | none |
+| `t42-ch32` | 3 | 3 | 0 | 0 | none |
+| `t42-ch38` | 58 | 57 | 1 | 1 | none |
+| `t42-ch40` | 4 | 4 | 0 | 0 | none |
+| `t42-ch51` | 7 | 6 | 1 | 1 | none |
+| `t42-ch53` | 9 | 9 | 0 | 0 | none |
+| `t42-ch56` | 5 | 4 | 1 | 1 | none |
+| `t42-ch61` | 27 | 27 | 0 | 0 | none |
+| `t42-ch62` | 28 | 28 | 0 | 0 | none |
+| `t42-ch80` | 24 | 24 | 0 | 0 | none |
+| `t42-ch107` | 8 | 8 | 0 | 0 | none |
+| `t42-ch109a` | 5 | 5 | 0 | 0 | none |
+| `t42-ch113` | 13 | 13 | 0 | 0 | none |
+| `t42-ch139` | 5 | 5 | 0 | 0 | none |
+| `t42-ch145` | 8 | 8 | 0 | 0 | none |
+| `t42-ch148` | 7 | 7 | 0 | 0 | none |
+| `t42-ch160` | 1 | 1 | 0 | 0 | none |
+| `t42-ch164` | 4 | 4 | 0 | 0 | none |
+
+The build was 314 attributions, 314 reviews, 6 returns and 6 second reviews,
+answered by 23 workers. The first review confirmed every entry of 308
+sections and returned 42 U.S.C. 1962c, 1962d, 1962d–5b, 3144, 4153 and 4374
+with 5 disputes and 7 missed changes, and the 6 passed their second review.
+The 314 attribution requests are 330,015 words. Those of 42 U.S.C. 3212,
+1701, 1962d–5b and 4728 are 9,220, 7,589, 7,526 and 7,315 words. None of the
+26 sets has `findings`.
+
+With these sets 6,648 of the 6,673 sections in force of Title 42 have a
+layer.
 
 The parts leave out the ten sections `demo-sections` holds (42 U.S.C. 2000d to
 2000d–7 and 2000e–2) and the 25 sections whose text is over 12,000 words, 20
