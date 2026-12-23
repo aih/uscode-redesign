@@ -1,0 +1,27 @@
+{
+ "id": "held-13",
+ "title": "42 U.S.C. 1501, which t42-ch9 held on 2026-12-23",
+ "sections": [
+  "/us/usc/t42/s1501"
+ ],
+ "review": "informed",
+ "findings": {
+  "42 U.S.C. 1501": [
+   "a reader of the set: The last review's finding on M6 is right. Note N2.1 says the Act of Oct. 26, 1942, substituted “and officers of the Army and Marine Corps not above the grade of captain, and officers of the Navy and Coast Guard, not above the grade of lieutenant” for “(excluding officers)”, and the word “officers” stands in both. In S1 the mark “and officers of the Army” becomes two marks with the same source, kind, basis and note: “and” in “service and officers”, and “of the Army” in “officers of the Army”. The word “officers” between them keeps the section's base, the Act of June 28, 1940.",
+   "a reader of the set: The second “officers”, in “and officers of the Navy and Coast Guard”, stays inside its mark as the Act of Oct. 26, 1942's: the words that Act struck out have “officers” once. Every other entry of the previous answer stays as it is."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-13/manifest.json.gz",
+  "sha256": "e7d76c82479992787ce632f077c8462b5948f1e7df8e83275dc70dc3ff1ff87f",
+  "sections": 1,
+  "bytes": 2304,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

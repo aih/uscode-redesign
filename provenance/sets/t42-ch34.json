@@ -37,5 +37,18 @@
   "/us/usc/t42/s2996j",
   "/us/usc/t42/s2996k",
   "/us/usc/t42/s2996l"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch34/manifest.json.gz",
+  "sha256": "8ca03952a072549e877e19509b99817926be274fcc64c874ba762867e19b47ea",
+  "sections": 35,
+  "bytes": 83032,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

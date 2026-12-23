@@ -51,5 +51,18 @@
   "/us/usc/t42/s1490t",
   "/us/usc/t42/s1490u",
   "/us/usc/t42/s1490v"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch8a/manifest.json.gz",
+  "sha256": "731e66c5181c802364b331a5ffd6c5a29d47ce7d0ef3072a72037d31af9e3215",
+  "sections": 49,
+  "bytes": 215097,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }
