@@ -15,3 +15,9 @@ Since 2026-12-23 the workers are `claude-opus-5-6` (ADR-0129), and both briefs h
 rule: a worker opens each file by the exact path its group file gives, with no wildcard and no
 listing of a directory. A worker's prompt names its brief and its group file and ends with the
 note of BUILDLOG 175.
+
+For the sections asked in parts (ADR-0132, 2026-12-23) each worker had one request, and the group
+file's check line for a part ends `--part N --words 6000`. The attribution brief says what a
+part's faults are and that the ids of a part's note paragraphs have gaps. Both briefs have a
+worker make a directory with `mktemp -d` for a scratch file, and the review brief has a reviewer
+write its answer file without a script.

@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(128 ADRs, numbered to 0131 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(129 ADRs, numbered to 0132 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -707,8 +707,8 @@ four parts of Title 42 for that script. `t42-01` is built (75 of 79 sections; 42
 203 and 233 are held; 184 requests, $5.63, $0.0712 a section) and copied into `provenance/store`,
 and so is `t42-02` (787 of 813 sections; 1,808 requests, $62.06, $0.0763 a section), copied on
 2026-12-16. `t42-03` and `t42-04` (chapter 7, subchapters I to X) were built in a session, and
-each chapter after chapter 7 is a set of its own, `t42-ch8` to `t42-ch165`: 107 of them, 3,676
-sections, have no `published`.
+each chapter after chapter 7 is a set of its own, `t42-ch8` to `t42-ch165`: 134 sets, each with
+`published`.
 
 **A run can take its answers from the session that runs it** (ADR-0106). `python -m provenance
 run --set ID --session` writes each request under `{LAYERS_WORK_DIR}/session/{set}/`
@@ -717,7 +717,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds ninety-three sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds 207 sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -771,9 +771,13 @@ and `t42-ch103-2` and `t42-ch103-3` (6 and 6 sections of chapter 103 that Pub. L
 with that Act as the base of their headings; the two sort after `t42-ch103` and supply those
 sections), and `t42-ch85` and `t42-ch116` (the 177 sections in force of 42 U.S.C. chapter 85,
 Air Pollution Prevention and Control, other than 7412 and 7545, and the 18 of chapter 116,
-Emergency Planning and Community Right-To-Know). With them every section in force of chapter 6A, the Public Health Service Act, 1,392
-sections, of chapters 21 to 21G, 135 sections, and of those other chapters has a layer, and so
-do 572 of the 592 sections in force of chapter 7. The
+Emergency Planning and Community Right-To-Know), the 107 other sets of one chapter from
+`t42-ch8` to `t42-ch165` (3,672 of the 3,676 sections in force of those chapters other than 42
+U.S.C. 1437f, 1786 and 6295), `held-13`, `held-14` and `held-15` (the other 4: 42 U.S.C.
+1501, 9877, 1864 and 10270), and `t42-long-1`, `t42-long-2`, `t42-long-3` and `held-16` (the 25
+sections of Title 42 whose text is over 12,000 words, asked in parts, ADR-0132: 13, 5, 5 and 2).
+With them every section in force of Title 42 has a layer: 6,673.
+The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9`,
 `t4`, `t35`, `t3` and `t17` the same way on 2026-12-12: the 119 sections of the first three passed their
@@ -803,7 +807,12 @@ site holds no Pub. L. 99–499, and the findings of 42 U.S.C. 9604, 9611 and 961
 site (`/us/sComp/96/510`). `t42-ch85` and `t42-ch116` were built in a session on 2026-12-23 by
 `claude-opus-5-6` workers on the fourth prompts (ADR-0129): 170 of chapter 85's 177 sections
 passed their first review and 7 their second, and the 18 of chapter 116 passed their first, each
-with its section of Pub. L. 99–499 read from the Statute Compilation (ADR-0130). `t50`, `t2`, `t2-2`,
+with its section of Pub. L. 99–499 read from the Statute Compilation (ADR-0130). The 107 other
+chapter sets were built in that session the same way: 541 sections of 19 chapters on housing
+(521 passed their first review and 19 their second), 708 of 24 chapters on nutrition, health
+and social programs (676 and 31), 2,113 of 38 chapters on energy and science (2,065 and 46)
+and 314 of the 26 other chapters (308 and 6). The 4 sections held passed in `held-13`,
+`held-14` and `held-15` on a reader's findings. `t50`, `t2`, `t2-2`,
 `t48`, `t15-sb`, `held-1`, `t34-3`, `t6` and `held-2` were
 built on 2026-12-09 through Message Batches with `run --set ID --offline --count-stored --wait N`
 from a Claude Code session (ADR-0105's addendum): billed $47.92, $37.94, $0.53, $12.09, $19.89,
@@ -1031,6 +1040,27 @@ a host to `{"token": …, "delay": …}`: `provenance.http.Fetcher` sends the to
 to that host alone and waits `delay` seconds between requests to it in place of one second. A 401
 or 403 from a host that was sent a token raises `FetchError` and is not cached. The Statutes at
 Large site's entry for the collector is `uscode-layers` in its `api-tokens.json`.
+
+**A long section is asked in parts and its answers are joined** (ADR-0132). A descriptor's
+`parts` is the most words of text one request holds. `parts.split` in `provenance/parts.py` cuts
+a section with more words between its provisions, and each part is a unit of the run, named
+`t42-s402.p2of4` and reported as `42 U.S.C. 402, part 2`: its request has the line `PART 2 of 4`,
+the part's segments under the ids they have in the whole section, the paragraphs of the
+Amendments and References in Text notes whose opening words name its provisions (a paragraph
+keeps its id, so the ids have gaps), and the statute texts those paragraphs cite, with every text
+of the Act the credit names first. Provisions a paragraph redesignates are one provision under
+either designation for that choice. The check of a part's answer takes the part's segments and
+provisions alone. `parts.join` makes one answer of the parts' answers: parts that give the
+section, or a provision divided among them, different sources are each returned with what the
+others give, `H*` is the base most headings have from their own parts, and the section's layer is
+built from the joined answer. A section passes when every part passed. A reader's finding is
+keyed `"42 U.S.C. 1396a, part 1"`, and the descriptor of a held section has the same `parts`.
+A section asked whole has the request it had. The prompts are unchanged. The 25 sections of
+Title 42 over 12,000 words were built at `"parts": 6000` in a session on 2026-12-23: 117 parts,
+of which 92 passed their first review, 23 their second, and 2 (42 U.S.C. 1396a, part 1, and
+1396b, part 3) in `held-16` on a reader's findings. `docs/verification/layer-parts.json` has the
+build by section and the trial on 42 U.S.C. 1758 and 1437d, where 123,190 of 123,254 characters
+have the source they have in the layers built whole.
 
 **A section's amendments are counted from its source credit** (ADR-0125).
 `scripts/amendment_counts.py` reads title files through the parsers and `apparatus()` and calls
@@ -1454,6 +1484,10 @@ uv run python -m provenance run --set ID --session --offline --carry-from LABEL
                 # where the store has none for it (ADR-0122).
 uv run python -m provenance check-answer CITATION FILE | check-answer --review REQUEST FILE
                 # an answer file's form, and for an attribution the step-3 checks.
+uv run python -m provenance collect|check-answer IDENTIFIER [FILE] --part N --words LIMIT
+                # one part of a section asked in parts of at most LIMIT words of text
+                # (ADR-0132): its packet, or the check of its answer, which also reports
+                # an entry that rests on a note paragraph the part's request leaves out.
 uv run python -m provenance publish --set ID [--layers DIR] [--to DIR] [--write]
                 # the layers a run passed, as objects and a manifest under
                 # data/layers/publish (ADR-0102); --write records the set in its descriptor.

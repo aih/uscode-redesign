@@ -3,5 +3,18 @@
  "title": "Title 42, chapter 27, Loan Service of Captioned Films and Educational Media for Handicapped: the sections in force",
  "sections": [
   "/us/usc/t42/s2495"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch27/manifest.json.gz",
+  "sha256": "5dfcbd231efe56f87a859f1f8a9ce33064f6eee82167a333063f7222336f89c7",
+  "sections": 1,
+  "bytes": 2660,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

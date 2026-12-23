@@ -5,5 +5,18 @@
   "/us/usc/t42/s1900",
   "/us/usc/t42/s1900a",
   "/us/usc/t42/s1900b"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch16b/manifest.json.gz",
+  "sha256": "c666012a7ef222d12c963e75e723b3d2d50abe4102610fd361c08c51fbb8d6ad",
+  "sections": 3,
+  "bytes": 2670,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

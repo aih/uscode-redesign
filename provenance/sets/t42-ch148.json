@@ -9,5 +9,18 @@
   "/us/usc/t42/s15705",
   "/us/usc/t42/s15706",
   "/us/usc/t42/s15707"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch148/manifest.json.gz",
+  "sha256": "a27cb362659f2545218f8eaacfe63cc631028affb3dce6e97cb59a5c02614aa5",
+  "sections": 7,
+  "bytes": 14198,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

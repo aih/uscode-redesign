@@ -1002,6 +1002,33 @@ The merge of pull request 148 carried the eight sets: on 2026-12-19 `/api/v1/lay
 sets, all live, with the eight at the section counts above, and the section answers of 42 U.S.C.
 301 and 1395y each list a sources layer. The three pages were not opened in a browser.
 
+**Title 42, the 25 sections over 12,000 words.** `t42-long-1`, `t42-long-2`, `t42-long-3` and
+`held-16` are in `provenance/store` with `published` descriptors: 13, 5, 5 and 2 sections, built
+in parts in a session by `claude-opus-5-6` workers (ADR-0132), with no bill. On 2026-12-23
+`/api/v1/layers` lists 138 sets, all live. After the deploy that carries pull request 157 and
+these four it should list 207, among them `t42-long-1 true 13` and `held-16 true 2`, the section
+answers of 42 U.S.C. 402, 1395ww, 1396a and 7412 should each list a sources layer, and every
+section in force of Title 42 then has one: 6,673. The largest layers are those of 42 U.S.C.
+1395ww (368,407 characters of text, 3,439 spans) and 1396a (275,173 characters, 3,335 spans, 96
+sources). `/app/us/usc/t42/s1395ww?view=sources` and `/app/us/usc/t42/s1396a?view=sources` have
+not been opened in a browser, and how long the view takes to mark a text of that size is not
+measured.
+
+**Title 42, the 107 other chapters after chapter 7.** The 19 chapter sets on housing, the 24 on
+nutrition, health and social programs, `held-13` and `held-14` are live: pull request 156 was
+merged on 2026-12-23, and after its deploy `/api/v1/layers` lists 138 sets, all live, and the
+section answers of 42 U.S.C. 1437, 1758 and 12501 each list a sources layer. The 38 chapter sets
+on energy and science, the 26 other chapter sets and `held-15` are in `provenance/store` with
+`published` descriptors, 2,427 sections; all were built in a session by `claude-opus-5-6`
+workers and have no bill. After the deploy that carries them `/api/v1/layers` should list 203
+sets, among them `t42-ch23 true 236`, `t42-ch149 true 284` and `held-15 true 2`, the section
+answers of 42 U.S.C. 1864, 2011, 3121, 7101 and 16191 should each list a sources layer, and
+`/app/us/usc/t42/s2011?view=sources` should open with the text marked. Every chapter descriptor
+of Title 42 then has `published`, and 6,648 of the title's 6,673 sections in force have a layer;
+the other 25 are the sections whose text is over 12,000 words. `/api/v1/status` reports
+`119-162not155` as the newest complete release point. It changed titles 15, 26, 40 and 41, and
+the sections of Title 42 are on their versions of 119-149. No page was opened in a browser.
+
 **Title 42, chapters 85 and 116.** `t42-ch85` (the 177 sections in force of chapter 85, Air
 Pollution Prevention and Control, other than 7412 and 7545) and `t42-ch116` (the 18 of chapter
 116, Emergency Planning and Community Right-To-Know) are in `provenance/store` with `published`
@@ -1012,8 +1039,7 @@ After the deploy that carries the two it should list 93, among them `t42-ch85 tr
 list a sources layer, and `/app/us/usc/t42/s7410?view=sources` and
 `/app/us/usc/t42/s11001?view=sources` should open with the text marked. `t42-05` to `t42-10`,
 which the two tables of costs above list, are removed: each chapter after chapter 7 has a
-descriptor of its own, and 107 of them, 3,676 sections, have no `published`
-(`provenance/sets/README.md`). The Statutes at Large site knows the collector's token (ADR-0131)
+descriptor of its own (`provenance/sets/README.md`). The Statutes at Large site knows the collector's token (ADR-0131)
 after the deploy of statutes-at-large pull request 49.
 
 **Title 42, 24 smaller chapters.** `t42-ch21a` to `t42-ch21g`, `t42-ch45`, `t42-ch50`,

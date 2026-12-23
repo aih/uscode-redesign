@@ -6,5 +6,18 @@
   "/us/usc/t42/s3272",
   "/us/usc/t42/s3273",
   "/us/usc/t42/s3274"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch40/manifest.json.gz",
+  "sha256": "f98d686b363bfae6998cd72e2fc953b08349f20e4b4aadfe8fb6d104e06c06c7",
+  "sections": 4,
+  "bytes": 3756,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

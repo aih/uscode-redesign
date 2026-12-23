@@ -238,5 +238,18 @@
   "/us/usc/t42/s2297h–11",
   "/us/usc/t42/s2297h–12",
   "/us/usc/t42/s2297h–13"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch23/manifest.json.gz",
+  "sha256": "ea87971c60b9daa3c35babc83338bc0c73a601fb247005835b745a236ecd1a3c",
+  "sections": 236,
+  "bytes": 563172,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

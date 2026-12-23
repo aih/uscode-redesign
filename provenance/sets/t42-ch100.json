@@ -15,5 +15,18 @@
   "/us/usc/t42/s9211",
   "/us/usc/t42/s9212",
   "/us/usc/t42/s9213"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch100/manifest.json.gz",
+  "sha256": "e9b7cfa3e33a4e8368dceeea4fb265137a635f4b4c133a5869017272bb6e93ff",
+  "sections": 13,
+  "bytes": 19628,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

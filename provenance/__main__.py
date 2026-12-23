@@ -14,6 +14,11 @@ written there on its next run. A set's descriptor may hold `findings`, what a
 reader of a section found in it: the run returns that section once more with
 them after the review's own return, and reviews what comes back (ADR-0106).
 
+A descriptor's `parts` is the most words of text one request holds: a section
+with more is asked in parts, each with a request, a return and a review of its
+own, and the section's layer is built from the parts' answers joined
+(ADR-0132). A finding for one part is listed under `42 U.S.C. 402, part 2`.
+
 `run --wait SECONDS` stops waiting for a batch after that long and exits with
 status 75. The same command, run again, reads the batch's results and goes on
 from there. `LAYERS_WORK_DIR` names the directory the commands keep their
@@ -38,7 +43,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from provenance import attribute, batches, check, publish, review
+from provenance import attribute, batches, check, parts, publish, review
 from provenance import layer as layer_format
 from provenance.collect import CODE_API, Packet, act_name, collect
 from provenance.cost import Usage
@@ -71,6 +76,23 @@ def packets_for(args: argparse.Namespace, fetcher: Fetcher) -> list[Packet]:
     return [collect(citation, fetcher) for citation in citations]
 
 
+def asked(args: argparse.Namespace, sections: dict[str, Packet]) -> tuple[dict[str, Packet], dict[str, list[str]]]:
+    """(what a set's requests are about, by name; the names of the parts of
+    each section that is asked in parts). A section is asked whole unless the
+    set's descriptor gives `parts` and the section's text is longer."""
+    limit = load_set(args.set).get("parts") if getattr(args, "set", None) else getattr(args, "words", None)
+    units: dict[str, Packet] = {}
+    members: dict[str, list[str]] = {}
+    for name, packet in sections.items():
+        pieces = parts.split(packet, limit)
+        if len(pieces) == 1:
+            units[name] = packet
+            continue
+        members[name] = [f"{name}.p{piece.part.number}of{piece.part.of}" for piece in pieces]  # type: ignore[union-attr]
+        units.update(zip(members[name], pieces))
+    return units, members
+
+
 def plain(citation: str) -> str:
     """A citation with a hyphen for the Code's en dash, and single spaces."""
     return " ".join(citation.replace("–", "-").split())
@@ -80,7 +102,7 @@ def reader_findings(set_id: str, packets: dict[str, Packet]) -> dict[str, list[s
     """The `findings` of a set's descriptor by section name: what someone who
     read a section of the set found in it, in sentences."""
     listed = load_set(set_id).get("findings") or {}
-    names = {plain(packet.citation): name for name, packet in packets.items()}
+    names = {plain(parts.label(packet)): name for name, packet in packets.items()}
     unknown = [citation for citation in listed if plain(citation) not in names]
     if unknown:
         raise SystemExit(f"findings for a section the set does not hold: {', '.join(unknown)}")
@@ -89,25 +111,30 @@ def reader_findings(set_id: str, packets: dict[str, Packet]) -> dict[str, list[s
 
 def command_collect(args: argparse.Namespace) -> None:
     fetcher = Fetcher(DATA / "cache", offline=args.offline)
-    for packet in packets_for(args, fetcher):
+    units, _ = asked(args, {slug(packet): packet for packet in packets_for(args, fetcher)})
+    wanted = getattr(args, "part", None)
+    for packet in units.values():
+        if wanted and (packet.part is None or packet.part.number != wanted):
+            continue
         sys.stdout.write(attribute.render(packet))
-        for warning in packet.warnings:
+        for warning in packet.warnings if packet.part is None or packet.part.number == 1 else ():
             print(f"warning: {warning}", file=sys.stderr)
 
 
 def command_sizes(args: argparse.Namespace) -> None:
     fetcher = Fetcher(DATA / "cache", offline=args.offline)
-    packets = packets_for(args, fetcher)
+    packets, _ = asked(args, {slug(packet): packet for packet in packets_for(args, fetcher)})
     system = attribute.prompt(attribute.PROMPT)
     count = batches.have_key() and not args.no_count
     rows = []
-    for packet in packets:
+    for packet in packets.values():
         text = attribute.render(packet)
+        held = [s for s in packet.section.segments if packet.part is None or s.key in packet.part.segments]
         row: dict[str, Any] = {
-            "section": packet.citation,
-            "segments": len(packet.section.segments),
+            "section": parts.label(packet),
+            "segments": len(held),
             "sources": len(packet.sources) - 1,
-            "text_chars": sum(len(s.view) for s in packet.section.segments),
+            "text_chars": sum(len(s.view) for s in held),
             "packet_chars": len(text),
             "packet_words": len(text.split()),
         }
@@ -144,7 +171,10 @@ def command_run(args: argparse.Namespace) -> None:
     store = batches.Store(DATA / "model")
     out = DATA / "sets" / (args.set or "adhoc")
     out.mkdir(parents=True, exist_ok=True)
-    packets = {slug(packet): packet for packet in packets_for(args, fetcher)}
+    sections = {slug(packet): packet for packet in packets_for(args, fetcher)}
+    # What the requests are about: a section, or one part of a section the
+    # set asks in parts. `members` names the parts of each such section.
+    packets, members = asked(args, sections)
     for url in fetcher.failed:
         print(f"answered 500 at every try, read as no answer: {url}", file=sys.stderr)
     options = {"model": args.model, "effort": args.effort}
@@ -174,7 +204,7 @@ def command_run(args: argparse.Namespace) -> None:
     built_with = {"prompt": f"{attribute.PROMPT}+{review.PROMPT}", "model": args.model}
 
     state: dict[str, dict[str, Any]] = {
-        name: {"section": packet.citation, "usage": {}, "revised": False, "status": "held", "held_for": []}
+        name: {"section": parts.label(packet), "usage": {}, "revised": False, "status": "held", "held_for": []}
         for name, packet in packets.items()
     }
     usage = {step: Usage() for step in ("attribute", "revise", "review")}
@@ -203,12 +233,34 @@ def command_run(args: argparse.Namespace) -> None:
         state[name]["differences"] = parsed.get("differences", [])
         return built
 
-    print(f"attribute: {len(packets)} sections")
+    if members:
+        print(f"attribute: {len(packets)} requests for {len(sections)} sections, {len(members)} of them in parts")
+    else:
+        print(f"attribute: {len(packets)} sections")
     answers = run({name: attribute.params(packet, **options) for name, packet in packets.items()}, "attribute")
     builds: dict[str, check.Built | None] = {}
     for name, answer in answers.items():
         record("attribute", name, answer)
         builds[name] = attempt(name, answer)
+
+    def joined(name: str) -> tuple[dict[str, Any], list[list[str]]] | None:
+        """One answer of the answers to a section's parts, and what each part
+        has to settle with the others; `None` while a part has no answer
+        that holds up."""
+        units = members[name]
+        if any(builds.get(unit) is None or builds[unit].layer is None for unit in units):  # type: ignore[union-attr]
+            return None
+        given = [json.loads(state[unit]["answer"]) for unit in units]
+        return parts.join(sections[name], [packets[unit] for unit in units], given)
+
+    # Parts whose answers give a provision they share different bases go back
+    # with what the other parts give.
+    for name, units in members.items():
+        together = joined(name)
+        for unit, found in zip(units, together[1] if together else []):
+            if found:
+                state[unit]["faults"] = found
+                builds[unit] = check.Built(None, found, builds[unit].entries)  # type: ignore[union-attr]
 
     def revise(findings: dict[str, list[str]]) -> None:
         requests = {
@@ -310,18 +362,58 @@ def command_run(args: argparse.Namespace) -> None:
             if state[name]["status"] != "passed" and not state[name].get("faults"):
                 state[name]["held_for"] = ["the review disputes it after a reader returned it"]
 
+    def write(name: str, packet: Packet, layer: dict[str, Any], entry: dict[str, Any]) -> None:
+        entry["spans"] = len(layer["spans"])
+        entry["statute_match"] = check.statute_match(packet, layer)
+        data = layer_format.canonical(layer)
+        entry["layer_bytes"] = len(data)
+        entry["layer_gzip_bytes"] = len(layer_format.gzip_bytes(data))
+        (out / f"{name}.layer.json").write_bytes(data)
+
     for name, packet in packets.items():
         built = builds.get(name)
         entry = state[name]
         if entry["status"] != "passed" and not entry["held_for"]:
             entry["held_for"] = entry.get("faults") or ["the review disputes it after one return"]
-        if built is not None and built.layer is not None:
-            entry["spans"] = len(built.layer["spans"])
-            entry["statute_match"] = check.statute_match(packet, built.layer)
-            data = layer_format.canonical(built.layer)
-            entry["layer_bytes"] = len(data)
-            entry["layer_gzip_bytes"] = len(layer_format.gzip_bytes(data))
-            (out / f"{name}.layer.json").write_bytes(data)
+        if packet.part is None and built is not None and built.layer is not None:
+            write(name, packet, built.layer, entry)
+
+    # A section asked in parts passes when every part has, and its layer is
+    # built from the parts' answers joined.
+    for name, units in members.items():
+        each = [state[unit] for unit in units]
+        entry: dict[str, Any] = {
+            "section": sections[name].citation,
+            "parts": len(units),
+            "usage": {},
+            "revised": any(part["revised"] for part in each),
+            "status": "held",
+            "held_for": [
+                f"part {number}: {'; '.join(map(str, part['held_for']))}"
+                for number, part in enumerate(each, 1)
+                if part["status"] != "passed"
+            ],
+        }
+        together = joined(name) if not entry["held_for"] else None
+        if together is not None:
+            whole = check.build(sections[name], together[0], built=built_with)
+            entry["held_for"] = [
+                f"part {number}: {fault}" for number, found in enumerate(together[1], 1) for fault in found
+            ] or whole.faults
+            if not entry["held_for"] and whole.layer is not None:
+                entry["status"] = "passed"
+                write(name, sections[name], whole.layer, entry)
+        for part in each:
+            for step, used in part["usage"].items():
+                entry["usage"].setdefault(step, []).extend(used)
+        entry["counts"] = {
+            key: sum(part.get("counts", {}).get(key, 0) for part in each)
+            for key in ("bases", "marks", "errors", "differences")
+        }
+        entry["by_part"] = [{key: value for key, value in part.items() if key not in ("answer", "usage")} for part in each]
+        state[name] = entry
+    state = {name: state[name] for name in sections}
+    for entry in state.values():
         entry.pop("answer", None)
 
     totals = Usage()
@@ -339,14 +431,14 @@ def command_run(args: argparse.Namespace) -> None:
         "prompts": [attribute.PROMPT, review.PROMPT],
         **({"review": "informed"} if informed else {}),
         "priced_as": "session" if by_session else "batch" if batch else "standard",
-        "sections": len(packets),
+        "sections": len(sections),
         "passed": sum(1 for entry in state.values() if entry["status"] == "passed"),
         "held": sum(1 for entry in state.values() if entry["status"] != "passed"),
         "answers": answered,
         **({"carried_from": carry_from, "carried": carried} if carry_from else {}),
         "usage": {step: value.as_dict(batch=batch) for step, value in usage.items()},
         "total": totals.as_dict(batch=batch),
-        "dollars_per_section": round(totals.dollars(batch=batch) / max(len(packets), 1), 4),
+        "dollars_per_section": round(totals.dollars(batch=batch) / max(len(sections), 1), 4),
         "by_section": state,
     }
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -393,8 +485,11 @@ def command_publish(args: argparse.Namespace) -> None:
 def command_check_answer(args: argparse.Namespace) -> None:
     """Say whether an answer file holds up, before a run reads it: the form
     of the answer, and for an attribution the checks of step 3 against the
-    section's packet, read from the cache. For a review, `--review REQUEST`
-    names the request file and every entry it lists must have a verdict."""
+    section's packet, read from the cache. For a part of a section (`--part N
+    --words LIMIT`) an entry that rests on a note paragraph the part's request
+    leaves out is a fault here; a run leaves it to the review. For a review,
+    `--review REQUEST` names the request file and every entry it lists must
+    have a verdict."""
     text = Path(args.path).read_text(encoding="utf-8")
     problem = batches.unfit(text, review.REVIEW_SCHEMA if args.review else attribute.ANSWER_SCHEMA)
     faults = [problem] if problem else []
@@ -408,8 +503,13 @@ def command_check_answer(args: argparse.Namespace) -> None:
         if not args.citation:
             raise SystemExit("name the section the answer is for")
         packet = collect(args.citation, Fetcher(DATA / "cache", offline=True))
+        if getattr(args, "part", None):
+            pieces = parts.split(packet, getattr(args, "words", None))
+            if not 1 <= args.part <= len(pieces) or pieces[0].part is None:
+                raise SystemExit(f"the section has no part {args.part} at {getattr(args, 'words', None)} words")
+            packet = pieces[args.part - 1]
         built = check.build(packet, json.loads(text))
-        faults = list(built.faults)
+        faults = [*built.faults, *parts.not_given(packet, json.loads(text))]
         if not faults and built.layer is not None:
             print(f"ok: {len(built.layer['spans'])} spans")
             return
@@ -583,8 +683,13 @@ def main() -> None:
         sub.add_argument("--set", help="a set descriptor in provenance/sets")
         sub.add_argument("--offline", action="store_true", help="read the two sites from the cache only")
 
+    def in_parts(sub: argparse.ArgumentParser) -> None:
+        sub.add_argument("--words", type=int, help="the most words of text a part holds, as a set's `parts` gives it")
+        sub.add_argument("--part", type=int, metavar="N", help="the part of the section, counted from 1")
+
     sub = commands.add_parser("collect", help="print a section's packet")
     common(sub)
+    in_parts(sub)
     sub.set_defaults(run=command_collect)
 
     sub = commands.add_parser("sizes", help="the size of each request, in tokens when a key is set")
@@ -632,6 +737,7 @@ def main() -> None:
     sub.add_argument("citation", nargs="?", help='the section an attribution is for, e.g. "20 U.S.C. 1681"')
     sub.add_argument("path", help="the answer file")
     sub.add_argument("--review", metavar="REQUEST", help="the answer is a review of this request file")
+    in_parts(sub)
     sub.set_defaults(run=command_check_answer)
 
     sub = commands.add_parser("record", help="a set the site holds, as its descriptor records it")

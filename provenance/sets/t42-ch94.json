@@ -15,5 +15,18 @@
   "/us/usc/t42/s8628a",
   "/us/usc/t42/s8629",
   "/us/usc/t42/s8630"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch94/manifest.json.gz",
+  "sha256": "41188e7843b4d343b78524ef17b76df8c1e5f89a54655f662ea29632e53c4756",
+  "sections": 13,
+  "bytes": 50149,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }
