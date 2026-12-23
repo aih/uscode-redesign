@@ -1239,6 +1239,26 @@ finding. With it every section in force of Title 43 has a layer: 1,184. The
 1,184 layers of the five sets have 18,047 spans: 8,915 `enacted`, 6,032
 `editorial`, 2,797 `amendment`, 294 `editorial-under-law` and 9 `open`.
 
+`t25-01.json` to `t25-03.json` are 1,182 sections in force of Title 25,
+Indians, from 25 U.S.C. 1 to 5903, listed by identifier in the order of the
+title's table of contents: 423, 450 and 309 sections. Two sections in force
+are in no set. 25 U.S.C. 5807 has no source credit. The Code site serves 25
+U.S.C. 5329 with no number, heading or text: its XML there is the section's
+element with an empty `<section/>`, the source credit and the notes, where
+OLRC's file of release point 119-121 has the section's text and, in it, one
+`<section>` outside `quotedContent`. The Code site serves the title at
+release point 119-121. The three sets were built in a session on 2026-12-23
+by `claude-opus-5-6` workers on `attribute-5` and `review-5`: 1,182
+attributions, 21 returns and 1,203 reviews. 1,161 sections passed their first
+review and 18 their second, and 25 U.S.C. 1801, 2411 and 5346 were held. The
+attribution requests are 1,476,991 words.
+
+`held-20.json` is those 3 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 3 passed the review of their return on
+the findings. With it 1,182 of the 1,184 sections in force of Title 25 have a
+layer. The 1,182 layers of the four sets have 20,782 spans: 10,626 `enacted`,
+5,677 `editorial`, 4,396 `amendment`, 77 `editorial-under-law` and 6 `open`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).
