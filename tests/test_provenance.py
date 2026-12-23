@@ -41,6 +41,7 @@ from provenance.collect import (
     _placed,
     _positive_law,
     _read_credit,
+    _set_out as _set_out_provision,
     _sources,
     citation_of,
     collect,
@@ -1099,6 +1100,200 @@ def test_a_law_cited_twice_without_a_section_has_one_text():
     assert [(t.href, t.kind) for t in law.texts] == [("/us/pl/104/208/dC/tIII", "none")]
 
 
+#: Pub. L. 106–398 as the site has it: two sections of its own, and the bill
+#: section 1 enacts, which the site holds under addresses it does not serve.
+NDAA = {"identifier": "/us/pl/106/398", "aliases": ["/us/pl/106/398"], "source": {"package": "STATUTE-114"}}
+EEOICPA = "/us/pl/106/398/s1/dC/tXXXVI/s3602"
+ENACTING = {
+    "served_identifier": "/us/pl/106/398/s1",
+    "resolution": "prefix",
+    "level": "section",
+    "law": NDAA,
+    "text": "SECTION 1. The provisions of H.R. 5408 of the 106th Congress are hereby enacted into law.",
+    "occurrences": 1,
+    "provision": {"identifier": EEOICPA, "found": False},
+}
+BRACKETED = "Pub. L. 106–398, § 1 [div. C, title XXXVI, § 3602]"
+BRACKETED_CREDIT = f"({BRACKETED}, Oct. 30, 2000, 114 Stat. 1654, 1654A–495.)"
+BRACKETED_REFS = (Reference(EEOICPA, BRACKETED), Reference("/us/stat/114/1654", "114 Stat. 1654"))
+
+
+def _printed_page(law, text, *units, runs_on=None):
+    """A page as the site answers for it: what it prints of one law, the
+    section the top of the page is in, and the units on it, that section
+    first."""
+    on_page = [runs_on, *units] if runs_on else units
+    listed = [{"identifier": i, "level": "section", "num": i.rsplit("/s", 1)[-1], "is_section": True} for i in on_page]
+    return {"documents": [{"identifier": law, "unit_on_page": runs_on, "units": listed, "text": text}]}
+
+
+def test_a_reference_says_which_provision_of_a_set_out_act_it_names():
+    def read(href, text):
+        return _set_out_provision(Reference(href, text), law_of(href))
+
+    assert read(EEOICPA, BRACKETED) == ("/us/pl/106/398/s1", "dC/tXXXVI/s3602")
+    assert read(
+        "/us/pl/105/277/dA/s101/f/tVIII/s405/b", "Pub. L. 105–277, div. A, § 101(f) [title VIII, § 405(b)]"
+    ) == ("/us/pl/105/277/dA/s101/f", "tVIII/s405/b")
+    assert read("/us/pl/98/473/tI/s101/c/tI", "Pub. L. 98–473, title I, § 101(c) [title I]") == (
+        "/us/pl/98/473/tI/s101/c",
+        "tI",
+    )
+    # A designation the editors supply, and a division they name, set out no Act.
+    assert read("/us/pl/102/488/s2/s1", "Pub. L. 102–488, § 2[(1)]") is None
+    assert read("/us/pl/110/417/dA/tIII/s317", "Pub. L. 110–417, [div. A], title III, § 317") is None
+    assert read("/us/pl/104/208/dC/tIII/s306/a/1", "Pub. L. 104–208, div. C, title III, § 306(a)(1)") is None
+
+
+def test_the_credit_says_which_pages_it_prints_for_each_law():
+    assert _read_credit(BRACKETED_CREDIT, BRACKETED_REFS).pages == {EEOICPA: (("114", "1654"), ("114", "1654A–495"))}
+    twice = (
+        "(Pub. L. 95–625, title XI, § 1102, Nov. 10, 1978, 92 Stat. 3545; Pub. L. 99–500, § 101(h) [title I, § 116(a)], "
+        "Oct. 18, 1986, 100 Stat. 1783–242, 1783–266, and Pub. L. 99–591, § 101(h) [title I, § 116(a)], Oct. 30, 1986, "
+        "100 Stat. 3341–242, 3341–266; Pub. L. 99–590, title X, § 1001, Oct. 30, 1986, 100 Stat. 3339.)"
+    )
+    refs = (
+        Reference("/us/pl/95/625/tXI/s1102", "Pub. L. 95–625, title XI, § 1102"),
+        Reference("/us/stat/92/3545", "92 Stat. 3545"),
+        Reference("/us/pl/99/500/s101/h/tI/s116/a", "Pub. L. 99–500, § 101(h) [title I, § 116(a)]"),
+        Reference("/us/stat/100/1783-242", "100 Stat. 1783–242"),
+        Reference("/us/pl/99/591/s101/h/tI/s116/a", "Pub. L. 99–591, § 101(h) [title I, § 116(a)]"),
+        Reference("/us/stat/100/3341-242", "100 Stat. 3341–242"),
+        Reference("/us/pl/99/590/tX/s1001", "Pub. L. 99–590, title X, § 1001"),
+        Reference("/us/stat/100/3339", "100 Stat. 3339"),
+    )
+    assert _read_credit(twice, refs).pages == {
+        "/us/pl/95/625/tXI/s1102": (("92", "3545"),),
+        "/us/pl/99/500/s101/h/tI/s116/a": (("100", "1783–242"), ("100", "1783–266")),
+        "/us/pl/99/591/s101/h/tI/s116/a": (("100", "3341–242"), ("100", "3341–266")),
+        "/us/pl/99/590/tX/s1001": (("100", "3339"),),
+    }
+
+
+def test_a_provision_of_an_act_the_law_enacts_by_reference_is_read_from_the_page_the_credit_cites():
+    unit = "/us/stat/114/1654A–1/dC/tXXXVI/s3602"
+    site = _Statutes(
+        {
+            EEOICPA: ENACTING,
+            "/us/stat/114/1654a–495": _printed_page(
+                "/us/pl/106/398",
+                "SEC. 3601. SHORT TITLE. This title may be cited as the “Energy Employees Occupational Illness "
+                "Compensation Program Act of 2000”. SEC. 3602. FINDINGS; SENSE OF CONGRESS. (a) Findings.— The "
+                "Congress finds the following: (1) Since World War II,",
+                "/us/stat/114/1654A–1/dC/tXXXVI/s3601",
+                unit,
+            ),
+            # The section runs on to the next page, where section 3611 begins.
+            "/us/stat/114/1654a–496": _printed_page(
+                "/us/pl/106/398",
+                "Federal nuclear activities have been recognized as ultra-hazardous. “Sec. 9. A quoted section.” "
+                "SEC. 3611. ESTABLISHMENT OF PROGRAM. (a) Program Established.—",
+                "/us/stat/114/1654A–1/dC/tXXXVI/s3611",
+                runs_on=unit,
+            ),
+        }
+    )
+    apparatus = Apparatus(credit=BRACKETED_CREDIT, credit_refs=BRACKETED_REFS, notes=())
+    text = _sources(apparatus, site, [])[0].texts[0]
+    assert (text.href, text.served, text.kind) == (EEOICPA, unit, "ocr")
+    assert text.label == f"{BRACKETED} (114 Stat. 1654A–495)"
+    assert text.text == (
+        "SEC. 3602. FINDINGS; SENSE OF CONGRESS. (a) Findings.— The Congress finds the following: (1) Since World "
+        "War II, Federal nuclear activities have been recognized as ultra-hazardous. “Sec. 9. A quoted section.”"
+    )
+    # The page the law begins on is not read: the last page the credit prints has the section.
+    assert site.asked == [EEOICPA, "/us/stat/114/1654a–495", "/us/stat/114/1654a–496"]
+
+
+def test_a_set_out_section_that_runs_on_from_the_page_before_is_read_back_to_its_number():
+    law = {"identifier": "/us/pl/105/277", "source": {"package": "STATUTE-112"}}
+    href = "/us/pl/105/277/dA/s101/f/tVIII/s405/b"
+    said = "Pub. L. 105–277, div. A, § 101(f) [title VIII, § 405(b)]"
+    unit = "/us/pl/105/277/dA/tVIII/stIV/s405"
+    site = _Statutes(
+        {
+            # The site has no address for the sixth Act section 101 sets out, and answers with section 101.
+            href: _section("/us/pl/105/277/dA/s101", "Sec. 101. (a) For programs", resolution="prefix") | {"law": law},
+            "/us/stat/112/2681–417": _printed_page(
+                "/us/pl/105/277", "SEC. 404. ADULT EDUCATION. Amended. SEC. 405. CONFORMING AMENDMENTS. (a) References.—", unit
+            ),
+            "/us/stat/112/2681–418": _printed_page(
+                "/us/pl/105/277",
+                "(b) Section 103 of Public Law 95–250 is amended. SEC. 406. EFFECTIVE DATE.",
+                "/us/pl/105/277/dA/tVIII/stIV/s406",
+                runs_on=unit,
+            ),
+        }
+    )
+    credit = f"({said}, Oct. 21, 1998, 112 Stat. 2681–337, 2681–418.)"
+    refs = (Reference(href, said), Reference("/us/stat/112/2681-337", "112 Stat. 2681–337"))
+    text = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), site, [])[0].texts[0]
+    assert text.served == unit and text.label == f"{said} (112 Stat. 2681–418)"
+    assert text.text == (
+        "SEC. 405. CONFORMING AMENDMENTS. (a) References.— (b) Section 103 of Public Law 95–250 is amended."
+    )
+
+
+def test_a_note_s_reference_to_a_set_out_provision_takes_the_pages_of_the_credit_s():
+    law = {"identifier": "/us/pl/105/277", "source": {"package": "STATUTE-112"}}
+    outer = _section("/us/pl/105/277/dA/s101", "Sec. 101. (a) For programs", resolution="prefix") | {"law": law}
+    in_credit = Reference("/us/pl/105/277/dA/s101/f/tVIII/s405/b", "Pub. L. 105–277, div. A, § 101(f) [title VIII, § 405(b)]")
+    in_note = Reference("/us/pl/105/277/s101/f/tVIII/s405/b/1", "Pub. L. 105–277, § 101(f) [title VIII, § 405(b)(1)]")
+    site = _Statutes(
+        {
+            in_credit.href: outer,
+            in_note.href: outer,
+            "/us/stat/112/2681–417": _printed_page(
+                "/us/pl/105/277", "SEC. 405. CONFORMING AMENDMENTS. (b) Amended.", "/us/pl/105/277/dA/tVIII/stIV/s405"
+            ),
+        }
+    )
+    apparatus = Apparatus(
+        credit=f"({in_credit.text}, Oct. 21, 1998, 112 Stat. 2681–337, 2681–417.)",
+        credit_refs=(in_credit, Reference("/us/stat/112/2681-337", "112 Stat. 2681–337")),
+        notes=(_note("amendments", "1998—Subsec. (a). Pub. L. 105–277, § 101(f) [title VIII, § 405(b)(1)], struck out second sentence.", astuple(in_note)),),
+    )
+    # One text for the two references: the same section, read from the same page.
+    texts = _sources(apparatus, site, [])[0].texts
+    assert [(t.href, t.text) for t in texts] == [(in_credit.href, "SEC. 405. CONFORMING AMENDMENTS. (b) Amended.")]
+
+
+def test_a_set_out_provision_with_no_section_of_its_own_is_the_page_the_credit_cites_as_printed():
+    law = {"identifier": "/us/pl/98/473", "source": {"package": "STATUTE-98"}}
+    href = "/us/pl/98/473/tI/s101/c/tI/s100"
+    said = "Pub. L. 98–473, title I, § 101(c) [title I, § 100]"
+    held = {
+        href: {"served_identifier": "/us/pl/98/473/tI/s101/c/tI", "resolution": "prefix", "level": "title", "law": law},
+        "/us/stat/98/1848": _printed_page("/us/pl/98/473", "funds appropriated to the Bureau of Indian Affairs may be used"),
+    }
+    refs = (Reference(href, said), Reference("/us/stat/98/1837", "98 Stat. 1837"))
+
+    def read(credit, notes=()):
+        warnings = []
+        return _sources(Apparatus(credit=credit, credit_refs=refs, notes=notes), _Statutes(held), warnings)[0].texts[0], warnings
+
+    text, _ = read(f"({said}, Oct. 12, 1984, 98 Stat. 1837, 1848.)")
+    assert (text.kind, text.served) == ("ocr", None)
+    assert text.label == f"{said} (98 Stat. 1848, the page as printed)"
+    assert text.text == "funds appropriated to the Bureau of Indian Affairs may be used"
+    # One page alone is the page the law begins on, and is not the provision's.
+    text, warnings = read(f"({said}, Oct. 12, 1984, 98 Stat. 1837.)")
+    assert (text.kind, text.why) == ("none", "in an Act the law sets out, and the pages the credit cites do not show it")
+    assert warnings == ["/us/pl/98/473: no statute text (in an Act the law sets out, and the pages the credit cites do not show it)"]
+
+
+def test_a_set_out_provision_the_site_holds_at_its_own_address_is_read_there():
+    law = {"identifier": "/us/pl/99/591", "source": {"package": "STATUTE-100"}}
+    href = "/us/pl/99/591/s101/h/tI/s116/a"
+    said = "Pub. L. 99–591, § 101(h) [title I, § 116(a)]"
+    provision = {"identifier": href, "found": True, "xml": "<subsection>(a) Section 1102(a) is amended.</subsection>"}
+    site = _Statutes({href: _section("/us/pl/99/591/s101/h/tI/s116", "Sec. 116. (a) Section 1102(a)", provision=provision) | {"law": law}})
+    refs = (Reference(href, said), Reference("/us/stat/100/3341-242", "100 Stat. 3341–242"))
+    text = _sources(Apparatus(credit=f"({said}, Oct. 30, 1986, 100 Stat. 3341–242, 3341–266.)", credit_refs=refs, notes=()), site, [])[0].texts[0]
+    assert (text.served, text.label, text.text) == (href, said, "(a) Section 1102(a) is amended.")
+    assert site.asked == [href]
+
+
 #: Pub. L. 99–499 as the site has it: no law, and its Statute Compilation.
 COMPILED = "/us/sComp/99/499"
 UNLOADED = {"congress": 99, "number": 499, "identifier": "/us/pl/99/499", "loaded": False}
@@ -1652,7 +1847,7 @@ def test_the_review_is_shown_which_occurrence_a_mark_is_about(packet, answer):
 def test_a_prompt_names_its_method_and_an_earlier_one_reads_as_it_did():
     first = attribute.prompt("attribute-1")
     second = attribute.prompt(attribute.PROMPT)
-    assert attribute.PROMPT == "attribute-4" and review.PROMPT == "review-4"
+    assert attribute.PROMPT == "attribute-5" and review.PROMPT == "review-5"
     assert '"this chapter" or "this subchapter" where the Act says "this title"' in first
     assert "{method" not in first and "{method" not in second
     # The second method marks the word that changed and not the words beside it.
@@ -1686,6 +1881,19 @@ def test_a_prompt_names_its_method_and_an_earlier_one_reads_as_it_did():
     # It says what statute text read from a compilation is.
     compiled = "`compiled` statute text is in the Act's own words"
     assert compiled in second and compiled in attribute.prompt(review.PROMPT) and compiled not in third
+    # The fifth method states two points the build of Title 42 left open: words
+    # the editors left out and supplied nothing for, and a heading that differs
+    # from the Act's by a word. It says what a page read as printed is.
+    fourth = attribute.prompt("attribute-4")
+    for sentence in (
+        "Where the Code leaves out words of the Act and puts none in their place, nothing is marked",
+        '"title 5" where the Act reads "title 5, United States Code" is the Act\'s',
+        "A heading that leaves out, adds or changes a word of the Act's heading is the editors'",
+        'A label that ends "the page as printed"',
+    ):
+        assert sentence in second and sentence in attribute.prompt(review.PROMPT)
+        assert sentence not in fourth and sentence not in attribute.prompt("review-4")
+    assert "when the Act's own text carries it, allowing for capitals" in fourth
 
 
 def test_the_token_counter_is_given_the_schema_of_the_answer(monkeypatch, packet):
@@ -1745,7 +1953,7 @@ def test_a_run_from_stored_answers_makes_no_call_and_writes_the_layer(packet, an
     assert report["total"]["input_tokens"] == 10_000 and report["total"]["output_tokens"] == 4_000
     assert report["total"]["dollars"] == pytest.approx((10_000 * 2 + 4_000 * 10) / 1_000_000)
     written = json.loads((tmp_path / "sets" / "adhoc" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
-    assert written["built"] == {"pipeline": "layers-1", "prompt": "attribute-4+review-4", "model": "claude-opus-5-6"}
+    assert written["built"] == {"pipeline": "layers-1", "prompt": "attribute-5+review-5", "model": "claude-opus-5-6"}
     assert {**written, "built": golden["built"]} == golden
 
 

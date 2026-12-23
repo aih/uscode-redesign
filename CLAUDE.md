@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(129 ADRs, numbered to 0132 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(131 ADRs, numbered to 0134 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -700,7 +700,7 @@ each set's manifest `sha256` and serves `/api/v1/layers/sets/{id}/manifest` and 
 `python -m provenance record --set ID --write` reads a staged set from the site into its
 descriptor, and `--store provenance/store` copies its manifest, report and layers into the store,
 each compared with its digest (ADR-0105's addendum of 2026-12-09: `make ci-layers` exits 1 for a
-published set the store does not hold). A build uses `claude-opus-5-6` and the prompts `attribute-4`, `review-4` and `method-4` (ADR-0129); a changed prompt
+published set the store does not hold). A build uses `claude-opus-5-6` and the prompts `attribute-5`, `review-5` and `method-5` (ADR-0133); a changed prompt
 gets a new number. `run --refresh` reads the Code's sections again whatever the cache holds. The
 script refuses a set whose descriptor has `published`. `provenance/sets/t42-01.json` to `t42-04.json` are
 four parts of Title 42 for that script. `t42-01` is built (75 of 79 sections; 42 U.S.C. 98, 201,
@@ -1061,6 +1061,29 @@ of which 92 passed their first review, 23 their second, and 2 (42 U.S.C. 1396a, 
 1396b, part 3) in `held-16` on a reader's findings. `docs/verification/layer-parts.json` has the
 build by section and the trial on 42 U.S.C. 1758 and 1437d, where 123,190 of 123,254 characters
 have the source they have in the layers built whole.
+
+**The prompts are `attribute-5`, `review-5` and `method-5`** (ADR-0133, amending ADR-0129).
+`method-5` is `method-4` with three sentences. Where the Code leaves out words of the Act and
+puts none in their place, nothing is marked: "title 5" where the Act reads "title 5, United
+States Code" is the Act's. A heading is the Act's when the Act carries it word for word, and a
+heading that leaves out, adds or changes a word of the Act's heading, "the" among them, is the
+editors'. A statute text whose label ends "the page as printed" is a whole page of the Statutes
+at Large. The layers built before stay as published.
+
+**A provision of an Act a law sets out is read from the page the credit cites** (ADR-0134,
+amending ADR-0114 and ADR-0116). A reference such as `Pub. L. 106–398, § 1 [div. C, title XXXVI,
+§ 3602]` names a provision of an Act that a section of the law enacts by reference
+(`_set_out` in `provenance/collect.py`). The Statutes at Large site holds such a provision under
+`/us/stat/114/1654A–1/…`, which no route serves, or under an address several provisions share.
+Where the site's answer at the reference's target is not that provision (`_served_there`),
+`_on_pages` reads the pages the credit prints after the reference (`_Credit.pages`), from the
+last: the site's `/us/stat/114/1654a–495` lists the units on the page, and the text is the
+section of the bracket's number from its mark (`SEC. 3602.`) to the next section's, read back at
+most `PAGES_BACK` (3) pages and on at most `PAGES_READ` (6). The label ends `(114 Stat.
+1654A–495)`. Where the bracket names no section or no page shows it, the text is the last
+printed page, whole, and the label ends `the page as printed`. A note's reference to the same
+provision takes the credit's pages. 165 sections of Titles 16, 25, 33, 43 and 54 have such a
+reference in their credit.
 
 **A section's amendments are counted from its source credit** (ADR-0125).
 `scripts/amendment_counts.py` reads title files through the parsers and `apparatus()` and calls
