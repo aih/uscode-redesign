@@ -41,9 +41,11 @@ Read these two files completely. Your group file names them:
   layer files.
 - Open each file by the exact path your group file gives. Use no wildcard and no listing of a
   directory: the directories hold other files for the same sections.
-- Change no file other than your answer files. If you need a scratch file, make a directory of
-  your own with `mktemp -d` and write it there: other workers run at the same time, and a fixed
-  name under /tmp is shared with them.
+- Change no file other than your answer files. If you need a scratch file, make the directory
+  `/tmp/w-GROUP`, where GROUP is the name on the first line of your group file (`/tmp/w-T1608-R22`
+  for group T1608-R22), and write it there. Name that directory in full each time you use it.
+  Other workers run at the same time: a pattern such as `/tmp/tmp.*` or `/tmp/*/x.py` reads or
+  runs their files.
 - Every entry in ATTRIBUTION gets a verdict, `confirm` or `dispute`. Confirm an entry only when
   the packet supports its place, source, kind and basis. A dispute names the note paragraph or
   the statute text that shows the fault.

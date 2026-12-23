@@ -1002,6 +1002,17 @@ The merge of pull request 148 carried the eight sets: on 2026-12-19 `/api/v1/lay
 sets, all live, with the eight at the section counts above, and the section answers of 42 U.S.C.
 301 and 1395y each list a sources layer. The three pages were not opened in a browser.
 
+**Titles 54 and 16.** `t54` (the 366 sections in force of Title 54) is live: pull request 160 was
+merged on 2026-12-23, and after its deploy `/api/v1/layers` lists 208 sets, `t54` among them, and
+the section answer of 54 U.S.C. 100101 lists a sources layer. `t16-01` to `t16-11`, `t16-long`
+and `held-17` are in `provenance/store` with `published` descriptors: 4,459 of the 4,461 sections
+in force of Title 16, built in a session by `claude-opus-5-6` workers on `attribute-5` and
+`review-5` (ADR-0133), with no bill. After the deploy that carries them `/api/v1/layers` should
+list 221 sets, among them `t16-01 true 439`, `t16-long true 2` and `held-17 true 4`, the section
+answers of 16 U.S.C. 1a–7b, 1274, 1536 and 8574 should each list a sources layer, and
+`/app/us/usc/t16/s1536?view=sources` should open with the text marked. No page was opened in a
+browser.
+
 **Title 42, the 25 sections over 12,000 words.** `t42-long-1`, `t42-long-2`, `t42-long-3` and
 `held-16` are in `provenance/store` with `published` descriptors: 13, 5, 5 and 2 sections, built
 in parts in a session by `claude-opus-5-6` workers (ADR-0132), with no bill. On 2026-12-23
