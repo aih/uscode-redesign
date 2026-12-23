@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124, 126, 129, 130]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124, 126, 129, 130, 132]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -63,9 +63,7 @@ sources have been published for that text. Sections that have them:
   [34 U.S.C. 10101](/app/us/usc/t34/s10101?view=sources) to 61101;
 - Title 19, the sections in force other than 1202, from
   [19 U.S.C. 1](/app/us/usc/t19/s1?view=sources) to 4732;
-- Title 42, the sections in force other than 402, 405, 1383, 1395i–3, 1395l, 1395m, 1395u,
-  1395w–4, 1395w–23, 1395w–104, 1395x, 1395ss, 1395ww, 1396a, 1396b, 1396d, 1396n, 1396r,
-  1396r–8, 1397dd, 1437f, 1786, 6295, 7412 and 7545, from
+- Title 42, the sections in force, from
   [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 19531;
 - Title 50, the sections in force other than 3806 and 4565, from
   [50 U.S.C. 1](/app/us/usc/t50/s1?view=sources) to 4852;
@@ -295,6 +293,11 @@ preview.
     word. The sections of Title 42, chapter 116, are read that way: in
     [42 U.S.C. 11001](/app/us/usc/t42/s11001?view=sources) "October 17, 1986" is the editors' for
     the Act's "the date of the enactment of this title".
+13. A section whose text is over 12,000 words is read in parts of at most 6,000 words, cut
+    between its provisions. Each part is read with the paragraphs of the notes that bear on its
+    provisions and the Act texts those paragraphs cite, and the parts' attributions are joined
+    into the section's one layer. The 25 such sections of Title 42 are read that way:
+    [42 U.S.C. 1395ww](/app/us/usc/t42/s1395ww?view=sources) in 12 parts.
 
 The view does not test the Code's editorial decisions.
 

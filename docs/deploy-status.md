@@ -1002,6 +1002,18 @@ The merge of pull request 148 carried the eight sets: on 2026-12-19 `/api/v1/lay
 sets, all live, with the eight at the section counts above, and the section answers of 42 U.S.C.
 301 and 1395y each list a sources layer. The three pages were not opened in a browser.
 
+**Title 42, the 25 sections over 12,000 words.** `t42-long-1`, `t42-long-2`, `t42-long-3` and
+`held-16` are in `provenance/store` with `published` descriptors: 13, 5, 5 and 2 sections, built
+in parts in a session by `claude-opus-5-6` workers (ADR-0132), with no bill. On 2026-12-23
+`/api/v1/layers` lists 138 sets, all live. After the deploy that carries pull request 157 and
+these four it should list 207, among them `t42-long-1 true 13` and `held-16 true 2`, the section
+answers of 42 U.S.C. 402, 1395ww, 1396a and 7412 should each list a sources layer, and every
+section in force of Title 42 then has one: 6,673. The largest layers are those of 42 U.S.C.
+1395ww (368,407 characters of text, 3,439 spans) and 1396a (275,173 characters, 3,335 spans, 96
+sources). `/app/us/usc/t42/s1395ww?view=sources` and `/app/us/usc/t42/s1396a?view=sources` have
+not been opened in a browser, and how long the view takes to mark a text of that size is not
+measured.
+
 **Title 42, the 107 other chapters after chapter 7.** The 19 chapter sets on housing, the 24 on
 nutrition, health and social programs, `held-13` and `held-14` are live: pull request 156 was
 merged on 2026-12-23, and after its deploy `/api/v1/layers` lists 138 sets, all live, and the

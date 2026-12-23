@@ -1089,6 +1089,93 @@ The parts leave out the ten sections `demo-sections` holds (42 U.S.C. 2000d to
 of them in chapter 7: 42 U.S.C. 402, 405, 1383, 1395i–3, 1395l, 1395m, 1395u, 1395w–4, 1395w–23, 1395w–104, 1395x, 1395ss, 1395ww, 1396a, 1396b, 1396d, 1396n, 1396r, 1396r–8, 1397dd, 1437f, 1786, 6295, 7412 and 7545. An answer is at most
 32,000 tokens (`MAX_TOKENS` in `provenance/attribute.py`).
 
+`parts` in a descriptor is the most words of text one request holds (ADR-0132).
+A section of the set with more words is cut between its provisions into parts,
+and each part is a request of its own for the attribution, the return and the
+review, named `t42-s402.p2of4`. A part's request holds the part's segments,
+the paragraphs of the notes that bear on its provisions and the statute texts
+those paragraphs cite. The run joins the parts' answers into one answer and
+builds the section's layer from it. A section passes when every part passed.
+A finding for a part is keyed by the citation and the part
+(`"42 U.S.C. 1396a, part 1"`), and the descriptor of a held section has the
+same `parts` value. `python -m provenance check-answer IDENTIFIER FILE --part N
+--words LIMIT` checks a part's answer.
+
+`t42-long-1.json`, `t42-long-2.json` and `t42-long-3.json` are the 25
+sections of Title 42 whose text is over 12,000 words, each with `"parts":
+6000`: 551,959 words of text in 117 parts. They were built in a session on
+2026-12-23 by `claude-opus-5-6` workers on the fourth prompts, one request to
+a worker.
+
+`t42-long-1` is 42 U.S.C. 402, 405 and 1383 and the ten long sections of
+Medicare, 65 parts. All 13 sections passed.
+
+| Section | Words of text | Parts | Passed the first review | Passed the second review | Spans | Sources |
+|---|---|---|---|---|---|---|
+| 42 U.S.C. 402 | 21,288 | 4 | 2 | 2 | 2,177 | 58 |
+| 42 U.S.C. 405 | 17,257 | 4 | 4 | 0 | 1,286 | 53 |
+| 42 U.S.C. 1383 | 15,418 | 3 | 3 | 0 | 1,286 | 43 |
+| 42 U.S.C. 1395i–3 | 12,011 | 3 | 3 | 0 | 512 | 16 |
+| 42 U.S.C. 1395l | 33,601 | 6 | 4 | 2 | 2,446 | 63 |
+| 42 U.S.C. 1395m | 31,858 | 6 | 5 | 1 | 1,889 | 43 |
+| 42 U.S.C. 1395u | 15,422 | 3 | 1 | 2 | 1,144 | 45 |
+| 42 U.S.C. 1395w–4 | 38,754 | 8 | 7 | 1 | 1,965 | 53 |
+| 42 U.S.C. 1395w–23 | 13,876 | 3 | 3 | 0 | 986 | 18 |
+| 42 U.S.C. 1395w–104 | 12,106 | 3 | 1 | 2 | 514 | 14 |
+| 42 U.S.C. 1395x | 30,987 | 6 | 3 | 3 | 2,062 | 59 |
+| 42 U.S.C. 1395ss | 17,593 | 4 | 4 | 0 | 890 | 21 |
+| 42 U.S.C. 1395ww | 57,727 | 12 | 9 | 3 | 3,439 | 61 |
+
+`t42-long-2` is the seven long sections of Medicaid and the State Children's
+Health Insurance Program, 31 parts. Five sections passed. 42 U.S.C. 1396a,
+part 1, and 1396b, part 3, were held after their second review, on one missed
+change and one dispute.
+
+| Section | Words of text | Parts | Passed the first review | Passed the second review | Spans | Sources |
+|---|---|---|---|---|---|---|
+| 42 U.S.C. 1396a | 43,324 | 8 | 6 | 1 (1 held) | 3,335 | 96 |
+| 42 U.S.C. 1396b | 27,030 | 6 | 5 | 0 (1 held) | 1,648 | 71 |
+| 42 U.S.C. 1396d | 13,244 | 3 | 3 | 0 | 1,349 | 65 |
+| 42 U.S.C. 1396n | 14,038 | 3 | 2 | 1 | 725 | 29 |
+| 42 U.S.C. 1396r | 16,984 | 5 | 3 | 2 | 839 | 20 |
+| 42 U.S.C. 1396r–8 | 13,318 | 3 | 3 | 0 | 992 | 27 |
+| 42 U.S.C. 1397dd | 12,341 | 3 | 2 | 1 | 766 | 23 |
+
+`t42-long-3` is 42 U.S.C. 1437f, 1786, 6295, 7412 and 7545, 21 parts. All 5
+sections passed.
+
+| Section | Words of text | Parts | Passed the first review | Passed the second review | Spans | Sources |
+|---|---|---|---|---|---|---|
+| 42 U.S.C. 1437f | 20,639 | 4 | 3 | 1 | 812 | 55 |
+| 42 U.S.C. 1786 | 17,870 | 4 | 3 | 1 | 917 | 45 |
+| 42 U.S.C. 6295 | 17,813 | 4 | 4 | 0 | 694 | 17 |
+| 42 U.S.C. 7412 | 20,957 | 5 | 5 | 0 | 575 | 9 |
+| 42 U.S.C. 7545 | 16,503 | 4 | 4 | 0 | 847 | 10 |
+
+`held-16.json` is 42 U.S.C. 1396a and 1396b, with `"parts": 6000`, `"review":
+"informed"` and a reader's finding for each held part. The finding for 1396a,
+part 1, adds the editors' mark “section 6” (`orig` “section 4”) at the start of
+“section 682(e)(6) of this title” in subsection (a)(10)(A)(i)(I), where Pub. L.
+100–485 supplied “82(e)(6)”. The finding for 1396b, part 3, gives Pub. L.
+105–33 the run “,0” of “$1,000,000” in subsection (m)(2)(A)(iii) and leaves
+“1” and “00,000” to Pub. L. 99–509, whose “$100,000” held them. The store
+answered the 12 other parts, and the 2 returned parts passed the review that
+read the findings.
+
+The build was 117 attributions, 27 returns and 144 reviews. 92 parts passed
+their first review, 23 their second and 2 on a reader's findings. Every
+attribution passed the run's check, the parts of every section gave
+the section one base, and no join had a finding. A part's attribution request
+is 4,759 to 70,168 words, 3,271,184 in all; the 25 sections asked whole would
+be 2,485,126 words, 33,522 to 239,899 a section. The 25 layers have 3,539,797
+characters of text and 34,095 spans.
+`docs/verification/layer-parts.json` has these figures by section and the
+trial that came first: 42 U.S.C. 1758 and 1437d, which `t42-ch13` and `t42-ch8`
+hold built whole, built again in two parts each, with 123,190 of 123,254
+characters on the source they have in the layers built whole.
+
+With these four sets every section in force of Title 42 has a layer: 6,673.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).
