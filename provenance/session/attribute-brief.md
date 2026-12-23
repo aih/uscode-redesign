@@ -15,10 +15,13 @@ Read these two files completely. Your group file names them:
 ## For each request in your group file, in order
 
 1. Read the request file. It is the section's packet: its text cut into segments, the list of
-   sources, the notes, the footnotes, and the statute text.
+   sources, the notes, the footnotes, and the statute text. A request with a line `PART N of M`
+   is for some provisions of a long section, and the paragraph under that line says what the
+   request holds and what its answer gives.
 2. Work out the answer from the packet, as the instructions say.
 3. Write the answer to the answer file with the Write tool: one JSON object and nothing else.
-4. Check it:
+4. Check it with the command on the request's `Check:` line in your group file. The command has
+   this form, and for a part it ends `--part N --words LIMIT`:
 
    ```
    cd /home/user/uscode-redesign && LAYERS_WORK_DIR=/home/user/layers-work uv run python -m provenance check-answer "<citation>" <answer file>

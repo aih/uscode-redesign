@@ -178,6 +178,39 @@ class Note:
     full: bool
     """Whether the paragraphs go to the model, or the heading alone."""
 
+    cites: tuple[tuple[tuple[str, str], ...], ...] = ()
+    """For each paragraph, its references: (the identifier of what one names,
+    its words in the paragraph)."""
+
+
+@dataclass(frozen=True)
+class Part:
+    """One part of a section that is asked in parts (ADR-0132). `parts.split`
+    makes it."""
+
+    number: int
+    of: int
+    segments: frozenset[str]
+    """The keys of the segments the part holds."""
+
+    provisions: frozenset[str]
+    """The keys of the blocks an answer for the part may give a base: the
+    provisions in the part, and the ones that contain them."""
+
+    says: str
+    """What a request says about the part, before the text."""
+
+    left_out: frozenset[str] = frozenset()
+    """The note paragraphs a request for the part leaves out (`N4.17`)."""
+
+    years: tuple[tuple[str, str], ...] = ()
+    """(a paragraph, the year it falls under) for a paragraph given after the
+    one that opens its year was left out."""
+
+    texts_left_out: frozenset[tuple[str, str]] = frozenset()
+    """(a source's id, a statute text's `href`) for each text a request for
+    the part leaves out."""
+
 
 @dataclass(frozen=True)
 class Packet:
@@ -193,6 +226,8 @@ class Packet:
     sources: tuple[Source, ...]
     notes: tuple[Note, ...]
     warnings: tuple[str, ...] = field(default=())
+    part: Part | None = None
+    """Set where the packet is one part of a section asked in parts."""
 
     def source(self, source_id: str) -> Source | None:
         for source in self.sources:
@@ -289,6 +324,7 @@ def collect(citation_or_identifier: str, fetcher: Fetcher) -> Packet:
             heading=note.heading,
             paragraphs=tuple(p.text for p in note.paragraphs),
             full=note.topic in NOTE_TOPICS,
+            cites=tuple(tuple((ref.href, ref.text) for ref in p.refs) for p in note.paragraphs),
         )
         for note in apparatus.notes
     )

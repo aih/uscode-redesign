@@ -103,16 +103,23 @@ def prompt(name: str) -> str:
 def render(packet: Packet) -> str:
     """The packet as the model reads it."""
     section = packet.section
-    lines: list[str] = [
-        f"SECTION: {packet.citation}. {packet.heading}",
-        f"Release point: {packet.release}",
-        "",
-        "TEXT",
-    ]
-    lines += [f"{s.key} | {section.short(s.block)} | {s.view}" for s in section.segments]
+    part = packet.part
+    lines: list[str] = [f"SECTION: {packet.citation}. {packet.heading}", f"Release point: {packet.release}", ""]
+    segments = section.segments
+    footnotes = section.footnotes
+    if part is not None:
+        # One part of a section asked in parts (ADR-0132): the part's own
+        # segments and footnotes, and below, the notes and statute text that
+        # may bear on it.
+        lines += [f"PART {part.number} of {part.of}", part.says, ""]
+        segments = tuple(s for s in segments if s.key in part.segments)
+        footnotes = tuple(note for note in footnotes if any(f"[^{note.key}]" in s.view for s in segments))
+    years = dict(part.years) if part is not None else {}
+    lines.append("TEXT")
+    lines += [f"{s.key} | {section.short(s.block)} | {s.view}" for s in segments]
 
     lines += ["", "FOOTNOTES"]
-    lines += [f"{note.key} | {note.text}" for note in section.footnotes] or ["(none)"]
+    lines += [f"{note.key} | {note.text}" for note in footnotes] or ["(none)"]
 
     lines += ["", "SOURCE CREDIT", packet.credit or "(none)"]
 
@@ -136,7 +143,11 @@ def render(packet: Packet) -> str:
             headings_only.append(f"{note.key} {note.heading or '(no heading)'}")
             continue
         lines.append(f"{note.key} | {note.heading or '(no heading)'}")
-        lines += [f"{note.key}.{n} | {text}" for n, text in enumerate(note.paragraphs, 1)]
+        for n, text in enumerate(note.paragraphs, 1):
+            key = f"{note.key}.{n}"
+            if part is not None and key in part.left_out:
+                continue
+            lines.append(f"{key} | [{years[key]}] {text}" if key in years else f"{key} | {text}")
     if headings_only:
         lines.append("Other notes, by heading only: " + "; ".join(headings_only))
     if len(lines) and lines[-1] == "NOTES":
@@ -146,6 +157,8 @@ def render(packet: Packet) -> str:
     any_text = False
     for source in packet.sources:
         for text in source.texts:
+            if part is not None and (source.id, text.href) in part.texts_left_out:
+                continue
             any_text = True
             if text.kind == "none":
                 lines.append(f"{source.id} | {text.label} | none: {text.why}")

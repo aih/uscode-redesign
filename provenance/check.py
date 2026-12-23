@@ -47,6 +47,11 @@ def build(packet: Packet, answer: dict[str, Any], *, built: dict[str, str] | Non
     faults: list[str] = []
     entries: list[dict[str, Any]] = []
     laws = {s.id for s in packet.sources if s.kind == "law"}
+    # For one part of a section asked in parts (ADR-0132), the answer names
+    # the part's segments and provisions alone. What is built from it shows
+    # that the answer holds up; the section's layer is built from the parts'
+    # answers joined.
+    part = packet.part
 
     def pointer(value: str, where: str, basis: str) -> str:
         value = (value or "").strip()
@@ -99,12 +104,16 @@ def build(packet: Packet, answer: dict[str, Any], *, built: dict[str, str] | Non
             segment = section.segment(at)
             if segment is None:
                 faults.append(f"{where}: {at} is not a heading of this section")
+            elif part is not None and at not in part.segments:
+                faults.append(f"{where}: {at} is a heading of another part")
             else:
                 by_heading[at] = claim
         else:
             block = section.block_named(at)
             if block is None:
                 faults.append(f"{where}: {at!r} is not a provision of this section")
+            elif part is not None and block.key not in part.provisions:
+                faults.append(f"{where}: {at!r} is a provision of another part")
             elif kind == "editorial":
                 faults.append(f"{where}: a provision cannot have the editors as its base")
             else:
@@ -164,6 +173,9 @@ def build(packet: Packet, answer: dict[str, Any], *, built: dict[str, str] | Non
         segment = section.segment((item.get("seg") or "").strip())
         if segment is None:
             faults.append(f"{where}: {item.get('seg')!r} is not a segment of this section")
+            return None
+        if part is not None and segment.key not in part.segments:
+            faults.append(f"{where}: {segment.key} is a segment of another part")
             return None
         try:
             span = segment.locate(item.get("quote", ""), item.get("within") or None)

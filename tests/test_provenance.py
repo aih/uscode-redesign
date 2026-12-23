@@ -21,11 +21,15 @@ import pytest
 
 from ingest.parser import parser_for_fragment
 from ingest.records import Apparatus, ApparatusNote, ApparatusParagraph, Reference, utf16_length
-from provenance import attribute, batches, check, review
+from provenance import attribute, batches, check, parts, review
 from provenance import layer as layer_format
 from provenance.__main__ import command_run, slug
 from provenance.collect import (
     EDITORS,
+    Note,
+    Packet,
+    Source,
+    StatuteText,
     SECTION_CHARS,
     STATUTE_CHARS,
     STATUTES_API,
@@ -2602,3 +2606,446 @@ def test_a_section_that_a_note_says_was_restated_has_no_enacted_text(packet, ans
     built = check.build(packet, restated)
     assert built.faults == []
     assert "enacted" not in {span["k"] for span in built.layer["spans"]}
+
+
+# ------------------------------------------------- a section asked in parts
+
+
+def part_answers(pieces, answer):
+    """The hand answer for the section as an answer for each part: the bases
+    for the section, for `H*` and for the part's provisions and headings, and
+    the marks and errors on the part's segments."""
+    section = pieces[0].section
+
+    def here(part, base):
+        at = base["at"]
+        if at in (".", "H*"):
+            return True
+        if at.startswith("H"):
+            return at in part.segments
+        return section.block_named(at).key in part.provisions
+
+    return [
+        {
+            "bases": [base for base in answer["bases"] if here(piece.part, base)],
+            **{
+                member: [item for item in answer.get(member, []) if item["seg"] in piece.part.segments]
+                for member in ("marks", "errors", "differences")
+            },
+        }
+        for piece in pieces
+    ]
+
+
+def test_a_long_section_is_cut_at_its_provisions_into_parts(packet):
+    assert parts.words(packet) == 925
+    assert parts.split(packet, 925) == [packet] and parts.split(packet, None) == [packet]
+
+    pieces = parts.split(packet, 300)
+    section = packet.section
+    assert [(piece.part.number, piece.part.of) for piece in pieces] == [(1, 4), (2, 4), (3, 4), (4, 4)]
+    held = [sorted(piece.part.segments, key=lambda key: (key[0], int(key[1:]))) for piece in pieces]
+    assert held[0] == ["H1", "H2", "H3", "H4", "S1", "S2", "S3"]
+    assert held[3] == ["H12", "H13", "S17", "S18"]
+    assert sorted(key for keys in held for key in keys) == sorted(segment.key for segment in section.segments)
+    # A part's provisions are the ones in it and the ones around them.
+    assert sorted(section.short(key) for key in pieces[1].part.provisions) == [
+        ".", "a", "a/3", "a/4", "a/5", "a/6", "a/6/A", "a/6/B",
+    ]  # fmt: skip
+    assert "this request is for part 1: the provisions `a/1` and `a/2`, with the words of `a`" in pieces[0].part.says
+    assert "that contains the part (`a`)" in pieces[1].part.says
+    assert "this request is for part 4: the provisions `b` and `c`. " in pieces[3].part.says
+    assert "contains the part" not in pieces[3].part.says
+
+
+def test_a_request_for_a_part_holds_its_text_and_the_notes_that_bear_on_it(packet):
+    pieces = parts.split(packet, 300)
+    whole = attribute.render(packet)
+    first, second, third, last = (attribute.render(piece) for piece in pieces)
+
+    assert second.splitlines()[:5] == [*whole.splitlines()[:3], "PART 2 of 4", pieces[1].part.says]
+    text = second.split("\nTEXT\n")[1].split("\n\nFOOTNOTES\n")[0].splitlines()
+    assert [line.split(" | ")[0] for line in text] == ["H5", "S4", "H6", "S5", "H7", "S6", "H8", "S7", "S8", "S9"]
+    assert all(line in whole.splitlines() for line in text)
+    assert second.split("\nSOURCES\n")[1].split("\n\nNOTES\n")[0] == whole.split("\nSOURCES\n")[1].split("\n\nNOTES\n")[0]
+
+    # `Subsec. (a)(6)(A).`, `Subsec. (a)(6) to (9).` and `Subsec. (a)(6).` are
+    # given to the part that holds (a)(6), and the second to the part that
+    # holds (a)(7) to (9) as well; `referred to in subsecs. (b) and (c)` to the last.
+    given = lambda request: [line.split(" | ")[0] for line in request.split("\nNOTES\n")[1].splitlines() if line.startswith("N") and "." in line.split(" | ")[0]]
+    assert given(whole) == ["N2.1", "N3.1", "N3.2", "N3.3", "N9.1"]
+    assert given(first) == ["N9.1"]
+    assert given(second) == ["N3.1", "N3.2", "N3.3", "N9.1"]
+    assert given(third) == ["N3.2", "N9.1"]
+    assert given(last) == ["N2.1", "N9.1"]
+    # The Act the credit names first is in every part; an amending Act's
+    # provision is in the parts that are given a paragraph that cites it.
+    texts = lambda request: [line.split(" | ")[0] for line in request.split("\nSTATUTE TEXT\n")[1].splitlines() if " | ocr" in line]
+    assert texts(whole) == ["pl-92-318", "pl-93-568", "pl-94-482", "pl-96-88", "pl-96-88", "pl-99-514"]
+    assert texts(first) == ["pl-92-318", "pl-96-88", "pl-96-88"]
+    assert texts(second) == texts(whole)
+    assert texts(third) == ["pl-92-318", "pl-94-482", "pl-96-88", "pl-96-88"]
+
+
+@pytest.mark.parametrize(
+    "opening,provisions",
+    [
+        ("2025—Subsec. (b)(2). Pub. L. 118–273, § 2(b)(1), substituted", [("b", "2")]),
+        ("Subsec. (e)(2)(C), (D)(i). Pub. L. 118–273, § 3(b), substituted", [("e", "2")]),
+        ("Subsec. (c)(3) to (5). Pub. L. 108–203 redesignated", [("c", "3"), ("c", "4"), ("c", "5")]),
+        ("Subsecs. (a), (c)(1) to (3). Pub. L. 1", [("a", None), ("c", "1"), ("c", "2"), ("c", "3")]),
+        ("Subsecs. (x) to (bb). Pub. L. 1", [("x", None), ("y", None), ("z", None), ("aa", None), ("bb", None)]),
+        ("1988—Subsecs. (b)(4)(A)(ii)(II), (c)(2)(A)(ii)(II). Pub. L. 100–647", [("b", "4"), ("c", "2")]),
+        ("Subsecs. (h), (i). Pub. L. 98–21 redesignated", [("h", None), ("i", None)]),
+        ("Subsec. (b)(1). Act Aug. 1, 1956, ch. 836, § 102(d)(1), inserted", [("b", "1")]),
+        # A clause of the provision before or another subsection: not read.
+        ("Subsecs. (b)(1)(A)(i), (ii). Pub. L. 1", None),
+        ("Subsec. (a), concluding provisions. Pub. L. 1", None),
+        ("Pub. L. 98–21, § 301(a)(6), inserted", None),
+        ("1939—Act Aug. 10, 1939, amended section generally.", None),
+        ("Par. (3). Pub. L. 1", None),
+    ],
+)
+def test_the_provisions_the_opening_words_of_a_note_paragraph_name(opening, provisions):
+    assert parts.named(opening) == provisions
+
+
+def test_the_provisions_a_references_in_text_paragraph_names():
+    assert parts.referred("This chapter, referred to in subsecs. (b) and (c), was in the original") == [("b", None), ("c", None)]
+    assert parts.referred("Section 302 of the Act, referred to in subsec. (d)(2)(C)(ii)(I), probably means") == [("d", "2")]
+    assert parts.referred("The Act, referred to in text, is act Aug. 14, 1935") is None
+
+
+def test_the_sections_a_citation_lists_after_a_law():
+    assert parts.sections_after(", §§ 307(a)(1), 308(b)(1), substituted “age 60”") == ["/s307/a/1", "/s308/b/1"]
+    assert parts.sections_after(", §§ 306(c)(4), 308(b) (2), (3), inserted") == ["/s306/c/4", "/s308"]
+    assert parts.sections_after(", §§ 108(a)–(c), 112(a), substituted") == ["/s108", "/s112/a"]
+    assert parts.sections_after(", §§ 301–303, added") == []
+    assert parts.sections_after(" substituted “x” for “y”") == []
+
+
+def lettered(*subsections, notes=(), sources=()):
+    """A packet for a section of one-sentence subsections, each `(letter,
+    words)`, with an Amendments note of the paragraphs `notes`, each `(text,
+    the provisions of Pub. L. 1–1 it cites)`."""
+    xml = f'<section {NS} identifier="/us/usc/t0/s1"><num>§ 1.</num><heading> Name</heading>' + "".join(
+        f'<subsection identifier="/us/usc/t0/s1/{letter}"><num>({letter})</num><content> {words}</content></subsection>'
+        for letter, words in subsections
+    ) + "</section>"
+    note = Note(
+        key="N1",
+        index=0,
+        topic="amendments",
+        heading="Amendments",
+        paragraphs=tuple(text for text, _ in notes),
+        full=True,
+        cites=tuple(tuple((f"/us/pl/1/1{below}", f"Pub. L. 1–1{words}") for below, words in cited) for _, cited in notes),
+    )
+    first = Source(id="pl-1-0", kind="law", label="Pub. L. 1–0", href="/us/pl/1/0", texts=(StatuteText("/us/pl/1/0/s1", None, "Pub. L. 1–0, § 1", "gpo", "x"),))
+    return Packet("/us/usc/t0/s1", "0 U.S.C. 1", "Name", "1-1", "0" * 64, None, xml, text_of(xml), "(Pub. L. 1–0.)", (first, *sources, Source(EDITORS, "editors", "Code editors")), (note,))
+
+
+FOUR = [("a", "one two three four"), ("b", "one two three four"), ("c", "one two three four"), ("d", "one two three four")]
+
+
+def test_a_paragraph_goes_with_the_one_before_it_and_a_redesignated_subsection_with_its_old_letter():
+    """Two parts, (a) and (b) then (c) and (d). A paragraph without opening
+    words is on the provision of the paragraph before it; one that opens a
+    year without naming a provision is for the whole section; (d) was (b)
+    until 1990, so what a note says of (b) may be in either part."""
+    amended = Source(
+        id="pl-1-1",
+        kind="law",
+        label="Pub. L. 1–1",
+        href="/us/pl/1/1",
+        texts=tuple(StatuteText(f"/us/pl/1/1/{tail}", None, f"Pub. L. 1–1, § {tail}", "gpo", "x") for tail in ("s2", "s2/a", "s3", "s4", "s9")),
+    )
+    packet = lettered(
+        *FOUR,
+        notes=[
+            ("1995—Subsec. (c). Pub. L. 1–1, § 3, inserted “x”.", [("/s3", ", § 3")]),
+            ("Pub. L. 1–1, § 4, inserted “y”.", [("/s4", ", § 4")]),
+            ("1990—Subsec. (d). Pub. L. 1–1, § 5, redesignated subsec. (b) as (d).", [("/s5", ", § 5")]),
+            ("1985—Subsec. (a). Pub. L. 1–1, § 2(a), inserted “z”.", [("/s2/a", ", § 2(a)")]),
+            ("Subsec. (b). Pub. L. 1–1, § 6, inserted “w”.", [("/s6", ", § 6")]),
+            ("1980—Pub. L. 1–1, § 7, amended section generally.", [("/s7", ", § 7")]),
+        ],
+        sources=(amended,),
+    )
+    first, second = parts.split(packet, 12)
+    assert [sorted(piece.part.left_out) for piece in (first, second)] == [["N1.1", "N1.2"], ["N1.4"]]
+    # 1990 and 1985 open with paragraphs the second part is not given … and
+    # the year stands before the paragraph that is.
+    assert first.part.years == () and second.part.years == (("N1.5", "1985"),)
+    assert "N1.5 | [1985] Subsec. (b). Pub. L. 1–1, § 6" in attribute.render(second)
+    # § 2(a) holds what the first part's paragraph cites, so § 2 gives way to
+    # it there; no paragraph cites § 9 or its section, so every part has it.
+    left = lambda piece: sorted(href.removeprefix("/us/pl/1/1/") for _, href in piece.part.texts_left_out)
+    assert left(first) == ["s2", "s3", "s4"]
+    assert left(second) == ["s2", "s2/a"]
+
+
+def test_a_subsection_of_another_section_is_no_redesignation_in_this_one():
+    """42 U.S.C. 1395ww: former subsection (d) became subsection (j) of
+    another section, so what a note says of (d) is not on this section's (j)."""
+    moved = (
+        "1983—Subsec. (a). Pub. L. 1–1, § 3, added subsec. (a) and redesignated former subsec. (a), relating to "
+        "charges, as subsec. (c) of section 1814 of act Aug. 14, 1935, which is classified to subsec. (c) of section 1395f of this title."
+    )
+    packet = lettered(
+        *FOUR,
+        notes=[(moved, [("/s3", ", § 3")]), ("1980—Subsec. (a). Pub. L. 1–1, § 4, inserted “y”.", [("/s4", ", § 4")])],
+    )
+    first, second = parts.split(packet, 12)
+    assert [sorted(piece.part.left_out) for piece in (first, second)] == [[], ["N1.1", "N1.2"]]
+    here = moved.replace("as subsec. (c) of section 1814 of act Aug. 14, 1935, which is classified to subsec. (c) of section 1395f of this title", "as subsec. (c)")
+    packet = lettered(*FOUR, notes=[(here, [("/s3", ", § 3")]), ("1980—Subsec. (a). Pub. L. 1–1, § 4, inserted “y”.", [("/s4", ", § 4")])])
+    first, second = parts.split(packet, 12)
+    assert [sorted(piece.part.left_out) for piece in (first, second)] == [[], []]
+
+
+def test_a_provision_out_of_its_series_stays_with_the_one_before_it():
+    """42 U.S.C. 405: the Code's file has clauses (ii) and (iii) of subsection
+    (j)(6)(C) as provisions of the section, after (j)."""
+    four = "one two three four"
+    packet = lettered(
+        ("a", four), ("j", four), ("ii", "one two"), ("iii", "one two"), ("k", four), ("l", four), ("m", four),
+        notes=[
+            ("1995—Subsec. (j)(6)(C)(ii). Pub. L. 1–1, § 3, inserted “x”.", [("/s3", ", § 3")]),
+            ("Subsec. (l). Pub. L. 1–1, § 4, inserted “y”.", [("/s4", ", § 4")]),
+        ],
+    )  # fmt: skip
+    pieces = parts.split(packet, 12)
+    short = lambda piece: sorted(packet.section.short(key) for key in piece.part.provisions)
+    assert [short(piece) for piece in pieces] == [[".", "a"], [".", "ii", "iii", "j"], [".", "k", "l"], [".", "m"]]
+    assert "part 2: the provisions `j`, `ii` and `iii`. " in pieces[1].part.says
+    assert [sorted(piece.part.left_out) for piece in pieces] == [["N1.1", "N1.2"], ["N1.2"], ["N1.1"], ["N1.1", "N1.2"]]
+
+
+def test_the_answers_to_the_parts_join_into_the_answer_for_the_section(packet, answer, golden):
+    pieces = parts.split(packet, 300)
+    answers = part_answers(pieces, answer)
+    for piece, given in zip(pieces, answers):
+        built = check.build(piece, given)
+        assert built.faults == [] and built.layer is not None
+
+    joined, findings = parts.join(packet, pieces, answers)
+    assert findings == [[], [], [], []]
+    assert [base["at"] for base in joined["bases"]] == [".", "a/6", "a/7", "a/8", "a/9", "H*"]
+    assert joined["marks"] == answer["marks"]
+    layer = check.build(packet, joined).layer
+    assert {**layer, "built": golden["built"]} == golden
+
+
+def test_an_answer_for_a_part_names_its_own_segments_and_provisions(packet, answer):
+    pieces = parts.split(packet, 300)
+    first = part_answers(pieces, answer)[0]
+    elsewhere = next(mark for mark in answer["marks"] if mark["seg"] not in pieces[0].part.segments)
+    wrong = {
+        **first,
+        "bases": [*first["bases"], {"at": "a/6", "source": "pl-93-568", "basis": "note", "note": "N3.3"}, {"at": "H12", "source": "ed", "basis": "statute", "note": ""}],
+        "marks": [*first["marks"], elsewhere],
+    }
+    faults = check.build(pieces[0], wrong).faults
+    assert f"B{len(first['bases']) + 1}: 'a/6' is a provision of another part" in faults
+    assert f"B{len(first['bases']) + 2}: H12 is a heading of another part" in faults
+    assert f"M{len(first['marks']) + 1}: {elsewhere['seg']} is a segment of another part" in faults
+    # A provision that contains the part can be given a base.
+    around = {**first, "bases": [*first["bases"], {"at": "a", "source": "pl-92-318", "basis": "credit", "note": ""}]}
+    assert check.build(pieces[0], around).faults == []
+
+
+def test_parts_that_give_a_provision_they_share_different_bases_each_have_a_finding(packet, answer):
+    pieces = parts.split(packet, 300)
+    answers = part_answers(pieces, answer)
+    answers[1] = {**answers[1], "bases": [*answers[1]["bases"], {"at": "a", "source": "pl-94-482", "basis": "note", "note": "N3.2"}]}
+    _, findings = parts.join(packet, pieces, answers)
+    assert findings[3] == []  # (b) and (c) are no part of (a)
+    assert findings[0] == findings[1] == findings[2] and len(findings[0]) == 1
+    assert findings[0][0].startswith(
+        "the parts of the section are answered apart, and their answers give the provision `a` different bases: "
+        "part 1 gives pl-92-318 (credit, as the base of `.`); part 2 gives pl-94-482 (note N3.2); "
+        "part 3 gives pl-92-318 (credit, as the base of `.`). A provision has one base"
+    )
+
+
+def test_a_heading_keeps_the_source_its_own_part_gives_it(packet, answer, golden):
+    """`H*` is the editors' in three parts, and the last part says its two
+    headings are the Act's: the joined answer names those two."""
+    pieces = parts.split(packet, 300)
+    answers = part_answers(pieces, answer)
+    answers[3] = {**answers[3], "bases": [{"at": ".", "source": "pl-92-318", "basis": "credit", "note": ""}]}
+    joined, findings = parts.join(packet, pieces, answers)
+    assert findings == [[], [], [], []]
+    named = [(base["at"], base["source"], base["basis"]) for base in joined["bases"] if base["at"].startswith("H")]
+    assert named == [("H*", "ed", "statute"), ("H12", "pl-92-318", "credit"), ("H13", "pl-92-318", "credit")]
+    layer = check.build(packet, joined).layer
+    theirs = [span["s"] for span in layer["spans"] if span["t"].strip() in ("Institution of higher education defined",)]
+    assert layer is not None and len(layer["spans"]) != len(golden["spans"])
+    assert all(source == "pl-92-318" for source in theirs)
+
+
+def in_parts(tmp_path, monkeypatch, **described):
+    """The arguments of `run --set long --session` for a set of 20 U.S.C.
+    1681 asked in parts of at most 300 words."""
+    import shutil
+
+    import provenance.__main__ as cli
+
+    monkeypatch.setattr(batches, "client", lambda: pytest.fail("a session run sends nothing"))
+    monkeypatch.setattr(cli, "DATA", tmp_path)
+    monkeypatch.setattr(cli, "ROOT", tmp_path / "package")
+    shutil.copytree(FIXTURES / "cache", tmp_path / "cache")
+    (tmp_path / "package" / "sets").mkdir(parents=True)
+    descriptor = {"id": "long", "title": "One section in parts", "parts": 300, "sections": ["20 U.S.C. 1681"], **described}
+    (tmp_path / "package" / "sets" / "long.json").write_text(json.dumps(descriptor), encoding="utf-8")
+    given = {"citation": None, "set": "long", "offline": True, "model": attribute.MODEL, "effort": None, "direct": False, "count_stored": True, "session": True}
+    return type("Args", (), given)()
+
+
+def answer_pending(tmp_path, step, respond):
+    """Write an answer for each request that waits, and return the requests."""
+    waiting = json.loads((tmp_path / "session" / "long" / "pending.json").read_text(encoding="utf-8"))
+    assert {asked["step"] for asked in waiting} == {step}
+    for asked in waiting:
+        Path(asked["answer"]).write_text(json.dumps(respond(asked)), encoding="utf-8")
+    return waiting
+
+
+def test_a_run_asks_a_long_section_in_parts_and_builds_one_layer(packet, answer, golden, tmp_path, monkeypatch):
+    args = in_parts(tmp_path, monkeypatch)
+    pieces = parts.split(packet, 300)
+    answers = dict(zip((f"{slug(packet)}.p{n}of4" for n in range(1, 5)), part_answers(pieces, answer)))
+    entries = {name: check.build(piece, answers[name]).entries for name, piece in zip(answers, pieces)}
+
+    with pytest.raises(batches.Pending):
+        command_run(args)
+    asked = answer_pending(tmp_path, "attribute", lambda request: answers[request["name"]])
+    assert [request["name"] for request in asked] == list(answers)
+    assert Path(asked[2]["request"]).read_text(encoding="utf-8") == attribute.render(pieces[2])
+
+    with pytest.raises(batches.Pending):
+        command_run(args)
+    asked = answer_pending(tmp_path, "review", lambda request: confirmed(entries[request["name"]]))
+    assert len(asked) == 4
+    assert Path(asked[1]["request"]).read_text(encoding="utf-8") == review.params(pieces[1], entries[asked[1]["name"]])["messages"][0]["content"]
+
+    command_run(args)
+    report = json.loads((tmp_path / "sets" / "long" / "report.json").read_text(encoding="utf-8"))
+    assert (report["sections"], report["passed"], report["held"]) == (1, 1, 0)
+    assert report["answers"] == {"attribute": 4, "revise": 0, "review": 4}
+    entry = report["by_section"][slug(packet)]
+    assert list(report["by_section"]) == [slug(packet)]
+    assert (entry["section"], entry["parts"], entry["status"]) == ("20 U.S.C. 1681", 4, "passed")
+    assert [part["section"] for part in entry["by_part"]] == [f"20 U.S.C. 1681, part {n}" for n in range(1, 5)]
+    assert entry["counts"]["marks"] == len(answer["marks"]) and entry["spans"] == len(golden["spans"])
+    layer = json.loads((tmp_path / "sets" / "long" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
+    assert {**layer, "built": golden["built"]} == golden
+    assert sorted(path.name for path in (tmp_path / "sets" / "long").glob("*.layer.json")) == [f"{slug(packet)}.layer.json"]
+
+
+def test_parts_that_disagree_are_returned_with_what_the_others_give(packet, answer, golden, tmp_path, monkeypatch):
+    args = in_parts(tmp_path, monkeypatch)
+    pieces = parts.split(packet, 300)
+    answers = dict(zip((f"{slug(packet)}.p{n}of4" for n in range(1, 5)), part_answers(pieces, answer)))
+    second = f"{slug(packet)}.p2of4"
+    differs = {**answers[second], "bases": [*answers[second]["bases"], {"at": "a", "source": "pl-94-482", "basis": "note", "note": "N3.2"}]}
+
+    with pytest.raises(batches.Pending):
+        command_run(args)
+    answer_pending(tmp_path, "attribute", lambda request: differs if request["name"] == second else answers[request["name"]])
+    with pytest.raises(batches.Pending):
+        command_run(args)
+    # The three parts of (a) go back; the part that holds (b) and (c) is reviewed.
+    waiting = json.loads((tmp_path / "session" / "long" / "pending.json").read_text(encoding="utf-8"))
+    assert sorted((asked["step"], asked["name"][-5:]) for asked in waiting) == [("revise", "p1of4"), ("revise", "p2of4"), ("revise", "p3of4")]
+    said = Path(waiting[1]["request"]).read_text(encoding="utf-8")
+    assert "\nFINDINGS\n- the parts of the section are answered apart, and their answers give the provision `a` different bases: " in said
+    for asked in waiting:
+        Path(asked["answer"]).write_text(json.dumps(answers[asked["name"]]), encoding="utf-8")
+
+    entries = {name: check.build(piece, answers[name]).entries for name, piece in zip(answers, pieces)}
+    with pytest.raises(batches.Pending):
+        command_run(args)
+    answer_pending(tmp_path, "review", lambda request: confirmed(entries[request["name"]]))
+    command_run(args)
+    report = json.loads((tmp_path / "sets" / "long" / "report.json").read_text(encoding="utf-8"))
+    entry = report["by_section"][slug(packet)]
+    assert entry["status"] == "passed" and entry["revised"] is True
+    assert [part["revised"] for part in entry["by_part"]] == [True, True, True, False]
+    layer = json.loads((tmp_path / "sets" / "long" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
+    assert {**layer, "built": golden["built"]} == golden
+
+
+def test_a_section_is_held_while_one_of_its_parts_is(packet, answer, tmp_path, monkeypatch):
+    args = in_parts(tmp_path, monkeypatch)
+    pieces = parts.split(packet, 300)
+    answers = dict(zip((f"{slug(packet)}.p{n}of4" for n in range(1, 5)), part_answers(pieces, answer)))
+    entries = {name: check.build(piece, answers[name]).entries for name, piece in zip(answers, pieces)}
+    third = f"{slug(packet)}.p3of4"
+
+    def reviewed(request):
+        verdicts = confirmed(entries[request["name"]])
+        if request["name"] == third:
+            verdicts["verdicts"][0] = {"id": verdicts["verdicts"][0]["id"], "verdict": "dispute", "reason": "Not the enacting Act."}
+        return verdicts
+
+    for step, respond in (("attribute", lambda request: answers[request["name"]]), ("review", reviewed), ("revise", lambda request: answers[request["name"]])):
+        with pytest.raises(batches.Pending):
+            command_run(args)
+        answer_pending(tmp_path, step, respond)
+    command_run(args)  # the same answer has the same review, which is read from the store
+    report = json.loads((tmp_path / "sets" / "long" / "report.json").read_text(encoding="utf-8"))
+    entry = report["by_section"][slug(packet)]
+    assert (report["passed"], report["held"], entry["status"]) == (0, 1, "held")
+    assert entry["held_for"] == ["part 3: the review disputes it after one return"]
+    assert not list((tmp_path / "sets" / "long").glob("*.layer.json"))
+
+
+def test_a_finding_in_the_descriptor_is_for_the_part_it_names(packet, answer, golden, tmp_path, monkeypatch):
+    args = in_parts(tmp_path, monkeypatch, findings={"20 U.S.C. 1681, part 2": ["The heading is the editors'."]}, review="informed")
+    pieces = parts.split(packet, 300)
+    answers = dict(zip((f"{slug(packet)}.p{n}of4" for n in range(1, 5)), part_answers(pieces, answer)))
+    entries = {name: check.build(piece, answers[name]).entries for name, piece in zip(answers, pieces)}
+    for step in ("attribute", "review"):
+        with pytest.raises(batches.Pending):
+            command_run(args)
+        answer_pending(tmp_path, step, (lambda request: answers[request["name"]]) if step == "attribute" else (lambda request: confirmed(entries[request["name"]])))
+    with pytest.raises(batches.Pending):
+        command_run(args)
+    (asked,) = answer_pending(tmp_path, "revise", lambda request: answers[request["name"]])
+    assert asked["name"].endswith(".p2of4")
+    assert "- a reader of the set: The heading is the editors'." in Path(asked["request"]).read_text(encoding="utf-8")
+    with pytest.raises(batches.Pending):
+        command_run(args)
+    (asked,) = answer_pending(tmp_path, "review", lambda request: confirmed(entries[request["name"]]))
+    assert "A READER'S FINDINGS" in Path(asked["request"]).read_text(encoding="utf-8")
+    command_run(args)
+    report = json.loads((tmp_path / "sets" / "long" / "report.json").read_text(encoding="utf-8"))
+    entry = report["by_section"][slug(packet)]
+    assert entry["status"] == "passed" and entry["by_part"][1]["returned_for"] == ["The heading is the editors'."]
+    layer = json.loads((tmp_path / "sets" / "long" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
+    assert {**layer, "built": golden["built"]} == golden
+
+
+def test_an_answer_file_for_a_part_is_checked_against_the_part(packet, answer, tmp_path, monkeypatch, capsys):
+    import shutil
+
+    import provenance.__main__ as cli
+
+    monkeypatch.setattr(cli, "DATA", tmp_path)
+    shutil.copytree(FIXTURES / "cache", tmp_path / "cache")
+    pieces = parts.split(packet, 300)
+    path = tmp_path / "answer.json"
+    path.write_text(json.dumps(part_answers(pieces, answer)[1]), encoding="utf-8")
+
+    def check_answer(**given):
+        cli.command_check_answer(type("Args", (), {"citation": "20 U.S.C. 1681", "review": None, "path": str(path), "words": 300, **given})())
+        return capsys.readouterr().out
+
+    assert check_answer(part=2).startswith("ok: ")
+    with pytest.raises(SystemExit):
+        check_answer(part=1)
+    assert "is a segment of another part" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="the section has no part 5 at 300 words"):
+        check_answer(part=5)
