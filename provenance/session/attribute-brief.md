@@ -35,6 +35,8 @@ Read these two files completely. Your group file names them:
   read any other file under /home/user/uscode-redesign, /home/user/layers-work or
   /mnt/project-files, and do not search the web. Do not read other answers, test fixtures or
   layer files: each answer has to be independent work.
+- Open each file by the exact path your group file gives. Use no wildcard and no listing of a
+  directory: the directories hold other files for the same sections.
 - Change no file other than your answer files.
 - A quote is copied from its segment character for character. The packet uses typographic
   quotation marks and dashes.

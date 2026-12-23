@@ -38,6 +38,8 @@ Read these two files completely. Your group file names them:
   read any other file under /home/user/uscode-redesign, /home/user/layers-work or
   /mnt/project-files, and do not search the web. Do not read other answers, test fixtures or
   layer files.
+- Open each file by the exact path your group file gives. Use no wildcard and no listing of a
+  directory: the directories hold other files for the same sections.
 - Change no file other than your answer files.
 - Every entry in ATTRIBUTION gets a verdict, `confirm` or `dispute`. Confirm an entry only when
   the packet supports its place, source, kind and basis. A dispute names the note paragraph or

@@ -10,3 +10,8 @@ session's.
 The workers that returned sections of `t19` on the descriptor's `findings` (2026-12-09) had one
 more sentence: "Where a finding that begins "a reader of the set:" differs from another finding,
 follow the reader's."
+
+Since 2026-12-23 the workers are `claude-opus-5-6` (ADR-0129), and both briefs have one more
+rule: a worker opens each file by the exact path its group file gives, with no wildcard and no
+listing of a directory. A worker's prompt names its brief and its group file and ends with the
+note of BUILDLOG 175.

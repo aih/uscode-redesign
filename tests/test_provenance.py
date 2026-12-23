@@ -32,6 +32,8 @@ from provenance.collect import (
     CODE_API,
     CollectError,
     _act_name,
+    _credit_date,
+    act_name,
     _placed,
     _positive_law,
     _read_credit,
@@ -234,6 +236,49 @@ class _Answer:
 
     def __exit__(self, *exc):
         return False
+
+
+def test_a_host_that_knows_the_caller_is_sent_its_token_at_its_own_pace(tmp_path, monkeypatch):
+    from provenance.http import known_callers
+
+    setting = '{"statutes.example": {"token": "stat_abc", "delay": 0.25}, "slow.example": {"delay": 3}}'
+    callers = known_callers(setting)
+    assert callers == {"statutes.example": ("stat_abc", 0.25), "slow.example": (None, 3.0)}
+    assert known_callers("") == {}
+    monkeypatch.setenv("LAYERS_API_TOKENS", setting)
+    assert Fetcher(tmp_path).callers == callers
+
+    sent, waits = [], []
+
+    def urlopen(request, timeout):
+        sent.append((request.full_url, request.get_header("Authorization")))
+        return _Answer(200, {})
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr("provenance.http.time.sleep", waits.append)
+    fetcher = Fetcher(tmp_path, delay=1.0, callers=callers)
+    for url in ("https://statutes.example/a", "https://statutes.example/b", "https://code.example/a", "https://code.example/b"):
+        fetcher.get(url)
+    assert sent == [
+        ("https://statutes.example/a", "Bearer stat_abc"),
+        ("https://statutes.example/b", "Bearer stat_abc"),
+        ("https://code.example/a", None),
+        ("https://code.example/b", None),
+    ]
+    # One wait before the second request to each host: the caller's pace, then the fetcher's.
+    assert len(waits) == 2 and 0.2 < waits[0] <= 0.25 and 0.9 < waits[1] <= 1.0
+
+    # A token the site refuses is no answer for the address: the run stops and nothing is cached.
+    def refused(request, timeout):
+        raise _refusal(request.full_url, 401)
+
+    monkeypatch.setattr(urllib.request, "urlopen", refused)
+    with pytest.raises(FetchError, match="answered 401 to the caller's token"):
+        fetcher.get("https://statutes.example/c")
+    with pytest.raises(NotCached):
+        Fetcher(tmp_path, offline=True).get("https://statutes.example/c")
+    # A host that was sent no token keeps its 401 as the address's answer.
+    assert fetcher.get("https://code.example/c").status == 401
 
 
 def _refusal(url, status, headers=None):
@@ -1050,6 +1095,114 @@ def test_a_law_cited_twice_without_a_section_has_one_text():
     assert [(t.href, t.kind) for t in law.texts] == [("/us/pl/104/208/dC/tIII", "none")]
 
 
+#: Pub. L. 99–499 as the site has it: no law, and its Statute Compilation.
+COMPILED = "/us/sComp/99/499"
+UNLOADED = {"congress": 99, "number": 499, "identifier": "/us/pl/99/499", "loaded": False}
+SARA = "Superfund Amendments and Reauthorization Act of 1986"
+COMPILATION = {
+    COMPILED: {
+        "served_identifier": COMPILED,
+        "resolution": "exact",
+        "level": "compilation",
+        "view": "compiled",
+        "law": UNLOADED,
+        "currency": {"kind": "compiled", "current_through": {"pl": "116-92", "enacted": "2019-12-20"}},
+        "compilation": {"short_titles": [SARA, "Emergency Planning and Community Right-To-Know Act of 1986"]},
+        "children": [
+            {"identifier": f"{COMPILED}/s1", "is_section": True},
+            {"identifier": f"{COMPILED}/tIII", "is_section": False},
+        ],
+    },
+    f"{COMPILED}/s1": {"text": f"SECTION 1. SHORT TITLE AND TABLE OF CONTENTS. This Act may be cited as the “{SARA}”."},
+    # Subtitle A stands between the title and the section.
+    f"{COMPILED}/tIII/s301": {"served_identifier": f"{COMPILED}/tIII", "resolution": "prefix", "level": "title", "law": UNLOADED},
+    f"{COMPILED}/s301": {
+        "served_identifier": f"{COMPILED}/tIII/stA/s301",
+        "resolution": "section_number",
+        "level": "section",
+        "law": UNLOADED,
+        "text": "SEC. 301. ESTABLISHMENT OF STATE COMMISSIONS. (a) Not later than six months after the date of the "
+        "enactment of this title, the Governor of each State shall appoint a State emergency response commission.",
+        "occurrences": 1,
+        "provision": None,
+    },
+}
+EPCRA_CREDIT = "(Pub. L. 99–499, title III, § 301, Oct. 17, 1986, 100 Stat. 1729.)"
+EPCRA_REFS = (
+    Reference("/us/pl/99/499/tIII/s301", "Pub. L. 99–499, title III, § 301"),
+    Reference("/us/stat/100/1729", "100 Stat. 1729"),
+)
+
+
+def test_a_law_the_site_does_not_hold_is_read_from_its_statute_compilation():
+    apparatus = Apparatus(credit=EPCRA_CREDIT, credit_refs=EPCRA_REFS, notes=())
+    site = _Statutes(COMPILATION)
+    warnings: list[str] = []
+    law = _sources(apparatus, site, warnings)[0]
+    assert warnings == []
+    [text] = law.texts
+    # The text keeps the address the Code cites it by, and says where it was read and through which law.
+    assert (text.href, text.served, text.kind) == ("/us/pl/99/499/tIII/s301", f"{COMPILED}/tIII/stA/s301", "compiled")
+    assert text.label == "Pub. L. 99–499, title III, § 301, as compiled with amendments through Pub. L. 116–92"
+    assert text.text.startswith("SEC. 301. ESTABLISHMENT OF STATE COMMISSIONS.")
+    # The law keeps its own address. Its date is the credit's, and its name the one the compilation's first section gives.
+    assert (law.id, law.href, law.enacted, law.title, law.name, law.stat) == (
+        "pl-99-499", "/us/pl/99/499", "1986-10-17", SARA, SARA, None,
+    )  # fmt: skip
+    # The law is asked for first, and the compilation where the site answers 404.
+    assert site.asked[0] == quote(STATUTES_API, "/us/pl/99/499/tIII/s301")
+    assert site.asked[1:4] == [COMPILED, f"{COMPILED}/tIII/s301", f"{COMPILED}/s301"]
+
+    # No compilation: no text, and the date is still the credit's.
+    warnings = []
+    bare = _sources(apparatus, _Statutes({}), warnings)[0]
+    assert [(t.kind, t.why) for t in bare.texts] == [("none", "the Statutes at Large site answered 404")]
+    assert (bare.enacted, bare.title, bare.name) == ("1986-10-17", None, None)
+    assert warnings == ["/us/pl/99/499: no statute text (the Statutes at Large site answered 404)"]
+    # A compilation under the same numbers that names another law as its own is not read.
+    other = COMPILATION | {COMPILED: COMPILATION[COMPILED] | {"law": {"identifier": "/us/act/1986-10-17/ch499"}}}
+    assert [t.kind for t in _sources(apparatus, _Statutes(other), [])[0].texts] == ["none"]
+    # A compilation without the provision gives no text, and still the law's name.
+    without = {key: COMPILATION[key] for key in (COMPILED, f"{COMPILED}/s1")}
+    unread = _sources(apparatus, _Statutes(without), [])[0]
+    assert ([t.kind for t in unread.texts], unread.name) == (["none"], SARA)
+    assert act_name("/us/pl/99/499", _Statutes(COMPILATION)) == SARA
+    # A law the site holds is not read from a compilation of it.
+    held = COMPILATION | {COMPILED: COMPILATION[COMPILED] | {"law": UNLOADED | {"loaded": True}}}
+    assert [t.kind for t in _sources(apparatus, _Statutes(held), [])[0].texts] == ["none"]
+
+
+def test_a_layer_says_a_law_read_from_a_compilation_has_no_text_as_enacted(packet, answer):
+    from dataclasses import replace
+
+    first = packet.sources[0]
+    compiled = tuple(replace(text, kind="compiled") for text in first.texts if text.kind != "none")
+    assert compiled
+    changed = replace(packet, sources=(replace(first, texts=compiled), *packet.sources[1:]))
+    request = attribute.render(changed)
+    assert f"pl-92-318 | {compiled[0].label} | compiled" in request
+    built = check.build(changed, answer, built={"prompt": "hand", "model": "none"})
+    assert built.faults == []
+    assert built.layer["sources"][0]["text"] == "none"
+    layer_format.validate(built.layer)
+
+
+def test_the_date_the_credit_prints_for_a_law():
+    credit = (
+        "(Pub. L. 96–510, title I, § 126, as added Pub. L. 99–499, title I, § 126(a), Oct. 17, 1986, 100 Stat. 1690; "
+        "amended Pub. L. 101–508, title VI, § 6301, Nov. 5, 1990, 104 Stat. 1388–319.)"
+    )
+
+    def printed(href, text):
+        return _credit_date(credit, [Reference(href, text)])
+
+    assert printed("/us/pl/99/499/tI/s126/a", "Pub. L. 99–499, title I, § 126(a)") == "1986-10-17"
+    assert printed("/us/pl/101/508/tVI/s6301", "Pub. L. 101–508, title VI, § 6301") == "1990-11-05"
+    # The date after "as added" is the adding law's.
+    assert printed("/us/pl/96/510/tI/s126", "Pub. L. 96–510, title I, § 126") is None
+    assert printed("/us/pl/100/1", "Pub. L. 100–1") is None
+
+
 def _naming(law, sections):
     """The site as far as a law's name goes: the law's and each part's list of
     children, in the order the sections are given, and each section's text."""
@@ -1233,7 +1386,7 @@ def test_notes_that_bear_on_origin_go_in_full_and_the_rest_by_heading(packet):
 
 def test_the_request_is_the_instructions_then_the_packet(packet):
     request = attribute.params(packet)
-    assert request["model"] == "claude-opus-5-5"
+    assert request["model"] == "claude-opus-5-6"
     assert request["system"][0]["cache_control"] == {"type": "ephemeral"}
     assert "{method}" not in request["system"][0]["text"]
     assert request["messages"][0]["content"].startswith("SECTION: 20 U.S.C. 1681. Sex\n")
@@ -1495,7 +1648,7 @@ def test_the_review_is_shown_which_occurrence_a_mark_is_about(packet, answer):
 def test_a_prompt_names_its_method_and_an_earlier_one_reads_as_it_did():
     first = attribute.prompt("attribute-1")
     second = attribute.prompt(attribute.PROMPT)
-    assert attribute.PROMPT == "attribute-3" and review.PROMPT == "review-3"
+    assert attribute.PROMPT == "attribute-4" and review.PROMPT == "review-4"
     assert '"this chapter" or "this subchapter" where the Act says "this title"' in first
     assert "{method" not in first and "{method" not in second
     # The second method marks the word that changed and not the words beside it.
@@ -1515,6 +1668,20 @@ def test_a_prompt_names_its_method_and_an_earlier_one_reads_as_it_did():
         assert sentence in second and sentence in attribute.prompt(review.PROMPT)
         assert sentence not in earlier and sentence not in attribute.prompt("review-2")
     assert "an entry that follows the note is right" in attribute.prompt(review.PROMPT)
+    # The fourth method states the points the readers of the earlier sets
+    # settled: the runs inside a substitution, digits, a rewritten citation.
+    third = attribute.prompt("attribute-3")
+    for sentence in (
+        "the words that stand in both keep the source they had",
+        "A number or a year takes the smallest run of digits that changed",
+        "is one run that begins with its first word",
+        "is marked with its parentheses",
+    ):
+        assert sentence in second and sentence in attribute.prompt(review.PROMPT)
+        assert sentence not in third and sentence not in attribute.prompt("review-3")
+    # It says what statute text read from a compilation is.
+    compiled = "`compiled` statute text is in the Act's own words"
+    assert compiled in second and compiled in attribute.prompt(review.PROMPT) and compiled not in third
 
 
 def test_the_token_counter_is_given_the_schema_of_the_answer(monkeypatch, packet):
@@ -1574,7 +1741,7 @@ def test_a_run_from_stored_answers_makes_no_call_and_writes_the_layer(packet, an
     assert report["total"]["input_tokens"] == 10_000 and report["total"]["output_tokens"] == 4_000
     assert report["total"]["dollars"] == pytest.approx((10_000 * 2 + 4_000 * 10) / 1_000_000)
     written = json.loads((tmp_path / "sets" / "adhoc" / f"{slug(packet)}.layer.json").read_text(encoding="utf-8"))
-    assert written["built"] == {"pipeline": "layers-1", "prompt": "attribute-3+review-3", "model": "claude-opus-5-5"}
+    assert written["built"] == {"pipeline": "layers-1", "prompt": "attribute-4+review-4", "model": "claude-opus-5-6"}
     assert {**written, "built": golden["built"]} == golden
 
 

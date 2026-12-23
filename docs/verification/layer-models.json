@@ -1,0 +1,1054 @@
+{
+ "what": "Forty sections of Title 42 that claude-opus-5-5 workers built in sessions, answered again by claude-opus-5-6 workers on the same requests (attribute-3, review-3), and compared with the layers the site serves. A record of one run on 2026-12-23 (ADR-0129); workers of a session made the answers, so no command regenerates it.",
+ "date": "2026-12-23",
+ "prompts": [
+  "attribute-3",
+  "review-3"
+ ],
+ "sample": {
+  "sections": 40,
+  "chosen": "random, seed 4256, among built sections whose attribution request is 1,200 to 8,000 words, by part of the title and by how the section passed with claude-opus-5-5",
+  "by_part": {
+   "chapter 7": 14,
+   "chapter 6A": 13,
+   "other chapters": 13
+  },
+  "by_outcome_with_opus_5_5": {
+   "passed the first review": 19,
+   "passed the second review": 13,
+   "held for a reader": 8
+  },
+  "request_words": 138004,
+  "text_characters": 273356,
+  "requests_equal_to_the_earlier_build": 40
+ },
+ "first_reviews": {
+  "opus_5_5_answers_reviewed_by_opus_5_5": {
+   "passed": 19,
+   "disputed": 29,
+   "missed": 36
+  },
+  "opus_5_5_answers_reviewed_by_opus_5_6": {
+   "passed": 27,
+   "disputed": 14,
+   "missed": 14
+  },
+  "opus_5_6_answers_reviewed_by_opus_5_6": {
+   "passed": 37,
+   "disputed": 4,
+   "missed": 0
+  }
+ },
+ "opus_5_6_pipeline": {
+  "checked_at_first_try": 40,
+  "passed_first_review": 37,
+  "returned": 3,
+  "passed_second_review": 3,
+  "held": 0
+ },
+ "characters_as_in_the_served_layer": {
+  "opus_5_5_first_answers": 272114,
+  "opus_5_6_first_answers": 271051,
+  "of": 273356,
+  "corrected_after_the_first_opus_5_5_answer": 1242,
+  "of_those_opus_5_6_has_as_served": 919,
+  "kept_from_the_first_opus_5_5_answer": 272114,
+  "of_those_opus_5_6_differs": 1982,
+  "of_those_in_42_usc_1104": 1156
+ },
+ "with_the_settled_points": {
+  "what": "The points the readers of the earlier sets settled, given to the workers with the briefs: the text method-4 now has under Settled points.",
+  "opus_5_6_review_of_opus_5_5_answers": {
+   "sections": 18,
+   "returned_of_10_that_opus_5_5_reviews_returned": 10,
+   "returned_of_8_that_opus_5_5_reviews_passed": 2,
+   "without_the_points_returned_of_the_10": 0
+  },
+  "opus_5_6_attributions": {
+   "sections": 12,
+   "text_characters": 87636,
+   "characters_not_as_served": 407,
+   "without_the_points": 800,
+   "opus_5_5_first_answers": 407,
+   "passed_first_review": 11
+  }
+ },
+ "worker_tokens": {
+  "what": "The harness's count for each worker when it finished, summed over the groups of a step.",
+  "opus_5_6": {
+   "attribute": 764604,
+   "first_review": 859174,
+   "returns": 154759,
+   "second_review": 150050,
+   "all": 1928587
+  },
+  "opus_5_6_review_of_opus_5_5_answers": 883173,
+  "fit_of_the_earlier_builds_for_the_same_requests": {
+   "attribute": 787714,
+   "first_review": 951424,
+   "review_of_opus_5_5_answers": 969010
+  }
+ },
+ "sections": [
+  {
+   "section": "42 U.S.C. 654b",
+   "set": "t42-04",
+   "with_opus_5_5": "first",
+   "request_words": 1580,
+   "text_characters": 3615,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 3615,
+   "as_served_opus_5_6_first": 3615
+  },
+  {
+   "section": "42 U.S.C. 1206",
+   "set": "t42-04",
+   "with_opus_5_5": "first",
+   "request_words": 2068,
+   "text_characters": 3130,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 3130,
+   "as_served_opus_5_6_first": 3094
+  },
+  {
+   "section": "42 U.S.C. 1395w–5",
+   "set": "t42-ch7-2",
+   "with_opus_5_5": "first",
+   "request_words": 2394,
+   "text_characters": 6692,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 6692,
+   "as_served_opus_5_6_first": 6692
+  },
+  {
+   "section": "42 U.S.C. 907a",
+   "set": "t42-04",
+   "with_opus_5_5": "first",
+   "request_words": 3552,
+   "text_characters": 9188,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 9188,
+   "as_served_opus_5_6_first": 9171
+  },
+  {
+   "section": "42 U.S.C. 624",
+   "set": "t42-04",
+   "with_opus_5_5": "first",
+   "request_words": 4733,
+   "text_characters": 3139,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 3139,
+   "as_served_opus_5_6_first": 3139
+  },
+  {
+   "section": "42 U.S.C. 1382e",
+   "set": "t42-ch7-1",
+   "with_opus_5_5": "first",
+   "request_words": 6251,
+   "text_characters": 10984,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 10984,
+   "as_served_opus_5_6_first": 10982
+  },
+  {
+   "section": "42 U.S.C. 502",
+   "set": "t42-03",
+   "with_opus_5_5": "second",
+   "request_words": 1790,
+   "text_characters": 2151,
+   "first_review_opus_5_5": {
+    "disputed": 1,
+    "missed": 0,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 1,
+    "missed": 0,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 2148,
+   "as_served_opus_5_6_first": 2113
+  },
+  {
+   "section": "42 U.S.C. 1396u",
+   "set": "t42-ch7-3",
+   "with_opus_5_5": "second",
+   "request_words": 3050,
+   "text_characters": 7913,
+   "first_review_opus_5_5": {
+    "disputed": 3,
+    "missed": 7,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 2,
+    "missed": 0,
+    "passed": false
+   },
+   "as_served_opus_5_5_first": 7853,
+   "as_served_opus_5_6_first": 7739
+  },
+  {
+   "section": "42 U.S.C. 1396w",
+   "set": "t42-ch7-3",
+   "with_opus_5_5": "second",
+   "request_words": 4251,
+   "text_characters": 9715,
+   "first_review_opus_5_5": {
+    "disputed": 1,
+    "missed": 0,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 9711,
+   "as_served_opus_5_6_first": 9714
+  },
+  {
+   "section": "42 U.S.C. 1202",
+   "set": "t42-04",
+   "with_opus_5_5": "second",
+   "request_words": 5584,
+   "text_characters": 6944,
+   "first_review_opus_5_5": {
+    "disputed": 4,
+    "missed": 4,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 3,
+    "missed": 3,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 6903,
+   "as_served_opus_5_6_first": 6890
+  },
+  {
+   "section": "42 U.S.C. 1395w–3b",
+   "set": "t42-ch7-2",
+   "with_opus_5_5": "second",
+   "request_words": 6926,
+   "text_characters": 18949,
+   "first_review_opus_5_5": {
+    "disputed": 1,
+    "missed": 0,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 1,
+    "missed": 1,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 18943,
+   "as_served_opus_5_6_first": 18910
+  },
+  {
+   "section": "42 U.S.C. 1397ii",
+   "set": "held-8",
+   "with_opus_5_5": "held",
+   "request_words": 3219,
+   "text_characters": 4878,
+   "first_review_opus_5_5": {
+    "disputed": 1,
+    "missed": 1,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 1,
+    "missed": 0,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 4824,
+   "as_served_opus_5_6_first": 4836
+  },
+  {
+   "section": "42 U.S.C. 1104",
+   "set": "held-8",
+   "with_opus_5_5": "held",
+   "request_words": 5644,
+   "text_characters": 4840,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 2,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 2,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 4775,
+   "as_served_opus_5_6_first": 3684
+  },
+  {
+   "section": "42 U.S.C. 1396u–7",
+   "set": "held-8",
+   "with_opus_5_5": "held",
+   "request_words": 7838,
+   "text_characters": 16698,
+   "first_review_opus_5_5": {
+    "disputed": 1,
+    "missed": 1,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 1,
+    "missed": 3,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 16672,
+   "as_served_opus_5_6_first": 16677
+  },
+  {
+   "section": "42 U.S.C. 300u–3",
+   "set": "t42-ch6a-1",
+   "with_opus_5_5": "first",
+   "request_words": 1263,
+   "text_characters": 2866,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 2866,
+   "as_served_opus_5_6_first": 2866
+  },
+  {
+   "section": "42 U.S.C. 300ff–101",
+   "set": "t42-ch6a-2",
+   "with_opus_5_5": "first",
+   "request_words": 1801,
+   "text_characters": 2661,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 2661,
+   "as_served_opus_5_6_first": 2654
+  },
+  {
+   "section": "42 U.S.C. 300d–42",
+   "set": "t42-ch6a-1",
+   "with_opus_5_5": "first",
+   "request_words": 2242,
+   "text_characters": 2168,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 2168,
+   "as_served_opus_5_6_first": 2168
+  },
+  {
+   "section": "42 U.S.C. 300u–13",
+   "set": "t42-ch6a-1",
+   "with_opus_5_5": "first",
+   "request_words": 2439,
+   "text_characters": 6266,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 1,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 6266,
+   "as_served_opus_5_6_first": 6265
+  },
+  {
+   "section": "42 U.S.C. 300ff–51",
+   "set": "t42-ch6a-2",
+   "with_opus_5_5": "first",
+   "request_words": 3979,
+   "text_characters": 6521,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 6521,
+   "as_served_opus_5_6_first": 6514
+  },
+  {
+   "section": "42 U.S.C. 300g–6",
+   "set": "t42-ch6a-1",
+   "with_opus_5_5": "first",
+   "request_words": 4524,
+   "text_characters": 7308,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 7308,
+   "as_served_opus_5_6_first": 7308
+  },
+  {
+   "section": "42 U.S.C. 300d–54",
+   "set": "t42-ch6a-1",
+   "with_opus_5_5": "second",
+   "request_words": 1825,
+   "text_characters": 4808,
+   "first_review_opus_5_5": {
+    "disputed": 1,
+    "missed": 0,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 4803,
+   "as_served_opus_5_6_first": 4808
+  },
+  {
+   "section": "42 U.S.C. 300gg–15",
+   "set": "t42-ch6a-3",
+   "with_opus_5_5": "second",
+   "request_words": 2531,
+   "text_characters": 7062,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 2,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 7009,
+   "as_served_opus_5_6_first": 6985
+  },
+  {
+   "section": "42 U.S.C. 300jj–52",
+   "set": "t42-ch6a-3",
+   "with_opus_5_5": "second",
+   "request_words": 3961,
+   "text_characters": 11181,
+   "first_review_opus_5_5": {
+    "disputed": 1,
+    "missed": 0,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 1,
+    "missed": 0,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 11173,
+   "as_served_opus_5_6_first": 11181
+  },
+  {
+   "section": "42 U.S.C. 300j–19a",
+   "set": "t42-ch6a-1",
+   "with_opus_5_5": "second",
+   "request_words": 7879,
+   "text_characters": 14492,
+   "first_review_opus_5_5": {
+    "disputed": 1,
+    "missed": 0,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 1,
+    "missed": 0,
+    "passed": false
+   },
+   "as_served_opus_5_5_first": 14490,
+   "as_served_opus_5_6_first": 14479
+  },
+  {
+   "section": "42 U.S.C. 300z",
+   "set": "held-6",
+   "with_opus_5_5": "held",
+   "request_words": 2416,
+   "text_characters": 6675,
+   "first_review_opus_5_5": {
+    "disputed": 1,
+    "missed": 1,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 1,
+    "missed": 1,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 6172,
+   "as_served_opus_5_6_first": 6674
+  },
+  {
+   "section": "42 U.S.C. 296p",
+   "set": "held-6",
+   "with_opus_5_5": "held",
+   "request_words": 3732,
+   "text_characters": 4580,
+   "first_review_opus_5_5": {
+    "disputed": 4,
+    "missed": 10,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 4441,
+   "as_served_opus_5_6_first": 4487
+  },
+  {
+   "section": "42 U.S.C. 300j–19b",
+   "set": "held-6",
+   "with_opus_5_5": "held",
+   "request_words": 4555,
+   "text_characters": 8957,
+   "first_review_opus_5_5": {
+    "disputed": 3,
+    "missed": 1,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 8957,
+   "as_served_opus_5_6_first": 8867
+  },
+  {
+   "section": "42 U.S.C. 6942",
+   "set": "t42-ch82",
+   "with_opus_5_5": "first",
+   "request_words": 1272,
+   "text_characters": 3124,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 3124,
+   "as_served_opus_5_6_first": 3114
+  },
+  {
+   "section": "42 U.S.C. 5191",
+   "set": "t42-ch68",
+   "with_opus_5_5": "first",
+   "request_words": 1550,
+   "text_characters": 2724,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 2724,
+   "as_served_opus_5_6_first": 2720
+  },
+  {
+   "section": "42 U.S.C. 9610",
+   "set": "t42-ch103",
+   "with_opus_5_5": "first",
+   "request_words": 1691,
+   "text_characters": 4964,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 1,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 4964,
+   "as_served_opus_5_6_first": 4944
+  },
+  {
+   "section": "42 U.S.C. 10413",
+   "set": "t42-ch110",
+   "with_opus_5_5": "first",
+   "request_words": 2154,
+   "text_characters": 6327,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 6327,
+   "as_served_opus_5_6_first": 6327
+  },
+  {
+   "section": "42 U.S.C. 10802",
+   "set": "t42-ch114",
+   "with_opus_5_5": "first",
+   "request_words": 2578,
+   "text_characters": 3521,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 3521,
+   "as_served_opus_5_6_first": 3450
+  },
+  {
+   "section": "42 U.S.C. 4370m",
+   "set": "t42-ch55",
+   "with_opus_5_5": "first",
+   "request_words": 3385,
+   "text_characters": 6027,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 1,
+    "missed": 0,
+    "passed": false
+   },
+   "as_served_opus_5_5_first": 6027,
+   "as_served_opus_5_6_first": 5942
+  },
+  {
+   "section": "42 U.S.C. 4101b",
+   "set": "t42-ch50",
+   "with_opus_5_5": "first",
+   "request_words": 4334,
+   "text_characters": 9393,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 9393,
+   "as_served_opus_5_6_first": 9391
+  },
+  {
+   "section": "42 U.S.C. 12113",
+   "set": "t42-ch126",
+   "with_opus_5_5": "second",
+   "request_words": 1340,
+   "text_characters": 3303,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 1,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 3239,
+   "as_served_opus_5_6_first": 3303
+  },
+  {
+   "section": "42 U.S.C. 18011",
+   "set": "t42-ch157",
+   "with_opus_5_5": "second",
+   "request_words": 2337,
+   "text_characters": 4523,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 1,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 1,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 4484,
+   "as_served_opus_5_6_first": 4476
+  },
+  {
+   "section": "42 U.S.C. 9613",
+   "set": "t42-ch103",
+   "with_opus_5_5": "second",
+   "request_words": 3787,
+   "text_characters": 15391,
+   "first_review_opus_5_5": {
+    "disputed": 2,
+    "missed": 0,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 2,
+    "missed": 0,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 15351,
+   "as_served_opus_5_6_first": 15391
+  },
+  {
+   "section": "42 U.S.C. 2000e",
+   "set": "t42-ch21",
+   "with_opus_5_5": "second",
+   "request_words": 4970,
+   "text_characters": 7562,
+   "first_review_opus_5_5": {
+    "disputed": 2,
+    "missed": 2,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 7504,
+   "as_served_opus_5_6_first": 7382
+  },
+  {
+   "section": "42 U.S.C. 6923",
+   "set": "held-12",
+   "with_opus_5_5": "held",
+   "request_words": 1462,
+   "text_characters": 2420,
+   "first_review_opus_5_5": {
+    "disputed": 0,
+    "missed": 1,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 3,
+    "missed": 1,
+    "passed": false
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 2370,
+   "as_served_opus_5_6_first": 2419
+  },
+  {
+   "section": "42 U.S.C. 2000e–4",
+   "set": "held-7",
+   "with_opus_5_5": "held",
+   "request_words": 5117,
+   "text_characters": 9696,
+   "first_review_opus_5_5": {
+    "disputed": 2,
+    "missed": 2,
+    "passed": false
+   },
+   "opus_5_6_review_of_that_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "first_review_of_opus_5_6_answer": {
+    "disputed": 0,
+    "missed": 0,
+    "passed": true
+   },
+   "as_served_opus_5_5_first": 9674,
+   "as_served_opus_5_6_first": 9680
+  }
+ ]
+}

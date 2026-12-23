@@ -94,6 +94,7 @@ const INFRASTRUCTURE_ADRS = new Set([
   97, // the edge's access log in Grafana — operations, no reader change
   100, // Cloudflare in front of the reader, alerts on the edge log — operations; the reader's pages are unchanged
   125, // amending Acts counted from the source credit — a script and its artifacts, no reader change
+  131, // the collector's token for a site that knows it — the build's fetcher, no reader change
 ]);
 
 const chapters = readChapters();
