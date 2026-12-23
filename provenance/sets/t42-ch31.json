@@ -5,5 +5,18 @@
   "/us/usc/t42/s2641",
   "/us/usc/t42/s2642",
   "/us/usc/t42/s2643"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch31/manifest.json.gz",
+  "sha256": "8b3334ada0ee52cf5e245a62f44a88ce76ce7a86839d0368b26cff288dfd1765",
+  "sections": 3,
+  "bytes": 4558,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

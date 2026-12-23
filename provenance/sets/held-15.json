@@ -1,0 +1,30 @@
+{
+ "id": "held-15",
+ "title": "42 U.S.C. 1864 and 10270, which t42-ch16 and t42-ch108 held on 2026-12-23",
+ "sections": [
+  "/us/usc/t42/s1864",
+  "/us/usc/t42/s10270"
+ ],
+ "review": "informed",
+ "findings": {
+  "42 U.S.C. 1864": [
+   "a reader of the set: The last review's findings on B3 and M6 are right. The Act of May 10, 1950, § 5, and Pub. L. 90–407, § 3, both print the heading “Director of the Foundation”, and the Code's heading H1, “Director of Foundation”, leaves out a word of it. A heading that differs from the Act's by a word is the editors'. The base at H1 is removed, and H1 takes `H*` (`ed`). In S1 the editors' mark “title 5” is removed: Pub. L. 90–407, § 3, reads “section 5313 of title 5, United States Code”, and the editors dropped “, United States Code” and supplied no word. The mark “basic pay at the rate provided for level II of the Executive Schedule under section 5313 of” runs through “title 5” and keeps its source (Pub. L. 90–407, `amendment`, basis `note`, note N2.4). Every other entry of the previous answer stays as it is."
+  ],
+  "42 U.S.C. 10270": [
+   "a reader of the set: The last review's finding on B2 is set aside. Section 510 as Pub. L. 100–203, § 5051, sets it out is headed “termination of the board”, and the Code's heading is “Termination of Board”. The Code's heading leaves out a word of the Act's, which is not a difference of spelling, punctuation, capitals or spacing in `ocr` text, and a heading that differs from the Act's by a word is the editors'. The base `ed` at `H*` and every other entry of the previous answer stay as they are."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-15/manifest.json.gz",
+  "sha256": "f1ff457fc9e9fa3de1e4a0c73367a54c06cbf4c7f2c23739be0aa564ed632320",
+  "sections": 2,
+  "bytes": 4197,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

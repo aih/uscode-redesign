@@ -10,5 +10,18 @@
   "/us/usc/t42/s10006",
   "/us/usc/t42/s10007",
   "/us/usc/t42/s10008"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch107/manifest.json.gz",
+  "sha256": "4c3f7f348ef317583e604425254f1e5a86c506456795d0b16e746abd3ca7b4b1",
+  "sections": 8,
+  "bytes": 10284,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

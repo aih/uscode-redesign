@@ -7,5 +7,18 @@
   "/us/usc/t42/s1923",
   "/us/usc/t42/s1924",
   "/us/usc/t42/s1926"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch18/manifest.json.gz",
+  "sha256": "b877596cf75b328d1a6cba22ba24ddce6bfcb7563b26b9a742f761f9ba644e6b",
+  "sections": 5,
+  "bytes": 4021,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

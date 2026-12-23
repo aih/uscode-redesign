@@ -3,5 +3,18 @@
  "title": "Title 42, chapter 25, Federal Flood Insurance: the sections in force",
  "sections": [
   "/us/usc/t42/s2414"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch25/manifest.json.gz",
+  "sha256": "de11ad7adc7205b6a0974bbbc911923d30685db29432a5d67cbd6557c22b0542",
+  "sections": 1,
+  "bytes": 2491,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }

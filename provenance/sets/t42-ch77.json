@@ -130,5 +130,18 @@
   "/us/usc/t42/s6400",
   "/us/usc/t42/s6421",
   "/us/usc/t42/s6422"
- ]
+ ],
+ "published": {
+  "manifest": "sets/t42-ch77/manifest.json.gz",
+  "sha256": "069e939e094823c7be80ccf38f36f5320d54e66c6afaebfca3d6c761b6ef0e32",
+  "sections": 128,
+  "bytes": 375448,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-4+review-4",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
 }
