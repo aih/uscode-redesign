@@ -1,0 +1,20 @@
+{
+ "id": "t8-s1104",
+ "title": "8 U.S.C. 1104, whose credit prints Pub. L. 87-510 as words (ADR-0139)",
+ "sections": [
+  "/us/usc/t8/s1104"
+ ],
+ "published": {
+  "manifest": "sets/t8-s1104/manifest.json.gz",
+  "sha256": "238062cc9a6e7a3a448500f79802e67dbcfd106900508a5c196706709df59ba4",
+  "sections": 1,
+  "bytes": 2880,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

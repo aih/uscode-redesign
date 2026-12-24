@@ -1,0 +1,20 @@
+{
+ "id": "t5-s3108",
+ "title": "5 U.S.C. 3108, whose credit prints its public law as words (ADR-0139)",
+ "sections": [
+  "/us/usc/t5/s3108"
+ ],
+ "published": {
+  "manifest": "sets/t5-s3108/manifest.json.gz",
+  "sha256": "f435248b7287ffc7d540cbdc97de5a39e424bdd1ba856b825f51bdb780abf1a6",
+  "sections": 1,
+  "bytes": 665,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
