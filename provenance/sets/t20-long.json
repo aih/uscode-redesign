@@ -1,0 +1,22 @@
+{
+ "id": "t20-long",
+ "title": "Title 20, Education: sections 1078 and 6311, whose texts are over 12,000 words",
+ "parts": 6000,
+ "sections": [
+  "/us/usc/t20/s1078",
+  "/us/usc/t20/s6311"
+ ],
+ "published": {
+  "manifest": "sets/t20-long/manifest.json.gz",
+  "sha256": "a00df165b1b9bb57aeea0e1067b4eba101531e29ef3802c4ccf8045fd9c36ec7",
+  "sections": 2,
+  "bytes": 81243,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

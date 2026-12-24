@@ -1276,6 +1276,25 @@ the findings. With it every section in force of Title 21 has a layer: 664.
 The 664 layers of the four sets have 31,910 spans: 13,686 `enacted`, 11,182
 `amendment`, 6,983 `editorial`, 53 `editorial-under-law` and 6 `open`.
 
+`t20-01.json` to `t20-04.json` are 1,553 sections in force of Title 20,
+Education, from 20 U.S.C. 41 to 10013, listed by identifier in the order of
+the title's table of contents: 235, 452, 417 and 449 sections. Sections 1681
+to 1689 are in `t20-ch38`. `t20-long.json` is 20 U.S.C. 1078 and 6311, whose
+texts are over 12,000 words, asked at `"parts": 6000` in 4 and 3 parts
+(ADR-0132). The Code site serves the title at release point 119-121. The five
+sets were built in a session on 2026-12-24 by `claude-opus-5-6` workers on
+`attribute-5` and `review-5`: 1,560 attributions, 43 returns and 1,603
+reviews. 1,512 sections passed their first review and 39 their second, and
+20 U.S.C. 76h, 927, 1066a and 1232g were held. The attribution requests are
+3,444,476 words.
+
+`held-22.json` is those 4 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 4 passed the review of their return on
+the findings. With it and `t20-ch38` every section in force of Title 20 has a
+layer: 1,564. The 1,555 layers of the six sets have 47,130 spans: 22,768
+`enacted`, 14,462 `amendment`, 9,724 `editorial`, 162 `editorial-under-law`
+and 14 `open`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).
