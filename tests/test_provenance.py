@@ -1463,6 +1463,54 @@ EPCRA_REFS = (
 )
 
 
+#: The site's record at `/us/pl/85/177`: an Act of 1958 on page 177 of volume 72.
+RICE = {"identifier": "/us/pl/85/177", "enacted": "1958-06-04", "citation": "72 Stat. 177", "short_titles": []}
+IAEA_CREDIT = "(Pub. L. 85–177, § 2, Aug. 28, 1957, 71 Stat. 453; Pub. L. 96–465, title II, § 2206(a)(7)(A), Oct. 17, 1980, 94 Stat. 2161.)"
+IAEA_REFS = (
+    Reference("/us/pl/85/177/s2", "Pub. L. 85–177, § 2"),
+    Reference("/us/stat/71/453", "71 Stat. 453"),
+    Reference("/us/pl/96/465/tII/s2206/a/7/A", "Pub. L. 96–465, title II, § 2206(a)(7)(A)"),
+    Reference("/us/stat/94/2161", "94 Stat. 2161"),
+)
+
+
+def test_a_record_in_another_volume_than_the_credit_cites_is_another_laws():
+    apparatus = Apparatus(credit=IAEA_CREDIT, credit_refs=IAEA_REFS, notes=())
+    held = {
+        "/us/pl/85/177/s2": {
+            "served_identifier": "/us/pl/85/177/s2",
+            "resolution": "exact",
+            "level": "section",
+            "law": RICE,
+            "text": "Sec. 2. (a) Section 353 (b) of the Agricultural Adjustment Act of 1938, as amended, is further amended.",
+            "provenance": {"text": "ocr"},
+        },
+        "/us/pl/85/177": {"served_identifier": "/us/pl/85/177", "level": "law", "law": RICE, "children": []},
+    }
+    site = _Statutes(held)
+    warnings: list[str] = []
+    law = _sources(apparatus, site, warnings)[0]
+    why = "the Statutes at Large site holds the law of 72 Stat. 177 as Pub. L. 85–177, and the credit cites 71 Stat. 453"
+    # Nothing of the record is the law's: no text, the credit's date, no page, no name.
+    assert [(t.href, t.kind, t.text, t.why) for t in law.texts] == [("/us/pl/85/177", "none", "", why)]
+    assert (law.id, law.href, law.enacted, law.stat, law.title, law.name) == (
+        "pl-85-177", "/us/pl/85/177", "1957-08-28", None, None, None,
+    )  # fmt: skip
+    assert f"/us/pl/85/177: no statute text ({why})" in warnings
+    # No compilation is asked for under the law's numbers.
+    assert "/us/sComp/85/177" not in site.asked and quote(STATUTES_API, "/us/sComp/85/177") not in site.asked
+
+    # A record in the volume the credit cites is the law's, whatever its first page.
+    same = RICE | {"enacted": "1957-08-28", "citation": "71 Stat. 453"}
+    kept = _sources(apparatus, _Statutes({key: answer | {"law": same} for key, answer in held.items()}), [])[0]
+    assert (kept.enacted, kept.stat, [t.kind for t in kept.texts]) == ("1957-08-28", "71 Stat. 453", ["ocr"])
+    # A record without a citation, and a law the credit prints no page for, are read as before.
+    bare = RICE | {"citation": None}
+    assert _sources(apparatus, _Statutes({key: answer | {"law": bare} for key, answer in held.items()}), [])[0].enacted == "1958-06-04"
+    pageless = Apparatus(credit=IAEA_CREDIT, credit_refs=(IAEA_REFS[0], *IAEA_REFS[2:]), notes=())
+    assert _sources(pageless, _Statutes(held), [])[0].enacted == "1958-06-04"
+
+
 def test_a_law_the_site_does_not_hold_is_read_from_its_statute_compilation():
     apparatus = Apparatus(credit=EPCRA_CREDIT, credit_refs=EPCRA_REFS, notes=())
     site = _Statutes(COMPILATION)

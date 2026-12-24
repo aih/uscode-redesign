@@ -96,6 +96,7 @@ const INFRASTRUCTURE_ADRS = new Set([
   125, // amending Acts counted from the source credit — a script and its artifacts, no reader change
   131, // the collector's token for a site that knows it — the build's fetcher, no reader change
   135, // the collector reads several sections at once — the build's fetcher, no reader change
+  136, // a record in another volume than the credit cites is another law's — the build's collector, no reader change
 ]);
 
 const chapters = readChapters();

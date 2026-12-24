@@ -1386,6 +1386,29 @@ sets every section in force of Title 7 has a layer: 2,465. The layers have
 72,757 spans: 30,167 `enacted`, 28,051 `amendment`, 14,431 `editorial`, 94
 `editorial-under-law` and 14 `open`.
 
+`t22-01.json` to `t22-07.json` are the 2,984 sections in force of Title 22,
+Foreign Relations and Intercourse, from 22 U.S.C. 211a to 10817, listed by
+identifier in the order of the title's table of contents: 452, 455, 425, 408,
+452, 455 and 337 sections. The Code site serves the title at release point
+119-138. The seven sets were built in a session on 2026-12-24 by
+`claude-opus-5-6` workers on `attribute-5` and `review-5`: 2,990
+attributions, 57 returns and 3,047 reviews. 2,928 sections passed their first
+review and 50 their second; 22 U.S.C. 214, 1452, 2221, 2295b, 2370 and 4071d
+were held. The attribution requests are 3,897,928 words. 22 U.S.C. 2021 to
+2026 were attributed twice: the Statutes at Large site holds an Act of 72
+Stat. 177 as Pub. L. 85–177, which their credits cite at 71 Stat. 453, and
+the second requests have the credit's date for that law and no text of it
+(ADR-0136).
+
+`held-28.json` is those 6 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 6 passed the review of their return on
+the findings. With the eight sets every section in force of Title 22 has a
+layer: 2,984. The layers have 57,148 spans: 30,439 `enacted`, 14,274
+`editorial`, 12,056 `amendment`, 265 `editorial-under-law` and 114 `open`.
+56 of the `open` spans are words Ex. Ord. No. 12446 and No. 12289 put into
+the Foreign Service Act's retirement sections (22 U.S.C. 4045, 4047, 4048,
+4056, 4062 and 4066): the collector makes no source of an executive order.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).

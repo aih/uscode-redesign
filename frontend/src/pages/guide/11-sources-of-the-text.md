@@ -110,7 +110,9 @@ sources have been published for that text. Sections that have them:
 - Title 15, the other sections in force, from
   [15 U.S.C. 7a](/app/us/usc/t15/s7a?view=sources) to 9901;
 - Title 7, the sections in force, from
-  [7 U.S.C. 1](/app/us/usc/t7/s1?view=sources) to 9206.
+  [7 U.S.C. 1](/app/us/usc/t7/s1?view=sources) to 9206;
+- Title 22, the sections in force, from
+  [22 U.S.C. 211a](/app/us/usc/t22/s211a?view=sources) to 10817.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 

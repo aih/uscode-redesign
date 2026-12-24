@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,378** Python tests; `make test-web` = **635** frontend tests; `make test-e2e` = **842**
+`make test` = **1,424** Python tests; `make test-web` = **635** frontend tests; `make test-e2e` = **842**
 Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(132 ADRs, numbered to 0135 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(133 ADRs, numbered to 0136 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -717,7 +717,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds 277 sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds 285 sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -822,6 +822,10 @@ reader's findings. With `demo-sections`, `t15-sb` and `held-1` every section in 
 the 2,465 sections in force of Title 7, built the same way on 2026-12-24: 2,407 passed their
 first review, 54 their second, and 7 U.S.C. 6f, 950bb, 1926 and 7508 passed in `held-27` on a
 reader's findings.
+`t22-01` to `t22-07` and `held-28` are the 2,984 sections in force of Title 22, built the same
+way on 2026-12-24: 2,928 passed their first review, 50 their second, and 22 U.S.C. 214, 1452,
+2221, 2295b, 2370 and 4071d passed in `held-28` on a reader's findings. 22 U.S.C. 2021 to 2026
+were attributed again under ADR-0136.
 The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9`,
@@ -1140,6 +1144,16 @@ host start its pause apart whichever thread sends them, an address two threads a
 fetched once, and an answer is written beside its place in the cache and moved there. A run
 that reads the cache alone reads one section at a time. The Statutes at Large site's entry for
 this collector is `uscode-layers-2`, scale 50.
+
+**A record in another volume than the credit cites is another law's** (ADR-0136, amending
+ADR-0101's collector). `_another_law` in `provenance/collect.py` compares the volume of the
+citation in the Statutes at Large site's record of a law (`72` in `72 Stat. 177`) with the
+volumes of the pages the credit prints for the law. Where the credit prints a page and none is
+in the record's volume, nothing is read from the record: the law has one statute text of kind
+`none` that says so, the source's date is the credit's (`_credit_date`), and it has no `stat`,
+`title` or `name`. It keeps its id, label and `href`. The site holds an Act of June 4, 1958, at
+`/us/pl/85/177`, and the credits of 22 U.S.C. 2021 to 2026 cite Pub. L. 85–177 at 71 Stat. 453.
+A law named in a note alone, and a record without a citation, are read as before.
 
 **A section's amendments are counted from its source credit** (ADR-0125).
 `scripts/amendment_counts.py` reads title files through the parsers and `apparatus()` and calls

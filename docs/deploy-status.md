@@ -1040,6 +1040,13 @@ force of Title 26) are in `provenance/store` with `published` descriptors, built
 They are not on the site until the pull request that carries them is merged and deployed:
 `/api/v1/layers` then lists 261 sets.
 
+**Title 22.** `t22-01` to `t22-07` and `held-28` (the 2,984 sections in force of Title 22) are in
+`provenance/store` with `published` descriptors, built in a session by `claude-opus-5-6` workers
+on `attribute-5` and `review-5` (ADR-0133), with no bill (BUILDLOG 197). They are not on the site
+until the pull request that carries them is merged and deployed: `/api/v1/layers` then lists 285
+sets. The Statutes at Large site serves an Act of 72 Stat. 177 at `/us/pl/85/177`, and the card
+of Pub. L. 85–177 in 22 U.S.C. 2021 to 2026 links that address (ADR-0136).
+
 **Title 7.** `t7-01` to `t7-06`, `t7-long` and `held-27` (the 2,465 sections in force of Title 7)
 are in `provenance/store` with `published` descriptors, built in a session by `claude-opus-5-6`
 workers on `attribute-5` and `review-5` (ADR-0133), with no bill (BUILDLOG 196). They are not on

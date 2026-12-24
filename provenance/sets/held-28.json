@@ -1,0 +1,47 @@
+{
+ "id": "held-28",
+ "title": "22 U.S.C. 214, 1452, 2221, 2295b, 2370 and 4071d, which t22-01, t22-02, t22-03 and t22-05 held on 2026-12-24",
+ "sections": [
+  "/us/usc/t22/s214",
+  "/us/usc/t22/s1452",
+  "/us/usc/t22/s2221",
+  "/us/usc/t22/s2295b",
+  "/us/usc/t22/s2370",
+  "/us/usc/t22/s4071d"
+ ],
+ "review": "informed",
+ "findings": {
+  "22 U.S.C. 214": [
+   "a reader of the set: The last review's findings are right. The request holds the text of Pub. L. 118–31, § 6114(b)(3), which struck “or from members of his immediate family; from an American seaman who requires a passport in connection with his duties aboard an American flag-vessel; from a widow” and inserted “or from immediate family of such officer or employee;”, “(B) an American sailor who requires a passport in connection with assigned duties aboard an American flag-vessel;” and “(C) a widow”. The words of subparagraph (B) that stand on both sides of that substitution keep the source they had: “an American”, “who requires a passport in connection with”, “duties aboard an American flag-vessel” and the semicolon. That source is Pub. L. 90–428, on note N2.12, which says that Act restricted the exemption for seamen to American seamen requiring a passport in connection with duties aboard an American flag-vessel. The base of subparagraph (B) is Pub. L. 90–428 on note N2.12. Three marks are added in S5 for Pub. L. 118–31, amendments on note N2.2: “(B)”, “sailor” and “assigned”."
+  ],
+  "22 U.S.C. 1452": [
+   "a reader of the set: The last review's finding is right. Note N2.1 says Pub. L. 97–241 substituted “section 4085 of this title” for “section 1131(3) of this title”, and M3 gives the number “4085” to that Act. The words “of this title” stand on both sides of the substitution and are the editors' on each: the Act of 1948 read “section 901 (3) of the Foreign Service Act of 1946”, and Pub. L. 97–241, § 304(a)(3)(A), put “section 905 of the Foreign Service Act of 1980” in its place. A mark is added in S1 for the editors, editorial, on the statute text: its `quote` is “of this title”, which occurs once in the segment, and its `orig` is “of the Foreign Service Act of 1980”. M1 to M5 stay as they are."
+  ],
+  "22 U.S.C. 2221": [
+   "a reader of the set: The last review's findings are right. Pub. L. 87–195 enacted subsection (c). Pub. L. 89–583, § 107(c), struck its last sentence and inserted two, of which the second read “No contributions under this subsection shall be made except on the condition that the United Nations Relief and Works Agency take all possible measures to assure that no part of the United States contribution shall be used to furnish assistance to any refugee who is receiving military training as a member of the so-called Palestine Liberation Army.” Pub. L. 91–175, § 108(a), set the subsection out again, and note N3.12 lists what that Act omitted and expanded, so the subsection keeps its base and each change is a mark. The base entry that gives subsection (c) to Pub. L. 89–583 is removed, and the subsection has the section's base, Pub. L. 87–195, whose designator “(c)” stands. Four marks are added in S3 for Pub. L. 89–583, amendments on note N3.16: “No contributions”; “shall be made”; the words from “except on the condition that” through “so-called Palestine Liberation Army”; and the period that ends the subsection, which closed that Act's sentence, with `quote` “.” and `within` “terrorism.”. M8, M9 and M10 stay as they are."
+  ],
+  "22 U.S.C. 2295b": [
+   "a reader of the set: The last review's findings are right. Pub. L. 102–511 reads “sections 669 and 670 of this Act”, which the editors wrote as “sections 2429 and 2429a of this title”, and note N3.3 says Pub. L. 103–236 substituted “sections 2799aa and 2799aa–1” for “sections 2429 and 2429a”. M21 and M22 give Pub. L. 103–236 the digits and letters that changed, “799aa” and “799aa–1”. The “2” that begins each number stands in the editors' citation and in the new one, and it is the editors'. Two marks are added in S23 for the editors, editorial, on note N3.3: the first has `quote` “2” and `within` “sections 2”, and the second has `quote` “2” and `within` “and 2”. M21 to M24 stay as they are."
+  ],
+  "22 U.S.C. 2370": [
+   "a reader of the set: The last review's finding on M13 is right. Pub. L. 87–195, § 620(d), read “under section 201 of this Act”, and Pub. L. 95–424, § 102(g)(2)(F), struck “under section 201” alone, so the Act reads “chapter 1 of part I of this Act” and the words “of this chapter” in the Code stand for “of this Act”. M13 keeps its place, source and kind, and its `orig` is “chapter 1 of part I of this Act”.",
+   "a reader of the set: The last review's two findings on S12 are right. Note N5.52 says Pub. L. 88–205 authorized the Foreign Claims Settlement Commission to determine the full value of property upon the President's request and to render an advisory report, and M25, M27, M29 and M31 give that Act the words of the sentences it added. The comma after “(B)” and the comma after “of this paragraph” are of the same sentence and are that Act's. M27 begins with the first comma: its `quote` is “, or” and its `within` is “(B), or (C)”. M31 begins with the second comma: its `quote` begins “, the Foreign Claims Settlement Commission of the United States (established” and ends where it ends now. M26, M28, M29 and M30 stay as they are."
+  ],
+  "22 U.S.C. 4071d": [
+   "a reader of the set: The last review's finding is right. The “1” after “section 8412(d)” in subsection (c) is the number of the Code's footnote, which the text has as a bare digit. It is the editors' and no word of an Act. A mark is added in S21 for the editors, editorial, on the form: its `quote` is “1” and its `within` is “(d) 1 of such title”."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-28/manifest.json.gz",
+  "sha256": "0e428bfd2c1dbcd3f7a2c27e22ce294c870501981ab0ef9ca7f511a444d08a01",
+  "sections": 6,
+  "bytes": 34675,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
