@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,482** Python tests; `make test-web` = **656** frontend tests; `make test-e2e` = **868**
+`make test` = **1,482** Python tests; `make test-web` = **653** frontend tests; `make test-e2e` = **868**
 Playwright tests, 397 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -1221,9 +1221,8 @@ text, in the place the credit prints it, and `_sources` reads the credit from th
 The prompts are unchanged.
 
 **A page says which sections have sources and how they are found** (ADR-0140, amending ADR-0102
-and ADR-0103). `/app/sources` has a row for each title with its sections in force, the number
-with sources, that share, the number whose sources are for another text, and the number with
-none; `/app/sources/{title}` lists a title's sections in force 200 to a page (`?show=with`,
+and ADR-0103). `/app/sources` has a row for each title with its sections in force and the
+number with sources; `/app/sources/{title}` lists a title's sections in force 200 to a page (`?show=with`,
 `?show=without`, `?offset=`, `?page=`), and the citation of a section with sources opens it with
 `?view=sources`. The counts are computed on request by `api/layers.py`:
 `GET /api/v1/layers/{name}/coverage` and `/coverage/{title}?state=current|lapsed|none|without`

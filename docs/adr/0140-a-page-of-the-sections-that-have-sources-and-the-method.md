@@ -112,3 +112,15 @@ Guide scenarios `sources-coverage` (chapter 11) and `api-layer-coverage` (chapte
 browser suite. `docs/a11y/routes.json` has `sources-coverage` and `sources-title`, scanned at
 three widths in both themes and in forced colours. `frontend/scripts/screenshots.mjs` has both
 pages, so `make shots` fails if either scrolls sideways.
+
+## Addendum (2026-12-24): the table has three columns
+
+The table on `/app/sources` has the title, its sections in force and the number with sources.
+The share, the number for another text and the number with none are not on the page, and
+neither page prints a percentage. The sentence above the table gives the two totals and the
+number of titles with sources. `/app/sources/{title}` gives the two totals and the release
+point, and its **Sources** column still says `Yes`, `None` or `For the text of` with a release
+point. `formatCoverage` is removed from `frontend/src/lib/sourcescoverage.ts`.
+
+The two routes are unchanged: `lapsed` and `none` are in their answers, and
+`python -m provenance refresh` reads them (ADR-0141).

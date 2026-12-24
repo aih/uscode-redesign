@@ -1,11 +1,10 @@
 /**
  * What `/app/sources` does with the API's coverage answer (ADR-0140): the
- * `?show=` vocabulary, a title's standing, the share as printed, a row's
- * citation and the pages' addresses.
+ * `?show=` vocabulary, a title's standing, a row's citation and the pages'
+ * addresses.
  */
 import { describe, expect, it } from "vitest";
 import {
-  formatCoverage,
   parseShow,
   parseTitle,
   rowCitation,
@@ -79,25 +78,6 @@ describe("a title's standing", () => {
     const coverage = { titles: [title("54", 366, 366), title("16", 4461, 4459), title("10", 3000, 0)] };
     expect(summarize(coverage)).toEqual({ titles: 3, all: 1, some: 1, none: 1 });
     expect(summarize({ titles: [] })).toEqual({ titles: 0, all: 0, some: 0, none: 0 });
-  });
-});
-
-describe("the share as printed", () => {
-  it("is 100% only for every section and 0% only for none", () => {
-    expect(formatCoverage({ current: 366, sections: 366 })).toBe("100%");
-    expect(formatCoverage({ current: 0, sections: 3000 })).toBe("0%");
-    expect(formatCoverage({ current: 4459, sections: 4461 })).toBe("99.9%");
-    expect(formatCoverage({ current: 59999, sections: 60000 })).toBe("99.9%");
-    expect(formatCoverage({ current: 1, sections: 60000 })).toBe("0.1%");
-  });
-
-  it("has one decimal place between them", () => {
-    expect(formatCoverage({ current: 3744, sections: 4452 })).toBe("84.1%");
-    expect(formatCoverage({ current: 1, sections: 2 })).toBe("50.0%");
-  });
-
-  it("is a dash for a title with no section in force", () => {
-    expect(formatCoverage({ current: 0, sections: 0 })).toBe("—");
   });
 });
 
