@@ -98,6 +98,12 @@ _CREDIT_DATE = re.compile(r"(?:Jan|Feb|Mar|Apr|May|June|July|Aug|Sept|Oct|Nov|De
 _CREDIT_BELOW = re.compile(r"(?:\([0-9A-Za-z]+\))*")
 #: The number a section was enacted under: `§ 413, formerly § 412, Aug. 3, 1977`.
 _CREDIT_FORMER = re.compile(r"formerly §§? ?(\d+[A-Za-z]*)((?:\([0-9A-Za-z]+\))*)")
+
+#: The number a section of a title enacted as positive law had in the title
+#: when it was enacted, where the credit's first citation ends with it and
+#: the credit says the section was renumbered: `June 25, 1948, ch. 646, 62
+#: Stat. 948, § 1746; renumbered § 1745, May 24, 1949`.
+_CREDIT_ENACTED_AS = re.compile(r"\d+ Stat\. [0-9A-Z–-]+, § ?(\d+[A-Za-z]*(?:[–-]\d+[A-Za-z]*)?)$")
 #: `§ 240, as added Pub. L. 104–208`: the law that follows put the section in.
 _AS_ADDED = re.compile(r"\bas added\b")
 #: A date as a source credit prints it after a law's citation.
@@ -363,6 +369,7 @@ def collect(citation_or_identifier: str, fetcher: Fetcher) -> Packet:
         warnings,
         number=_number(section.get("num")) if enacted else None,
         title=str(section["title_num"]) if enacted else None,
+        heading=section.get("heading") if enacted else None,
     )
     served = section.get("served_from") or section.get("release") or {}
     return Packet(
@@ -408,6 +415,7 @@ def _sources(
     *,
     number: str | None = None,
     title: str | None = None,
+    heading: str | None = None,
 ) -> tuple[Source, ...]:
     """The closed list: each law the credit names, the Revised Statutes when it
     cites them, each further law an amendment note names or a Codification
@@ -418,7 +426,11 @@ def _sources(
     title enacted as positive law: an Act that sets the section out prints it
     under that number, and the numbers the credit gives are the Act's own
     sections. `title` is that title's number, which the Act that enacted the
-    title sets its sections out under."""
+    title sets its sections out under, and `heading` is the section's heading
+    in the Code. Where the credit says the section was enacted under another
+    number and renumbered (`_Credit.enacted_as`), the section's own law is
+    read at that number, and a later law at the Code's number and then at
+    that one."""
     order: list[str] = []
     cited: dict[str, list[Reference]] = {}
     pages: dict[str, list[str]] = {}
@@ -467,6 +479,7 @@ def _sources(
     added_by = credit.added_by if first else None
     own_law = added_by or first
     own = (number,) if number else _own_numbers(credit, first) if first else ()
+    enacted_as = credit.enacted_as if number else None
 
     sources: list[Source] = []
     for law in order:
@@ -490,11 +503,12 @@ def _sources(
                     fetcher,
                     parts,
                     sections,
-                    numbers=own,
+                    numbers=own if not enacted_as else (enacted_as,) if law == own_law else (*own, enacted_as),
                     whole=law == own_law,
                     positive=number is not None,
                     printed=_printed_for(ref, law, credit.pages),
                     title=title,
+                    heading=heading,
                 )
                 record = record or law_record
                 if text.kind == "none" and any(ref is one for one in listed):
@@ -805,6 +819,7 @@ def _statute_text(
     positive: bool = False,
     printed: tuple[tuple[str, str], ...] = (),
     title: str | None = None,
+    heading: str | None = None,
 ) -> tuple[StatuteText, dict[str, Any]]:
     """The text of one cited provision. `parts` are the divisions and titles of
     the law that the Code names, and `placed` is the one the source credit puts
@@ -830,8 +845,8 @@ def _statute_text(
 
     Where the credit cites the section's own law by a page alone, and `title`
     is the title of the Code the law enacted, the text is the section the law
-    sets out under that title with one of `numbers`, found on the cited page
-    (`_enacted_on_pages`)."""
+    sets out under that title with the Code's `heading` or one of `numbers`,
+    found on the cited page (`_enacted_on_pages`)."""
     address = _enacted_at(ref)
     answer = fetcher.get(quote(STATUTES_API, address))
     body = answer.body if isinstance(answer.body, dict) else {}
@@ -908,7 +923,7 @@ def _statute_text(
     # form the Code cites among its aliases.
     names = {law, record.get("identifier"), *(record.get("aliases") or [])}
     if whole and positive and numbers and title:
-        enacted = _enacted_on_pages(ref, _expand(pages), names, numbers, title, fetcher)
+        enacted = _enacted_on_pages(ref, _expand(pages), names, numbers, title, heading, fetcher)
         if enacted:
             return enacted, record
     collected: list[str] = []
@@ -929,6 +944,7 @@ def _enacted_on_pages(
     names: set[str | None],
     numbers: tuple[str, ...],
     title: str,
+    heading: str | None,
     fetcher: Fetcher,
 ) -> StatuteText | None:
     """A section of a title of the Code as the law that enacted the title
@@ -938,37 +954,54 @@ def _enacted_on_pages(
 
     The Statutes at Large site holds each section such a law sets out as a
     section of its own, under the title (`/us/pl/95/598/tI/s101/t11/ch3/schI/s303`),
-    and lists the units on a page. The text is the one section on a cited
-    page that has one of `numbers` and stands under title `title`, read at
+    and lists the units on a page with their numbers and headings. The text
+    is one section on a cited page that stands under title `title`, read at
     its address: the section whole, on whatever pages it runs. The law's own
     section of the same number on the page (`/us/pl/95/598/tI/s101` beside
     11 U.S.C. 101) stands under no such title and is not taken.
 
-    Nothing where no cited page lists such a section, or a page lists more
-    than one."""
+    The section is the one on the page with the Code's `heading`, whatever
+    number the text gives it: the scanned text of the Act of June 25, 1948,
+    ch. 646, prints section 1917 of title 28 as `§ 1916`. Where no section or
+    several have that heading, it is the one section with one of `numbers`.
+
+    Nothing where no cited page lists such a section."""
     under = f"t{title}".lower()
     wanted = {number.lower() for number in numbers}
+    sought = _letters(heading)
     for page in pages:
         answer = fetcher.get(quote(STATUTES_API, page))
         documents = answer.body.get("documents", []) if answer.status == 200 and isinstance(answer.body, dict) else []
-        found = [
+        units = [
             unit
             for document in documents
             if document.get("identifier") in names
             for unit in document.get("units") or []
-            if unit.get("is_section")
-            and str(unit.get("num") or "").lower() in wanted
-            and under in str(unit.get("identifier") or "").lower().split("/")
+            if unit.get("is_section") and under in str(unit.get("identifier") or "").lower().split("/")
         ]
-        if len(found) != 1:
+        headed = [unit for unit in units if sought and _letters(unit.get("heading")) == sought]
+        numbered = [unit for unit in units if str(unit.get("num") or "").lower() in wanted]
+        if len(headed) == 1:
+            found = headed[0]
+        elif len(numbered) == 1:
+            found = numbered[0]
+        else:
             continue
-        body = _answer(fetcher, found[0]["identifier"])
+        body = _answer(fetcher, found["identifier"])
         text = squeeze(body.get("text") or "")
         if body.get("level") != "section" or int(body.get("occurrences") or 1) > 1 or not text:
             continue
-        label = f"{ref.text}, the section it sets out as section {found[0]['num']}"
+        number = str(found.get("num") or "")
+        label = f"{ref.text}, the section it sets out as section {number}"
+        if number.lower() not in wanted:
+            label = f"{ref.text}, the section it sets out under this section's heading, numbered {number} in this text"
         return _cut(ref.href, body.get("served_identifier"), label, _text_kind(body), text, SECTION_CHARS)
     return None
+
+
+def _letters(heading: str | None) -> str:
+    """A heading's letters and digits, for comparing two prints of it."""
+    return re.sub(r"[^a-z0-9]+", "", (heading or "").casefold())
 
 
 def _compiled(
@@ -1073,6 +1106,11 @@ class _Credit:
     the reference's target: the volume and the page as printed, `("114",
     "1654A–495")`."""
 
+    enacted_as: str | None = None
+    """The number the credit's first citation ends with, where the credit
+    says the section was renumbered: `1746` in `62 Stat. 948, § 1746;
+    renumbered § 1745`."""
+
 
 def _read_credit(credit: str, refs: tuple[Reference, ...]) -> _Credit:
     """A source credit's words between its references. `Pub. L. 104–208, div.
@@ -1166,7 +1204,11 @@ def _read_credit(credit: str, refs: tuple[Reference, ...]) -> _Credit:
                 labels.append(label)
             printed += [(volume.group(1), label) for label in labels if label]
         pages.setdefault(ref.href, tuple(printed))
-    return _Credit(placed, {law: tuple(held) for law, held in listed.items()}, former, first, added_by, pages)
+    was = _CREDIT_ENACTED_AS.search(credit.split(";")[0]) if "renumbered §" in credit else None
+    enacted_as = was.group(1) if was else None
+    return _Credit(
+        placed, {law: tuple(held) for law, held in listed.items()}, former, first, added_by, pages, enacted_as
+    )
 
 
 def _placed(credit: str, refs: tuple[Reference, ...]) -> dict[str, dict[str, str]]:
