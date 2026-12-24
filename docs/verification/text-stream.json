@@ -959,6 +959,26 @@
    ]
   },
   {
+   "path": "tests/fixtures/usc25_slice.xml",
+   "schema": "uslm1",
+   "sections": 2,
+   "code_units": 21359,
+   "streams": [
+    {
+     "identifier": "/us/usc/t25/s1",
+     "length": 212,
+     "sha256": "2fd76366fa8b6fb79eafb0bbfaf1974270ef5358716b5fdf6ccc5a10bfbcfd7f",
+     "blocks": 1
+    },
+    {
+     "identifier": "/us/usc/t25/s5329",
+     "length": 21147,
+     "sha256": "f0cb311d320e376c807a2d6f68c328452b8c4b29cdfef2eaa2c3c304037cb596",
+     "blocks": 92
+    }
+   ]
+  },
+  {
    "path": "samples/uslm2/USLM2/usc01.xml",
    "schema": "uslm2",
    "sections": 39,
