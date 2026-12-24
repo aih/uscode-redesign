@@ -726,6 +726,14 @@ def test_a_set_built_in_a_session_says_so_in_its_report():
         assert report["sections"] == len(descriptor_file["sections"])
         assert report["passed"] == len(manifest["members"])
         assert report["passed"] + report["held"] == report["sections"]
+        if report.get("method") == "carried":
+            # A set of layers carried to a newer version (ADR-0141) asked no
+            # model: each section names the layer it was carried from.
+            assert report["held"] == 0
+            for entry in report["by_section"].values():
+                assert entry["status"] == "passed"
+                assert entry["carried_from"]["set"] in held_sets()
+            continue
         assert report["priced_as"] in {"session", "batch", "standard"}
         asked = sum(entry.get("parts", 1) for entry in report["by_section"].values())
         assert report["answers"]["attribute"] == asked

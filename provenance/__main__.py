@@ -7,6 +7,7 @@
     python -m provenance record --set t20-ch38       a staged set on the site, into its descriptor
     python -m provenance check-answer CITATION FILE  an answer written by hand or by a session, checked
     python -m provenance names                       the laws' names in a store's layers, as they are read now
+    python -m provenance refresh --write             layers carried to the versions the site serves now
 
 `run --session` sends nothing: it writes each request under
 `session/{set}/` in the work directory and exits 75, and reads the answers
@@ -18,6 +19,12 @@ A descriptor's `parts` is the most words of text one request holds: a section
 with more is asked in parts, each with a request, a return and a review of its
 own, and the section's layer is built from the parts' answers joined
 (ADR-0132). A finding for one part is listed under `42 U.S.C. 402, part 2`.
+
+`refresh` reads which sections of the titles that have layers have none for
+the version the site serves. A section whose newer version has the material
+of the version its layer was built on takes that layer, in a set written under
+the store, and every other one is listed in a set to be built, which
+`refresh --build` builds (ADR-0141).
 
 `run --wait SECONDS` stops waiting for a batch after that long and exits with
 status 75. The same command, run again, reads the batch's results and goes on
@@ -44,7 +51,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from provenance import attribute, batches, check, parts, publish, review
+from provenance import attribute, batches, check, parts, publish, refresh, review
 from provenance import layer as layer_format
 from provenance.collect import CODE_API, Packet, act_name, collect
 from provenance.cost import Usage
@@ -684,6 +691,146 @@ def command_names(args: argparse.Namespace) -> None:
         print(f"{len(publish.prune(store))} objects no manifest names were deleted", file=sys.stderr)
 
 
+def command_refresh(args: argparse.Namespace) -> None:
+    """Survey the titles that have layers, carry each lapsed layer the newer
+    version can take, and list the sections left to build; or, with `--build`,
+    build the sets a survey listed.
+
+    Without `--write` the survey prints what it would write. `--summary PATH`
+    writes the run's figures as JSON and `--body PATH` the same as Markdown."""
+    store = Path(args.store) if args.store else ROOT / "store"
+    holdings = refresh.Holdings(store, ROOT / "sets")
+    if args.build:
+        summary = _read_summary(args)
+        try:
+            _build_waiting(args, holdings, summary)
+        finally:
+            _write_summary(args, summary)
+        return
+    fetcher = Fetcher(DATA / "cache", offline=args.offline, refresh=(CODE_API,))
+    try:
+        found = refresh.survey(refresh.Site(fetcher), holdings, args.title)
+    except refresh.RefreshError as error:
+        raise SystemExit(f"refresh: {error}") from None
+    checked = [one.title for one in found]
+    settled = [refresh.settle(one, holdings, fetcher) for one in found if one.lapsed or one.new or one.held]
+    if args.write:
+        summary = refresh.write(settled, holdings, checked=checked)
+    else:
+        summary = refresh.summarize(settled, checked)
+    _write_summary(args, summary)
+    print(json.dumps({key: value for key, value in summary.items() if key != "titles"}, indent=1))
+    sys.stdout.write(refresh.describe(summary))
+
+
+def _read_summary(args: argparse.Namespace) -> dict[str, Any]:
+    path = Path(args.summary) if args.summary else None
+    if path is None or not path.exists():
+        return {"checked": [], "carried": 0, "waiting": 0, "held": 0, "titles": []}
+    loaded: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return loaded
+
+
+def _write_summary(args: argparse.Namespace, summary: dict[str, Any]) -> None:
+    if args.summary:
+        Path(args.summary).write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if args.body:
+        Path(args.body).write_text(refresh.describe(summary), encoding="utf-8")
+
+
+def _build_waiting(args: argparse.Namespace, holdings: refresh.Holdings, summary: dict[str, Any]) -> None:
+    """Build each set that waits: the steps of `run`, then the passed layers
+    written under the store with the set's report. Nothing is built where
+    more sections wait than `--limit`. A set whose batch is still open is
+    left for the next run, which exits 75 as `run` does."""
+    waiting = holdings.waiting()
+    total = sum(len(described["sections"]) for described in waiting)
+    summary.pop("not_built", None)
+    if not waiting:
+        print("no set waits to be built")
+        return
+    named = ", ".join(described["id"] for described in waiting)
+    if args.limit and total > args.limit:
+        summary["not_built"] = (
+            f"{total} sections wait in {named}: more than the {args.limit} that are built without a go-ahead, "
+            "so none was built. `python -m provenance refresh --build --limit 0` builds them."
+        )
+        print(summary["not_built"])
+        return
+    if not args.session and not batches.have_key():
+        summary["not_built"] = (
+            f"{total} sections wait in {named}. No key is set for the model ({batches.KEY_VARIABLE}), "
+            "so none was built."
+        )
+        print(summary["not_built"])
+        return
+    still: batches.Pending | None = None
+    built = list(summary.get("built", []))
+    for described in waiting:
+        set_id = described["id"]
+        run = argparse.Namespace(
+            citation=[],
+            set=set_id,
+            offline=args.offline,
+            at_once=1,
+            model=attribute.MODEL,
+            effort=None,
+            direct=False,
+            count_stored=True,
+            session=args.session,
+            refresh=False,
+            wait=args.wait,
+            carry_from=None,
+        )
+        try:
+            command_run(run)
+        except batches.Pending as waiting_on:
+            print(f"{set_id}: waiting: {waiting_on}")
+            still = waiting_on
+            continue
+        built.append(_publish_built(holdings, described))
+    if built:
+        summary["built"] = built
+    if still is not None:
+        raise still
+
+
+def _publish_built(holdings: refresh.Holdings, described: dict[str, Any]) -> dict[str, Any]:
+    """Write the layers a run of a waiting set passed under the store, record
+    the build in the set's descriptor, and return its figures."""
+    set_id = described["id"]
+    out = DATA / "sets" / set_id
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    listed = described["refresh"]["sections"]
+    layers = []
+    for name, entry in report["by_section"].items():
+        if entry["status"] != "passed":
+            continue
+        layer = json.loads((out / f"{name}.layer.json").read_text(encoding="utf-8"))
+        if listed.get(layer["identifier"], {}).get("content_hash") != layer["content_hash"]:
+            raise SystemExit(
+                f"{set_id}: {layer['citation']} was built on another version than the set lists; run refresh again"
+            )
+        layers.append(layer)
+    held = [entry["section"] for entry in report["by_section"].values() if entry["status"] != "passed"]
+    record = publish.write_set(holdings.store, set_id, described["title"], layers, report) if layers else None
+    refresh.mark_built(
+        holdings,
+        set_id,
+        on=time.strftime("%Y-%m-%d", time.gmtime()),
+        passed=len(layers),
+        held=held,
+        published=record,
+    )
+    return {
+        "set": set_id,
+        "sections": len(report["by_section"]),
+        "passed": len(layers),
+        "held": held,
+        "dollars": report["total"].get("dollars", 0.0),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m provenance", description=__doc__.split("\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -775,6 +922,42 @@ def main() -> None:
     sub.add_argument("--offline", action="store_true", help="read the Statutes at Large site from the cache only")
     sub.add_argument("--write", action="store_true", help="write the changed sets and their descriptors")
     sub.set_defaults(run=command_names)
+
+    sub = commands.add_parser(
+        "refresh", help="carry layers to the versions the site serves now, and list the sections left to build"
+    )
+    sub.add_argument(
+        "--title", action="append", help="a title's number (default: every title with layers); may be given again"
+    )
+    sub.add_argument("--store", help="the store to read and write (default: provenance/store)")
+    sub.add_argument("--offline", action="store_true", help="read the Code site from the cache only")
+    sub.add_argument(
+        "--write",
+        action="store_true",
+        help="write the carried sets under the store and the descriptors of the sets to build",
+    )
+    sub.add_argument("--build", action="store_true", help="build the sets a survey listed, in place of a survey")
+    sub.add_argument(
+        "--limit",
+        type=int,
+        default=refresh.BUILD_LIMIT,
+        metavar="N",
+        help=f"with --build: build nothing where more than N sections wait (default {refresh.BUILD_LIMIT}; 0 for no limit)",
+    )
+    sub.add_argument(
+        "--session",
+        action="store_true",
+        help="with --build: write the requests as files for the session that runs this to answer",
+    )
+    sub.add_argument(
+        "--wait",
+        type=float,
+        metavar="SECONDS",
+        help=f"with --build: stop waiting for a batch after this long and exit {WAITING}",
+    )
+    sub.add_argument("--summary", metavar="PATH", help="write the run's figures to this file as JSON")
+    sub.add_argument("--body", metavar="PATH", help="write the run's figures to this file as Markdown")
+    sub.set_defaults(run=command_refresh)
 
     args = parser.parse_args()
     try:
