@@ -717,7 +717,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds 269 sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds 277 sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -818,6 +818,10 @@ does not hold.
 passed their first review, 38 their second, and 15 U.S.C. 77c and 78f passed in `held-26` on a
 reader's findings. With `demo-sections`, `t15-sb` and `held-1` every section in force of Title
 15 has a layer: 2,507.
+`t7-01` to `t7-06`, `t7-long` (7 U.S.C. 2, 136w–8 and 1508, asked in parts) and `held-27` are
+the 2,465 sections in force of Title 7, built the same way on 2026-12-24: 2,407 passed their
+first review, 54 their second, and 7 U.S.C. 6f, 950bb, 1926 and 7508 passed in `held-27` on a
+reader's findings.
 The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9`,

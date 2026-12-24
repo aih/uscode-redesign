@@ -1365,6 +1365,27 @@ layer: 2,507. The 2,326 layers of the eight sets have 70,386 spans: 32,142
 `enacted`, 21,743 `amendment`, 16,147 `editorial`, 350 `editorial-under-law`
 and 4 `open`.
 
+`t7-01.json` to `t7-06.json` are 2,462 sections in force of Title 7,
+Agriculture, from 7 U.S.C. 1 to 9206, listed by identifier in the order of
+the title's table of contents: 430, 438, 358, 455, 439 and 342 sections.
+`t7-long.json` is 7 U.S.C. 2, 136w–8 and 1508, whose texts are over 12,000
+words, asked at `"parts": 6000` in 11 parts (ADR-0132). The Code site serves
+the title at release point 119-121. The seven sets were built in a session on
+2026-12-24 by `claude-opus-5-6` workers on `attribute-5` and `review-5`:
+2,473 attributions, 58 returns and 2,531 reviews. 2,405 sections passed their
+first review and 53 their second, and the 3 long sections passed theirs in
+every part; 7 U.S.C. 6f, 950bb, 1926 and 7508 were held. The attribution
+requests are 4,910,675 words.
+
+`held-27.json` is those 4 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 4 passed the review of their return on
+the findings. The finding of 7 U.S.C. 6f sets the last review's finding
+aside: Pub. L. 90–258 struck “section 4g of” and put no word in, and
+“chapter” stays the editors' word for the 1936 Act's “Act”. With the eight
+sets every section in force of Title 7 has a layer: 2,465. The layers have
+72,757 spans: 30,167 `enacted`, 28,051 `amendment`, 14,431 `editorial`, 94
+`editorial-under-law` and 14 `open`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).

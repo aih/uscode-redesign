@@ -1040,6 +1040,12 @@ force of Title 26) are in `provenance/store` with `published` descriptors, built
 They are not on the site until the pull request that carries them is merged and deployed:
 `/api/v1/layers` then lists 261 sets.
 
+**Title 7.** `t7-01` to `t7-06`, `t7-long` and `held-27` (the 2,465 sections in force of Title 7)
+are in `provenance/store` with `published` descriptors, built in a session by `claude-opus-5-6`
+workers on `attribute-5` and `review-5` (ADR-0133), with no bill (BUILDLOG 196). They are not on
+the site until the pull request that carries them is merged and deployed: `/api/v1/layers` then
+lists 277 sets.
+
 **Title 15.** `t15-01` to `t15-06`, `t15-long` and `held-26` (2,326 sections in force of Title 15,
 with which each of the title's 2,507 has a layer) are in `provenance/store` with `published`
 descriptors, built in a session by `claude-opus-5-6` workers on `attribute-5` and `review-5`

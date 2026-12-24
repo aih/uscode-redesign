@@ -1,0 +1,38 @@
+{
+ "id": "held-27",
+ "title": "7 U.S.C. 6f, 950bb, 1926 and 7508, which t7-01, t7-02, t7-03 and t7-06 held on 2026-12-24",
+ "sections": [
+  "/us/usc/t7/s6f",
+  "/us/usc/t7/s950bb",
+  "/us/usc/t7/s1926",
+  "/us/usc/t7/s7508"
+ ],
+ "review": "informed",
+ "findings": {
+  "7 U.S.C. 6f": [
+   "a reader of the set: The last review's finding on M25 is set aside, and M25 stays as it is. The request holds the text of Pub. L. 90–258, § 7(a), which reads “By deleting from the last sentence of paragraph (1) the words “section 4g of””. The sentence of the 1936 Act ended “section 4g of this Act”, and after the deletion it ended “this Act”: Pub. L. 90–258 struck words and put no word in. Note N4.12 states that deletion in the Code's words, “this chapter” for “section 6g of this title”. The rule that gives a Code word to the Act a note names is for an Act that put one word in place of another, and the amendment marks are the new words an Act supplied and nothing it struck. “Act” in “this Act” is the 1936 Act's word, and “chapter” is the editors' word for it, as in M28, M37 and M38: the mark is editorial, its source is `ed`, its basis is the statute text and its `orig` is “Act”. Nothing in the answer changes."
+  ],
+  "7 U.S.C. 950bb": [
+   "a reader of the set: The last review's finding on M18 is right. Note N3.9 says Pub. L. 115–334 substituted “an application” for “a loan application”: the Act supplied the letter “n” of “an”, and the word “application” stood before. The `within` of M18, “an application”, holds the letter more than once and ends with the “n” of “application”, so the mark falls on that letter. The mark is the “n” of “an”: its `quote` is “n” and its `within` is “Secretary an”, which occurs once in the segment and ends with that letter. Its source, kind, basis and note stay as they are, and nothing else in the answer changes."
+  ],
+  "7 U.S.C. 1926": [
+   "a reader of the set: The last review's finding is right. The request holds the text of Pub. L. 91–617, § 1(a), which added at the end of paragraph (1) a new sentence that begins “When any loan made for a purpose specified in this paragraph” and ends “for purposes of chapter 1 of the Internal Revenue Code of 1954.” The period that closes the sentence is that Act's with the rest of it. A mark is added in S2 for Pub. L. 91–617, an amendment on note N4.83: its `quote` is “.” and its `within` is “for purposes of chapter 1 of title 26.”, which occurs once in the segment. M12 and M13 stay as they are, and nothing else in the answer changes."
+  ],
+  "7 U.S.C. 7508": [
+   "a reader of the set: The last review's findings on M5 and M7 are right. Note N3.5 gives both sides of the substitution Pub. L. 104–193, § 871(c), made in the first sentence of subsection (a)(1): “to pay for the direct and indirect administrative costs of the States related to the processing, transporting, and distributing to eligible recipient agencies of commodities provided by the Secretary under this chapter and commodities secured from other sources” for “for State and local payments for costs associated with the distribution of commodities by emergency feeding organizations under this chapter”. Four runs stand on both sides, in the same order and in the same construction: “for” before the costs (“payments for costs”, “pay for the direct and indirect administrative costs”), “costs”, “of commodities” and “under this”. They keep the source of subsection (a), Pub. L. 99–198, and no mark covers them. The marks of Pub. L. 104–193 on note N3.5 in S2 are “to pay”, “the direct and indirect”, “of the States related to the processing,”, “transporting, and distributing to eligible recipient agencies”, “provided by the Secretary” and, as M9 has it, “and commodities secured from other sources”. The words “the”, “and” and “by” inside those runs are that Act's: each joins or governs words the Act wrote (“the direct and indirect”, “the States”, “the processing”, “by the Secretary”) and none stands where the old clause had it. M6, “storage,” for Pub. L. 107–171, and M8, the editors' “chapter” in “provided by the Secretary under this chapter”, stay as they are, and nothing else in the answer changes."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-27/manifest.json.gz",
+  "sha256": "c23cdc57b11a542c9798ce8da7266054763012f451cd837b190ae83876e164b5",
+  "sections": 4,
+  "bytes": 44101,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

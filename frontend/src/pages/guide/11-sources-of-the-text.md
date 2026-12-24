@@ -108,7 +108,9 @@ sources have been published for that text. Sections that have them:
 - Title 26, the sections in force, from
   [26 U.S.C. 1](/app/us/usc/t26/s1?view=sources) to 9834;
 - Title 15, the other sections in force, from
-  [15 U.S.C. 7a](/app/us/usc/t15/s7a?view=sources) to 9901.
+  [15 U.S.C. 7a](/app/us/usc/t15/s7a?view=sources) to 9901;
+- Title 7, the sections in force, from
+  [7 U.S.C. 1](/app/us/usc/t7/s1?view=sources) to 9206.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
