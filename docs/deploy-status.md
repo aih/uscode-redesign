@@ -741,13 +741,12 @@ docker compose -f docker-compose.prod.yml exec -T api uv run python -m ingest he
 Record here what it changed and how long it took.
 
 **The sections cut at a section they set out (ADR-0137).** The deploy that carries ADR-0137 runs
-`python -m ingest nested-sections` once, after the headings step. It reads every stored section
-version for an emptied `<section/>`, and for each release point that maps one it reads the title's
-zip under `$DATA_ROOT/releases` again: on this box Title 25 at 60 release points, 25 U.S.C. 450l
+`python -m ingest nested-sections --title 25` once, after the headings step. It reads every stored
+version of Title 25 for an emptied `<section/>`, and for each release point that maps one it reads
+the title's zip under `$DATA_ROOT/releases` again: 60 release points on this box, 25 U.S.C. 450l
 from 113-21 to 114-183 and 25 U.S.C. 5329 from 114-221. It is bounded at 30 minutes and never
-fails the deploy. It has not run on the box, and how long the scan takes over 489,738 versions is
-not measured. On a development machine it read Title 25 at three release points in 5 seconds.
-After that deploy:
+fails the deploy. It has not run on the box, and how long it takes there is not measured. On a
+development machine it read Title 25 at three release points in 5 seconds. After that deploy:
 
 ```bash
 cat /var/lib/uscode/nested-sections.done           # the time it finished; absent if it did not
@@ -765,9 +764,13 @@ the title's file load, and run it again. By hand, with `--dry-run` first to list
 read:
 
 ```bash
-docker compose -f docker-compose.prod.yml exec -T api uv run python -m ingest nested-sections --dry-run
-docker compose -f docker-compose.prod.yml exec -T api uv run python -m ingest nested-sections
+docker compose -f docker-compose.prod.yml exec -T api uv run python -m ingest nested-sections --title 25 --dry-run
+docker compose -f docker-compose.prod.yml exec -T api uv run python -m ingest nested-sections --title 25
 ```
+
+Whether another title held such a section at a release point before 119-99 is not measured. A
+dry run with no `--title` reads every stored version and lists each cut section and the release
+points a run would read; a run with no `--title` reads them.
 
 25 U.S.C. 5329 has no sources layer until the pass has run and a layer is built on the text the
 site then serves. Record here what the pass changed and how long it took.

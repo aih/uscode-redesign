@@ -70,6 +70,9 @@ SCAN_WINDOW = 20_000
 """Version ids per scan statement. The scan reads every stored fragment whole,
 since the emptied element can stand anywhere in one."""
 
+SCAN_BATCH = 5_000
+"""Version ids per scan statement when the scan is of named titles."""
+
 OnEvent = Callable[[str], None] | None
 
 
@@ -107,27 +110,48 @@ def cut_versions(
     session: Session, title_ids: Sequence[int] | None = None
 ) -> dict[int, dict[int, set[int]]]:
     """The stored versions that hold an emptied section, as
-    title id → section id → version ids."""
+    title id → section id → version ids.
+
+    With `title_ids` the scan reads the fragments of those titles alone: their
+    version ids are listed first, without the XML, and the fragments are read
+    by id.
+    """
     markers = sorted({parser_class.emptied_section() for parser_class in PARSERS.values()})
     holds = or_(*(func.strpos(SectionVersion.xml, marker) > 0 for marker in markers))
+    found: dict[int, dict[int, set[int]]] = {}
+
+    def scan(*within) -> None:
+        statement = (
+            select(Section.title_id, Section.id, SectionVersion.id)
+            .join(Section, Section.id == SectionVersion.section_id)
+            .where(*within, holds)
+        )
+        for title_id, section_id, version_id in session.execute(statement):
+            found.setdefault(title_id, {}).setdefault(section_id, set()).add(version_id)
+
+    if title_ids is not None:
+        if not title_ids:
+            return found
+        ids = sorted(
+            session.scalars(
+                select(SectionVersion.id)
+                .join(Section, Section.id == SectionVersion.section_id)
+                .where(Section.title_id.in_(sorted(title_ids)))
+            )
+        )
+        for start in range(0, len(ids), SCAN_BATCH):
+            scan(SectionVersion.id.in_(ids[start : start + SCAN_BATCH]))
+        return found
+
     low, high = session.execute(
         select(func.min(SectionVersion.id), func.max(SectionVersion.id))
     ).one()
-    found: dict[int, dict[int, set[int]]] = {}
     if low is None:
         return found
     start = low
     while start <= high:
         stop = start + SCAN_WINDOW
-        statement = (
-            select(Section.title_id, Section.id, SectionVersion.id)
-            .join(Section, Section.id == SectionVersion.section_id)
-            .where(SectionVersion.id >= start, SectionVersion.id < stop, holds)
-        )
-        if title_ids is not None:
-            statement = statement.where(Section.title_id.in_(title_ids))
-        for title_id, section_id, version_id in session.execute(statement):
-            found.setdefault(title_id, {}).setdefault(section_id, set()).add(version_id)
+        scan(SectionVersion.id >= start, SectionVersion.id < stop)
         start = stop
     return found
 
@@ -598,7 +622,12 @@ def run(
     """The whole pass over one session."""
     say = on_event or (lambda _line: None)
     stats = NestedStats()
-    stats.versions_scanned = session.scalar(select(func.count(SectionVersion.id))) or 0
+    counted = select(func.count(SectionVersion.id))
+    if titles:
+        counted = counted.join(Section, Section.id == SectionVersion.section_id).where(
+            Section.title_id.in_(select(Title.id).where(Title.num.in_(list(titles))))
+        )
+    stats.versions_scanned = session.scalar(counted) or 0
     found = plan(session, titles)
     stats.cut_versions = sum(len(v) for sections in found.values() for v in sections.values())
     stats.cut_sections = sum(len(sections) for sections in found.values())

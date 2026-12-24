@@ -46,7 +46,8 @@ inside another section outside `<quotedContent>`: 1 in 58 files.
    before this decision holds where it set a section out. Both are the parsers'.
 4. **`python -m ingest nested-sections [--title N]… [--dry-run]`** (`ingest/nested_sections.py`)
    reads the stored rows again.
-   - It finds the cut versions by reading every stored fragment for the emptied element.
+   - It finds the cut versions by reading every stored fragment for the emptied element, or
+     the fragments of the titles `--title` names.
    - For each release point that maps one, oldest first, it reads the title's file under
      `data/releases`. It stores the file's text of each cut section as a load does, maps it,
      and writes the section's guids. It unmaps every version of a cut section, and of a section
@@ -64,8 +65,9 @@ inside another section outside `<quotedContent>`: 1 in 58 files.
    - A release point whose file is not on disk, or whose load was assembled from the
      classification tables (ADR-0095), is listed and left as stored, and the command exits 3.
      A later run reads it. A run over a repaired database writes nothing.
-5. **`deploy/deploy-on-box.sh` runs the pass once**, under `timeout 1800`, never fatal, and
-   records a run that exits 0 in `$DATA_ROOT/nested-sections.done`.
+5. **`deploy/deploy-on-box.sh` runs the pass once, for Title 25** (`--title 25`), under
+   `timeout 1800`, never fatal, and records a run that exits 0 in
+   `$DATA_ROOT/nested-sections.done`.
 6. **The reader is unchanged.** `render()` writes the nested section as a provision one step
    in, **In this section** lists it after the provisions before it, and the text stream
    (ADR-0101) holds its words.
@@ -81,6 +83,10 @@ inside another section outside `<quotedContent>`: 1 in 58 files.
   `/us/usc/t25/s1/a/1` is answered as a provision of 25 U.S.C. 1, which has none.
 - The scan reads every stored fragment whole. `python -m ingest headings` reads 2,000
   characters of each.
+- Whether a title other than Title 25 held such a section at an earlier release point is not
+  measured: OLRC serves no file of the release points before 119-99. The deploy's run names
+  Title 25, and `python -m ingest nested-sections --dry-run` over a whole database lists every
+  cut section it holds.
 - Until the pass has run on a database loaded before this decision, that database serves the
   cut rows, and a load of a new release point stores section 5329 whole beside them.
 - 25 U.S.C. 5329 has no sources layer (ADR-0101) until one is built on the text the site

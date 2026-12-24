@@ -193,6 +193,11 @@ fi
 # parser reads it whole from this release on, and no stored row moves until
 # this runs.
 #
+# Title 25 alone: 25 U.S.C. 5329 is the one such section in the Code at
+# 119-154, and whether another title held one at an earlier release point is
+# not measured. `nested-sections --dry-run` with no --title lists every stored
+# section that is cut.
+#
 # Once. $DATA_ROOT/nested-sections.done records that it finished with nothing
 # left; without the file the next deploy runs it again, and a run over rows
 # already read again writes nothing. It exits 3 when a release point that maps
@@ -200,10 +205,11 @@ fi
 # the index step above, so the documents it writes are in the index the alias
 # points at.
 #
-# Never fatal and bounded: it reads every stored section version whole to find
-# the cut ones, then each title file that maps one (Title 25 at 60 release
-# points on this box), and a deploy does not wait on it past 30 minutes. A run
-# that is stopped has committed the release points it finished.
+# Never fatal and bounded: it reads every stored version of Title 25 whole to
+# find the cut ones, then the title's file at each release point that maps one
+# (60 on this box), and a deploy does not wait on it past 30 minutes. A run
+# that is stopped has committed the release points it finished, and the next
+# run finishes the rest.
 NESTED_DONE="$DATA_ROOT/nested-sections.done"
 NESTED_LOG="$DATA_ROOT/logs/nested-sections.log"
 if [ -e "$NESTED_DONE" ]; then
@@ -211,7 +217,7 @@ if [ -e "$NESTED_DONE" ]; then
 else
     echo "=== reading again the sections cut at a section they set out ==="
     if timeout 1800 docker compose -f docker-compose.prod.yml run --rm --no-deps api \
-            uv run python -m ingest nested-sections > "$NESTED_LOG" 2>&1; then
+            uv run python -m ingest nested-sections --title 25 > "$NESTED_LOG" 2>&1; then
         date -u +%FT%TZ > "$NESTED_DONE"
         grep -E '^(scan:|title |read )' "$NESTED_LOG" || true
     else

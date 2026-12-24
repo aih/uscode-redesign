@@ -335,6 +335,9 @@ def test_the_rule_before_stored_the_section_cut_and_its_agreement_as_section_1(c
 
         found = nested_sections.cut_versions(session)
         assert [sorted(v) for sections in found.values() for v in sections.values()] == [[model.id]]
+        # A scan of named titles reads those titles alone and finds the same.
+        assert nested_sections.plan(session, ["25"]) == found
+        assert nested_sections.plan(session, ["16"]) == {}
 
         before = {label: _mapped(session, label) for label in (EARLIER, MIDDLE, NEWEST)}
         stats = nested_sections.run(session, dry_run=True, releases_dir=releases)
@@ -352,7 +355,8 @@ def test_the_pass_writes_each_release_point_as_its_file_reads(cut):
     factory, releases, source = cut
     earlier = source.replace(WORDS.encode(), EARLIER_WORDS.encode())
     with factory() as session:
-        stats = nested_sections.run(session, releases_dir=releases)
+        stats = nested_sections.run(session, titles=["25"], releases_dir=releases)
+        assert stats.versions_scanned == 3
         assert stats.left == [f"25@{NEWEST} (no file on disk)"]
         assert (stats.releases_read, stats.versions_written, stats.versions_deleted) == (2, 2, 0)
 

@@ -1171,8 +1171,9 @@ maps one, stores and maps the file's text, writes each section's place in readin
 `sections_loaded` as the file gives them, deletes the versions no release point maps, and writes
 the sections' search documents and version-change rows. A release point with no file on disk, or
 assembled by `sections-update`, is left and the command exits 3. `deploy/deploy-on-box.sh` runs
-it once, never fatal, under `timeout 1800`, and records it in `$DATA_ROOT/nested-sections.done`;
-it has not run on the box (`docs/deploy-status.md`). The reader is unchanged: `render()` writes
+it once for Title 25 (`--title 25`), never fatal, under `timeout 1800`, and records it in
+`$DATA_ROOT/nested-sections.done`; it has not run on the box (`docs/deploy-status.md`). Whether
+another title held such a section before release point 119-99 is not measured. The reader is unchanged: `render()` writes
 the nested section as a provision and the text stream holds its words (21,147 code units for
 25 U.S.C. 5329). `tests/fixtures/usc25_slice.xml` is 25 U.S.C. 1 and 5329 at 119-102not101.
 

@@ -157,7 +157,8 @@ The `make` targets stay in `CLAUDE.md`; this file covers the module CLI beneath 
   Before that decision the loader stored a `<section>` inside another section as a section of
   its own and the enclosing section without the text before it: 25 U.S.C. 5329 without its
   text, and its model agreement's "SECTION 1." as a second text of 25 U.S.C. 1. The pass finds
-  the cut versions by reading every stored fragment for an emptied `<section/>`. For each
+  the cut versions by reading every stored fragment for an emptied `<section/>`, or with
+  `--title` the fragments of those titles alone. For each
   release point that maps one, oldest first, it reads the title's file under `data/releases`,
   stores and maps the file's text of the cut sections, unmaps the versions the file does not
   have under those identifiers, and writes each section's place in reading order and
@@ -167,7 +168,7 @@ The `make` targets stay in `CLAUDE.md`; this file covers the module CLI beneath 
   or assembled by `sections-update`, is listed and left, and the command exits 3. `--dry-run`
   lists the cut sections and the release points a run would read. On Title 25 at three release
   points (7,200 mappings): 3 files read, under 6 seconds. `deploy/deploy-on-box.sh` runs it
-  once and records a run that exits 0 in `$DATA_ROOT/nested-sections.done`.
+  once with `--title 25` and records a run that exits 0 in `$DATA_ROOT/nested-sections.done`.
 
 ## python -m ingest positive-law [--dry-run] [--quiet]
   Reads `<property role="is-positive-law">` from the `<meta>` of each title's newest loaded
