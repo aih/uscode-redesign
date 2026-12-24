@@ -106,6 +106,8 @@ _CREDIT_FORMER = re.compile(r"formerly §§? ?(\d+[A-Za-z]*)((?:\([0-9A-Za-z]+\)
 _CREDIT_ENACTED_AS = re.compile(r"\d+ Stat\. [0-9A-Z–-]+, § ?(\d+[A-Za-z]*(?:[–-]\d+[A-Za-z]*)?)$")
 #: `§ 240, as added Pub. L. 104–208`: the law that follows put the section in.
 _AS_ADDED = re.compile(r"\bas added\b")
+#: A public law as a credit prints it, with the space some credits have after the dash: `Pub. L. 89– 554`.
+_LAW_IN_WORDS = re.compile(r"Pub\. L\. (\d+)[–-]\s*(\d+)")
 #: A date as a source credit prints it after a law's citation.
 _CREDIT_DAY = re.compile(_RESOLUTION_DATE)
 #: Where the words a credit gives one law end: the next citation, or the law that added the section.
@@ -435,11 +437,12 @@ def _sources(
     cited: dict[str, list[Reference]] = {}
     pages: dict[str, list[str]] = {}
     in_credit: set[str] = set()
-    credit = _read_credit(apparatus.credit, apparatus.credit_refs)
+    credit_refs = _with_laws_in_words(apparatus.credit, apparatus.credit_refs)
+    credit = _read_credit(apparatus.credit, credit_refs)
     placed = credit.placed
 
     current: str | None = None
-    for ref in apparatus.credit_refs:
+    for ref in credit_refs:
         law = law_of(ref.href)
         if law:
             current = law
@@ -692,6 +695,29 @@ def act_name(law: str, fetcher: Fetcher) -> str | None:
     does not hold."""
     record = _answer(fetcher, law).get("law") or _compilation(law, fetcher) or {}
     return _act_name(record.get("compilation") or law, record.get("short_titles") or [], fetcher)
+
+
+def _with_laws_in_words(credit: str, refs: tuple[Reference, ...]) -> tuple[Reference, ...]:
+    """A credit's references, and one more for each public law the credit
+    prints as words outside them. `(Pub. L. 89– 554, Sept. 6, 1966, 80 Stat.
+    416.)` has a reference for the page alone: the law is `/us/pl/89/554`,
+    the reference's text is the words as printed, and it stands among the
+    others where the credit prints it."""
+    placed: list[tuple[int, int, Reference]] = []
+    at = 0
+    for ref in refs:
+        start = credit.find(ref.text, at)
+        if start >= 0:
+            at = start + len(ref.text)
+        placed.append((start if start >= 0 else at, at, ref))
+    added = [
+        (match.start(), match.end(), Reference(f"/us/pl/{match.group(1)}/{match.group(2)}", match.group(0)))
+        for match in _LAW_IN_WORDS.finditer(credit)
+        if not any(start <= match.start() < end for start, end, _ in placed)
+    ]
+    if not added:
+        return refs
+    return tuple(ref for _, _, ref in sorted([*placed, *added], key=lambda item: item[:2]))
 
 
 def _revised_statutes(credit: str) -> Source | None:

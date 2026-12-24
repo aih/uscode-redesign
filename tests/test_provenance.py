@@ -52,6 +52,7 @@ from provenance.collect import (
     law_label,
     law_of,
     source_id,
+    _with_laws_in_words,
 )
 from provenance.cost import Usage
 from provenance.http import FetchError, Fetcher, NotCached, Response, quote
@@ -534,7 +535,47 @@ def test_the_revised_statutes_are_a_source_where_the_credit_cites_them(tmp_path)
 
     several = _sources(Apparatus(credit="(R.S. §§ 2289, 2290 and 2291.)", credit_refs=(), notes=()), fetcher, [])
     assert several[0].cited == ("R.S. §§ 2289, 2290 and 2291",)
-    assert [s.id for s in _sources(Apparatus(credit="(Pub. L. 1–1.)", credit_refs=(), notes=()), fetcher, [])] == [EDITORS]
+    assert [s.id for s in _sources(Apparatus(credit="(June 7, 1934, ch. 426.)", credit_refs=(), notes=()), fetcher, [])] == [EDITORS]  # fmt: skip
+
+
+def test_a_public_law_the_credit_prints_as_words_is_a_source():
+    # 5 U.S.C. 3108: the credit has a space after the dash, and its one reference is the page.
+    page = Reference("/us/stat/80/416", "80 Stat. 416")
+    credit = "(Pub. L. 89– 554, Sept. 6, 1966, 80 Stat. 416.)"
+    law = Reference("/us/pl/89/554", "Pub. L. 89– 554")
+    assert _with_laws_in_words(credit, (page,)) == (law, page)
+    read = _read_credit(credit, (law, page))
+    assert read.first == "/us/pl/89/554" and read.pages == {"/us/pl/89/554": (("80", "416"),)}
+    source = _sources(Apparatus(credit=credit, credit_refs=(page,), notes=()), _Statutes({}), [])[0]
+    assert (source.id, source.label, source.enacted) == ("pl-89-554", "Pub. L. 89–554", "1966-09-06")
+    assert source.in_credit and source.cited == ("Pub. L. 89– 554",)
+
+    # 8 U.S.C. 1104: a hyphen, and the law's section follows as words.
+    credit = (
+        "(June 27, 1952, ch. 477, title I, § 104, 66 Stat. 174; Pub. L. 87-510, § 4(a)(2), June 28, 1962, "
+        "76 Stat. 123; Pub. L. 88–426, title III, § 305(43), Aug. 14, 1964, 78 Stat. 428.)"
+    )
+    refs = (
+        Reference("/us/act/1952-06-27/ch477/tI/s104", "June 27, 1952, ch. 477, title I, § 104"),
+        Reference("/us/stat/66/174", "66 Stat. 174"),
+        Reference("/us/stat/76/123", "76 Stat. 123"),
+        Reference("/us/pl/88/426/tIII/s305/43", "Pub. L. 88–426, title III, § 305(43)"),
+        Reference("/us/stat/78/428", "78 Stat. 428"),
+    )
+    found = _with_laws_in_words(credit, refs)
+    assert [ref.href for ref in found] == [
+        "/us/act/1952-06-27/ch477/tI/s104",
+        "/us/stat/66/174",
+        "/us/pl/87/510",
+        "/us/stat/76/123",
+        "/us/pl/88/426/tIII/s305/43",
+        "/us/stat/78/428",
+    ]
+    read = _read_credit(credit, found)
+    assert [astuple(ref) for ref in read.listed["/us/pl/87/510"]] == [("/us/pl/87/510/s4/a/2", "Pub. L. 87–510, § 4(a)(2)")]
+    assert read.pages["/us/pl/87/510"] == (("76", "123"),)
+    # A law a reference names adds none.
+    assert _with_laws_in_words("(Pub. L. 104–208, div. C, title III.)", (CREDIT,)) == (CREDIT,)
 
 
 def test_a_joint_resolution_the_credit_cites_by_number_is_a_source(tmp_path):
