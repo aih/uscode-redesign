@@ -1,0 +1,22 @@
+{
+ "title": "34",
+ "from": "119-121",
+ "to": "119-154",
+ "sections": 142,
+ "carried": 134,
+ "carried_are_the_members_of": "t34-2",
+ "carried_layers_identical_to_the_files_built_then": 134,
+ "not_carried": {
+  "34 U.S.C. 10152": "footnotes+text",
+  "34 U.S.C. 10251": "notes",
+  "34 U.S.C. 10281": "notes+text",
+  "34 U.S.C. 10381": "notes",
+  "34 U.S.C. 21112": "notes",
+  "34 U.S.C. 21116": "notes",
+  "34 U.S.C. 30109": "notes"
+ },
+ "new": [
+  "34 U.S.C. 21132"
+ ],
+ "not_carried_and_new_are_the_members_of": "t34-3"
+}
