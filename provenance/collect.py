@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import urllib.parse
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -337,9 +338,68 @@ def _positive_law(title: str, fetcher: Fetcher) -> bool:
     return any(str(listed.get("num")) == str(title) and bool(listed.get("is_positive_law")) for listed in answer.body)
 
 
-def collect(citation_or_identifier: str, fetcher: Fetcher) -> Packet:
+@dataclass(frozen=True)
+class Reading:
+    """A section as the Code site serves it at one release point, read for a
+    packet: everything a packet holds but its sources."""
+
+    identifier: str
+    title: str
+    num: str | None
+    heading: str | None
+    release: str
+    content_hash: str
+    status: str | None
+    xml: str
+    section: SectionText
+    apparatus: Apparatus
+    notes: tuple[Note, ...]
+
+    @property
+    def citation(self) -> str:
+        return citation_of(self.identifier, self.title, self.num)
+
+    def material(self) -> dict[str, Any]:
+        """What a request and the layer built from its answer take from the
+        Code, apart from what names the version (the release point, the
+        content hash and the XML itself): the citation and heading, the text
+        stream with its provisions, segments and footnotes, the source credit
+        and its references, and the notes as a request holds them, in full
+        with their references or by heading alone. Two versions of a section
+        with the same material have the same request but for the line that
+        names the release point, and the same layer but for `content_hash`
+        and `release` (ADR-0141)."""
+        section = self.section
+        return {
+            "identifier": self.identifier,
+            "title": self.title,
+            "num": self.num,
+            "heading": self.heading,
+            "text": section.text,
+            "number": section.number,
+            "blocks": [(b.key, b.identifier, b.start, b.end, b.parent) for b in section.blocks],
+            "segments": [(s.key, s.role, s.block, s.extent, s.holes, s.view) for s in section.segments],
+            "footnotes": [(note.key, note.text, note.ranges) for note in section.footnotes],
+            "credit": self.apparatus.credit,
+            "credit_refs": [(ref.href, ref.text) for ref in self.apparatus.credit_refs],
+            "notes": [
+                (note.key, note.topic, note.heading, note.paragraphs, note.cites)
+                if note.full
+                else (note.key, note.heading)
+                for note in self.notes
+                if note.paragraphs
+            ],
+        }
+
+
+def read(citation_or_identifier: str, fetcher: Fetcher, *, release: str | None = None) -> Reading:
+    """The section the Code site serves for a citation or an identifier, at
+    its newest release point or at the one `release` names."""
     identifier = _resolve(citation_or_identifier, fetcher)
-    answer = fetcher.get(quote(CODE_API, identifier))
+    url = quote(CODE_API, identifier)
+    if release:
+        url += "?release=" + urllib.parse.quote(release, safe="")
+    answer = fetcher.get(url)
     if answer.status != 200 or not isinstance(answer.body, dict):
         raise CollectError(f"{identifier}: the Code site answered {answer.status}")
     section = answer.body
@@ -361,31 +421,48 @@ def collect(citation_or_identifier: str, fetcher: Fetcher) -> Packet:
         )
         for note in apparatus.notes
     )
-    warnings: list[str] = []
-    # In a title enacted as positive law the Acts set a section out under the
-    # number the Code has for it.
-    enacted = _positive_law(section["title_num"], fetcher)
-    sources = _sources(
-        apparatus,
-        fetcher,
-        warnings,
-        number=_number(section.get("num")) if enacted else None,
-        title=str(section["title_num"]) if enacted else None,
-        heading=section.get("heading") if enacted else None,
-    )
     served = section.get("served_from") or section.get("release") or {}
-    return Packet(
+    return Reading(
         identifier=section["identifier"],
-        citation=citation_of(section["identifier"], section["title_num"], section.get("num")),
-        heading=squeeze(section.get("heading") or ""),
+        title=str(section["title_num"]),
+        num=section.get("num"),
+        heading=section.get("heading"),
         release=served.get("label", ""),
         content_hash=section["content_hash"],
         status=section.get("status"),
         xml=xml,
         section=section_text(section["identifier"], stream),
-        credit=apparatus.credit,
-        sources=sources,
+        apparatus=apparatus,
         notes=notes,
+    )
+
+
+def collect(citation_or_identifier: str, fetcher: Fetcher) -> Packet:
+    reading = read(citation_or_identifier, fetcher)
+    warnings: list[str] = []
+    # In a title enacted as positive law the Acts set a section out under the
+    # number the Code has for it.
+    enacted = _positive_law(reading.title, fetcher)
+    sources = _sources(
+        reading.apparatus,
+        fetcher,
+        warnings,
+        number=_number(reading.num) if enacted else None,
+        title=reading.title if enacted else None,
+        heading=reading.heading if enacted else None,
+    )
+    return Packet(
+        identifier=reading.identifier,
+        citation=reading.citation,
+        heading=squeeze(reading.heading or ""),
+        release=reading.release,
+        content_hash=reading.content_hash,
+        status=reading.status,
+        xml=reading.xml,
+        section=reading.section,
+        credit=reading.apparatus.credit,
+        sources=sources,
+        notes=reading.notes,
         warnings=tuple(warnings),
     )
 

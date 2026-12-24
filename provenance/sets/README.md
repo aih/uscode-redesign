@@ -1483,6 +1483,20 @@ name the collector reads for it now, writes the sets that change, and records
 each new manifest in its descriptor (ADR-0117). It was run on 2026-12-07 and
 wrote 16 of the 19 sets.
 
+`python -m provenance refresh --write` writes the sets named
+`t{title}-r{release}` (ADR-0141). `t34-r119-154` would be the sections of
+Title 34 that have a newer version at 119-154 with the material of the
+version before: each of its layers is the earlier layer with the newer
+version's `content_hash` and `release`, its descriptor has `"refresh":
+{"title", "release", "carried": true}`, and its report has `"method":
+"carried"` and the layer each section was carried from.
+`t{title}-r{release}-new` and `-new-long` list the sections of the title that
+wait to be built at that release point, changed or new there. Their
+`refresh.sections` maps each identifier to its `content_hash` and the reason
+it waits, and the `-new-long` set has `"parts": 6000`. A run writes them
+again from what waits then. `python -m provenance refresh --build` builds
+them, and records `refresh.built` and, where a section passed, `published`.
+
 A descriptor with a `published` member is live on the site after the deploy
 that carries it. The sync reads `provenance/store/` first and the S3 prefix
 second, so every other set's files are in S3.

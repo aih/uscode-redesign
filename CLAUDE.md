@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,454** Python tests; `make test-web` = **656** frontend tests; `make test-e2e` = **868**
+`make test` = **1,482** Python tests; `make test-web` = **656** frontend tests; `make test-e2e` = **868**
 Playwright tests, 397 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(137 ADRs, numbered to 0140 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(138 ADRs, numbered to 0141 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -911,6 +911,31 @@ those of 119-121 but for that line, and `held-1` holds 34 U.S.C. 20101 on its ve
 notes and 21132 is new: the eight were sent to the model and are `t34-3`. A release point that changes a
 built title is found by reading the site (`/api/v1/search?q=title:34&sort=recent`), and
 `run --refresh` reads a set's sections again.
+
+**A layer is carried to a newer version with the same material, and a daily run finds the
+sections** (ADR-0141, amending ADR-0122). `python -m provenance refresh` (`provenance/refresh.py`)
+reads the site's coverage of its layers (`/api/v1/layers/sources/coverage`, ADR-0140) for each
+title `provenance/store` has a layer of, and judges each section in force that has no layer in
+the store for the version the site serves. A section with a layer for an earlier version is read
+at both versions (`collect.read`, the reading `collect` builds its packet from): where the two
+have the same material (`Reading.material()`: the text stream, the footnotes' words and places,
+the heading, the source credit and the notes a request holds, without the release point's label,
+the `content_hash`, the XML and a footnote's id), the earlier layer is written for the newer
+version with its `content_hash` and `release`. `--write` writes a title's carried layers as the
+published set `t{title}-r{release}`, whose report has `"method": "carried"`, and lists the
+sections whose material differs and the sections a release point added in the descriptors
+`t{title}-r{release}-new` and `-new-long` (`"parts": 6000`). `refresh --build` builds those sets
+with `run`'s steps and writes what passes under the store; it builds nothing where more than
+`--limit` sections wait (25, and 0 for no limit) or where no key is set and `--session` is not
+given, and a section a build did not pass is held and listed in no further set for that version.
+`.github/workflows/refresh-layers.yml` runs both daily at 10:17 UTC, commits `provenance/sets`
+and `provenance/store` on the branch `layers-refresh` and opens a pull request, or comments on
+the open one. The workflow has not run: it needs ADR-0140's routes on the site and the
+repository setting that lets Actions create pull requests, and it builds only where the
+repository has the secret `LAYERS_ANTHROPIC_API_KEY`. `scripts/layer_refresh_check.py` replays
+Title 34 from 119-121 to 119-154 (`docs/verification/layer-refresh.json`): 134 sections
+carried, each layer byte for byte `t34-2`'s file, and 7 not carried and 1 new, the members of
+`t34-3`.
 
 **The Sources card links its Act by name and a key is a full year** (ADR-0107, amending
 ADR-0103). A source's key is `1974`, or `1976a` and `1976b` for two Acts of one year. The card's
@@ -1665,6 +1690,19 @@ uv run python -m provenance run --set ID --session [--offline]
 uv run python -m provenance run --set ID --session --offline --carry-from LABEL
                 # the same, reading the answer stored for a request at release point LABEL
                 # where the store has none for it (ADR-0122).
+uv run python -m provenance refresh [--title N]… [--write] [--summary PATH] [--body PATH]
+                # the sections of the titles that have layers whose version on the site has
+                # none in provenance/store, each carried from its earlier layer or listed
+                # to be built (ADR-0141). Prints what it would write; --write writes the
+                # set t{title}-r{release} under the store and the descriptors of the sets
+                # to build. No model, no key.
+uv run python -m provenance refresh --build [--limit N] [--session] [--wait SECONDS]
+                # build the sets a refresh listed, with run's steps, and write what passes
+                # under the store. Builds nothing where more than N sections wait (25;
+                # 0 for no limit) or where no key is set and --session is not given.
+uv run python scripts/layer_refresh_check.py [--offline]
+                # replay Title 34's refresh from 119-121 to 119-154 against the site →
+                # docs/verification/layer-refresh.json (ADR-0141). About 285 requests.
 uv run python -m provenance run --set ID --session --at-once 4
                 # the same, reading four sections at the same time (ADR-0135); collect and
                 # sizes take --at-once too.
