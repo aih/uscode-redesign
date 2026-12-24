@@ -60,12 +60,16 @@ by number (ADR-0119), resolutions of one House, and two Public Laws printed as w
 
 | | |
 |---|---|
-| sections | 60,493 |
+| sections | 60,493 (60,492 under ADR-0137) |
 | with a source credit | 51,019 |
 | with at least one amending Act | 25,679 |
 | amending Acts, summed over sections | 93,348 |
 | other instruments | 828 |
 | changes noted | 216,783 |
+
+The artifact was written again on 2026-12-24 with the parser of ADR-0137, which reads the
+"SECTION 1." inside 25 U.S.C. 5329 as part of that section: 60,492 sections, and every other
+figure as above.
 
 Sections by amending Acts: none 25,340; one 10,184; 2 to 4 10,128; 5 to 9 3,507; 10 to 19
 1,357; 20 to 49 459; 50 or more 44. The five highest are 5 U.S.C. 5315 (180), 5 U.S.C. 5314
