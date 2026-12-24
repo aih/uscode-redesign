@@ -717,7 +717,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds 253 sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds 261 sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -807,6 +807,12 @@ passed their first review, 39 their second, and 20 U.S.C. 76h, 927, 1066a and 12
 1,685 sections in force of Title 12, built the same way on 2026-12-24: 1,608 passed their first
 review, 74 their second, 12 U.S.C. 288 and 2132 passed in `held-23` on a reader's findings, and
 12 U.S.C. 1715l passed in `held-24`.
+`t26-01` to `t26-05`, `t26-long` (11 sections, asked in parts), `t26-s7511` (26 U.S.C. 7511,
+which Pub. L. 119–161 added on Dec. 9, 2026) and `held-25` are the 1,901 sections in force of
+Title 26, built the same way on 2026-12-24: 1,830 passed their first review, 67 their second,
+and 26 U.S.C. 582, 860C, 1355 and 5207 passed in `held-25` on a reader's findings. No request
+has a text of the Act of Aug. 16, 1954, ch. 736 (68A Stat.), which the Statutes at Large site
+does not hold.
 The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9`,

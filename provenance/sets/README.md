@@ -1316,6 +1316,30 @@ it passed. With the two every section in force of Title 12 has a layer:
 `enacted`, 25,569 `amendment`, 12,100 `editorial`, 317 `editorial-under-law`
 and 117 `open`.
 
+`t26-01.json` to `t26-05.json` are 1,889 sections in force of Title 26,
+Internal Revenue Code, from 26 U.S.C. 1 to 9834, listed by identifier in the
+order of the title's table of contents: 446, 457, 372, 459 and 155 sections.
+`t26-long.json` is the 11 sections whose texts are over 12,000 words, asked
+at `"parts": 6000` in 41 parts (ADR-0132): 26 U.S.C. 42, 72, 168, 170, 401,
+414, 430, 432, 3121, 6103 and 7701. `t26-s7511.json` is 26 U.S.C. 7511, which
+Pub. L. 119–161 added on Dec. 9, 2026. The Code site serves the title at
+release point 119-162not155. The seven sets were built in a session on
+2026-12-24 by `claude-opus-5-6` workers on `attribute-5` and `review-5`:
+1,931 attributions, 71 returns and 2,002 reviews. 1,830 sections passed their
+first review and 67 their second, and 26 U.S.C. 582, 860C, 1355 and 5207 were
+held. The attribution requests are 13,120,668 words. No request has a text
+of the Act of Aug. 16, 1954, ch. 736, which the Statutes at Large site does
+not hold.
+
+`held-25.json` is those 4 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 4 passed the review of their return on
+the findings. The findings of 26 U.S.C. 5207 quote the section as Pub. L.
+85–859 enacted it from the Statutes at Large site's page 72 Stat. 1361, which
+the section's request does not hold. With it every section in force of Title
+26 has a layer: 1,901. The 1,901 layers of the eight sets have 68,110 spans:
+26,985 `enacted`, 38,706 `amendment`, 2,387 `editorial`, 18
+`editorial-under-law` and 14 `open`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).
