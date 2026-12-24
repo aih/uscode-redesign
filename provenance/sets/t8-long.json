@@ -1,0 +1,24 @@
+{
+ "id": "t8-long",
+ "title": "Title 8, Aliens and Nationality: sections 1101, 1153, 1182 and 1184, whose texts are over 12,000 words",
+ "parts": 6000,
+ "sections": [
+  "/us/usc/t8/s1101",
+  "/us/usc/t8/s1153",
+  "/us/usc/t8/s1182",
+  "/us/usc/t8/s1184"
+ ],
+ "published": {
+  "manifest": "sets/t8-long/manifest.json.gz",
+  "sha256": "f64077c27bd48bb1d74983bb5a745de80ac8853d7ea093c4b50396cb61b7dc9f",
+  "sections": 4,
+  "bytes": 200877,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
