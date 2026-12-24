@@ -1,0 +1,198 @@
+# Keeps the sources layers on the text the site serves (ADR-0141).
+#
+# A layer lies over one version of a section. A release point that gives a
+# section a newer version leaves it without a layer, and its Sources control
+# is not offered until it has one. `python -m provenance refresh` reads which
+# sections of the titles that have layers lack one for the version the site
+# serves, writes the layer of the version before for each section whose newer
+# version has the same material, and lists every other one, with the sections
+# a release point added, in a set to be built. No model is called for that.
+#
+# `refresh --build` builds the sets that wait through Message Batches, with
+# the steps a set is built with on the box (ADR-0105). It builds nothing
+# where more sections wait than the limit, or where the repository has no
+# LAYERS_ANTHROPIC_API_KEY secret; the pull request then says how many wait.
+#
+# What changed under provenance/ is committed on the branch `layers-refresh`
+# and opened as a pull request against main, or added to the one that is
+# open. Merging it publishes the sets: the deploy syncs them to the site.
+#
+# Settings this needs:
+#   * Settings > Actions > General > "Allow GitHub Actions to create and
+#     approve pull requests", for the pull request.
+#   * the secret LAYERS_ANTHROPIC_API_KEY, for a build. Optional.
+#   * the secret LAYERS_API_TOKENS, a token the Code site knows the caller
+#     by (ADR-0131, docs/api-tokens.md). Optional: without it the run reads
+#     one page a second.
+#   * the variable LAYERS_REBUILD_LIMIT, the most sections a scheduled run
+#     builds. Optional: 25 without it.
+name: Refresh layers
+
+on:
+  schedule:
+    # Daily at 10:17 UTC: the box polls the source at 06:41 and loads a new
+    # release point after it (deploy/install-crons.sh).
+    - cron: "17 10 * * *"
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Build the sets that wait"
+        type: boolean
+        default: true
+      limit:
+        description: "Build when at most this many sections wait (0: however many)"
+        type: string
+        default: "25"
+
+permissions:
+  contents: write
+  pull-requests: write
+  # To start CI on the branch: a push made with the workflow's own token starts no workflow.
+  actions: write
+
+concurrency:
+  group: refresh-layers
+  cancel-in-progress: false
+
+env:
+  BRANCH: layers-refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Start from the branch of the open pull request, or from main
+        id: branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            git merge --no-edit origin/main
+          else
+            git checkout -B "$BRANCH" origin/main
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "LAYERS_WORK_DIR=$RUNNER_TEMP/layers" >> "$GITHUB_ENV"
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen --group layers
+
+      # The answers of a build an earlier run started, and its open batches:
+      # a run that stopped waiting is continued here, and nothing is sent twice.
+      - name: Restore the model's answers
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/layers/model
+          key: layers-refresh-model-${{ github.run_id }}
+          restore-keys: layers-refresh-model-
+
+      - name: Carry the layers the newer versions take, and list the rest
+        env:
+          LAYERS_API_TOKENS: ${{ secrets.LAYERS_API_TOKENS }}
+        run: |
+          uv run --frozen --group layers python -m provenance refresh --write \
+            --summary "$RUNNER_TEMP/refresh.json" --body "$RUNNER_TEMP/refresh.md"
+
+      - name: Build the sets that wait
+        id: build
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.build }}
+        continue-on-error: true
+        env:
+          LAYERS_ANTHROPIC_API_KEY: ${{ secrets.LAYERS_ANTHROPIC_API_KEY }}
+          LAYERS_API_TOKENS: ${{ secrets.LAYERS_API_TOKENS }}
+          ASKED_LIMIT: ${{ inputs.limit }}
+          SET_LIMIT: ${{ vars.LAYERS_REBUILD_LIMIT }}
+        run: |
+          LIMIT="${ASKED_LIMIT:-${SET_LIMIT:-25}}"
+          # A batch is waited for 25 minutes at a time and four and a half
+          # hours in all. A run that is still waiting then exits 75, and the
+          # next day's run reads the batch's results from the restored store.
+          deadline=$(( $(date +%s) + 270 * 60 ))
+          while :; do
+            code=0
+            uv run --frozen --group layers python -m provenance refresh --build \
+              --limit "$LIMIT" --wait 1500 \
+              --summary "$RUNNER_TEMP/refresh.json" --body "$RUNNER_TEMP/refresh.md" || code=$?
+            [ "$code" -eq 75 ] || break
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::notice::a batch is still open; the next run reads its results"
+              code=0
+              break
+            fi
+          done
+          exit "$code"
+
+      - name: Whether a build left answers to keep
+        id: model
+        if: always()
+        run: |
+          if [ -n "$(ls -A "$RUNNER_TEMP/layers/model" 2>/dev/null)" ]; then
+            echo "held=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keep the model's answers for the next run
+        if: always() && steps.model.outputs.held == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/layers/model
+          key: layers-refresh-model-${{ github.run_id }}
+
+      - name: Check what was written
+        id: written
+        run: |
+          if [ -z "$(git status --porcelain -- provenance)" ]; then
+            echo "nothing under provenance/ changed"
+            exit 0
+          fi
+          uv run --frozen pytest tests/test_layers.py tests/test_layer_refresh.py -q
+          make ci-layers
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commit, push, and open or add to the pull request
+        if: steps.written.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.branch.outputs.number }}
+        run: |
+          titles="$(jq -r '[.titles[].title] | map("Title " + .) | join(", ")' "$RUNNER_TEMP/refresh.json")"
+          subject="Refresh the sources layers${titles:+: $titles}"
+          {
+            echo "Written by \`.github/workflows/refresh-layers.yml\` (ADR-0141) from the site's coverage of its layers on $(date -u +%F)."
+            echo
+            cat "$RUNNER_TEMP/refresh.md"
+            echo
+            echo "Merging publishes the sets: the deploy syncs them to the site. A set to build that is not built here is built with \`python -m provenance refresh --build\`, through Message Batches or with \`--session\`."
+          } > "$RUNNER_TEMP/pr.md"
+
+          git add provenance/sets provenance/store
+          { echo "$subject"; echo; cat "$RUNNER_TEMP/refresh.md"; } > "$RUNNER_TEMP/commit.txt"
+          git commit --quiet -F "$RUNNER_TEMP/commit.txt"
+          git push --force-with-lease origin "$BRANCH"
+
+          if [ -z "$NUMBER" ]; then
+            if ! gh pr create --base main --head "$BRANCH" --title "$subject" --body-file "$RUNNER_TEMP/pr.md"; then
+              echo "::error::The branch $BRANCH is pushed and no pull request was opened. Allow GitHub Actions to create pull requests (Settings > Actions > General), or open one from the branch."
+              exit 1
+            fi
+          else
+            gh pr comment "$NUMBER" --body-file "$RUNNER_TEMP/pr.md"
+          fi
+          gh workflow run ci.yml --ref "$BRANCH"
+
+      - name: Report a build that failed
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "::error::The build of the sets that wait failed; see the step above. What was carried is on the branch."
+          exit 1

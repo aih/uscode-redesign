@@ -23,7 +23,7 @@ import re
 from dataclasses import replace
 from typing import Any
 
-from provenance.collect import Packet, Part, _section_tail, law_of
+from provenance.collect import Packet, Part, Reading, _section_tail, law_of
 from provenance.packet import SectionText, Segment
 
 #: The words that name a level of a section in a note, outermost first.
@@ -44,7 +44,7 @@ Named = tuple[str, str | None]
 section's first level and, where the words go further, at the second."""
 
 
-def words(packet: Packet) -> int:
+def words(packet: Packet | Reading) -> int:
     """The words of a section's text, as a request shows it."""
     return sum(len(segment.view.split()) for segment in packet.section.segments)
 

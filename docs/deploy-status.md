@@ -709,6 +709,17 @@ ADR-0082 is deployed, that load of title 42 is the same kill again and the same 
 
 ## Still owed
 
+**The daily refresh of the layers (ADR-0141).** `.github/workflows/refresh-layers.yml` has not
+run. It reads `/api/v1/layers/sources/coverage`, which the site serves after the deploy that
+carries ADR-0140; before that the run fails with that address and a 404. Its pull request needs
+Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests"; without
+it the branch `layers-refresh` is pushed and the run fails saying so. It builds the sets that wait
+only where the repository has the secret `LAYERS_ANTHROPIC_API_KEY`, and at most 25 sections a
+run (the variable `LAYERS_REBUILD_LIMIT`). The secret `LAYERS_API_TOKENS` is optional and
+shortens the pause between requests (ADR-0131). After the first run: Actions > Refresh layers
+should show the summary line of `python -m provenance refresh` in its log, and a pull request
+named "Refresh the sources layers" where a section's version had changed.
+
 **The store of redlines (ADR-0120).** After the deploy that carries ADR-0120, on the box:
 `sudo bash deploy/install-crons.sh` (adds the daily `deploy/diffs-build.sh` at 08:13 UTC), then
 `bash deploy/diffs-build.sh 42` once by hand and read `$DATA_ROOT/logs/diffs-build.log` for its
