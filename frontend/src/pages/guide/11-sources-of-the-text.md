@@ -56,10 +56,9 @@ available for this version of the text._
 ## Sections that have sources
 
 [Sources of the text: coverage and method](/app/sources) has a table with a row for each title of
-the Code: the sections in force, the number of them that have sources, that number as a share, the
-number whose sources were prepared for another text of the section, and the number with none. A
-section in force is one the Code does not mark repealed, omitted, transferred or reserved. Each
-title is counted at the newest release point the site holds it at.
+the Code: the sections in force and the number of them that have sources. A section in force is
+one the Code does not mark repealed, omitted, transferred or reserved. Each title is counted at
+its newest release point.
 
 A title's row opens the list of its sections, 200 to a page, in the title's order. Each row gives
 the section's citation, its heading, and whether it has sources. The citation of a section that

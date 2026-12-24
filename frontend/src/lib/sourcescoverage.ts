@@ -55,21 +55,6 @@ export function summarize(coverage: Pick<LayerCoverage, "titles">): CoverageSumm
   return summary;
 }
 
-/**
- * The share of a title's sections in force that have sources, as printed.
- *
- * `100%` and `0%` are printed only for every section and for none. A share
- * between them is given to one decimal place and held inside 0.1% to 99.9%:
- * 4,459 of 4,461 is `99.9%`.
- */
-export function formatCoverage(counts: Pick<LayerCounts, "current" | "sections">): string {
-  if (counts.sections === 0) return "—";
-  if (counts.current === 0) return "0%";
-  if (counts.current === counts.sections) return "100%";
-  const percent = (counts.current / counts.sections) * 100;
-  return `${Math.min(99.9, Math.max(0.1, percent)).toFixed(1)}%`;
-}
-
 /** `5a` → `Title 5, Appendix`. */
 export function titleLabel(num: string): string {
   const appendix = /^(\d+)a$/iu.exec(num);

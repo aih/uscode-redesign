@@ -13,8 +13,8 @@ A section that is repealed, omitted or transferred is not attributed.
 
 ### What is read for a section
 
-- The section's text, source credit and notes, as this site holds them from the files of the
-  Office of the Law Revision Counsel.
+- The section's text, source credit and notes, from the files of the Office of the Law Revision
+  Counsel.
 - The text of each provision of an Act that the source credit or a note cites, from the
   [Statutes at Large site](https://statutes.linkedlegislation.org).
 
@@ -120,8 +120,7 @@ the page's own text back.
 
 A file is made for one version of a section as the Code publishes it: its text, source credit and
 notes. When a release point changes any of them, the file no longer applies, and the section has
-no sources until they are prepared again. The tables on this page count such a section under
-_For another text_.
+no sources until they are prepared again.
 
 ### Limitations
 

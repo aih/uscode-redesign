@@ -19,7 +19,6 @@ import { setPublicCache } from "../../lib/cache";
 import { SOURCES_ENABLED } from "../../lib/features";
 import {
   SOURCES_LAYER,
-  formatCoverage,
   parseShow,
   parseTitle,
   rowCitation,
@@ -70,17 +69,6 @@ try {
 
 const label = titleLabel(title);
 const without = data ? data.lapsed + data.none : 0;
-/** The sentences on the sections that are not counted as having sources. Built
- *  here as one string: a text node between two expressions in the template
- *  loses its spaces. */
-const others = data
-  ? [
-      data.lapsed > 0
-        ? ` ${formatCount(data.lapsed)} ${data.lapsed === 1 ? "has" : "have"} sources for another text of the section.`
-        : "",
-      data.none > 0 ? ` ${formatCount(data.none)} ${data.none === 1 ? "has" : "have"} none.` : "",
-    ].join("")
-  : "";
 const SHOW_OPTIONS = data
   ? [
       { key: "all", label: `Sections in force (${formatCount(data.sections)})` },
@@ -112,13 +100,13 @@ const EMPTY: Record<string, string> = {
 
         <p data-coverage-summary>
           <strong>{`${formatCount(data.current)} of ${formatCount(data.sections)}`}</strong>
-          {` sections in force have sources (${formatCoverage(data)}), at release point `}
-          <code class="srccov__release">{data.release.label}</code>{`.${others}`}
+          {" sections in force have sources, at release point "}
+          <code class="srccov__release">{data.release.label}</code>.
         </p>
 
         <p>
-          The sections are in the title's order. A section that has sources opens with its text
-          marked. <a href={`${sourcesHref()}#method`}>How the sources are found.</a>
+          A section with sources opens with its text marked.
+          <a href={`${sourcesHref()}#method`}>How the sources are found.</a>
         </p>
 
         <SortBar

@@ -16,12 +16,7 @@ import { ApiError, fetchLayerCoverage } from "../../lib/api";
 import { setPublicCache } from "../../lib/cache";
 import { SOURCES_ENABLED } from "../../lib/features";
 import { POSITIVE_LAW_LEGEND, POSITIVE_LAW_SPOKEN, anyPositiveLaw } from "../../lib/positivelaw";
-import {
-  SOURCES_LAYER,
-  formatCoverage,
-  summarize,
-  titleLabel,
-} from "../../lib/sourcescoverage";
+import { SOURCES_LAYER, summarize, titleLabel } from "../../lib/sourcescoverage";
 import type { LayerCoverage } from "../../lib/types";
 import { API, APP, sourcesHref } from "../../lib/url";
 import { formatCount } from "../../lib/versiondata";
@@ -47,10 +42,6 @@ const titles = (count: number) => `${formatCount(count)} ${count === 1 ? "title"
 const inTitles = summary
   ? `${formatCount(summary.all + summary.some)} of ${titles(summary.titles)}`
   : "";
-const complete =
-  summary && summary.all > 0
-    ? ` In ${titles(summary.all)} every section in force has them.`
-    : "";
 const marked = coverage ? anyPositiveLaw(coverage.titles) : false;
 ---
 
@@ -58,8 +49,7 @@ const marked = coverage ? anyPositiveLaw(coverage.titles) : false;
   <h1 class="doc-title">Sources of the text: coverage and method</h1>
 
   <p class="lede">
-    The Sources view marks each passage of a section with the Act it comes from. This page lists
-    the titles and sections that have sources, and says how the sources are found.
+    The Sources view marks each passage of a section with the Act it comes from.
   </p>
 
   <nav class="srccov__nav" aria-label="On this page">
@@ -91,13 +81,12 @@ const marked = coverage ? anyPositiveLaw(coverage.titles) : false;
       <>
         <p data-coverage-summary>
           <strong>{`${formatCount(coverage.current)} of ${formatCount(coverage.sections)}`}</strong>
-          {` sections in force have sources (${formatCoverage(coverage)}), in ${inTitles}.${complete}`}
+          {` sections in force have sources, in ${inTitles}.`}
         </p>
 
         <p>
           A section in force is one the Code does not mark repealed, omitted, transferred or
-          reserved. Each title is counted at the newest release point this site holds it at. A
-          title's row opens the list of its sections.
+          reserved. Each title is counted at its newest release point.
         </p>
 
         {marked && (
@@ -120,9 +109,6 @@ const marked = coverage ? anyPositiveLaw(coverage.titles) : false;
                 <th scope="col">Title</th>
                 <th scope="col" class="vdata__num">Sections in force</th>
                 <th scope="col" class="vdata__num">With sources</th>
-                <th scope="col" class="vdata__num">Share</th>
-                <th scope="col" class="vdata__num">For another text</th>
-                <th scope="col" class="vdata__num">None</th>
               </tr>
             </thead>
             <tbody>
@@ -138,9 +124,6 @@ const marked = coverage ? anyPositiveLaw(coverage.titles) : false;
                   </th>
                   <td class="vdata__num">{formatCount(title.sections)}</td>
                   <td class="vdata__num">{formatCount(title.current)}</td>
-                  <td class="vdata__num">{formatCoverage(title)}</td>
-                  <td class="vdata__num">{formatCount(title.lapsed)}</td>
-                  <td class="vdata__num">{formatCount(title.none)}</td>
                 </tr>
               ))}
             </tbody>
@@ -149,19 +132,10 @@ const marked = coverage ? anyPositiveLaw(coverage.titles) : false;
                 <th scope="row">{summary.titles === 1 ? "1 title" : `All ${titles(summary.titles)}`}</th>
                 <td class="vdata__num">{formatCount(coverage.sections)}</td>
                 <td class="vdata__num">{formatCount(coverage.current)}</td>
-                <td class="vdata__num">{formatCoverage(coverage)}</td>
-                <td class="vdata__num">{formatCount(coverage.lapsed)}</td>
-                <td class="vdata__num">{formatCount(coverage.none)}</td>
               </tr>
             </tfoot>
           </table>
         </div>
-
-        <p class="doc-meta">
-          <em>For another text</em> counts a section whose sources were prepared for a version of
-          the section other than the one at the newest release point. Its page has no Sources
-          control until they are prepared again. A title with no section in force is not listed.
-        </p>
       </>
     )
   }
@@ -175,18 +149,16 @@ const marked = coverage ? anyPositiveLaw(coverage.titles) : false;
   <h2 class="toc-group" id="data">The data</h2>
 
   <p>
-    Sections are prepared and published in sets: a title, a part of a title, or the sections an
-    earlier set held. <a href={`${API}/layers`}><code>/api/v1/layers</code></a> lists the sets,
-    each with its members and the report of its build, which says which sections passed and which
-    were held. <a href={`${API}/layers/${SOURCES_LAYER}/coverage`}
+    <a href={`${API}/layers`}><code>/api/v1/layers</code></a> lists the published sets of sources,
+    each with its members and the report of its build.
+    <a href={`${API}/layers/${SOURCES_LAYER}/coverage`}
       ><code>/api/v1/layers/sources/coverage</code></a
     > gives the counts in the table above, and <code>/api/v1/layers/sources/coverage/16</code> the
-    sections of one title with the state of each.
+    sections of one title.
   </p>
 
   <p>
-    <a href={`${APP}/guide/11-sources-of-the-text`}>Sources of the text</a> in the guide describes
-    the view: the marks, the list of sources and the card over a passage.{" "}
-    <a href={`${APP}/guide/08-api#layers`}>The API chapter</a> describes the routes.
+    The guide describes <a href={`${APP}/guide/11-sources-of-the-text`}>the Sources view</a> and
+    <a href={`${APP}/guide/08-api#layers`}>the API routes</a>.
   </p>
 </Base>

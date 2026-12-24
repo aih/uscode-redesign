@@ -55,7 +55,7 @@ const PAGES = [
   // widest 56 rows by 8 columns — and it renders the same on any corpus, so
   // unlike every other shot here it is a fixed target.
   ["version-data", "/app/data/version-changes"],
-  // The sources coverage pages (ADR-0140): a table of six columns by title,
+  // The sources coverage pages (ADR-0140): a table of three columns by title,
   // and a title's sections in three columns with a pager under them.
   ["sources", "/app/sources"],
   ["sources-title", "/app/sources/16"],
