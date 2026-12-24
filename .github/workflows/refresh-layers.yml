@@ -112,8 +112,10 @@ jobs:
         env:
           LAYERS_ANTHROPIC_API_KEY: ${{ secrets.LAYERS_ANTHROPIC_API_KEY }}
           LAYERS_API_TOKENS: ${{ secrets.LAYERS_API_TOKENS }}
-          LIMIT: ${{ inputs.limit || vars.LAYERS_REBUILD_LIMIT || '25' }}
+          ASKED_LIMIT: ${{ inputs.limit }}
+          SET_LIMIT: ${{ vars.LAYERS_REBUILD_LIMIT }}
         run: |
+          LIMIT="${ASKED_LIMIT:-${SET_LIMIT:-25}}"
           # A batch is waited for 25 minutes at a time and four and a half
           # hours in all. A run that is still waiting then exits 75, and the
           # next day's run reads the batch's results from the restored store.
