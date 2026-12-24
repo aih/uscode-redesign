@@ -1028,6 +1028,12 @@ session by `claude-opus-5-6` workers on `attribute-5` and `review-5` (ADR-0133),
 (BUILDLOG 192). They are not on the site until the pull request that carries them is merged and
 deployed: `/api/v1/layers` then lists 246 sets.
 
+**Title 12.** `t12-01` to `t12-04`, `t12-long`, `held-23` and `held-24` (the 1,685 sections in
+force of Title 12) are in `provenance/store` with `published` descriptors, built in a session by
+`claude-opus-5-6` workers on `attribute-5` and `review-5` (ADR-0133), with no bill (BUILDLOG 193).
+They are not on the site until the pull request that carries them is merged and deployed:
+`/api/v1/layers` then lists 253 sets.
+
 **Titles 54 and 16.** `t54` (the 366 sections in force of Title 54) is live: pull request 160 was
 merged on 2026-12-23, and after its deploy `/api/v1/layers` lists 208 sets, `t54` among them, and
 the section answer of 54 U.S.C. 100101 lists a sources layer. `t16-01` to `t16-11`, `t16-long`

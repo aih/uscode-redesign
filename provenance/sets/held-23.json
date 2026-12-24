@@ -1,0 +1,34 @@
+{
+ "id": "held-23",
+ "title": "12 U.S.C. 288, 1715l and 2132, which t12-01, t12-02 and t12-03 held on 2026-12-24",
+ "sections": [
+  "/us/usc/t12/s288",
+  "/us/usc/t12/s1715l",
+  "/us/usc/t12/s2132"
+ ],
+ "review": "informed",
+ "findings": {
+  "12 U.S.C. 288": [
+   "a reader of the set: The last review's findings on M6 are right. Note N4.1 gives the old name as “Federal Reserve Board” and the new as “Board of Governors of the Federal Reserve System”. “Federal Reserve” stands in the old name and in the new and keeps its source, which in the second paragraph is the Act of Apr. 23, 1930, ch. 207 (note N2.2; the Act's text reads “prescribed by the Federal Reserve Board”). M6 becomes three marks, as 12 U.S.C. 307 has the first and the third: “Board of Governors of the”, of `act-1935-08-23-ch614`, kind `editorial-under-law`, basis `note`, note N4.1, with no `orig`; “Federal Reserve”, of `act-1930-04-23-ch207`, kind `amendment`, basis `note`, note N2.2; and “System”, of `act-1935-08-23-ch614`, kind `editorial-under-law`, basis `note`, note N4.1, `orig` “Board”. Each of the three takes a `within` that holds it once and stands once in S1, such as “prescribed by the Board of Governors of the Federal Reserve System, a sum”. Every other entry of the previous answer stays as it is."
+  ],
+  "12 U.S.C. 1715l": [
+   "a reader of the set: The last review's findings on M179 and M188 are right. Note N4.161 gives the words Pub. L. 86–372 put into subsection (d)(3) and the words they replaced. “the Commissioner’s estimate of the value of the property” stands in the old words and in the new, so “’s estimate of the value of the property” in “Secretary’s estimate of the value of the property before repair and rehabilitation:” keeps the base of the provision, the Act of Aug. 2, 1954: M179 is taken out, and no mark stands in its place. The old words read “or project when constructed, or repaired and rehabilitated, for use as” and the new “such property or project, when constructed, or repaired and rehabilitated, shall be for use as”. “or project”, “when constructed, or repaired and rehabilitated,” and “for use as” stand in both and keep the base. M188 becomes three marks of `pl-86-372`, kind `amendment`, basis `note`, note N4.161: “such property”; the comma after “project”, which the old words do not have; and “shall be”. Each of the three takes a `within` that holds it once and stands once in S1, taken from “That such property or project, when constructed, or repaired and rehabilitated, shall be for use as a rental or cooperative project”. Every other entry of the previous answer stays as it is."
+  ],
+  "12 U.S.C. 2132": [
+   "a reader of the set: The last review's six findings are right. The request has no text of Pub. L. 92–181, § 3.11, so nothing in it shows whether the Act carries the headings or the editors supplied them. The base of `H*` stays `ed` on `form`, and each of the six headings H1 to H6 gets a mark of its whole text with no source, kind `open`, basis `form`, and a `why` that says the text of Pub. L. 92–181, § 3.11, was not found, as 12 U.S.C. 2134 marks its heading. Every other entry of the previous answer stays as it is."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-23/manifest.json.gz",
+  "sha256": "1e8283f4148a6861e5c8431b9ef74a5376143b41f8d3d17c4ef78a7fda658347",
+  "sections": 2,
+  "bytes": 5217,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

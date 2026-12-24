@@ -102,7 +102,9 @@ sources have been published for that text. Sections that have them:
 - Title 21, the sections in force, from
   [21 U.S.C. 16](/app/us/usc/t21/s16?view=sources) to 2404;
 - Title 20, the sections in force outside chapter 38, from
-  [20 U.S.C. 41](/app/us/usc/t20/s41?view=sources) to 10013.
+  [20 U.S.C. 41](/app/us/usc/t20/s41?view=sources) to 10013;
+- Title 12, the sections in force, from
+  [12 U.S.C. 1](/app/us/usc/t12/s1?view=sources) to 5916.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 

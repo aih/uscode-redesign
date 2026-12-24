@@ -1,0 +1,30 @@
+{
+ "id": "t12-long",
+ "title": "Title 12, Banks and Banking: sections 1464, 1467a, 1786, 1787, 1818, 1821, 1843, 2277a–10c, 4617 and 5390, whose texts are over 12,000 words",
+ "parts": 6000,
+ "sections": [
+  "/us/usc/t12/s1464",
+  "/us/usc/t12/s1467a",
+  "/us/usc/t12/s1786",
+  "/us/usc/t12/s1787",
+  "/us/usc/t12/s1818",
+  "/us/usc/t12/s1821",
+  "/us/usc/t12/s1843",
+  "/us/usc/t12/s2277a–10c",
+  "/us/usc/t12/s4617",
+  "/us/usc/t12/s5390"
+ ],
+ "published": {
+  "manifest": "sets/t12-long/manifest.json.gz",
+  "sha256": "458035547dc5de7b40cec4721914f9d63f02878f7304167add443ed6d00c69c4",
+  "sections": 10,
+  "bytes": 402540,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
