@@ -1,0 +1,22 @@
+{
+ "id": "t21-long",
+ "title": "Title 21, Food and Drugs: sections 355 and 360b, whose texts are over 12,000 words",
+ "parts": 6000,
+ "sections": [
+  "/us/usc/t21/s355",
+  "/us/usc/t21/s360b"
+ ],
+ "published": {
+  "manifest": "sets/t21-long/manifest.json.gz",
+  "sha256": "3f5b1274f72cd0e1a04483903f4af548ab958f03f8f33786d9d7b2ace7e34c0b",
+  "sections": 2,
+  "bytes": 95486,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

@@ -98,7 +98,9 @@ sources have been published for that text. Sections that have them:
 - Title 43, the sections in force, from
   [43 U.S.C. 2](/app/us/usc/t43/s2?view=sources) to 3208;
 - Title 25, the sections in force other than 5329 and 5807, from
-  [25 U.S.C. 1](/app/us/usc/t25/s1?view=sources) to 5903.
+  [25 U.S.C. 1](/app/us/usc/t25/s1?view=sources) to 5903;
+- Title 21, the sections in force, from
+  [21 U.S.C. 16](/app/us/usc/t21/s16?view=sources) to 2404.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
