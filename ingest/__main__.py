@@ -338,6 +338,24 @@ def main(argv: list[str] | None = None) -> int:
     )
     headings_parser.add_argument("--quiet", action="store_true")
 
+    nested_parser = subparsers.add_parser(
+        "nested-sections",
+        help="Read again, from each release point's file under data/releases, "
+        "the stored sections that were cut at a section their text sets out (ADR-0137)",
+    )
+    nested_parser.add_argument(
+        "--title",
+        action="append",
+        default=None,
+        help="Only this title; repeatable. Default: every title",
+    )
+    nested_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="List the cut sections and the release points a run would read, and write nothing",
+    )
+    nested_parser.add_argument("--quiet", action="store_true")
+
     positive_law_parser = subparsers.add_parser(
         "positive-law",
         help="Read whether each title is enacted as positive law from its newest "
@@ -509,6 +527,7 @@ def main(argv: list[str] | None = None) -> int:
         "version-changes": _cmd_version_changes,
         "sections-update": _cmd_sections_update,
         "headings": _cmd_headings,
+        "nested-sections": _cmd_nested_sections,
         "positive-law": _cmd_positive_law,
         "hf-export": _cmd_hf_export,
         "hf-upload": _cmd_hf_upload,
@@ -1133,6 +1152,30 @@ def _cmd_headings(args: argparse.Namespace) -> int:
         f"{stats.nodes_changed:,} structure nodes"
     )
     return 0
+
+
+def _cmd_nested_sections(args: argparse.Namespace) -> int:
+    """Exit 0 when no stored section is cut any more, 3 when a release point
+    that maps one could not be read again."""
+    from ingest import nested_sections
+
+    with SessionLocal() as session:
+        stats = nested_sections.run(
+            session,
+            titles=args.title,
+            dry_run=args.dry_run,
+            on_event=None if args.quiet else print,
+        )
+    if args.dry_run:
+        print(f"{stats.cut_versions:,} section versions are cut; nothing written")
+        return 0
+    print(
+        f"read {stats.releases_read:,} release points again: "
+        f"{stats.versions_written:,} versions written, "
+        f"{stats.versions_deleted:,} deleted, "
+        f"{stats.placements_written:,} places in reading order written"
+    )
+    return 3 if stats.left else 0
 
 
 def _cmd_positive_law(args: argparse.Namespace) -> int:
