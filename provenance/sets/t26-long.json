@@ -1,0 +1,31 @@
+{
+ "id": "t26-long",
+ "title": "Title 26, Internal Revenue Code: sections 42, 72, 168, 170, 401, 414, 430, 432, 3121, 6103 and 7701, whose texts are over 12,000 words",
+ "parts": 6000,
+ "sections": [
+  "/us/usc/t26/s42",
+  "/us/usc/t26/s72",
+  "/us/usc/t26/s168",
+  "/us/usc/t26/s170",
+  "/us/usc/t26/s401",
+  "/us/usc/t26/s414",
+  "/us/usc/t26/s430",
+  "/us/usc/t26/s432",
+  "/us/usc/t26/s3121",
+  "/us/usc/t26/s6103",
+  "/us/usc/t26/s7701"
+ ],
+ "published": {
+  "manifest": "sets/t26-long/manifest.json.gz",
+  "sha256": "7e498b21e9eb158d640d352b65c44c6f3e0c4a2fba607b2c4ad6b4026e32c042",
+  "sections": 11,
+  "bytes": 534217,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

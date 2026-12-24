@@ -134,6 +134,8 @@ PAGES_BACK = 3
 
 _LAW = re.compile(r"^/us/(?:pl/\d+/\d+|act/\d{4}-\d{2}-\d{2}/ch\d+[a-z]?)(?=/|$)", re.IGNORECASE)
 _PAGE = re.compile(r"^/us/stat/(\d+[A-Za-z]?)/([A-Za-z]?\d+(?:-[A-Za-z]?\d+)?)$")
+#: The volume of a citation to the Statutes at Large: `72` in `72 Stat. 177`.
+_VOLUME = re.compile(r"(\d+[A-Za-z]?) Stat\. ")
 _SECTION = re.compile(r"/s[^/]+")
 #: A section of an appendix title: the title, then the law it is a section of.
 _APPENDIX = re.compile(
@@ -494,13 +496,19 @@ def _sources(
                 texts.append(text)
             if texts:
                 break
+        # A record in another volume of the Statutes at Large than the credit
+        # prints for the law is another law's, and nothing is read from it.
+        other = _another_law(law, record, pages.get(law, [])) if law in in_credit else None
+        if other:
+            texts = [StatuteText(href=law, served=None, label=law_label(law), kind="none", text="", why=other)]
+            record = {}
         if added_by and law == first:
             why = f"the credit says {law_label(added_by)} added the section"
             texts = [StatuteText(href=texts[0].href, served=None, label=texts[0].label, kind="none", text="", why=why)]
         if all(t.kind == "none" for t in texts):
             warnings.append(f"{law}: no statute text ({'; '.join(t.why or '' for t in texts)})")
         # A public law the site does not hold is named from its Statute Compilation.
-        record = record or _compilation(law, fetcher) or {}
+        record = record or (not other and _compilation(law, fetcher)) or {}
         titles = record.get("short_titles") or []
         # A law the site has no record of takes the date the credit prints for it.
         printed = _credit_date(apparatus.credit, cited[law]) if law in in_credit else None
@@ -512,7 +520,7 @@ def _sources(
                 href=law,
                 enacted=record.get("enacted") or _act_date(law) or printed,
                 title=titles[0] if titles else None,
-                name=_act_name(record.get("compilation") or law, titles, fetcher),
+                name=None if other else _act_name(record.get("compilation") or law, titles, fetcher),
                 stat=record.get("citation"),
                 in_credit=law in in_credit,
                 cited=tuple(dict.fromkeys(ref.text for ref in cited[law])),
@@ -725,6 +733,23 @@ def _resolutions(credit: str) -> list[tuple[int, Source]]:
 def _act_date(law: str) -> str | None:
     parts = law.split("/")
     return parts[3] if parts[2] == "act" else None
+
+
+def _another_law(law: str, record: dict[str, Any], pages: list[str]) -> str | None:
+    """Why the site's record at a law's address is another law's: its citation
+    is to a volume of the Statutes at Large that none of the pages the credit
+    prints for the law is in. The site holds an Act of 72 Stat. 177 at
+    `/us/pl/85/177`, and the credit of 22 U.S.C. 2021 cites Pub. L. 85–177 at
+    71 Stat. 453."""
+    held = _VOLUME.match(record.get("citation") or "")
+    printed = list(dict.fromkeys(m.group(1, 2) for m in map(_PAGE.match, pages) if m))
+    if not held or not printed or any(volume.lower() == held.group(1).lower() for volume, _ in printed):
+        return None
+    volume, page = printed[0]
+    return (
+        f"the Statutes at Large site holds the law of {record['citation']} as {law_label(law)}, "
+        f"and the credit cites {volume} Stat. {page}"
+    )
 
 
 def _credit_date(credit: str, refs: list[Reference]) -> str | None:

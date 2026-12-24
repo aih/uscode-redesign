@@ -1,0 +1,23 @@
+{
+ "id": "t7-long",
+ "title": "Title 7, Agriculture: sections 2, 136w–8 and 1508, whose texts are over 12,000 words",
+ "parts": 6000,
+ "sections": [
+  "/us/usc/t7/s2",
+  "/us/usc/t7/s136w–8",
+  "/us/usc/t7/s1508"
+ ],
+ "published": {
+  "manifest": "sets/t7-long/manifest.json.gz",
+  "sha256": "8336ab8313a4cb3c16656a0ab80b51463c7d72a4129bf69370f5aee762a46254",
+  "sections": 3,
+  "bytes": 123919,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

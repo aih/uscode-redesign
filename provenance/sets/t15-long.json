@@ -1,0 +1,25 @@
+{
+ "id": "t15-long",
+ "title": "Title 15, Commerce and Trade: sections 78c, 636, 637 and 638, whose texts are over 12,000 words, and 644",
+ "parts": 6000,
+ "sections": [
+  "/us/usc/t15/s78c",
+  "/us/usc/t15/s636",
+  "/us/usc/t15/s637",
+  "/us/usc/t15/s638",
+  "/us/usc/t15/s644"
+ ],
+ "published": {
+  "manifest": "sets/t15-long/manifest.json.gz",
+  "sha256": "9cf0c06bb8de81a7fd4d912a2c29722ae12c31afd4ce65447dff8441f0382e70",
+  "sections": 5,
+  "bytes": 345562,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

@@ -1034,6 +1034,31 @@ force of Title 12) are in `provenance/store` with `published` descriptors, built
 They are not on the site until the pull request that carries them is merged and deployed:
 `/api/v1/layers` then lists 253 sets.
 
+**Title 26.** `t26-01` to `t26-05`, `t26-long`, `t26-s7511` and `held-25` (the 1,901 sections in
+force of Title 26) are in `provenance/store` with `published` descriptors, built in a session by
+`claude-opus-5-6` workers on `attribute-5` and `review-5` (ADR-0133), with no bill (BUILDLOG 194).
+They are not on the site until the pull request that carries them is merged and deployed:
+`/api/v1/layers` then lists 261 sets.
+
+**Title 22.** `t22-01` to `t22-07` and `held-28` (the 2,984 sections in force of Title 22) are in
+`provenance/store` with `published` descriptors, built in a session by `claude-opus-5-6` workers
+on `attribute-5` and `review-5` (ADR-0133), with no bill (BUILDLOG 197). They are not on the site
+until the pull request that carries them is merged and deployed: `/api/v1/layers` then lists 285
+sets. The Statutes at Large site serves an Act of 72 Stat. 177 at `/us/pl/85/177`, and the card
+of Pub. L. 85–177 in 22 U.S.C. 2021 to 2026 links that address (ADR-0136).
+
+**Title 7.** `t7-01` to `t7-06`, `t7-long` and `held-27` (the 2,465 sections in force of Title 7)
+are in `provenance/store` with `published` descriptors, built in a session by `claude-opus-5-6`
+workers on `attribute-5` and `review-5` (ADR-0133), with no bill (BUILDLOG 196). They are not on
+the site until the pull request that carries them is merged and deployed: `/api/v1/layers` then
+lists 277 sets.
+
+**Title 15.** `t15-01` to `t15-06`, `t15-long` and `held-26` (2,326 sections in force of Title 15,
+with which each of the title's 2,507 has a layer) are in `provenance/store` with `published`
+descriptors, built in a session by `claude-opus-5-6` workers on `attribute-5` and `review-5`
+(ADR-0133), with no bill (BUILDLOG 195). They are not on the site until the pull request that
+carries them is merged and deployed: `/api/v1/layers` then lists 269 sets.
+
 **Titles 54 and 16.** `t54` (the 366 sections in force of Title 54) is live: pull request 160 was
 merged on 2026-12-23, and after its deploy `/api/v1/layers` lists 208 sets, `t54` among them, and
 the section answer of 54 U.S.C. 100101 lists a sources layer. `t16-01` to `t16-11`, `t16-long`

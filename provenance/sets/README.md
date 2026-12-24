@@ -1316,6 +1316,99 @@ it passed. With the two every section in force of Title 12 has a layer:
 `enacted`, 25,569 `amendment`, 12,100 `editorial`, 317 `editorial-under-law`
 and 117 `open`.
 
+`t26-01.json` to `t26-05.json` are 1,889 sections in force of Title 26,
+Internal Revenue Code, from 26 U.S.C. 1 to 9834, listed by identifier in the
+order of the title's table of contents: 446, 457, 372, 459 and 155 sections.
+`t26-long.json` is the 11 sections whose texts are over 12,000 words, asked
+at `"parts": 6000` in 41 parts (ADR-0132): 26 U.S.C. 42, 72, 168, 170, 401,
+414, 430, 432, 3121, 6103 and 7701. `t26-s7511.json` is 26 U.S.C. 7511, which
+Pub. L. 119–161 added on Dec. 9, 2026. The Code site serves the title at
+release point 119-162not155. The seven sets were built in a session on
+2026-12-24 by `claude-opus-5-6` workers on `attribute-5` and `review-5`:
+1,931 attributions, 71 returns and 2,002 reviews. 1,830 sections passed their
+first review and 67 their second, and 26 U.S.C. 582, 860C, 1355 and 5207 were
+held. The attribution requests are 13,120,668 words. No request has a text
+of the Act of Aug. 16, 1954, ch. 736, which the Statutes at Large site does
+not hold.
+
+`held-25.json` is those 4 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 4 passed the review of their return on
+the findings. The findings of 26 U.S.C. 5207 quote the section as Pub. L.
+85–859 enacted it from the Statutes at Large site's page 72 Stat. 1361, which
+the section's request does not hold. With it every section in force of Title
+26 has a layer: 1,901. The 1,901 layers of the eight sets have 68,110 spans:
+26,985 `enacted`, 38,706 `amendment`, 2,387 `editorial`, 18
+`editorial-under-law` and 14 `open`.
+
+`t15-01.json` to `t15-06.json` are 2,321 sections in force of Title 15,
+Commerce and Trade, from 15 U.S.C. 7a to 9901, listed by identifier in the
+order of the title's table of contents: 446, 456, 454, 454, 449 and 62
+sections. They leave out 15 U.S.C. 1 to 7, which `demo-sections` holds, and
+the sections of chapters 14A, 14B, 95 and 97 that `t15-sb` and `held-1` hold.
+`t15-long.json` is 15 U.S.C. 78c, 636, 637 and 638, whose texts are over
+12,000 words, and 644, which `t15-sb` held, asked at `"parts": 6000` in 23
+parts (ADR-0132). The Code site serves the title at release point
+119-162not155. The seven sets were built in a session on 2026-12-24 by
+`claude-opus-5-6` workers on `attribute-5` and `review-5`: 2,344
+attributions, 40 returns and 2,384 reviews. 2,281 sections passed their first
+review, the 5 long sections passed theirs in every part, and 38 sections
+passed their second; 15 U.S.C. 77c and 78f were held. The attribution
+requests are 4,672,815 words.
+
+`held-26.json` is those 2 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 2 passed the review of their return on
+the findings. The findings of 15 U.S.C. 78f quote Pub. L. 106–554,
+§ 1(a)(5) [title II, § 206(i), (k)(2), (l)], from 114 Stat. 2763A–433 and
+2763A–434 on the Statutes at Large site, which the section's request does
+not hold. With the eight sets every section in force of Title 15 has a
+layer: 2,507. The 2,326 layers of the eight sets have 70,386 spans: 32,142
+`enacted`, 21,743 `amendment`, 16,147 `editorial`, 350 `editorial-under-law`
+and 4 `open`.
+
+`t7-01.json` to `t7-06.json` are 2,462 sections in force of Title 7,
+Agriculture, from 7 U.S.C. 1 to 9206, listed by identifier in the order of
+the title's table of contents: 430, 438, 358, 455, 439 and 342 sections.
+`t7-long.json` is 7 U.S.C. 2, 136w–8 and 1508, whose texts are over 12,000
+words, asked at `"parts": 6000` in 11 parts (ADR-0132). The Code site serves
+the title at release point 119-121. The seven sets were built in a session on
+2026-12-24 by `claude-opus-5-6` workers on `attribute-5` and `review-5`:
+2,473 attributions, 58 returns and 2,531 reviews. 2,405 sections passed their
+first review and 53 their second, and the 3 long sections passed theirs in
+every part; 7 U.S.C. 6f, 950bb, 1926 and 7508 were held. The attribution
+requests are 4,910,675 words.
+
+`held-27.json` is those 4 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 4 passed the review of their return on
+the findings. The finding of 7 U.S.C. 6f sets the last review's finding
+aside: Pub. L. 90–258 struck “section 4g of” and put no word in, and
+“chapter” stays the editors' word for the 1936 Act's “Act”. With the eight
+sets every section in force of Title 7 has a layer: 2,465. The layers have
+72,757 spans: 30,167 `enacted`, 28,051 `amendment`, 14,431 `editorial`, 94
+`editorial-under-law` and 14 `open`.
+
+`t22-01.json` to `t22-07.json` are the 2,984 sections in force of Title 22,
+Foreign Relations and Intercourse, from 22 U.S.C. 211a to 10817, listed by
+identifier in the order of the title's table of contents: 452, 455, 425, 408,
+452, 455 and 337 sections. The Code site serves the title at release point
+119-138. The seven sets were built in a session on 2026-12-24 by
+`claude-opus-5-6` workers on `attribute-5` and `review-5`: 2,990
+attributions, 57 returns and 3,047 reviews. 2,928 sections passed their first
+review and 50 their second; 22 U.S.C. 214, 1452, 2221, 2295b, 2370 and 4071d
+were held. The attribution requests are 3,897,928 words. 22 U.S.C. 2021 to
+2026 were attributed twice: the Statutes at Large site holds an Act of 72
+Stat. 177 as Pub. L. 85–177, which their credits cite at 71 Stat. 453, and
+the second requests have the credit's date for that law and no text of it
+(ADR-0136).
+
+`held-28.json` is those 6 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 6 passed the review of their return on
+the findings. With the eight sets every section in force of Title 22 has a
+layer: 2,984. The layers have 57,148 spans: 30,439 `enacted`, 14,274
+`editorial`, 12,056 `amendment`, 265 `editorial-under-law` and 114 `open`.
+56 of the `open` spans are words Ex. Ord. No. 12446 and No. 12289 put into
+the Foreign Service Act's retirement sections (22 U.S.C. 4045, 4047, 4048,
+4056, 4062 and 4066): the collector makes no source of an executive order.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).
