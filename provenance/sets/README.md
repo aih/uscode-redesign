@@ -1340,6 +1340,31 @@ the section's request does not hold. With it every section in force of Title
 26,985 `enacted`, 38,706 `amendment`, 2,387 `editorial`, 18
 `editorial-under-law` and 14 `open`.
 
+`t15-01.json` to `t15-06.json` are 2,321 sections in force of Title 15,
+Commerce and Trade, from 15 U.S.C. 7a to 9901, listed by identifier in the
+order of the title's table of contents: 446, 456, 454, 454, 449 and 62
+sections. They leave out 15 U.S.C. 1 to 7, which `demo-sections` holds, and
+the sections of chapters 14A, 14B, 95 and 97 that `t15-sb` and `held-1` hold.
+`t15-long.json` is 15 U.S.C. 78c, 636, 637 and 638, whose texts are over
+12,000 words, and 644, which `t15-sb` held, asked at `"parts": 6000` in 23
+parts (ADR-0132). The Code site serves the title at release point
+119-162not155. The seven sets were built in a session on 2026-12-24 by
+`claude-opus-5-6` workers on `attribute-5` and `review-5`: 2,344
+attributions, 40 returns and 2,384 reviews. 2,281 sections passed their first
+review, the 5 long sections passed theirs in every part, and 38 sections
+passed their second; 15 U.S.C. 77c and 78f were held. The attribution
+requests are 4,672,815 words.
+
+`held-26.json` is those 2 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 2 passed the review of their return on
+the findings. The findings of 15 U.S.C. 78f quote Pub. L. 106–554,
+§ 1(a)(5) [title II, § 206(i), (k)(2), (l)], from 114 Stat. 2763A–433 and
+2763A–434 on the Statutes at Large site, which the section's request does
+not hold. With the eight sets every section in force of Title 15 has a
+layer: 2,507. The 2,326 layers of the eight sets have 70,386 spans: 32,142
+`enacted`, 21,743 `amendment`, 16,147 `editorial`, 350 `editorial-under-law`
+and 4 `open`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).

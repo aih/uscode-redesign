@@ -1,0 +1,33 @@
+{
+ "id": "held-26",
+ "title": "15 U.S.C. 77c and 78f, which t15-01 held on 2026-12-24",
+ "sections": [
+  "/us/usc/t15/s77c",
+  "/us/usc/t15/s78f"
+ ],
+ "review": "informed",
+ "findings": {
+  "15 U.S.C. 77c": [
+   "a reader of the set: The last review's finding on M81 is right, and the mark is removed. Note N3.13 says Pub. L. 97–261 struck out the provisions on a security issued by a motor carrier, and § 19(d) of that Act struck the words from “Any security issued by a motor carrier” through “or any” and put “Any” in their place. The word “Any” stands at the start of both the words struck and the word put in, capital letter and all, so it keeps the source of paragraph (6) and nothing in “(6) Any” is marked for Pub. L. 97–261. Nothing else in the answer changes."
+  ],
+  "15 U.S.C. 78f": [
+   "a reader of the set: The request holds no text of Pub. L. 106–554, § 1(a)(5) [title II, § 206(i), (k)(2), (l)]. The Statutes at Large site prints those provisions on 114 Stat. 2763A–433 and 2763A–434 (`/us/stat/114/2763a–433`, `/us/stat/114/2763a–434`), and they read: “(i) Obligation To Address Duplicative Regulation of Dual Registrants.— Section 6 of the Securities Exchange Act of 1934 (15 U.S.C. 78f) is amended by inserting after subsection (h), as added by subsection (a) of this section, the following: “(i) Consistent with this title, each national securities exchange registered pursuant to subsection (a) of this section shall issue such rules as are necessary to avoid duplicative or conflicting rules applicable to any broker or dealer registered with the Commission pursuant to section 15(b) (except paragraph (11) thereof), that is also registered with the Commodity Futures Trading Commission pursuant to section 4f(a) of the Commodity Exchange Act (except paragraph (2) thereof), with respect to the application of— (1) rules of such national securities exchange of the type specified in section 15(c)(3)(B) involving security futures products; and (2) similar rules of national securities exchanges registered pursuant to section 6(g) and national securities associations registered pursuant to section 15A(k) involving security futures products.””; “(2) National securities exchanges.— Section 6 of the Securities Exchange Act of 1934 (15 U.S.C. 78f) is amended by inserting after subsection (i), as added by subsection (i) of this section, the following new subsection: “(j) Procedures and Rules for Security Future Products.— A national securities exchange registered pursuant to subsection (a) shall implement the procedures specified in section 6(h)(5)(A) of this title and adopt the rules specified in subparagraphs (B) and (C) of section 6(h)(5) of this title not later than 8 months after the date of receipt of a request from an alternative trading system for such implementation and rules.””; “(l) Obligation To Address Security Futures Products Traded on Foreign Exchanges.— Section 6 of the Securities Exchange Act of 1934 (15 U.S.C. 78f) is amended by adding after subsection (j), as added by subsection (k) of this section, the following: “(k) (1) To the extent necessary or appropriate in the public interest, …”.",
+   "a reader of the set: The last review's two findings are right that the headings of subsections (i) and (j) need an answer, and the page settles all three headings. The Act inserted subsection (i) with no heading (“(i) Consistent with this title, each national securities exchange”) and subsection (k) with no heading (“(k) (1) To the extent necessary or appropriate”), so the headings of subsections (i) and (k), H31 and H33, are the editors': give each the base `ed` on the statute, and remove the `open` mark on H33. The Act inserted subsection (j) with its heading, “(j) Procedures and Rules for Security Future Products.—”, which the Code's heading H32 carries word for word, so H32 is the Act's: it takes its provision's base, Pub. L. 106–554, and needs no entry of its own unless the answer's `H*` would give it another source.",
+   "a reader of the set: In subsection (j), S130, the Act reads “the procedures specified in section 6(h)(5)(A) of this title and adopt the rules specified in subparagraphs (B) and (C) of section 6(h)(5) of this title”. The Code's “subsection (h)(5)(A)” and the “subsection (h)(5)” that ends “subparagraphs (B) and (C) of subsection (h)(5)” are the editors', with `orig` “section 6(h)(5)(A) of this title” and “section 6(h)(5) of this title” and basis statute. The first review disputed these two marks because the request holds no text of § 206(k)(2); that finding is set aside, since the page is read here.",
+   "a reader of the set: In subsection (i), S127 to S129, the Act's words are now known, so each editorial mark takes its `orig` and basis statute: “chapter” in “this chapter” (`orig` “title”), “section 78o(b) of this title” (`orig` “section 15(b)”), “[7 U.S.C. 6f(a)]” (nothing in the Act), “section 78o(c)(3)(B) of this title” (`orig` “section 15(c)(3)(B)”) and “section 78o–3(k) of this title” (`orig` “section 15A(k)”). One mark is added in S129: “subsection (g)” in “registered pursuant to subsection (g)” is the editors', `orig` “section 6(g)”. Subsection (k), S131 to S133, is word for word the Act's and has no mark."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-26/manifest.json.gz",
+  "sha256": "8fbf3b430bbe19fbb81079ab57277e8b263f5c173a15f02e049912c296b4cab9",
+  "sections": 2,
+  "bytes": 26520,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
