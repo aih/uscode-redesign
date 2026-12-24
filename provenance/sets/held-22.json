@@ -1,0 +1,38 @@
+{
+ "id": "held-22",
+ "title": "20 U.S.C. 76h, 927, 1066a and 1232g, which t20-01 and t20-02 held on 2026-12-24",
+ "sections": [
+  "/us/usc/t20/s76h",
+  "/us/usc/t20/s927",
+  "/us/usc/t20/s1066a",
+  "/us/usc/t20/s1232g"
+ ],
+ "review": "informed",
+ "findings": {
+  "20 U.S.C. 76h": [
+   "a reader of the set: The last review's findings on M2, M4, M10 and M12 are right. Note N2.7 says Pub. L. 88–260 substituted “John F. Kennedy Center for the Performing Arts” for “National Cultural Center”. “Center” stands in the old words and in the new and keeps its base, Pub. L. 85–874, as it does in 20 U.S.C. 76i. Each of the four marks becomes two marks of `pl-88-260`, kind `amendment`, basis `note`, note N2.7: “John F. Kennedy” and “for the Performing Arts”. Each of the two takes the `within` its mark had, which holds it once: “Trustees of the John F. Kennedy Center for the Performing Arts” and “administer the John F. Kennedy Center for the Performing Arts” in S2, and “fields covered by the John F. Kennedy Center for the Performing Arts” and “carried out by the John F. Kennedy Center for the Performing Arts” in S26. Every other entry of the previous answer stays as it is."
+  ],
+  "20 U.S.C. 927": [
+   "a reader of the set: The last review's finding on M11 is right. Note N3.4 gives the old words of subsection (c)(3) as “In carrying out the provisions of paragraph (2), the Secretary shall—” and “(A) in academic year 1991–1992 and the 2 succeeding academic years, plan and develop a comprehensive” before “, coordinated”, and the new as “In carrying out paragraph (2), the Secretary shall have in effect a comprehensive”. “a comprehensive” stands in the old words and in the new and keeps its base, Pub. L. 102–119. M11 becomes “have in effect”. Every other entry of the previous answer stays as it is."
+  ],
+  "20 U.S.C. 1066a": [
+   "a reader of the set: The last review's findings on M2, M4, M6, M18 and M21 are right. A number takes the smallest run of digits that changed. Notes N4.5, N4.6, N4.7, N4.13 and N4.14 give the old numbers as 1132c–2, 1132c–2, 1132c–3, 1132c–4 and 1132c–6, and the first digit “1” stands in each old number and in the new one. M2 and M4 become “066b”, M6 becomes “066c”, M18 becomes “066d” and M21 becomes “066f”, as the same substitutions are marked in 20 U.S.C. 1066d and 1066g. Every other entry of the previous answer stays as it is."
+  ],
+  "20 U.S.C. 1232g": [
+   "a reader of the set: The last review's findings on M2, M30 and M48 are right. The words Pub. L. 93–568 struck end “or any other educational institution” (notes N4.39 and N4.40, and § 2(a)(1) of the Act), so “or” in “educational agency or institution” stands in the old words and in the new and keeps its base, Pub. L. 93–380, as “educational agency” and “institution” do. M2, M30 and M48 are taken out, and no mark stands in their place. Every other entry of the previous answer stays as it is."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-22/manifest.json.gz",
+  "sha256": "2e9740acf79853daa6150ba4aae4c0493989d429c7f3ce27bf4926bb60641eca",
+  "sections": 4,
+  "bytes": 26463,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
