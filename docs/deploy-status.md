@@ -745,8 +745,14 @@ Record here what it changed and how long it took.
 version of Title 25 for an emptied `<section/>`, and for each release point that maps one it reads
 the title's zip under `$DATA_ROOT/releases` again: 60 release points on this box, 25 U.S.C. 450l
 from 113-21 to 114-183 and 25 U.S.C. 5329 from 114-221. It is bounded at 30 minutes and never
-fails the deploy. It has not run on the box, and how long it takes there is not measured. On a
-development machine it read Title 25 at three release points in 5 seconds. After that deploy:
+fails the deploy. On a development machine it read Title 25 at three release points in 5 seconds.
+It ran on the box in the deploy of pull request 167 on 2026-12-24. At 17:08 UTC that day
+`/api/v1/us/usc/t25/s5329` answers `§ 5329.`, `Contract or grant specifications` and 52,104
+characters of XML, and `/api/v1/us/usc/t25/s1` lists no duplicate. With `?release=`, 25 U.S.C.
+5329 has its number, heading and text at 114-221 (49,583 characters), 116-182 (51,719) and
+119-99 (52,104, served from 119-88), and 25 U.S.C. 450l at 113-21 (37,296) and 114-183 (48,316).
+The files on the box were not read: how long the pass took, and whether its log names a release
+point left as stored, is not recorded. The checks:
 
 ```bash
 cat /var/lib/uscode/nested-sections.done           # the time it finished; absent if it did not
@@ -772,8 +778,8 @@ Whether another title held such a section at a release point before 119-99 is no
 dry run with no `--title` reads every stored version and lists each cut section and the release
 points a run would read; a run with no `--title` reads them.
 
-25 U.S.C. 5329 has no sources layer until the pass has run and a layer is built on the text the
-site then serves. Record here what the pass changed and how long it took.
+The sources layer of 25 U.S.C. 5329 is the set `t25-s5329`, built on the text the site serves
+since the pass (BUILDLOG 199).
 
 **The layer store in S3 (ADR-0102, ADR-0103, ADR-0105).** The Sources view is live for the set
 the repository holds, `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681): a deploy syncs
@@ -1081,6 +1087,15 @@ on `attribute-5` and `review-5` (ADR-0133), with no bill (BUILDLOG 197). They ar
 until the pull request that carries them is merged and deployed: `/api/v1/layers` then lists 285
 sets. The Statutes at Large site serves an Act of 72 Stat. 177 at `/us/pl/85/177`, and the card
 of Pub. L. 85–177 in 22 U.S.C. 2021 to 2026 links that address (ADR-0136).
+
+**Titles 11, 28 and 18, and the sections left in Titles 5, 8, 25 and 50.** `t11` (the 278
+sections in force of Title 11), `t28-01` and `t28-02` (the 766 of Title 28), `t18-01` to `t18-03`
+and `held-29` (the 1,321 of Title 18), `t8-long` (8 U.S.C. 1101, 1153, 1182 and 1184), `t50-long`
+(50 U.S.C. 4565), `t50-s3806`, `t25-s5329`, `t5-s3108` and `t8-s1104` are in `provenance/store`
+with `published` descriptors, built in a session by `claude-opus-5-6` workers on `attribute-5`
+and `review-5` (ADR-0133), with no bill (BUILDLOG 199). They are not on the site until the pull
+request that carries them is merged and deployed: `/api/v1/layers` then lists 298 sets. On
+2026-12-24 at 17:25 UTC it lists 285, the sets of pull request 166 among them.
 
 **Title 7.** `t7-01` to `t7-06`, `t7-long` and `held-27` (the 2,465 sections in force of Title 7)
 are in `provenance/store` with `published` descriptors, built in a session by `claude-opus-5-6`

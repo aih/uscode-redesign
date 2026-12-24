@@ -52,6 +52,7 @@ from provenance.collect import (
     law_label,
     law_of,
     source_id,
+    _with_laws_in_words,
 )
 from provenance.cost import Usage
 from provenance.http import FetchError, Fetcher, NotCached, Response, quote
@@ -534,7 +535,47 @@ def test_the_revised_statutes_are_a_source_where_the_credit_cites_them(tmp_path)
 
     several = _sources(Apparatus(credit="(R.S. §§ 2289, 2290 and 2291.)", credit_refs=(), notes=()), fetcher, [])
     assert several[0].cited == ("R.S. §§ 2289, 2290 and 2291",)
-    assert [s.id for s in _sources(Apparatus(credit="(Pub. L. 1–1.)", credit_refs=(), notes=()), fetcher, [])] == [EDITORS]
+    assert [s.id for s in _sources(Apparatus(credit="(June 7, 1934, ch. 426.)", credit_refs=(), notes=()), fetcher, [])] == [EDITORS]  # fmt: skip
+
+
+def test_a_public_law_the_credit_prints_as_words_is_a_source():
+    # 5 U.S.C. 3108: the credit has a space after the dash, and its one reference is the page.
+    page = Reference("/us/stat/80/416", "80 Stat. 416")
+    credit = "(Pub. L. 89– 554, Sept. 6, 1966, 80 Stat. 416.)"
+    law = Reference("/us/pl/89/554", "Pub. L. 89– 554")
+    assert _with_laws_in_words(credit, (page,)) == (law, page)
+    read = _read_credit(credit, (law, page))
+    assert read.first == "/us/pl/89/554" and read.pages == {"/us/pl/89/554": (("80", "416"),)}
+    source = _sources(Apparatus(credit=credit, credit_refs=(page,), notes=()), _Statutes({}), [])[0]
+    assert (source.id, source.label, source.enacted) == ("pl-89-554", "Pub. L. 89–554", "1966-09-06")
+    assert source.in_credit and source.cited == ("Pub. L. 89– 554",)
+
+    # 8 U.S.C. 1104: a hyphen, and the law's section follows as words.
+    credit = (
+        "(June 27, 1952, ch. 477, title I, § 104, 66 Stat. 174; Pub. L. 87-510, § 4(a)(2), June 28, 1962, "
+        "76 Stat. 123; Pub. L. 88–426, title III, § 305(43), Aug. 14, 1964, 78 Stat. 428.)"
+    )
+    refs = (
+        Reference("/us/act/1952-06-27/ch477/tI/s104", "June 27, 1952, ch. 477, title I, § 104"),
+        Reference("/us/stat/66/174", "66 Stat. 174"),
+        Reference("/us/stat/76/123", "76 Stat. 123"),
+        Reference("/us/pl/88/426/tIII/s305/43", "Pub. L. 88–426, title III, § 305(43)"),
+        Reference("/us/stat/78/428", "78 Stat. 428"),
+    )
+    found = _with_laws_in_words(credit, refs)
+    assert [ref.href for ref in found] == [
+        "/us/act/1952-06-27/ch477/tI/s104",
+        "/us/stat/66/174",
+        "/us/pl/87/510",
+        "/us/stat/76/123",
+        "/us/pl/88/426/tIII/s305/43",
+        "/us/stat/78/428",
+    ]
+    read = _read_credit(credit, found)
+    assert [astuple(ref) for ref in read.listed["/us/pl/87/510"]] == [("/us/pl/87/510/s4/a/2", "Pub. L. 87–510, § 4(a)(2)")]
+    assert read.pages["/us/pl/87/510"] == (("76", "123"),)
+    # A law a reference names adds none.
+    assert _with_laws_in_words("(Pub. L. 104–208, div. C, title III.)", (CREDIT,)) == (CREDIT,)
 
 
 def test_a_joint_resolution_the_credit_cites_by_number_is_a_source(tmp_path):
@@ -1165,6 +1206,153 @@ def test_a_section_of_a_title_set_out_without_quotation_is_read_under_its_number
     # Outside a title enacted as positive law, a section is read from quoted text alone.
     site = _Statutes(held, {"/us/pl/94/553/tI/s101": xml})
     assert [t.label for t in _sources(apparatus, site, [])[0].texts] == ["Pub. L. 94–553, title I, § 101"]
+
+
+def test_a_section_of_an_enacted_title_cited_by_a_page_is_read_at_its_own_address():
+    # 11 U.S.C. 101 and 303: the credit cites Pub. L. 95–598 by a page alone. The site holds each section the Act
+    # sets out under title 11 as a section of its own, and a page's answer lists the units on it.
+    law = {"identifier": "/us/pl/95/598", "enacted": "1978-11-06", "citation": "92 Stat. 2549"}
+    title_11 = "/us/pl/95/598/tI/s101/t11"
+
+    def unit(identifier, num, is_section=True):
+        return {"identifier": identifier, "num": num, "is_section": is_section}
+
+    def page(text, *units):
+        return {"documents": [{"identifier": "/us/pl/95/598", "text": text, "units": list(units)}]}
+
+    def section(identifier, text, **more):
+        return _section(identifier, text, **more) | {"law": law, "provenance": {"text": "ocr"}}
+
+    definitions = "§ 101. Definitions In this title— (1) “accountant” means accountant authorized. " + "(2) more. " * 600
+    involuntary = "§ 303. Involuntary cases (a) An involuntary case may be commenced. (k) On the next page."
+    held = {
+        "/us/pl/95/598": {"served_identifier": "/us/pl/95/598", "level": "law", "law": law, "children": []},
+        "/us/stat/92/2549": page(
+            "An Act To establish a uniform Law on the Subject of Bankruptcies. Sec. 101. The law relating to bankruptcy "
+            "is codified and enacted as title 11. § 101. Definitions In this title— (1) “accountant” means",
+            unit("/us/pl/95/598/tI/s101", "101"),
+            unit(title_11, "11", is_section=False),
+            unit(f"{title_11}/ch1/s101", "101"),
+        ),
+        f"{title_11}/ch1/s101": section(f"{title_11}/ch1/s101", definitions),
+        "/us/stat/92/2559": page("§ 303. Involuntary cases (a) An involuntary case may be", unit(f"{title_11}/ch3/schI/s303", "303")),
+        f"{title_11}/ch3/schI/s303": section(f"{title_11}/ch3/schI/s303", involuntary),
+    }
+
+    def read(number, cited="92 Stat. 2549", *, title="11", held=held):
+        credit = f"(Pub. L. 95–598, Nov. 6, 1978, {cited}.)"
+        refs = (Reference("/us/pl/95/598", "Pub. L. 95–598"), Reference(f"/us/stat/{cited.replace(' Stat. ', '/')}", cited))
+        (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), _Statutes(held), [], number=number, title=title)[0].texts
+        return text
+
+    # The section of the title, whole, and not the Act's own section 101 on the same page.
+    text = read("101")
+    assert (text.label, text.served) == ("Pub. L. 95–598, the section it sets out as section 101", f"{title_11}/ch1/s101")
+    assert (text.text, text.kind, text.truncated) == (definitions.strip(), "ocr", False)
+    text = read("303", "92 Stat. 2559")
+    assert (text.label, text.text) == ("Pub. L. 95–598, the section it sets out as section 303", involuntary)
+
+    # Outside a title enacted as positive law the page is read as printed.
+    printed = read(None, title=None)
+    assert (printed.label, printed.served) == ("Pub. L. 95–598 (92 Stat. 2549)", None)
+    assert printed.text.startswith("An Act To establish a uniform Law")
+    # So is a page that lists no section of that number under the title, or more than one.
+    assert read("102").label == "Pub. L. 95–598 (92 Stat. 2549)"
+    assert read("101", title="12").label == "Pub. L. 95–598 (92 Stat. 2549)"
+    twice = held | {"/us/stat/92/2549": page("§ 101.", unit(f"{title_11}/ch1/s101", "101"), unit(f"{title_11}/ch3/s101", "101"))}
+    assert read("101", held=twice).label == "Pub. L. 95–598 (92 Stat. 2549)"
+    # And a section the site holds more than once under its address.
+    shared = held | {f"{title_11}/ch1/s101": section(f"{title_11}/ch1/s101", definitions, occurrences=2)}
+    assert read("101", held=shared).label == "Pub. L. 95–598 (92 Stat. 2549)"
+
+    # A law that amended the section, cited by a page alone, is read from the page.
+    later = {"identifier": "/us/pl/99/554", "enacted": "1986-10-27", "citation": "100 Stat. 3088"}
+    amended = held | {
+        "/us/pl/99/554": {"served_identifier": "/us/pl/99/554", "level": "law", "law": later, "children": []},
+        "/us/stat/100/3097": {
+            "documents": [{"identifier": "/us/pl/99/554", "text": "Sec. 201. Title 11 is amended.", "units": [unit("/us/pl/99/554/t11/s101", "101")]}]
+        },
+    }
+    credit = "(Pub. L. 95–598, Nov. 6, 1978, 92 Stat. 2549; Pub. L. 99–554, Oct. 27, 1986, 100 Stat. 3097.)"
+    refs = (
+        Reference("/us/pl/95/598", "Pub. L. 95–598"),
+        Reference("/us/stat/92/2549", "92 Stat. 2549"),
+        Reference("/us/pl/99/554", "Pub. L. 99–554"),
+        Reference("/us/stat/100/3097", "100 Stat. 3097"),
+    )
+    first, second = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), _Statutes(amended), [], number="101", title="11")[:2]
+    assert [t.label for t in first.texts] == ["Pub. L. 95–598, the section it sets out as section 101"]
+    assert [t.label for t in second.texts] == ["Pub. L. 99–554 (100 Stat. 3097)"]
+
+
+def test_a_section_of_an_enacted_title_is_found_by_its_heading_and_by_the_number_it_was_enacted_under():
+    # 28 U.S.C. 1916 to 1919: the scanned text of the Act of June 25, 1948, ch. 646, has no section 1916 on
+    # 62 Stat. 955 and prints sections 1917 to 1919 as 1916 to 1918.
+    law = {"identifier": "/us/pl/80/773", "aliases": ["/us/act/1948-06-25/ch646"], "enacted": "1948-06-25", "citation": "62 Stat. 869"}
+    chapter = "/us/pl/80/773/t28/ptV/ch123"
+    printed = {
+        "1915": "Proceedings in forma pauperis",
+        "1916": "District courts; fee on filing notice of or petition for appeal",
+        "1917": "District courts; fines, forfeitures and criminal proceedings",
+        "1918": "District courts; dismissal for lack of jurisdiction",
+        "1920": "Taxation of costs",
+    }
+    held = {
+        "/us/act/1948-06-25/ch646": {"served_identifier": "/us/pl/80/773", "level": "law", "law": law, "children": []},
+        "/us/stat/62/955": {
+            "documents": [
+                {
+                    "identifier": "/us/pl/80/773",
+                    "text": "the page as the volume prints it",
+                    "units": [
+                        {"identifier": f"{chapter}/s{num}", "num": num, "heading": heading, "is_section": True}
+                        for num, heading in printed.items()
+                    ],
+                }
+            ],
+        },
+    } | {
+        f"{chapter}/s{num}": _section(f"{chapter}/s{num}", f"§ {num}. {heading} The text.") | {"law": law, "provenance": {"text": "ocr"}}
+        for num, heading in printed.items()
+    }
+
+    def read(number, heading, credit="(June 25, 1948, ch. 646, 62 Stat. 955.)", *, held=held):
+        refs = (Reference("/us/act/1948-06-25/ch646", "June 25, 1948, ch. 646"), Reference("/us/stat/62/955", "62 Stat. 955"))
+        apparatus = Apparatus(credit=credit, credit_refs=refs, notes=())
+        (text,) = _sources(apparatus, _Statutes(held), [], number=number, title="28", heading=heading)[0].texts
+        return text
+
+    # The section with the Code's heading, whatever number the text gives it.
+    text = read("1917", "District courts; fee on filing notice of or petition for appeal")
+    assert text.served == f"{chapter}/s1916"
+    assert text.label == "June 25, 1948, ch. 646, the section it sets out under this section's heading, numbered 1916 in this text"
+    assert read("1918", "District courts; fines, forfeitures and criminal proceedings").served == f"{chapter}/s1917"
+    # No section has the Code's heading: the section of the number.
+    text = read("1918", "Dismissal for lack of jurisdiction")
+    assert (text.served, text.label) == (f"{chapter}/s1918", "June 25, 1948, ch. 646, the section it sets out as section 1918")
+    assert read("1916", "Seamen’s suits").served == f"{chapter}/s1916"
+    # Two sections have it: the section of the number.
+    both = held | {"/us/stat/62/955": {"documents": [{"identifier": "/us/pl/80/773", "text": "the page", "units": [
+        {"identifier": f"{chapter}/s{num}", "num": num, "heading": "Definitions", "is_section": True} for num in ("1915", "1916")]}]}}
+    assert read("1916", "Definitions", held=both).served == f"{chapter}/s1916"
+    # A page with no section of the heading or the number is read as printed.
+    text = read("1919", "Dismissal of an action")
+    assert (text.served, text.label, text.text) == (None, "June 25, 1948, ch. 646 (62 Stat. 955)", "the page as the volume prints it")
+    # A unit the site lists without a heading is taken by its number.
+    bare = held | {"/us/stat/62/955": {"documents": [{"identifier": "/us/pl/80/773", "text": "the page", "units": [
+        {"identifier": f"{chapter}/s1920", "num": "1920", "is_section": True}]}]}}
+    assert read("1920", "Taxation of costs", held=bare).served == f"{chapter}/s1920"
+
+    # 28 U.S.C. 1745 was enacted as section 1746 and renumbered: the section is read at the number it was enacted under.
+    renumbered = "(June 25, 1948, ch. 646, 62 Stat. 955, § 1920; renumbered § 1919, May 24, 1949, ch. 139, § 92(e), 63 Stat. 103.)"
+    text = read("1919", "Taxation of costs in certain cases", renumbered)
+    assert (text.served, text.label) == (f"{chapter}/s1920", "June 25, 1948, ch. 646, the section it sets out as section 1920")
+    assert _read_credit(renumbered, ()).enacted_as == "1920"
+    # 11 U.S.C. 930: an amendment stands between the two.
+    later = "(Pub. L. 95–598, Nov. 6, 1978, 92 Stat. 2623, § 927; Pub. L. 98–353, title III, § 496, July 10, 1984, 98 Stat. 384; renumbered § 930, Pub. L. 100–597, § 7(1), Nov. 3, 1988, 102 Stat. 3029.)"
+    assert _read_credit(later, ()).enacted_as == "927"
+    assert _read_credit("(Pub. L. 95–598, Nov. 6, 1978, 92 Stat. 2623; Pub. L. 98–353, title III, § 496, July 10, 1984, 98 Stat. 384.)", ()).enacted_as is None
+    assert _read_credit("(June 25, 1948, ch. 646, 62 Stat. 955; May 24, 1949, ch. 139, § 92(e), 63 Stat. 103, § 5; renumbered § 6.)", ()).enacted_as is None
 
 
 def test_the_code_site_says_which_titles_are_enacted_as_positive_law():

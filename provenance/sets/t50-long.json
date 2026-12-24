@@ -1,0 +1,21 @@
+{
+ "id": "t50-long",
+ "title": "Title 50, War and National Defense: section 4565, whose text is over 12,000 words",
+ "parts": 6000,
+ "sections": [
+  "/us/usc/t50/s4565"
+ ],
+ "published": {
+  "manifest": "sets/t50-long/manifest.json.gz",
+  "sha256": "f3d88bcc53c53fc67bd479b4ca6665f9c85a14e6c833bd1cdff9b91e6c722c03",
+  "sections": 1,
+  "bytes": 37539,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

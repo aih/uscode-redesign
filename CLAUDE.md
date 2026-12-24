@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,435** Python tests; `make test-web` = **637** frontend tests; `make test-e2e` = **852**
+`make test` = **1,438** Python tests; `make test-web` = **637** frontend tests; `make test-e2e` = **852**
 Playwright tests, 383 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(134 ADRs, numbered to 0137 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(136 ADRs, numbered to 0139 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -717,7 +717,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds 285 sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds 298 sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -794,7 +794,7 @@ in `held-19` on a reader's finding.
 `t25-01` to `t25-03` and `held-20` are 1,182 of the 1,184 sections in force of Title 25, built
 the same way on 2026-12-23: 1,161 passed their first review, 18 their second, and 25 U.S.C.
 1801, 2411 and 5346 passed in `held-20` on a reader's findings. 25 U.S.C. 5807 has no source
-credit, the Code site serves 25 U.S.C. 5329 with no text, and neither has a layer.
+credit and no layer, and 25 U.S.C. 5329 is the set `t25-s5329`.
 `t21-01`, `t21-02`, `t21-long` (21 U.S.C. 355 and 360b, asked in parts) and `held-21` are the
 664 sections in force of Title 21, built the same way on 2026-12-24: 639 passed their first
 review, 22 their second, and 21 U.S.C. 360nn, 379j–42 and 392 passed in `held-21` on a reader's
@@ -826,6 +826,18 @@ reader's findings.
 way on 2026-12-24: 2,928 passed their first review, 50 their second, and 22 U.S.C. 214, 1452,
 2221, 2295b, 2370 and 4071d passed in `held-28` on a reader's findings. 22 U.S.C. 2021 to 2026
 were attributed again under ADR-0136.
+`t11` is the 278 sections in force of Title 11, built the same way on 2026-12-24 with the
+collector of ADR-0138: 275 passed their first review and 3 their second.
+`t28-01` and `t28-02` are the 766 sections in force of Title 28, built the same way on
+2026-12-24: 750 passed their first review and 16 their second.
+`t18-01` to `t18-03` and `held-29` are the 1,321 sections in force of Title 18, built the same
+way on 2026-12-24: 1,294 passed their first review, 24 their second, and 18 U.S.C. 112, 1116 and
+2258A passed in `held-29` on a reader's findings.
+`t8-long` (8 U.S.C. 1101, 1153, 1182 and 1184) and `t50-long` (50 U.S.C. 4565) were asked in
+parts on 2026-12-24, `t50-s3806` is 50 U.S.C. 3806 attributed again on the fifth prompts,
+`t25-s5329` is 25 U.S.C. 5329 on the text the site serves since ADR-0137's pass, and `t5-s3108`
+and `t8-s1104` are 5 U.S.C. 3108 and 8 U.S.C. 1104 (ADR-0139). With them every section in force
+of Titles 5 (1,127), 8 (286) and 50 (939) has a layer.
 The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9`,
@@ -1155,6 +1167,34 @@ in the record's volume, nothing is read from the record: the law has one statute
 `/us/pl/85/177`, and the credits of 22 U.S.C. 2021 to 2026 cite Pub. L. 85–177 at 71 Stat. 453.
 A law named in a note alone, and a record without a citation, are read as before.
 
+**A section of an enacted title cited by a page is read at its own address** (ADR-0138, amending
+ADR-0123). The credit of a section the enacting Act of its title set out cites that Act by a page
+and no section: `Pub. L. 95–598, Nov. 6, 1978, 92 Stat. 2559` for 11 U.S.C. 303, `June 25, 1948,
+ch. 645, 62 Stat. 756` for 18 U.S.C. 1111. For a section of a title enacted as positive law,
+`_enacted_on_pages` in `provenance/collect.py` reads the Statutes at Large site's answer for each
+page the credit cites for the section's own law and keeps the units on it that are sections and
+stand under the title (a level `t11` in the address: `/us/pl/95/598/tI/s101/t11/ch3/schI/s303`).
+The section is the one such unit with the Code's heading, compared by letters and digits alone,
+and otherwise the one with the section's number in the Code or the number it was enacted under
+(`_Credit.enacted_as`, from a credit such as `92 Stat. 2623, § 927; … renumbered § 930`). It is
+read at its address, carried to `SECTION_CHARS`. The label is `Pub. L. 95–598, the section it
+sets out as section 303`, and `…, the section it sets out under this section's heading, numbered
+1916 in this text` for a section found by its heading under another number (28 U.S.C. 1917).
+Where no cited page has one such unit, the site holds several sections under the address, the
+law amended the section, or the title is not enacted as positive law, the page is read as
+printed.
+11 U.S.C. 303 has 5,376 characters of the 1978 Act and had the 3,316 on page 2559. The layers of
+Titles 1, 3, 4, 5, 9 and 35 stay as published. The prompts are unchanged.
+
+**A public law a credit prints as words is a source** (ADR-0139, amending ADR-0101's collector).
+The credit of 5 U.S.C. 3108 is `(Pub. L. 89– 554, Sept. 6, 1966, 80 Stat. 416.)`, with a
+reference for the page alone, and the credit of 8 U.S.C. 1104 prints `Pub. L. 87-510, § 4(a)(2)`
+with no reference: the two such credits among the 51,006 of the Code at 119-154.
+`_with_laws_in_words` in `provenance/collect.py` adds a reference to `/us/pl/{congress}/{number}`
+for a public law the credit prints outside its references, with the words as printed as its
+text, in the place the credit prints it, and `_sources` reads the credit from those references.
+The prompts are unchanged.
+
 **A section set out in another section's text is part of that section** (ADR-0137, amending
 ADR-0005). 25 U.S.C. 5329(c) prints a model agreement whose "SECTION 1." the source marks up as a
 `<section identifier="/us/usc/t25/s1">` inside section 5329, outside `<quotedContent>`: the one
@@ -1172,7 +1212,7 @@ maps one, stores and maps the file's text, writes each section's place in readin
 the sections' search documents and version-change rows. A release point with no file on disk, or
 assembled by `sections-update`, is left and the command exits 3. `deploy/deploy-on-box.sh` runs
 it once for Title 25 (`--title 25`), never fatal, under `timeout 1800`, and records it in
-`$DATA_ROOT/nested-sections.done`; it has not run on the box (`docs/deploy-status.md`). Whether
+`$DATA_ROOT/nested-sections.done`; it ran on the box on 2026-12-24 (`docs/deploy-status.md`). Whether
 another title held such a section before release point 119-99 is not measured. The reader is unchanged: `render()` writes
 the nested section as a provision and the text stream holds its words (21,147 code units for
 25 U.S.C. 5329). `tests/fixtures/usc25_slice.xml` is 25 U.S.C. 1 and 5329 at 119-102not101.

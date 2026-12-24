@@ -51,8 +51,8 @@ sources have been published for that text. Sections that have them:
   [52 U.S.C. 10101](/app/us/usc/t52/s10101?view=sources) to 30146;
 - Title 45, the sections in force, from
   [45 U.S.C. 51](/app/us/usc/t45/s51?view=sources) to 1347;
-- Title 8, the sections in force other than 1101, 1153, 1182 and 1184, from
-  [8 U.S.C. 1102](/app/us/usc/t8/s1102?view=sources) to 1815;
+- Title 8, the sections in force, from
+  [8 U.S.C. 1101](/app/us/usc/t8/s1101?view=sources) to 1815;
 - Title 47, the sections in force, from
   [47 U.S.C. 9](/app/us/usc/t47/s9?view=sources) to 1754;
 - Title 30, the sections in force, from
@@ -65,7 +65,7 @@ sources have been published for that text. Sections that have them:
   [19 U.S.C. 1](/app/us/usc/t19/s1?view=sources) to 4732;
 - Title 42, the sections in force, from
   [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 19531;
-- Title 50, the sections in force other than 3806 and 4565, from
+- Title 50, the sections in force, from
   [50 U.S.C. 1](/app/us/usc/t50/s1?view=sources) to 4852;
 - Title 2, the sections in force, from
   [2 U.S.C. 1](/app/us/usc/t2/s1?view=sources) to 6654;
@@ -87,7 +87,7 @@ sources have been published for that text. Sections that have them:
   [3 U.S.C. 1](/app/us/usc/t3/s1?view=sources) to 471;
 - Title 17, the sections in force, from
   [17 U.S.C. 101](/app/us/usc/t17/s101?view=sources) to 1511;
-- Title 5, the sections in force other than 3108, from
+- Title 5, the sections in force, from
   [5 U.S.C. 101](/app/us/usc/t5/s101?view=sources) to 13146;
 - Title 54, the sections in force, from
   [54 U.S.C. 100101](/app/us/usc/t54/s100101?view=sources) to 320303;
@@ -97,7 +97,7 @@ sources have been published for that text. Sections that have them:
   [33 U.S.C. 1](/app/us/usc/t33/s1?view=sources) to 4282;
 - Title 43, the sections in force, from
   [43 U.S.C. 2](/app/us/usc/t43/s2?view=sources) to 3208;
-- Title 25, the sections in force other than 5329 and 5807, from
+- Title 25, the sections in force other than 5807, from
   [25 U.S.C. 1](/app/us/usc/t25/s1?view=sources) to 5903;
 - Title 21, the sections in force, from
   [21 U.S.C. 16](/app/us/usc/t21/s16?view=sources) to 2404;
@@ -112,7 +112,13 @@ sources have been published for that text. Sections that have them:
 - Title 7, the sections in force, from
   [7 U.S.C. 1](/app/us/usc/t7/s1?view=sources) to 9206;
 - Title 22, the sections in force, from
-  [22 U.S.C. 211a](/app/us/usc/t22/s211a?view=sources) to 10817.
+  [22 U.S.C. 211a](/app/us/usc/t22/s211a?view=sources) to 10817;
+- Title 11, the sections in force, from
+  [11 U.S.C. 101](/app/us/usc/t11/s101?view=sources) to 1532;
+- Title 28, the sections in force, from
+  [28 U.S.C. 1](/app/us/usc/t28/s1?view=sources) to 5001;
+- Title 18, the sections in force, from
+  [18 U.S.C. 2](/app/us/usc/t18/s2?view=sources) to 6005.
 
 [`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
 
