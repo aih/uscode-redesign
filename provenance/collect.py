@@ -357,7 +357,13 @@ def collect(citation_or_identifier: str, fetcher: Fetcher) -> Packet:
     # In a title enacted as positive law the Acts set a section out under the
     # number the Code has for it.
     enacted = _positive_law(section["title_num"], fetcher)
-    sources = _sources(apparatus, fetcher, warnings, number=_number(section.get("num")) if enacted else None)
+    sources = _sources(
+        apparatus,
+        fetcher,
+        warnings,
+        number=_number(section.get("num")) if enacted else None,
+        title=str(section["title_num"]) if enacted else None,
+    )
     served = section.get("served_from") or section.get("release") or {}
     return Packet(
         identifier=section["identifier"],
@@ -396,7 +402,12 @@ def _query(text: str) -> str:
 
 
 def _sources(
-    apparatus: Apparatus, fetcher: Fetcher, warnings: list[str], *, number: str | None = None
+    apparatus: Apparatus,
+    fetcher: Fetcher,
+    warnings: list[str],
+    *,
+    number: str | None = None,
+    title: str | None = None,
 ) -> tuple[Source, ...]:
     """The closed list: each law the credit names, the Revised Statutes when it
     cites them, each further law an amendment note names or a Codification
@@ -406,7 +417,8 @@ def _sources(
     `number` is the section's number in the Code, given for a section of a
     title enacted as positive law: an Act that sets the section out prints it
     under that number, and the numbers the credit gives are the Act's own
-    sections."""
+    sections. `title` is that title's number, which the Act that enacted the
+    title sets its sections out under."""
     order: list[str] = []
     cited: dict[str, list[Reference]] = {}
     pages: dict[str, list[str]] = {}
@@ -482,6 +494,7 @@ def _sources(
                     whole=law == own_law,
                     positive=number is not None,
                     printed=_printed_for(ref, law, credit.pages),
+                    title=title,
                 )
                 record = record or law_record
                 if text.kind == "none" and any(ref is one for one in listed):
@@ -791,6 +804,7 @@ def _statute_text(
     whole: bool = False,
     positive: bool = False,
     printed: tuple[tuple[str, str], ...] = (),
+    title: str | None = None,
 ) -> tuple[StatuteText, dict[str, Any]]:
     """The text of one cited provision. `parts` are the divisions and titles of
     the law that the Code names, and `placed` is the one the source credit puts
@@ -812,7 +826,12 @@ def _statute_text(
     A provision of an Act that a section of the law enacts or sets out
     (`_set_out`) is read at its own address where the site holds it there,
     and otherwise from the pages the credit prints for it, `printed`
-    (`_on_pages`)."""
+    (`_on_pages`).
+
+    Where the credit cites the section's own law by a page alone, and `title`
+    is the title of the Code the law enacted, the text is the section the law
+    sets out under that title with one of `numbers`, found on the cited page
+    (`_enacted_on_pages`)."""
     address = _enacted_at(ref)
     answer = fetcher.get(quote(STATUTES_API, address))
     body = answer.body if isinstance(answer.body, dict) else {}
@@ -888,6 +907,10 @@ def _statute_text(
     # A law of 1901 to 1957 is listed under its law number, with the chapter
     # form the Code cites among its aliases.
     names = {law, record.get("identifier"), *(record.get("aliases") or [])}
+    if whole and positive and numbers and title:
+        enacted = _enacted_on_pages(ref, _expand(pages), names, numbers, title, fetcher)
+        if enacted:
+            return enacted, record
     collected: list[str] = []
     for page in _expand(pages):
         page_answer = fetcher.get(quote(STATUTES_API, page))
@@ -898,6 +921,54 @@ def _statute_text(
         label = f"{ref.text} ({', '.join(_page_label(p) for p in _expand(pages))})"
         return _cut(ref.href, None, label, kind, text), record
     return _none(ref, "the credit names the law without a section, and no cited page holds its text"), record
+
+
+def _enacted_on_pages(
+    ref: Reference,
+    pages: list[str],
+    names: set[str | None],
+    numbers: tuple[str, ...],
+    title: str,
+    fetcher: Fetcher,
+) -> StatuteText | None:
+    """A section of a title of the Code as the law that enacted the title
+    sets it out, where the credit cites the law by a page alone: `Pub. L.
+    95–598, Nov. 6, 1978, 92 Stat. 2559` for 11 U.S.C. 303, and `June 25,
+    1948, ch. 645, 62 Stat. 756` for 18 U.S.C. 1111.
+
+    The Statutes at Large site holds each section such a law sets out as a
+    section of its own, under the title (`/us/pl/95/598/tI/s101/t11/ch3/schI/s303`),
+    and lists the units on a page. The text is the one section on a cited
+    page that has one of `numbers` and stands under title `title`, read at
+    its address: the section whole, on whatever pages it runs. The law's own
+    section of the same number on the page (`/us/pl/95/598/tI/s101` beside
+    11 U.S.C. 101) stands under no such title and is not taken.
+
+    Nothing where no cited page lists such a section, or a page lists more
+    than one."""
+    under = f"t{title}".lower()
+    wanted = {number.lower() for number in numbers}
+    for page in pages:
+        answer = fetcher.get(quote(STATUTES_API, page))
+        documents = answer.body.get("documents", []) if answer.status == 200 and isinstance(answer.body, dict) else []
+        found = [
+            unit
+            for document in documents
+            if document.get("identifier") in names
+            for unit in document.get("units") or []
+            if unit.get("is_section")
+            and str(unit.get("num") or "").lower() in wanted
+            and under in str(unit.get("identifier") or "").lower().split("/")
+        ]
+        if len(found) != 1:
+            continue
+        body = _answer(fetcher, found[0]["identifier"])
+        text = squeeze(body.get("text") or "")
+        if body.get("level") != "section" or int(body.get("occurrences") or 1) > 1 or not text:
+            continue
+        label = f"{ref.text}, the section it sets out as section {found[0]['num']}"
+        return _cut(ref.href, body.get("served_identifier"), label, _text_kind(body), text, SECTION_CHARS)
+    return None
 
 
 def _compiled(

@@ -1167,6 +1167,83 @@ def test_a_section_of_a_title_set_out_without_quotation_is_read_under_its_number
     assert [t.label for t in _sources(apparatus, site, [])[0].texts] == ["Pub. L. 94–553, title I, § 101"]
 
 
+def test_a_section_of_an_enacted_title_cited_by_a_page_is_read_at_its_own_address():
+    # 11 U.S.C. 101 and 303: the credit cites Pub. L. 95–598 by a page alone. The site holds each section the Act
+    # sets out under title 11 as a section of its own, and a page's answer lists the units on it.
+    law = {"identifier": "/us/pl/95/598", "enacted": "1978-11-06", "citation": "92 Stat. 2549"}
+    title_11 = "/us/pl/95/598/tI/s101/t11"
+
+    def unit(identifier, num, is_section=True):
+        return {"identifier": identifier, "num": num, "is_section": is_section}
+
+    def page(text, *units):
+        return {"documents": [{"identifier": "/us/pl/95/598", "text": text, "units": list(units)}]}
+
+    def section(identifier, text, **more):
+        return _section(identifier, text, **more) | {"law": law, "provenance": {"text": "ocr"}}
+
+    definitions = "§ 101. Definitions In this title— (1) “accountant” means accountant authorized. " + "(2) more. " * 600
+    involuntary = "§ 303. Involuntary cases (a) An involuntary case may be commenced. (k) On the next page."
+    held = {
+        "/us/pl/95/598": {"served_identifier": "/us/pl/95/598", "level": "law", "law": law, "children": []},
+        "/us/stat/92/2549": page(
+            "An Act To establish a uniform Law on the Subject of Bankruptcies. Sec. 101. The law relating to bankruptcy "
+            "is codified and enacted as title 11. § 101. Definitions In this title— (1) “accountant” means",
+            unit("/us/pl/95/598/tI/s101", "101"),
+            unit(title_11, "11", is_section=False),
+            unit(f"{title_11}/ch1/s101", "101"),
+        ),
+        f"{title_11}/ch1/s101": section(f"{title_11}/ch1/s101", definitions),
+        "/us/stat/92/2559": page("§ 303. Involuntary cases (a) An involuntary case may be", unit(f"{title_11}/ch3/schI/s303", "303")),
+        f"{title_11}/ch3/schI/s303": section(f"{title_11}/ch3/schI/s303", involuntary),
+    }
+
+    def read(number, cited="92 Stat. 2549", *, title="11", held=held):
+        credit = f"(Pub. L. 95–598, Nov. 6, 1978, {cited}.)"
+        refs = (Reference("/us/pl/95/598", "Pub. L. 95–598"), Reference(f"/us/stat/{cited.replace(' Stat. ', '/')}", cited))
+        (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), _Statutes(held), [], number=number, title=title)[0].texts
+        return text
+
+    # The section of the title, whole, and not the Act's own section 101 on the same page.
+    text = read("101")
+    assert (text.label, text.served) == ("Pub. L. 95–598, the section it sets out as section 101", f"{title_11}/ch1/s101")
+    assert (text.text, text.kind, text.truncated) == (definitions.strip(), "ocr", False)
+    text = read("303", "92 Stat. 2559")
+    assert (text.label, text.text) == ("Pub. L. 95–598, the section it sets out as section 303", involuntary)
+
+    # Outside a title enacted as positive law the page is read as printed.
+    printed = read(None, title=None)
+    assert (printed.label, printed.served) == ("Pub. L. 95–598 (92 Stat. 2549)", None)
+    assert printed.text.startswith("An Act To establish a uniform Law")
+    # So is a page that lists no section of that number under the title, or more than one.
+    assert read("102").label == "Pub. L. 95–598 (92 Stat. 2549)"
+    assert read("101", title="12").label == "Pub. L. 95–598 (92 Stat. 2549)"
+    twice = held | {"/us/stat/92/2549": page("§ 101.", unit(f"{title_11}/ch1/s101", "101"), unit(f"{title_11}/ch3/s101", "101"))}
+    assert read("101", held=twice).label == "Pub. L. 95–598 (92 Stat. 2549)"
+    # And a section the site holds more than once under its address.
+    shared = held | {f"{title_11}/ch1/s101": section(f"{title_11}/ch1/s101", definitions, occurrences=2)}
+    assert read("101", held=shared).label == "Pub. L. 95–598 (92 Stat. 2549)"
+
+    # A law that amended the section, cited by a page alone, is read from the page.
+    later = {"identifier": "/us/pl/99/554", "enacted": "1986-10-27", "citation": "100 Stat. 3088"}
+    amended = held | {
+        "/us/pl/99/554": {"served_identifier": "/us/pl/99/554", "level": "law", "law": later, "children": []},
+        "/us/stat/100/3097": {
+            "documents": [{"identifier": "/us/pl/99/554", "text": "Sec. 201. Title 11 is amended.", "units": [unit("/us/pl/99/554/t11/s101", "101")]}]
+        },
+    }
+    credit = "(Pub. L. 95–598, Nov. 6, 1978, 92 Stat. 2549; Pub. L. 99–554, Oct. 27, 1986, 100 Stat. 3097.)"
+    refs = (
+        Reference("/us/pl/95/598", "Pub. L. 95–598"),
+        Reference("/us/stat/92/2549", "92 Stat. 2549"),
+        Reference("/us/pl/99/554", "Pub. L. 99–554"),
+        Reference("/us/stat/100/3097", "100 Stat. 3097"),
+    )
+    first, second = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), _Statutes(amended), [], number="101", title="11")[:2]
+    assert [t.label for t in first.texts] == ["Pub. L. 95–598, the section it sets out as section 101"]
+    assert [t.label for t in second.texts] == ["Pub. L. 99–554 (100 Stat. 3097)"]
+
+
 def test_the_code_site_says_which_titles_are_enacted_as_positive_law():
     titles = [
         {"num": "5", "name": "GOVERNMENT ORGANIZATION AND EMPLOYEES", "is_positive_law": True},
