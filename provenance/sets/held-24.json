@@ -1,0 +1,27 @@
+{
+ "id": "held-24",
+ "title": "12 U.S.C. 1715l, which held-23 held on 2026-12-24",
+ "sections": [
+  "/us/usc/t12/s1715l"
+ ],
+ "review": "informed",
+ "findings": {
+  "12 U.S.C. 1715l": [
+   "a reader of the set: The last review's findings on M179 and M188 are right. Note N4.161 gives the words Pub. L. 86–372 put into subsection (d)(3) and the words they replaced. “the Commissioner’s estimate of the value of the property” stands in the old words and in the new, so “’s estimate of the value of the property” in “Secretary’s estimate of the value of the property before repair and rehabilitation:” keeps the base of the provision, the Act of Aug. 2, 1954: M179 is taken out, and no mark stands in its place. The old words read “or project when constructed, or repaired and rehabilitated, for use as” and the new “such property or project, when constructed, or repaired and rehabilitated, shall be for use as”. “or project”, “when constructed, or repaired and rehabilitated,” and “for use as” stand in both and keep the base. M188 becomes three marks of `pl-86-372`, kind `amendment`, basis `note`, note N4.161: “such property”; the comma after “project”, which the old words do not have; and “shall be”. Each of the three takes a `within` that holds it once and stands once in S1, taken from “That such property or project, when constructed, or repaired and rehabilitated, shall be for use as a rental or cooperative project”.",
+   "a reader of the set: The review of this section's return in held-23 listed one change more as missed, and it is right. Note N4.166 says Pub. L. 85–104 substituted “(h), and (j) of section 1710 of this title” for “and (h) of section 1710 of this title”, and that Act's § 112 strikes out “and (h) of section 204” and inserts “(h), and (j) of section 204”. The comma after “(h)” in “(f), (g), (h),2 (j), and (k)” of subsection (g)(1) stands in the new words and not in the old, so it gets a mark of `pl-85-104`, kind `amendment`, basis `note`, note N4.166, with `quote` “,” and `within` “(h),2”. Every other entry of the previous answer stays as it is."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-24/manifest.json.gz",
+  "sha256": "f5136f6ee6489277e0a940354059876d1abfcf9e7b6a8212c4951e58b5cdf88f",
+  "sections": 1,
+  "bytes": 34812,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

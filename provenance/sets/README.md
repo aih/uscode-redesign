@@ -1295,6 +1295,27 @@ layer: 1,564. The 1,555 layers of the six sets have 47,130 spans: 22,768
 `enacted`, 14,462 `amendment`, 9,724 `editorial`, 162 `editorial-under-law`
 and 14 `open`.
 
+`t12-01.json` to `t12-04.json` are 1,675 sections in force of Title 12, Banks
+and Banking, from 12 U.S.C. 1 to 5916, listed by identifier in the order of
+the title's table of contents: 403, 392, 449 and 431 sections.
+`t12-long.json` is the 10 sections whose texts are over 12,000 words, asked
+at `"parts": 6000` in 35 parts (ADR-0132): 12 U.S.C. 1464, 1467a, 1786, 1787,
+1818, 1821, 1843, 2277a–10c, 4617 and 5390. The Code site serves the title at
+release point 119-121. The five sets were built in a session on 2026-12-24 by
+`claude-opus-5-6` workers on `attribute-5` and `review-5`: 1,710
+attributions, 77 returns and 1,787 reviews. 1,608 sections passed their first
+review and 74 their second, and 12 U.S.C. 288, 1715l and 2132 were held. The
+attribution requests are 5,244,927 words.
+
+`held-23.json` is those 3 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): 288 and 2132 passed the review of their
+return on the findings, and the review of 1715l listed one missed change.
+`held-24.json` is 12 U.S.C. 1715l with findings that take in that review, and
+it passed. With the two every section in force of Title 12 has a layer:
+1,685. The 1,685 layers of the seven sets have 66,051 spans: 27,948
+`enacted`, 25,569 `amendment`, 12,100 `editorial`, 317 `editorial-under-law`
+and 117 `open`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).
