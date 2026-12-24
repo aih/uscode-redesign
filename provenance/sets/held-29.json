@@ -1,0 +1,35 @@
+{
+ "id": "held-29",
+ "title": "18 U.S.C. 112, 1116 and 2258A, which t18-01 and t18-02 held on 2026-12-24",
+ "sections": [
+  "/us/usc/t18/s112",
+  "/us/usc/t18/s1116",
+  "/us/usc/t18/s2258A"
+ ],
+ "review": "informed",
+ "findings": {
+  "18 U.S.C. 112": [
+   "a reader of the set: The last review's finding on M18 is right. Note N3.8 says Pub. L. 103–272 substituted “section 46501(2) of title 49” for “section 101(38) of the Federal Aviation Act of 1958, as amended (49 U.S.C. 1301(38))”. The word “of” after the section number stands on both sides of that substitution and keeps the base of subsection (e). M18 becomes two marks in S14 of Pub. L. 103–272, amendment, on note N3.8, with no `orig`: the `quote` of the first is “46501(2)” and the `quote` of the second is “title 49”. Each occurs once in the segment. Nothing else in the answer changes."
+  ],
+  "18 U.S.C. 1116": [
+   "a reader of the set: The last review's findings on the heading are right. The request holds the text of Pub. L. 92–539, § 101, which added the section under the heading “Murder or manslaughter of foreign officials or official guests”. Note N2.10 says Pub. L. 94–467 substituted “official guests, or internationally protected persons” for “or official guests” in the catchline. The note states the change that Act made, so the heading keeps its base and the change is marked, although the Act sets the section out again. B2 gives `H*` to Pub. L. 92–539 with basis `statute` and no note. Two marks are added in H1 for Pub. L. 94–467, amendment, on note N2.10, with no `orig`: the first has `quote` “,” and `within` “foreign officials,”, and the second has `quote` “, or internationally protected persons”. The words “official guests” stand on both sides of the substitution and keep the base. Nothing else in the answer changes."
+  ],
+  "18 U.S.C. 2258A": [
+   "a reader of the set: The last review's findings on M22 and M23 are right. A number takes the smallest run of digits that changed. Note N3.3 says Pub. L. 118–59 substituted “$850,000 in the case of a provider with not less than 100,000,000 monthly active users or $600,000 in the case of a provider with less than 100,000,000 monthly active users” for “$150,000”: the dollar sign and “50,000” stand on both sides and keep the base. M22 becomes two marks in S43 of Pub. L. 118–59, amendment, on note N3.3, with no `orig`: the first has `quote` “8” and `within` “not more than $8”, and the second has `quote` “in the case of a provider with not less than 100,000,000 monthly active users or $600,000 in the case of a provider with less than 100,000,000 monthly active users”. Note N3.4 says that Act substituted “$1,000,000 in the case of a provider with not less than 100,000,000 monthly active users or $850,000 in the case of a provider with less than 100,000,000 monthly active users” for “$300,000”: the dollar sign and the last “00,000” of “$1,000,000” stand on both sides and keep the base. M23 becomes two marks in S44 of Pub. L. 118–59, amendment, on note N3.4, with no `orig`: the first has `quote` “1,0” and `within` “not more than $1,0”, and the second has `quote` “in the case of a provider with not less than 100,000,000 monthly active users or $850,000 in the case of a provider with less than 100,000,000 monthly active users”.",
+   "a reader of the set: The last review's finding on M35 is right. Note N3.41 gives the words Pub. L. 115–395 replaced in subsection (h)(1) as “the notification to an electronic communication service provider or a remote computing service provider by the CyberTipline of receipt of a report”. The words “a” and “provider” before “of a report” stand in the old words and in the new, in that order, and keep the base, as the answer has them in subsections (b) and (f). The `quote` of M35 is “a completed submission by”, which occurs once in S69, and its source, kind, basis and note stay as they are. M36 to M39 stay as they are."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-29/manifest.json.gz",
+  "sha256": "833fc333f3a2b6b7c2e22b6f013f3b31c07f394afdab05df0e91f48ba066285e",
+  "sections": 3,
+  "bytes": 17993,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
