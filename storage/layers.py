@@ -33,6 +33,7 @@ import json
 import re
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -61,6 +62,23 @@ class LayerRef:
     for the same section version has a different version."""
 
     set_id: str
+
+
+@dataclass(frozen=True)
+class LayerMember:
+    """A layer a live set holds, as the set's manifest names it."""
+
+    name: str
+    identifier: str
+    """The section the layer was built for."""
+
+    content_hash: str
+    """The text of that section the layer lies over."""
+
+    version: str
+    set_id: str
+    release: str
+    """The label of the release point whose text the layer was built over."""
 
 
 @dataclass(frozen=True)
@@ -124,6 +142,17 @@ class LayersRepository(Protocol):
         names one. `None` when the file is not the one its digest names."""
         ...
 
+    def members(self, name: str) -> Mapping[str, tuple[LayerMember, ...]]:
+        """The layers of one kind in the live sets, by the identifier of the
+        section each was built for. A section has one member for each text of
+        it that has a layer, in the order of the sets that supply them."""
+        ...
+
+    def state(self) -> str:
+        """A name for the live sets as they are now. It changes when a set
+        becomes live, stops being live, or is published again."""
+        ...
+
 
 class NoLayers:
     """What the site has when `LAYERS_DIR` is not set."""
@@ -140,6 +169,12 @@ class NoLayers:
     def set_file(self, set_id: str, kind: str) -> SetFile | None:
         return None
 
+    def members(self, name: str) -> Mapping[str, tuple[LayerMember, ...]]:
+        return {}
+
+    def state(self) -> str:
+        return "none"
+
 
 @dataclass(frozen=True)
 class _Member:
@@ -148,10 +183,18 @@ class _Member:
     key: str
     sha256: str
     set_id: str
+    identifier: str = ""
+    release: str = ""
 
     @property
     def ref(self) -> LayerRef:
         return LayerRef(self.name, self.sha256[:16], self.set_id)
+
+    @property
+    def member(self) -> LayerMember:
+        return LayerMember(
+            self.name, self.identifier, self.content_hash, self.sha256[:16], self.set_id, self.release
+        )
 
 
 @dataclass(frozen=True)
@@ -172,9 +215,14 @@ class _State:
     live: dict[str, _Manifest]
     index: dict[tuple[str, str], _Member]
     by_hash: dict[str, tuple[LayerRef, ...]]
+    by_identifier: dict[str, dict[str, tuple[LayerMember, ...]]]
+    """By layer name, then by the identifier a manifest gives its member."""
+
+    name: str
+    """The digest of the live sets' ids and manifest digests."""
 
 
-_EMPTY = _State(None, {}, {}, {})
+_EMPTY = _State(None, {}, {}, {}, {}, hashlib.sha256(b"").hexdigest()[:16])
 
 
 class DirectoryLayers:
@@ -241,6 +289,12 @@ class DirectoryLayers:
             return None
         return SetFile(set_id, kind, digest, data)
 
+    def members(self, name: str) -> Mapping[str, tuple[LayerMember, ...]]:
+        return self._current().by_identifier.get(name, {})
+
+    def state(self) -> str:
+        return self._current().name
+
     # ----------------------------------------------------------------- index
 
     def _current(self) -> _State:
@@ -268,9 +322,28 @@ class DirectoryLayers:
             # last supplies it.
             index.update(live[set_id].members)
         by_hash: dict[str, list[LayerRef]] = {}
-        for (_name, content_hash), member in sorted(index.items()):
+        by_identifier: dict[str, dict[str, list[LayerMember]]] = {}
+        for (name, content_hash), member in sorted(index.items()):
             by_hash.setdefault(content_hash, []).append(member.ref)
-        return _State(stamp, live, index, {held: tuple(refs) for held, refs in by_hash.items()})
+            if member.identifier:
+                by_identifier.setdefault(name, {}).setdefault(member.identifier, []).append(member.member)
+        digest = hashlib.sha256()
+        for set_id in sorted(live):
+            digest.update(f"{set_id}:{live[set_id].info.sha256}\n".encode())
+        return _State(
+            stamp,
+            live,
+            index,
+            {held: tuple(refs) for held, refs in by_hash.items()},
+            {
+                name: {
+                    identifier: tuple(sorted(members, key=lambda member: member.set_id))
+                    for identifier, members in found.items()
+                }
+                for name, found in by_identifier.items()
+            },
+            digest.hexdigest()[:16],
+        )
 
     def _live_sets(self) -> list[tuple[str, str]]:
         """(set id, manifest digest) for each set `live.json` names."""
@@ -368,7 +441,16 @@ def _member(entry: object, set_id: str) -> _Member | None:
     # cannot name a file outside the directory.
     if key != object_key(name, content_hash, digest):
         return None
-    return _Member(name, content_hash, key, digest, set_id)
+    identifier, release = entry.get("identifier"), entry.get("release")
+    return _Member(
+        name,
+        content_hash,
+        key,
+        digest,
+        set_id,
+        identifier if isinstance(identifier, str) else "",
+        release if isinstance(release, str) else "",
+    )
 
 
 def object_key(name: str, content_hash: str, sha256: str) -> str:

@@ -41,6 +41,7 @@ from storage.cache import (
 )
 from storage.layers import (
     DirectoryLayers,
+    LayerMember,
     LayerObject,
     LayerRef,
     LayerSet,
@@ -68,10 +69,12 @@ from storage.repository import (
     RepositoryUnavailableError,
     ResolvedRelease,
     SectionResult,
+    SectionText,
     SectionVersionInfo,
     CorpusHealth,
     SourceCheckInfo,
     TitleInfo,
+    TitleSections,
     TocEntry,
     TocResult,
     VersionChangePoints,
@@ -98,6 +101,7 @@ __all__ = [
     "DuplicateEmailError",
     "EcctEntryRef",
     "GuidResolution",
+    "LayerMember",
     "LayerObject",
     "LayerRef",
     "LayerSet",

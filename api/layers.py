@@ -14,12 +14,25 @@ from __future__ import annotations
 
 import gzip
 import re
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from pydantic import TypeAdapter
 
+from api.cache import ResponseCacheDep
 from api.routes import _limit_pinned
-from api.schemas import ErrorOut, LayerSetOut, LayersOut
+from api.schemas import (
+    EarlierLayerOut,
+    ErrorOut,
+    LayerCoverageOut,
+    LayerCoverageRowOut,
+    LayerRefOut,
+    LayerSetOut,
+    LayersOut,
+    LayerTitleCountsOut,
+    LayerTitleCoverageOut,
+    ReleaseOut,
+)
 from params import (
     IMMUTABLE,
     REVALIDATE,
@@ -36,7 +49,15 @@ from params import (
     rate_limit,
     resolve_release_or_404,
 )
-from storage import LayerObject, title_num_from_identifier
+from storage import (
+    LayerMember,
+    LayerObject,
+    LayerRef,
+    LayersRepository,
+    Repository,
+    SectionText,
+    title_num_from_identifier,
+)
 
 router = APIRouter(
     prefix="/api/v1/layers",
@@ -50,7 +71,20 @@ browser, once, when someone turns a view on, so the budget is one reader's: a
 burst of 60 section views and two a second after it. An answer is a read of a
 file of a few kilobytes."""
 
+_limit_coverage = rate_limit("layer-coverage", capacity=120, per_second=10.0)
+"""ADR-0029, sized for a server: the reader's pages at `/app/sources` ask for
+coverage from the frontend's one address for every reader (`params.py`, cost 2),
+as its classification pages ask for theirs."""
+
 _HASH = re.compile(r"[0-9a-f]{64}")
+_LAYER = re.compile(r"[a-z][a-z0-9-]{0,31}")
+_TITLE = re.compile(r"[0-9]{1,3}[a-z]?")
+
+#: The states a section in force is in for one kind of layer, and `without`,
+#: which a request may filter by: every state but `current`.
+CURRENT, LAPSED, NONE, WITHOUT = "current", "lapsed", "none", "without"
+
+_COVERAGE_PAYLOAD: TypeAdapter[LayerCoverageOut] = TypeAdapter(LayerCoverageOut)
 
 SetParam = Annotated[
     str | None,
@@ -117,6 +151,92 @@ def set_file(set_id: str, kind: str, request: Request, layers: LayersDep) -> Res
     if found is None:
         raise HTTPException(status_code=404, detail=f"no {kind} for a set {set_id!r} on this site")
     return _published(request, found.data, found.sha256, {"Cache-Control": REVALIDATE, "X-Layer-Set": found.set_id})
+
+
+@router.get(
+    "/{name}/coverage",
+    response_model=LayerCoverageOut,
+    dependencies=[Depends(_limit_coverage)],
+    summary="How many sections of each title have a layer",
+    responses={404: {"model": ErrorOut}},
+)
+def coverage(
+    name: str, repository: RepositoryDep, layers: LayersDep, cache: ResponseCacheDep
+) -> LayerCoverageOut:
+    """For each title, at the newest release point it is loaded at: the
+    sections in force, and how many of them have a layer `name` for their text
+    there.
+
+    A layer lies over one text of a section. A section is `current` when a
+    live set holds a layer for the text it has at that release point, `lapsed`
+    when a live set holds one for another text of it and none for this one,
+    and `none` when no live set names it. A section in force is one with no
+    `status`.
+    """
+    _known(name, layers)
+    return cache.through(
+        _COVERAGE_PAYLOAD,
+        "layer-coverage",
+        (name, layers.state()),
+        lambda: _coverage(name, repository, layers),
+    )
+
+
+@router.get(
+    "/{name}/coverage/{title_num}",
+    response_model=LayerTitleCoverageOut,
+    dependencies=[Depends(_limit_coverage)],
+    summary="The sections of a title, and whether each has a layer",
+    responses={404: {"model": ErrorOut}},
+)
+def title_coverage(
+    name: str,
+    title_num: str,
+    repository: RepositoryDep,
+    layers: LayersDep,
+    state: Annotated[
+        Literal["current", "lapsed", "none", "without"] | None,
+        Query(
+            description="Only the rows in this state. `without` is every row that "
+            "is not `current`.",
+        ),
+    ] = None,
+    limit: Annotated[int, Query(ge=1, le=2000)] = 200,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> LayerTitleCoverageOut:
+    """The sections in force of one title at the newest release point it is
+    loaded at, in reading order, each with the hash of its text and the state
+    of its layer `name`.
+
+    A `current` row names its layer and the set that supplies it. A `lapsed`
+    row lists the layers live sets hold for other texts of the section, each
+    with the release point it was built over.
+    """
+    _known(name, layers)
+    number = title_num.lower()
+    held = repository.title_sections(number) if _TITLE.fullmatch(number) else None
+    if held is None:
+        raise HTTPException(status_code=404, detail=f"no title {title_num!r} is loaded on this site")
+    rows = _states(name, held.sections, layers)
+    counts = _count(rows)
+    matched = [
+        row
+        for row in rows
+        if state is None or row[1] == state or (state == WITHOUT and row[1] != CURRENT)
+    ]
+    return LayerTitleCoverageOut(
+        layer=name,
+        title=held.num,
+        name=held.name,
+        is_positive_law=held.is_positive_law,
+        release=ReleaseOut.of(held.release),
+        state=state,
+        total=len(matched),
+        limit=limit,
+        offset=offset,
+        rows=[_row(*row) for row in matched[offset : offset + limit]],
+        **counts,
+    )
 
 
 @router.get(
@@ -197,6 +317,92 @@ def layer_by_identifier(
     response.headers["X-Release-Point"] = section.release.label
     response.headers["X-Served-From"] = section.served_from.label
     return response
+
+
+_State = tuple[SectionText, str, LayerRef | None, tuple[LayerMember, ...]]
+
+
+def _known(name: str, layers: LayersRepository) -> None:
+    """404 for a kind of layer no live set on this site holds."""
+    if not _LAYER.fullmatch(name) or not layers.members(name):
+        raise HTTPException(status_code=404, detail=f"no live set on this site holds a {name!r} layer")
+
+
+def _states(
+    name: str, sections: tuple[SectionText, ...], layers: LayersRepository
+) -> list[_State]:
+    """Each section in force with its state, the layer for its text and the
+    layers for its other texts.
+
+    `current` is decided as a section answer decides it, by the hash of the
+    text alone (`LayersRepository.available`); the other two by the
+    identifiers the live manifests name.
+    """
+    named = layers.members(name)
+    found: list[_State] = []
+    for section in sections:
+        if section.status is not None:
+            continue
+        ref = next(
+            (ref for ref in layers.available(section.content_hash) if ref.name == name), None
+        )
+        earlier = tuple(
+            member
+            for member in named.get(section.identifier, ())
+            if member.content_hash != section.content_hash
+        )
+        state = CURRENT if ref is not None else LAPSED if earlier else NONE
+        found.append((section, state, ref, earlier))
+    return found
+
+
+def _count(rows: list[_State]) -> dict[str, int]:
+    counts = {CURRENT: 0, LAPSED: 0, NONE: 0}
+    for row in rows:
+        counts[row[1]] += 1
+    return {"sections": len(rows), **counts}
+
+
+def _row(
+    section: SectionText, state: str, ref: LayerRef | None, earlier: tuple[LayerMember, ...]
+) -> LayerCoverageRowOut:
+    return LayerCoverageRowOut(
+        identifier=section.identifier,
+        num=section.num,
+        heading=section.heading,
+        content_hash=section.content_hash,
+        first_release=section.first_release,
+        state=state,
+        layer=LayerRefOut.of(ref, section.content_hash) if ref is not None else None,
+        set=ref.set_id if ref is not None else None,
+        earlier=[EarlierLayerOut.of(member) for member in earlier],
+    )
+
+
+def _coverage(name: str, repository: Repository, layers: LayersRepository) -> LayerCoverageOut:
+    titles: list[LayerTitleCountsOut] = []
+    for title in repository.list_titles():
+        held = repository.title_sections(title.num)
+        if held is None:
+            continue
+        counts = _count(_states(name, held.sections, layers))
+        if not counts["sections"]:
+            continue
+        titles.append(
+            LayerTitleCountsOut(
+                title=held.num,
+                name=held.name,
+                is_positive_law=held.is_positive_law,
+                release=held.release.label,
+                href=f"/api/v1/layers/{name}/coverage/{held.num}",
+                **counts,
+            )
+        )
+    return LayerCoverageOut(
+        layer=name,
+        titles=titles,
+        **{key: sum(getattr(title, key) for title in titles) for key in ("sections", CURRENT, LAPSED, NONE)},
+    )
 
 
 def _missing(name: str, content_hash: str, set_id: str | None, identifier: str | None = None) -> str:

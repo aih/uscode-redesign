@@ -21,6 +21,7 @@ from storage import (
     ClassificationPage,
     EcctEntryRef,
     GuidResolution,
+    LayerMember,
     LayerRef,
     LayerSet,
     Neighbors,
@@ -30,6 +31,7 @@ from storage import (
     SectionVersionInfo,
     SourceCheckInfo,
     TitleInfo,
+    TitleSections,
     TocEntry,
     TocResult,
     VersionLawRef,
@@ -174,6 +176,109 @@ class LayerSetOut(BaseModel):
 class LayersOut(BaseModel):
     kinds: list[str] = Field(description="The kinds of layer the sets on this site hold.")
     sets: list[LayerSetOut]
+
+
+class LayerCountsOut(BaseModel):
+    """How many sections in force have a layer of one kind."""
+
+    sections: int = Field(
+        description="Sections in force at the newest loaded release point: "
+        "those with no `status`."
+    )
+    current: int = Field(description="Sections whose text at that release point has a layer.")
+    lapsed: int = Field(
+        description="Sections with a layer for an earlier text and none for the text "
+        "at that release point."
+    )
+    none: int = Field(description="Sections with no layer for any text.")
+
+
+class LayerTitleCountsOut(LayerCountsOut):
+    title: str = Field(examples=["16"])
+    name: str = Field(examples=["CONSERVATION"])
+    is_positive_law: bool
+    release: str = Field(
+        description="The newest release point the title is loaded at.",
+        examples=["119-102not101"],
+    )
+    href: str = Field(
+        description="Where the title's sections are listed with the state of each.",
+        examples=["/api/v1/layers/sources/coverage/16"],
+    )
+
+
+class LayerCoverageOut(LayerCountsOut):
+    """One kind of layer across the Code (ADR-0140)."""
+
+    layer: str = Field(examples=["sources"])
+    titles: list[LayerTitleCountsOut] = Field(
+        description="Every loaded title that has a section in force, in the Code's order."
+    )
+
+
+class EarlierLayerOut(BaseModel):
+    """A layer built over another text of a section than the newest."""
+
+    set: str = Field(description="The live set that holds it.", examples=["t34"])
+    release: str = Field(
+        description="The release point whose text it was built over.", examples=["119-121"]
+    )
+    content_hash: str = Field(description="The hash of that text.")
+    version: str
+    href: str = Field(description="Where the layer file is served.")
+
+    @classmethod
+    def of(cls, member: LayerMember) -> "EarlierLayerOut":
+        return cls(
+            set=member.set_id,
+            release=member.release,
+            content_hash=member.content_hash,
+            version=member.version,
+            href=f"/api/v1/layers/{member.name}/version/{member.content_hash}?v={member.version}",
+        )
+
+
+class LayerCoverageRowOut(BaseModel):
+    identifier: str = Field(examples=["/us/usc/t16/s1241"])
+    num: str | None = Field(default=None, examples=["1241"])
+    heading: str | None = None
+    content_hash: str = Field(description="The hash of the section's text at the release point.")
+    first_release: str | None = Field(
+        default=None,
+        description="The earliest release point this site holds the section at. "
+        "Absent where version changes are not computed.",
+    )
+    state: Literal["current", "lapsed", "none"] = Field(
+        description="`current`: a live set holds a layer for this text. `lapsed`: a "
+        "live set holds one for another text of the section and none for this one. "
+        "`none`: no live set names the section."
+    )
+    layer: LayerRefOut | None = Field(
+        default=None, description="The layer for this text, when the state is `current`."
+    )
+    set: str | None = Field(default=None, description="The live set that supplies that layer.")
+    earlier: list[EarlierLayerOut] = Field(
+        default_factory=list,
+        description="The layers live sets hold for other texts of the section.",
+    )
+
+
+class LayerTitleCoverageOut(LayerCountsOut):
+    """One kind of layer across the sections in force of one title (ADR-0140).
+
+    The counts are the title's, whatever `state` the rows are filtered by.
+    """
+
+    layer: str = Field(examples=["sources"])
+    title: str = Field(examples=["16"])
+    name: str
+    is_positive_law: bool
+    release: ReleaseOut = Field(description="The newest release point the title is loaded at.")
+    state: str | None = Field(default=None, description="The `state` the rows are filtered by.")
+    total: int = Field(description="The rows the filter matched.")
+    limit: int
+    offset: int
+    rows: list[LayerCoverageRowOut] = Field(description="In the title's reading order.")
 
 
 class SectionOut(BaseModel):
