@@ -1160,12 +1160,17 @@ ADR-0123). The credit of a section the enacting Act of its title set out cites t
 and no section: `Pub. L. 95–598, Nov. 6, 1978, 92 Stat. 2559` for 11 U.S.C. 303, `June 25, 1948,
 ch. 645, 62 Stat. 756` for 18 U.S.C. 1111. For a section of a title enacted as positive law,
 `_enacted_on_pages` in `provenance/collect.py` reads the Statutes at Large site's answer for each
-page the credit cites for the section's own law, takes the one unit on it that is a section, has
-the section's number in the Code and stands under the title (a level `t11` in its address:
-`/us/pl/95/598/tI/s101/t11/ch3/schI/s303`), and reads the section at that address, carried to
-`SECTION_CHARS`. The label is `Pub. L. 95–598, the section it sets out as section 303`. Where no
-cited page lists one such section, the site holds several sections under the address, the law
-amended the section, or the title is not enacted as positive law, the page is read as printed.
+page the credit cites for the section's own law and keeps the units on it that are sections and
+stand under the title (a level `t11` in the address: `/us/pl/95/598/tI/s101/t11/ch3/schI/s303`).
+The section is the one such unit with the Code's heading, compared by letters and digits alone,
+and otherwise the one with the section's number in the Code or the number it was enacted under
+(`_Credit.enacted_as`, from a credit such as `92 Stat. 2623, § 927; … renumbered § 930`). It is
+read at its address, carried to `SECTION_CHARS`. The label is `Pub. L. 95–598, the section it
+sets out as section 303`, and `…, the section it sets out under this section's heading, numbered
+1916 in this text` for a section found by its heading under another number (28 U.S.C. 1917).
+Where no cited page has one such unit, the site holds several sections under the address, the
+law amended the section, or the title is not enacted as positive law, the page is read as
+printed.
 11 U.S.C. 303 has 5,376 characters of the 1978 Act and had the 3,316 on page 2559. The layers of
 Titles 1, 3, 4, 5, 9 and 35 stay as published. The prompts are unchanged.
 
