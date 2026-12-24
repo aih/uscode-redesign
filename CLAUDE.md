@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(134 ADRs, numbered to 0137 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(135 ADRs, numbered to 0138 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -1154,6 +1154,20 @@ in the record's volume, nothing is read from the record: the law has one statute
 `title` or `name`. It keeps its id, label and `href`. The site holds an Act of June 4, 1958, at
 `/us/pl/85/177`, and the credits of 22 U.S.C. 2021 to 2026 cite Pub. L. 85–177 at 71 Stat. 453.
 A law named in a note alone, and a record without a citation, are read as before.
+
+**A section of an enacted title cited by a page is read at its own address** (ADR-0138, amending
+ADR-0123). The credit of a section the enacting Act of its title set out cites that Act by a page
+and no section: `Pub. L. 95–598, Nov. 6, 1978, 92 Stat. 2559` for 11 U.S.C. 303, `June 25, 1948,
+ch. 645, 62 Stat. 756` for 18 U.S.C. 1111. For a section of a title enacted as positive law,
+`_enacted_on_pages` in `provenance/collect.py` reads the Statutes at Large site's answer for each
+page the credit cites for the section's own law, takes the one unit on it that is a section, has
+the section's number in the Code and stands under the title (a level `t11` in its address:
+`/us/pl/95/598/tI/s101/t11/ch3/schI/s303`), and reads the section at that address, carried to
+`SECTION_CHARS`. The label is `Pub. L. 95–598, the section it sets out as section 303`. Where no
+cited page lists one such section, the site holds several sections under the address, the law
+amended the section, or the title is not enacted as positive law, the page is read as printed.
+11 U.S.C. 303 has 5,376 characters of the 1978 Act and had the 3,316 on page 2559. The layers of
+Titles 1, 3, 4, 5, 9 and 35 stay as published. The prompts are unchanged.
 
 **A section set out in another section's text is part of that section** (ADR-0137, amending
 ADR-0005). 25 U.S.C. 5329(c) prints a model agreement whose "SECTION 1." the source marks up as a
