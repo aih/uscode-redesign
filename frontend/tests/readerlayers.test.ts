@@ -15,7 +15,7 @@ const sources: ReaderLayer = {
   loading: "Loading sources…",
   failed: "Sources could not be loaded.",
   busy: "Too many requests.",
-  guide: "/app/guide/11-sources-of-the-text",
+  guide: "/app/sources#method",
   enabled: true,
 };
 

@@ -1,0 +1,194 @@
+---
+/**
+ * `/app/sources/{title}` — the sections in force of one title, and whether
+ * each has sources (ADR-0140).
+ *
+ * The rows are the API's, `GET /api/v1/layers/sources/coverage/{title}`, in
+ * the title's reading order, 200 to a page. `?show=with` and `?show=without`
+ * filter them; the counts above the table are the title's whatever is shown.
+ *
+ * A row's citation links to the section. Where the section has sources the
+ * link opens the page with the Sources view on (`?view=sources`, ADR-0103).
+ */
+import Base from "../../layouts/Base.astro";
+import ErrorPage from "../../components/ErrorPage.astro";
+import Pager from "../../components/Pager.astro";
+import SortBar from "../../components/SortBar.astro";
+import { ApiError, COVERAGE_PAGE_SIZE, fetchLayerTitleCoverage } from "../../lib/api";
+import { setPublicCache } from "../../lib/cache";
+import { SOURCES_ENABLED } from "../../lib/features";
+import {
+  SOURCES_LAYER,
+  formatCoverage,
+  parseShow,
+  parseTitle,
+  rowCitation,
+  stateLabel,
+  stateOf,
+  titleLabel,
+} from "../../lib/sourcescoverage";
+import type { LayerTitleCoverage } from "../../lib/types";
+import { appHref, pageOffset, sourcesHref, sourcesViewHref } from "../../lib/url";
+import { formatCount } from "../../lib/versiondata";
+
+const title = parseTitle(Astro.params.title);
+if (!SOURCES_ENABLED || !title) {
+  return new Response(null, { status: 404, statusText: "Not Found" });
+}
+// One address for a title: `/app/sources/16`, whatever case it was typed in.
+if (Astro.params.title !== title) {
+  return Astro.redirect(`${sourcesHref(title)}${Astro.url.search}`, 301);
+}
+
+setPublicCache(Astro.response.headers, null, false);
+
+const show = parseShow(Astro.url.searchParams.get("show"));
+const offset = pageOffset(Astro.url.searchParams, COVERAGE_PAGE_SIZE);
+
+let data: LayerTitleCoverage | null = null;
+let failure: { status: number; detail: string } | null = null;
+try {
+  data = await fetchLayerTitleCoverage(SOURCES_LAYER, title, { state: stateOf(show), offset });
+} catch (error) {
+  if (error instanceof ApiError) {
+    failure = {
+      status: error.status,
+      detail:
+        error.status === 404
+          ? `This site has no sources to list for ${titleLabel(title)}.`
+          : error.detail,
+    };
+  } else {
+    console.error("layer coverage request failed", error);
+    failure = {
+      status: 503,
+      detail: "The list of sections is unavailable right now. Please try again shortly.",
+    };
+  }
+  Astro.response.status = failure.status;
+}
+
+const label = titleLabel(title);
+const without = data ? data.lapsed + data.none : 0;
+/** The sentences on the sections that are not counted as having sources. Built
+ *  here as one string: a text node between two expressions in the template
+ *  loses its spaces. */
+const others = data
+  ? [
+      data.lapsed > 0
+        ? ` ${formatCount(data.lapsed)} ${data.lapsed === 1 ? "has" : "have"} sources for another text of the section.`
+        : "",
+      data.none > 0 ? ` ${formatCount(data.none)} ${data.none === 1 ? "has" : "have"} none.` : "",
+    ].join("")
+  : "";
+const SHOW_OPTIONS = data
+  ? [
+      { key: "all", label: `Sections in force (${formatCount(data.sections)})` },
+      { key: "with", label: `With sources (${formatCount(data.current)})` },
+      { key: "without", label: `Without sources (${formatCount(without)})` },
+    ]
+  : [];
+const EMPTY: Record<string, string> = {
+  all: "This title has no section in force.",
+  with: "No section in force of this title has sources.",
+  without: "Every section in force of this title has sources.",
+};
+---
+
+<Base title={`Sources in ${label} · U.S. Code`}>
+  {failure && <ErrorPage status={failure.status} detail={failure.detail} />}
+
+  {
+    data && (
+      <>
+        <p class="doc-meta srccov__back">
+          <a href={sourcesHref()}>Sources of the text: coverage and method</a>
+        </p>
+
+        <h1 class="doc-title">
+          Sources in {label}
+          <span class="srccov__titlename">{data.name}</span>
+        </h1>
+
+        <p data-coverage-summary>
+          <strong>{`${formatCount(data.current)} of ${formatCount(data.sections)}`}</strong>
+          {` sections in force have sources (${formatCoverage(data)}), at release point `}
+          <code class="srccov__release">{data.release.label}</code>{`.${others}`}
+        </p>
+
+        <p>
+          The sections are in the title's order. A section that has sources opens with its text
+          marked. <a href={`${sourcesHref()}#method`}>How the sources are found.</a>
+        </p>
+
+        <SortBar
+          options={SHOW_OPTIONS}
+          sort={show}
+          href={(option: string) => sourcesHref(title, { show: option })}
+          label="Sections to list"
+          heading="Show"
+          idPrefix="srccov-show"
+          reversible={false}
+        />
+
+        {data.rows.length === 0 ? (
+          <p data-coverage-empty>{EMPTY[show]}</p>
+        ) : (
+          <div
+            class="uslm-tablewrap vdata__wrap"
+            role="region"
+            tabindex="0"
+            aria-label={`Sections in force of ${label}`}
+          >
+            <table class="usa-table usa-table--striped vdata srccov srccov--sections">
+              <caption>
+                Sections in force of {label}, rows {formatCount(data.offset + 1)} to{" "}
+                {formatCount(data.offset + data.rows.length)} of {formatCount(data.total)}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Section</th>
+                  <th scope="col">Heading</th>
+                  <th scope="col">Sources</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows.map((row) => (
+                  <tr data-state={row.state}>
+                    <th scope="row">
+                      <a
+                        href={
+                          row.state === "current"
+                            ? sourcesViewHref(row.identifier)
+                            : appHref(row.identifier)
+                        }
+                      >
+                        {rowCitation(row)}
+                      </a>
+                    </th>
+                    <td>{row.heading}</td>
+                    <td class="srccov__state">{stateLabel(row)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <Pager
+          total={data.total}
+          offset={data.offset}
+          limit={COVERAGE_PAGE_SIZE}
+          shown={data.rows.length}
+          href={(next: number) => sourcesHref(title, { show, offset: next })}
+          label="Sections pages"
+          idPrefix="srccov-pager"
+          jump={{
+            action: sourcesHref(title),
+            params: { show: show === "all" ? null : show },
+          }}
+        />
+      </>
+    )
+  }
+</Base>

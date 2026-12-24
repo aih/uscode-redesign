@@ -17,6 +17,8 @@ import type {
   EcctPage,
   Entry,
   Labels,
+  LayerCoverage,
+  LayerTitleCoverage,
   Neighbors,
   OpenApiSchema,
   Release,
@@ -345,6 +347,41 @@ export async function fetchClassificationSuggestions(
   } catch {
     return [];
   }
+}
+
+/* ---------------------------------------------------------- layer coverage
+ *
+ * ADR-0140's two routes: which sections have a layer for the text they have
+ * at the newest release point.
+ */
+
+/** How many rows of a title's sections one page asks for. */
+export const COVERAGE_PAGE_SIZE = 200;
+
+/** Each title's counts for one kind of layer, or null when no live set on the
+ *  site holds a layer of that kind, which the API answers with a 404. */
+export async function fetchLayerCoverage(name: string): Promise<LayerCoverage | null> {
+  try {
+    return await getJson<LayerCoverage>(`${API}/layers/${encodeURIComponent(name)}/coverage`);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+/** One title's sections in force, in reading order, each with the state of its
+ *  layer. `state` is one of the three states, or `without` for the two that
+ *  are not `current`. */
+export async function fetchLayerTitleCoverage(
+  name: string,
+  title: string,
+  opts: { state?: string | null; offset?: number; limit?: number } = {},
+): Promise<LayerTitleCoverage> {
+  const { state, offset, limit = COVERAGE_PAGE_SIZE } = opts;
+  return getJson<LayerTitleCoverage>(
+    `${API}/layers/${encodeURIComponent(name)}/coverage/${encodeURIComponent(title)}` +
+      qs({ state, offset: offset || null, limit }),
+  );
 }
 
 /** The OpenAPI schema FastAPI generates, for `/app/docs` to render.

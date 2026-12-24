@@ -154,6 +154,16 @@
       "name": "the same table re-sorted — a column heading carrying aria-sort=\"descending\""
     },
     {
+      "id": "sources-coverage",
+      "path": "/app/sources",
+      "name": "the sources coverage page: a table of counts by title in a scroll region, then the method as prose (ADR-0140)"
+    },
+    {
+      "id": "sources-title",
+      "path": "/app/sources/16",
+      "name": "a title's sections with the state of each one's sources, a filter bar and a pager"
+    },
+    {
       "id": "guide-index",
       "path": "/app/guide",
       "name": "user guide index"

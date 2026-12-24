@@ -4,8 +4,8 @@ title: Sources of the text
 order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
-  routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124, 126, 129, 130, 132, 133, 134]
+  routes: ["/app/sources"]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124, 126, 129, 130, 132, 133, 134, 140]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -30,97 +30,8 @@ steps:
 ```
 
 The control is on a section page when the page shows the newest release point of its title and
-sources have been published for that text. Sections that have them:
-
-- [16 U.S.C. 1241](/app/us/usc/t16/s1241?view=sources);
-- 20 U.S.C. chapter 38, sections [1681](/app/us/usc/t20/s1681?view=sources) to 1689;
-- 42 U.S.C. [2000d](/app/us/usc/t42/s2000d?view=sources) to 2000d–7, and
-  [2000e–2](/app/us/usc/t42/s2000e%E2%80%932?view=sources);
-- 15 U.S.C. [1](/app/us/usc/t15/s1?view=sources) to 7;
-- [47 U.S.C. 230](/app/us/usc/t47/s230?view=sources),
-  [52 U.S.C. 10301](/app/us/usc/t52/s10301?view=sources) and
-  [29 U.S.C. 206](/app/us/usc/t29/s206?view=sources);
-- Title 27, the sections in force, from
-  [27 U.S.C. 121](/app/us/usc/t27/s121?view=sources) to 219a;
-- Title 18 Appendix: the Interstate Agreement on Detainers Act, sections
-  [1](/app/us/usc/t18a/pl/91/538/s1?view=sources) to 9, and the Classified Information Procedures
-  Act, sections [1](/app/us/usc/t18a/pl/96/456/s1?view=sources) to 16;
-- Title 24, the sections in force, from
-  [24 U.S.C. 6](/app/us/usc/t24/s6?view=sources) to 423;
-- Title 52, the sections in force, from
-  [52 U.S.C. 10101](/app/us/usc/t52/s10101?view=sources) to 30146;
-- Title 45, the sections in force, from
-  [45 U.S.C. 51](/app/us/usc/t45/s51?view=sources) to 1347;
-- Title 8, the sections in force, from
-  [8 U.S.C. 1101](/app/us/usc/t8/s1101?view=sources) to 1815;
-- Title 47, the sections in force, from
-  [47 U.S.C. 9](/app/us/usc/t47/s9?view=sources) to 1754;
-- Title 30, the sections in force, from
-  [30 U.S.C. 1](/app/us/usc/t30/s1?view=sources) to 2006;
-- Title 29, the sections in force, from
-  [29 U.S.C. 1](/app/us/usc/t29/s1?view=sources) to 3361;
-- Title 34, the sections in force, from
-  [34 U.S.C. 10101](/app/us/usc/t34/s10101?view=sources) to 61101;
-- Title 19, the sections in force other than 1202, from
-  [19 U.S.C. 1](/app/us/usc/t19/s1?view=sources) to 4732;
-- Title 42, the sections in force, from
-  [42 U.S.C. 26](/app/us/usc/t42/s26?view=sources) to 19531;
-- Title 50, the sections in force, from
-  [50 U.S.C. 1](/app/us/usc/t50/s1?view=sources) to 4852;
-- Title 2, the sections in force, from
-  [2 U.S.C. 1](/app/us/usc/t2/s1?view=sources) to 6654;
-- Title 48, the sections in force, from
-  [48 U.S.C. 50e](/app/us/usc/t48/s50e?view=sources) to 2241;
-- Title 15, chapters 14A, 14B, 95 and 97, the sections in force other than 636, 637, 638 and 644,
-  from [15 U.S.C. 631](/app/us/usc/t15/s631?view=sources) to 7110;
-- Title 6, the sections in force, from
-  [6 U.S.C. 101](/app/us/usc/t6/s101?view=sources) to 1534;
-- Title 1, the sections in force, from
-  [1 U.S.C. 1](/app/us/usc/t1/s1?view=sources) to 213;
-- Title 9, the sections in force, from
-  [9 U.S.C. 1](/app/us/usc/t9/s1?view=sources) to 402;
-- Title 4, the sections in force, from
-  [4 U.S.C. 1](/app/us/usc/t4/s1?view=sources) to 146;
-- Title 35, the sections in force, from
-  [35 U.S.C. 1](/app/us/usc/t35/s1?view=sources) to 390;
-- Title 3, the sections in force, from
-  [3 U.S.C. 1](/app/us/usc/t3/s1?view=sources) to 471;
-- Title 17, the sections in force, from
-  [17 U.S.C. 101](/app/us/usc/t17/s101?view=sources) to 1511;
-- Title 5, the sections in force, from
-  [5 U.S.C. 101](/app/us/usc/t5/s101?view=sources) to 13146;
-- Title 54, the sections in force, from
-  [54 U.S.C. 100101](/app/us/usc/t54/s100101?view=sources) to 320303;
-- Title 16, the sections in force other than 616, from
-  [16 U.S.C. 1a–7b](/app/us/usc/t16/s1a%E2%80%937b?view=sources) to 8574;
-- Title 33, the sections in force, from
-  [33 U.S.C. 1](/app/us/usc/t33/s1?view=sources) to 4282;
-- Title 43, the sections in force, from
-  [43 U.S.C. 2](/app/us/usc/t43/s2?view=sources) to 3208;
-- Title 25, the sections in force other than 5807, from
-  [25 U.S.C. 1](/app/us/usc/t25/s1?view=sources) to 5903;
-- Title 21, the sections in force, from
-  [21 U.S.C. 16](/app/us/usc/t21/s16?view=sources) to 2404;
-- Title 20, the sections in force outside chapter 38, from
-  [20 U.S.C. 41](/app/us/usc/t20/s41?view=sources) to 10013;
-- Title 12, the sections in force, from
-  [12 U.S.C. 1](/app/us/usc/t12/s1?view=sources) to 5916;
-- Title 26, the sections in force, from
-  [26 U.S.C. 1](/app/us/usc/t26/s1?view=sources) to 9834;
-- Title 15, the other sections in force, from
-  [15 U.S.C. 7a](/app/us/usc/t15/s7a?view=sources) to 9901;
-- Title 7, the sections in force, from
-  [7 U.S.C. 1](/app/us/usc/t7/s1?view=sources) to 9206;
-- Title 22, the sections in force, from
-  [22 U.S.C. 211a](/app/us/usc/t22/s211a?view=sources) to 10817;
-- Title 11, the sections in force, from
-  [11 U.S.C. 101](/app/us/usc/t11/s101?view=sources) to 1532;
-- Title 28, the sections in force, from
-  [28 U.S.C. 1](/app/us/usc/t28/s1?view=sources) to 5001;
-- Title 18, the sections in force, from
-  [18 U.S.C. 2](/app/us/usc/t18/s2?view=sources) to 6005.
-
-[`/api/v1/layers`](/api/v1/layers) lists the sets of sections that have sources.
+sources have been published for that text.
+[Sources of the text: coverage and method](/app/sources) lists the sections that have them.
 
 The sources are fetched when the control or the list is first opened. The panel says _Loading
 sources…_ until they arrive. If they do not arrive it says so and offers **Try again**.
@@ -141,6 +52,39 @@ steps:
 The text on the page is the same with the view open or closed. The view checks the text against the
 one its sources were prepared for, and when they differ it marks nothing and says _Sources are not
 available for this version of the text._
+
+## Sections that have sources
+
+[Sources of the text: coverage and method](/app/sources) has a table with a row for each title of
+the Code: the sections in force, the number of them that have sources, that number as a share, the
+number whose sources were prepared for another text of the section, and the number with none. A
+section in force is one the Code does not mark repealed, omitted, transferred or reserved. Each
+title is counted at the newest release point the site holds it at.
+
+A title's row opens the list of its sections, 200 to a page, in the title's order. Each row gives
+the section's citation, its heading, and whether it has sources. The citation of a section that
+has sources opens the section with its text marked. **Show** limits the list to the sections with
+sources or to the sections without.
+
+```scenario
+id: sources-coverage
+title: Find the sections of a title that have sources
+steps:
+  - goto: /app/sources
+  - expect: { selector: ".srccov--titles tbody th", contains: "Title 16" }
+  - click: ".srccov--titles tbody th a"
+  - expect: { url: "/app/sources/16" }
+  - expect: { selector: '.srccov--sections tr[data-state="current"] a[href*="view=sources"]', visible: true }
+  - click: '.sortbar a:has-text("Without sources")'
+  - expect: { url: "show=without" }
+  - expect: { selector: '.srccov--sections tr[data-state="current"]', count: 0 }
+```
+
+A section whose sources were prepared for another text reads _For the text of_ and the release
+point they were prepared for. Its page has no **Sources** control.
+
+[`/api/v1/layers/sources/coverage`](/api/v1/layers/sources/coverage) gives the same counts, and
+[chapter 8](/app/guide/08-api#layers) describes the routes.
 
 ## The marks
 
@@ -285,58 +229,9 @@ preview.
 
 ## How the sources are found
 
-1. The text attributed is the text of the newest release point.
-2. A passage goes to the Act whose words it now is. A provision that a later Act restated in full
-   goes to the restating Act for all of its words, including words the earlier text also had: one
-   the Code's note says the Act amended "generally", or one the Act reprinted "to read as follows"
-   with no note on what it changed.
-3. Where the Code's note lists the separate changes an Act made to a provision, each passage keeps
-   its own source, also where the Act reprinted the whole provision "to read as follows". In
-   [52 U.S.C. 10301](/app/us/usc/t52/s10301?view=sources) the words of 1965 are marked as the
-   1965 Act’s, and the words the 1975 and 1982 Acts put in are marked as theirs.
-4. The section's source credit and the Code's notes decide each attribution. The text of an Act is
-   used to find a passage and to recognise the editors' words.
-5. The Act's text is treated as authoritative when it comes from GPO's public law files, which
-   begin with the 113th Congress, or from volume 117 of the Statutes at Large or later. Earlier
-   text on the Statutes at Large site is read from page images, and a difference between it and
-   the Code is not recorded as a change.
-6. A heading is the Act's where the Act's text carries it word for word and the editors'
-   otherwise: a heading that leaves out "the" of the Act's heading is the editors'. The section
-   number is the editors'.
-7. Where the Code notes an error in the statute, the words keep their source and carry the
-   error mark.
-8. Words whose source the notes do not settle are marked as not determined.
-9. The Revised Statutes are the source of a section's words where the source credit cites them
-   first and no later Act in the credit restated the section.
-10. An Act's section is read in the division of the Act that the Code cites. Where the Statutes at
-    Large site does not show which of several sections of that number is the one cited, no text of
-    the Act is used for it.
-11. The Act text read for a section is the section as the Act enacted or added it. Where one
-    provision of an Act sets out several sections in quoted text, the text is the one section the
-    Code section is, with the heading the Act prints above its number. Where the source credit gives the number a section had when it was enacted
-    (`§ 413, formerly § 412`), the text is the section of that number. A section the source credit
-    names in a list (`§§ 308(g)(8)(D), 384`) is read like the first. In a title enacted as positive
-    law the section is read under its number in the Code, also where the Act sets the title out
-    without quotation marks.
-12. Where the Statutes at Large site holds no text of a public law and holds its Statute
-    Compilation, the Act's words are read from the compilation, which prints the Act with its
-    later amendments carried out. The source credit and the notes decide which Act supplied each
-    word. The sections of Title 42, chapter 116, are read that way: in
-    [42 U.S.C. 11001](/app/us/usc/t42/s11001?view=sources) "October 17, 1986" is the editors' for
-    the Act's "the date of the enactment of this title".
-13. A section whose text is over 12,000 words is read in parts of at most 6,000 words, cut
-    between its provisions. Each part is read with the paragraphs of the notes that bear on its
-    provisions and the Act texts those paragraphs cite, and the parts' attributions are joined
-    into the section's one layer. The 25 such sections of Title 42 are read that way:
-    [42 U.S.C. 1395ww](/app/us/usc/t42/s1395ww?view=sources) in 12 parts.
-14. Where the Code leaves out words of an Act and puts none in their place, the words on either
-    side keep their source: "title 5" where the Act reads "title 5, United States Code" is the
-    Act's.
-15. Where the Code cites a provision of an Act that a law enacts by reference or sets out
-    (`Pub. L. 106–398, § 1 [div. C, title XXXVI, § 3602]`), the provision is read from the page
-    of the Statutes at Large that the source credit cites for it (`114 Stat. 1654A–495`).
-
-The view does not test the Code's editorial decisions.
+[The method](/app/sources#method) is on the coverage page: what is read for a section, the steps
+from the Code's text to a published file, the rules that decide which source a passage has, and
+the limitations.
 
 A section of an appendix title is named by its law, since each law in the appendix numbers its
 sections from 1: `Pub. L. 96–456, § 1 (18 U.S.C. App.)`.

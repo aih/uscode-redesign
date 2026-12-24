@@ -36,12 +36,12 @@ Playwright test, and (when flagged `demo: true`) a captioned scene of `make demo
 ratchet refuses a reader route or an ADR that no chapter accounts for. See Documentation duties 6.
 
 **Accessibility is a ratchet in the browser suite** (ADR-0039). `frontend/tests/e2e/a11y.spec.ts`
-runs axe-core over the route matrix in `docs/a11y/routes.json` — 42 route entries (one expanding to
+runs axe-core over the route matrix in `docs/a11y/routes.json` — 44 route entries (one expanding to
 every guide chapter on disk), three viewports, both themes, one `forced-colors: active` pass and
-seventeen interactive states — among them the compact reading density (ADR-0054), the open shortcut dialog
+eighteen interactive states — among them the compact reading density (ADR-0054), the open shortcut dialog
 (ADR-0055), the open release switcher (ADR-0056) and both site menus open at a phone width
 (ADR-0058), both navbar dropdowns (ADR-0061), the command palette (ADR-0062), the open
-classification lookup (ADR-0067), the Sources view's card and keys (ADR-0103) and an open footnote (ADR-0113) — **381 scans**,
+classification lookup (ADR-0067), the Sources view's card and keys (ADR-0103) and an open footnote (ADR-0113) — **396 scans**,
 against `wcag2a`/`wcag2aa`/`wcag21a`/`wcag21aa`/`wcag22aa` (ADR-0111). A
 violation whose (route, rule) pair is not in `docs/a11y/known-violations.json` fails the build, and a
 serious or critical one fails **even when listed** unless its entry names that exact impact in
@@ -473,15 +473,15 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,438** Python tests; `make test-web` = **637** frontend tests; `make test-e2e` = **852**
-Playwright tests, 383 of which are the accessibility scan (**all three are required** — reader
+`make test` = **1,454** Python tests; `make test-web` = **656** frontend tests; `make test-e2e` = **868**
+Playwright tests, 397 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
 fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job can't go green having run
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(136 ADRs, numbered to 0139 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(137 ADRs, numbered to 0140 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -1195,6 +1195,27 @@ for a public law the credit prints outside its references, with the words as pri
 text, in the place the credit prints it, and `_sources` reads the credit from those references.
 The prompts are unchanged.
 
+**A page says which sections have sources and how they are found** (ADR-0140, amending ADR-0102
+and ADR-0103). `/app/sources` has a row for each title with its sections in force, the number
+with sources, that share, the number whose sources are for another text, and the number with
+none; `/app/sources/{title}` lists a title's sections in force 200 to a page (`?show=with`,
+`?show=without`, `?offset=`, `?page=`), and the citation of a section with sources opens it with
+`?view=sources`. The counts are computed on request by `api/layers.py`:
+`GET /api/v1/layers/{name}/coverage` and `/coverage/{title}?state=current|lapsed|none|without`
+(`?limit=` at most 2,000) compare `Repository.title_sections(title_num)`, the sections of the
+title's newest finished load with their content hashes, with `LayersRepository.available`,
+`members(name)` and `state()`. A section in force (no status) is `current` (a live set holds a
+layer for its content hash), `lapsed` (a live set names its identifier under another hash only)
+or `none`. The first route's payload is cached at the corpus generation and the layers' state,
+and both routes share a limiter of 120 and 10 a second. On the CI corpus Title 16 is 4,452 in
+force, 3,744 `current`, 698 `lapsed` and 10 `none`: the store's layers of Title 16 were built at
+119-154. The method is `frontend/src/data/sources-method.md`, rendered on `/app/sources`: what
+is attributed and read, the steps, the rules of attribution (which guide chapter 11 held until
+this ADR), the file and the reader's check, and the limitations. A change to a rule of
+`provenance/prompts/method-N.md` is written there as well; no test compares the two. Guide
+chapter 11 has no list of covered titles. **How the sources are found** in the Sources control's
+panel links to `/app/sources#method`. The pages and the menu links are behind `SOURCES_ENABLED`.
+
 **A section set out in another section's text is part of that section** (ADR-0137, amending
 ADR-0005). 25 U.S.C. 5329(c) prints a model agreement whose "SECTION 1." the source marks up as a
 `<section identifier="/us/usc/t25/s1">` inside section 5329, outside `<quotedContent>`: the one
@@ -1607,7 +1628,7 @@ make test-web   # vitest: the USLM renderer + reading-text extraction, the refer
                 # the document redline, url/cache/preview helpers — and the guide ratchet
                 # (ADR-0038), which fails when a route or an ADR is in no guide chapter
 make test-a11y  # the accessibility scan alone (ADR-0039): axe-core over docs/a11y/routes.json at
-                # three viewports, both themes, forced-colors and seventeen interactive states →
+                # three viewports, both themes, forced-colors and eighteen interactive states →
                 # docs/verification/a11y.json. Fails on any violation not in
                 # docs/a11y/known-violations.json. Needs `make dev-all` running.
 make test-e2e   # playwright: what only a browser can answer — the theme toggle (light default,
@@ -1616,7 +1637,7 @@ make test-e2e   # playwright: what only a browser can answer — the theme toggl
                 # end — plus every scenario block in the user guide, run as a test
                 # (ADR-0038). Needs `make dev-all` running.
 make shots      # headless screenshots at 375, 1280, 320 and 1280-at-200%-zoom → docs/screenshots/
-                # (56 PNGs). Fails if a page scrolls sideways at any of them — WCAG 1.4.10 and
+                # (68 PNGs). Fails if a page scrolls sideways at any of them — WCAG 1.4.10 and
                 # 1.4.4 — with the same known-violations ratchet as make test-a11y (ADR-0039)
 make demo-video # replay the guide's `demo: true` scenarios with their captions on screen
                 # → docs/demo/uscode-demo.mp4 (gitignored) + .vtt/scenes.json (committed);

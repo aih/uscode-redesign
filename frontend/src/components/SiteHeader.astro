@@ -114,8 +114,16 @@ import {
   ACCOUNTS_NOTICE,
   DOWNLOADS_ENABLED,
   DOWNLOADS_NOTICE,
+  SOURCES_ENABLED,
 } from "../lib/features";
-import { APP, appHref, classificationHref, syntaxHref, versionDataHref } from "../lib/url";
+import {
+  APP,
+  appHref,
+  classificationHref,
+  sourcesHref,
+  syntaxHref,
+  versionDataHref,
+} from "../lib/url";
 import { NAV_TITLES } from "../data/nav-titles";
 import type { Dateline as DatelineFacts } from "../lib/sitecurrency";
 
@@ -238,6 +246,13 @@ const wordmark = "United States Code";
                     <li>
                       <a class="navdrop__item" href={classificationHref()}>Classification tables</a>
                     </li>
+                    {/* Which sections have a sources layer, and how the layers
+                        are made (ADR-0140). */}
+                    {SOURCES_ENABLED && (
+                      <li>
+                        <a class="navdrop__item" href={sourcesHref()}>Sources of the text</a>
+                      </li>
+                    )}
                     {/* Not a link, because there is nothing to link to yet — it
                         explains itself instead of 404ing. See `ComingSoon` for
                         why it is not `<button disabled>`. */}

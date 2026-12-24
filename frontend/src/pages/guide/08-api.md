@@ -38,6 +38,8 @@ steps:
 | `/api/v1/layers/{name}/us/usc/{identifier}` | a layer over a section's text, by the section's identifier |
 | `/api/v1/layers/{name}/version/{content_hash}` | the same layer, by the hash of the text it lies over |
 | `/api/v1/layers/sets/{id}/manifest`, `/api/v1/layers/sets/{id}/report` | a set's members, and the report of the run that built it |
+| `/api/v1/layers/{name}/coverage` | for each title, the sections in force and how many have a layer of that name |
+| `/api/v1/layers/{name}/coverage/{title}` | a title's sections in force, each with the state of its layer: also `?state=`, `?limit=`, `?offset=` |
 | `/api/v1/status` | how current this mirror is, and when it last checked |
 
 `?release=` and `?date=` work exactly as they do in the reader, and `?format=xml` returns the
@@ -118,6 +120,41 @@ steps:
   - expect: { selector: "body", contains: "/us/usc/t16/s1241" }
 ```
 
+`/api/v1/layers/{name}/coverage` compares the sections in force with the live sets. A section in
+force is one with no `status`. Each title is read at the newest release point the site holds it
+at, which the title's entry names as `release`. An entry counts the title's `sections` in three
+states:
+
+| State | A section in force |
+|---|---|
+| `current` | with a layer for the text it has at that release point |
+| `lapsed` | with a layer for another text of the section, and none for this one |
+| `none` | that no live set names |
+
+The answer has the same four counts over all titles. A title with no section in force is left
+out.
+
+`/api/v1/layers/{name}/coverage/{title}` lists a title's sections in force in the title's order.
+A row has the section's `identifier`, `num` and `heading`, the `content_hash` of its text, the
+earliest release point the site holds the section at as `first_release`, and its `state`. A
+`current` row has
+the `layer` entry a section answer carries and the `set` that supplies it. A `lapsed` row has
+`earlier`: each layer the live sets hold for another text of the section, with its `set`, the
+`release` it was built at, its `content_hash`, its `version` and its `href`. `?state=` takes
+`current`, `lapsed`, `none`, or `without` for the last two together. `?limit=` is at most 2,000
+and 200 when omitted, and `total` is the number of rows the request matches. Both routes answer
+`404` for a layer name no live set holds, and the second for a title the site does not hold.
+
+```scenario
+id: api-layer-coverage
+title: The coverage route counts a title's sections with sources
+steps:
+  - goto: /api/v1/layers/sources/coverage
+  - expect: { selector: "body", contains: "\"current\"" }
+  - goto: /api/v1/layers/sources/coverage/16?state=current&limit=1
+  - expect: { selector: "body", contains: "\"state\":\"current\"" }
+```
+
 There are also routes for accounts, watchlists and per-account settings —
 `/api/v1/auth/*`, `/api/v1/watchlists*`, `/api/v1/settings`. Accounts are switched off in the
 reader, which is a decision about the reader: these routes still work for a caller that addresses
@@ -160,6 +197,7 @@ capacity, refilled at a sustained rate:
 | `/api/v1/citation` | 120 | 10 a second |
 | `/api/v1/labels` | 300 | 30 a second |
 | `/api/v1/layers/{name}/…`, `/api/v1/layers/sets/…` | 60 | 2 a second |
+| `/api/v1/layers/{name}/coverage`, `/api/v1/layers/{name}/coverage/{title}` | 120 | 10 a second |
 | `/api/v1/sections/{identifier}/diff` | 5 | 1 every 5 seconds |
 | `/api/v1/sections/{identifier}/versions?from=` | 5 | 1 every 5 seconds — the diff's bucket; the plain timeline is not limited |
 | `POST /api/v1/auth/signup` | 10 | 30 an hour |

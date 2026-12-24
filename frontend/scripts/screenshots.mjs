@@ -55,6 +55,10 @@ const PAGES = [
   // widest 56 rows by 8 columns — and it renders the same on any corpus, so
   // unlike every other shot here it is a fixed target.
   ["version-data", "/app/data/version-changes"],
+  // The sources coverage pages (ADR-0140): a table of six columns by title,
+  // and a title's sections in three columns with a pager under them.
+  ["sources", "/app/sources"],
+  ["sources-title", "/app/sources/16"],
   // Session 80: the date window on the version history (ADR-0084). A form of
   // two date fields and a button beside a two-column answer, then a redline —
   // the fields wrap and the columns stack, which is what this shot checks.

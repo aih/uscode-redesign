@@ -239,6 +239,27 @@ export function versionDataHref(sort?: string | null): string {
   return sort && sort !== "title" ? `${path}?sort=${encodeURIComponent(sort)}` : path;
 }
 
+/** `/app/sources` — the titles and sections that have sources, and how the
+ *  sources are found (ADR-0140). With a title, that title's sections: `show` is
+ *  `with` or `without`, and every section in force is the default, left out of
+ *  the address. */
+export function sourcesHref(
+  title?: string | null,
+  opts: { show?: string | null; offset?: number | null } = {},
+): string {
+  if (!title) return `${APP}/sources`;
+  const params = new URLSearchParams();
+  if (opts.show && opts.show !== "all") params.set("show", opts.show);
+  if (opts.offset) params.set("offset", String(opts.offset));
+  const built = params.toString();
+  return `${APP}/sources/${encodeURIComponent(title)}${built ? `?${built}` : ""}`;
+}
+
+/** A section's page with the Sources view open on arrival (ADR-0103). */
+export function sourcesViewHref(identifier: string): string {
+  return `${appHref(identifier)}?view=sources`;
+}
+
 /** `/app/settings` — the signed-in reader's preferences. */
 export function settingsHref(): string {
   return `${APP}/settings`;

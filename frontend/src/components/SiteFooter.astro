@@ -39,7 +39,8 @@
  * checked, with `currencyNote`'s headline ahead of them when it is a warning.
  * Dates rather than "3 hours ago", because the page may be cached.
  */
-import { APP, classificationHref, syntaxHref, versionDataHref } from "../lib/url";
+import { APP, classificationHref, sourcesHref, syntaxHref, versionDataHref } from "../lib/url";
+import { SOURCES_ENABLED } from "../lib/features";
 import FooterCurrency from "./FooterCurrency.astro";
 import type { FooterCurrency as FooterFacts } from "../lib/sitecurrency";
 
@@ -107,6 +108,13 @@ const commitUrl = commitHash !== "unknown" ? `${repoUrl}/commit/${commitHash}` :
                     Classification tables
                   </a>
                 </li>
+                {SOURCES_ENABLED && (
+                  <li>
+                    <a class="usa-footer__primary-link" href={sourcesHref()}>
+                      Sources of the text
+                    </a>
+                  </li>
+                )}
               </ul>
             </div>
             <div class="footnav__group">
