@@ -5,7 +5,7 @@ order: 11
 summary: Which Act each passage of a section comes from, marked over the text when you ask for it, with the note each attribution rests on.
 covers:
   routes: []
-  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124, 126, 129, 130, 132, 133, 134]
+  adrs: [101, 103, 106, 107, 108, 110, 112, 114, 116, 117, 119, 121, 122, 123, 124, 126, 129, 130, 132, 133, 134, 141]
 ---
 
 The text of a section comes from the Act that enacted it, the Acts that amended it since, and the
@@ -341,9 +341,14 @@ The view does not test the Code's editorial decisions.
 A section of an appendix title is named by its law, since each law in the appendix numbers its
 sections from 1: `Pub. L. 96–456, § 1 (18 U.S.C. App.)`.
 
-The sources are prepared for one text of a section. When a release point changes a section, its
-sources are prepared again for the new text, and the control is absent from the page until they
-are published.
+The sources are prepared for one stored version of a section. A release point that changes a
+section, in its text or in a note, gives it a new version, and the control is absent from the
+page until sources are published for that version. Where the new version has the text,
+footnotes, heading, source credit and Amendments, Codification, References in Text, Transfer of
+Functions and Change of Name notes of the version before, the sources of the version before are
+published for it unchanged. Where one of those differs, the section's sources are prepared
+again, as they are for a section a release point adds. The site is checked each day for
+sections in either state.
 
 ## The data
 
