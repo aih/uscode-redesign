@@ -1016,6 +1016,12 @@ number, heading or text, where OLRC's file has them (BUILDLOG 190): the section 
 the loader's reading of a `<section>` nested in a section outside `quotedContent` is not looked
 into.
 
+**Title 21.** `t21-01`, `t21-02`, `t21-long` and `held-21` (the 664 sections in force of Title 21)
+are in `provenance/store` with `published` descriptors, built in a session by `claude-opus-5-6`
+workers on `attribute-5` and `review-5` (ADR-0133), with no bill (BUILDLOG 191). They are not on
+the site until the pull request that carries them is merged and deployed: `/api/v1/layers` then
+lists 240 sets.
+
 **Titles 54 and 16.** `t54` (the 366 sections in force of Title 54) is live: pull request 160 was
 merged on 2026-12-23, and after its deploy `/api/v1/layers` lists 208 sets, `t54` among them, and
 the section answer of 54 U.S.C. 100101 lists a sources layer. `t16-01` to `t16-11`, `t16-long`

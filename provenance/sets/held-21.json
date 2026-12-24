@@ -1,0 +1,34 @@
+{
+ "id": "held-21",
+ "title": "21 U.S.C. 360nn, 379j–42 and 392, which t21-01 held on 2026-12-24",
+ "sections": [
+  "/us/usc/t21/s360nn",
+  "/us/usc/t21/s379j–42",
+  "/us/usc/t21/s392"
+ ],
+ "review": "informed",
+ "findings": {
+  "21 U.S.C. 360nn": [
+   "a reader of the set: The last review's finding on B3 is right. The packet's text of Pub. L. 90–602, § 2(3), stops in section 358 of the Public Health Service Act, before section 360A, and the Statutes at Large site's text of that Act prints no heading over section 360A. Nothing shows the words of the Act's heading. The base entry that gives H1 to `pl-90-602` is taken out, and H1 falls under `H*`. In H1, “Inspection, records, and reports” is a mark of kind `open`, basis `statute`, with no source and no `orig`, as the section headings of 21 U.S.C. 360mm and 360rr are marked. Every other entry of the previous answer stays as it is."
+  ],
+  "21 U.S.C. 379j–42": [
+   "a reader of the set: The last review's finding on M17 is right. Note N4.33 gives the old words as “produces, or which is pending review to produce, one or more active pharmaceutical ingredients” and the new as “is identified in at least one generic drug submission in which the facility is approved to produce one or more active pharmaceutical ingredients”. “to” stands beside “produce” in both and keeps its base. M17 becomes “is identified in at least one generic drug submission in which the facility is approved”. The words of M17 before “to” are Pub. L. 115–52's: the old words have “identified” and “in at least one generic drug submission” after “ingredients”, in another order. Every other entry of the previous answer stays as it is."
+  ],
+  "21 U.S.C. 392": [
+   "a reader of the set: The last review's finding on M9 is right. Note N4.1 gives the words Pub. L. 90–399 struck as “the virus, serum, and toxin Act of July 1, 1902 (U.S.C., 1934 ed., title 42, chap. 4);”. “Act of” stands in the old words and in the new and keeps the 1938 Act as its source, as “the virus, serum, toxin” does. M9 becomes two marks of `pl-90-399`, kind `amendment`, basis `note`, note N4.1: “, and analogous products provisions, applicable to domestic animals, of the” and “Congress approved March 4, 1913 (37 Stat. 832–833)”. The “and” of “, and analogous” is Pub. L. 90–399's: in the old words “and” stands before “toxin”. The semicolon after “(37 Stat. 832–833)” stands in both and keeps its base. Every other entry of the previous answer stays as it is."
+  ]
+ },
+ "published": {
+  "manifest": "sets/held-21/manifest.json.gz",
+  "sha256": "30bbb7a5ce6d246377e0d19a0ec357e615f5b5fa3ea544f58774051a520f20f5",
+  "sections": 3,
+  "bytes": 22721,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}

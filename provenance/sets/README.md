@@ -1259,6 +1259,23 @@ the findings. With it 1,182 of the 1,184 sections in force of Title 25 have a
 layer. The 1,182 layers of the four sets have 20,782 spans: 10,626 `enacted`,
 5,677 `editorial`, 4,396 `amendment`, 77 `editorial-under-law` and 6 `open`.
 
+`t21-01.json` and `t21-02.json` are 662 sections in force of Title 21, Food
+and Drugs, from 21 U.S.C. 16 to 2404, listed by identifier in the order of
+the title's table of contents: 429 and 233 sections. `t21-long.json` is 21
+U.S.C. 355 and 360b, whose texts are over 12,000 words, asked at
+`"parts": 6000` in 5 and 3 parts (ADR-0132). The Code site serves the title
+at release point 119-138. The three sets were built in a session on
+2026-12-23 and 2026-12-24 by `claude-opus-5-6` workers on `attribute-5` and
+`review-5`: 670 attributions, 25 returns and 695 reviews. 639 sections
+passed their first review and 22 their second, and 21 U.S.C. 360nn, 379j–42
+and 392 were held. The attribution requests are 2,058,900 words.
+
+`held-21.json` is those 3 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 3 passed the review of their return on
+the findings. With it every section in force of Title 21 has a layer: 664.
+The 664 layers of the four sets have 31,910 spans: 13,686 `enacted`, 11,182
+`amendment`, 6,983 `editorial`, 53 `editorial-under-law` and 6 `open`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).
