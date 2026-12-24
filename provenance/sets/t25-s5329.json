@@ -1,0 +1,20 @@
+{
+ "id": "t25-s5329",
+ "title": "25 U.S.C. 5329, whose text the Code site serves since 2026-12-24 (ADR-0137)",
+ "sections": [
+  "/us/usc/t25/s5329"
+ ],
+ "published": {
+  "manifest": "sets/t25-s5329/manifest.json.gz",
+  "sha256": "bf3b9ad98b5444fe0a041b6d31e2c5180374875c713233b0da5f7460b16a67fd",
+  "sections": 1,
+  "bytes": 8882,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-5+review-5",
+    "model": "claude-opus-5-6"
+   }
+  ]
+ }
+}
