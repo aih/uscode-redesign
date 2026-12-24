@@ -147,8 +147,18 @@ class UslmParser(Protocol):
 
         Provenance manifests (PLAN §11.4) record this alongside the real count
         from `iter_sections`; the gap between them is the quoted-content
-        exclusion, worth surfacing rather than only reporting one number.
+        exclusion and the sections another section's text sets out (ADR-0137),
+        worth surfacing rather than only reporting one number.
         """
+        ...
+
+    def sections_set_out(self, fragment: str) -> tuple[str, ...]:
+        """The `@identifier` of each `<section>` a section's own text sets out."""
+        ...
+
+    @classmethod
+    def emptied_section(cls) -> str:
+        """A `<section>` with nothing in it, as a stored fragment writes one."""
         ...
 
 
@@ -198,11 +208,12 @@ class StreamingSectionParser:
             for _event, element in etree.iterparse(
                 handle, events=("end",), tag=section_tag
             ):
-                if not self._is_real_section(element, quoted_tag):
-                    # A section quoted inside another section's amendment text, or a
-                    # stray section with no identity. Leave the element in place: its
-                    # end event fires before the enclosing real section's, and the
-                    # enclosing section's XML must stay verbatim.
+                if not self._is_real_section(element, quoted_tag, section_tag):
+                    # A section quoted inside another section's amendment text, one
+                    # set out inside another section's own text, or a stray section
+                    # with no identity. Leave the element in place: its end event
+                    # fires before the enclosing real section's, and the enclosing
+                    # section's XML must stay verbatim.
                     continue
                 yield self._build_record(element, seq, schema_version)
                 seq += 1
@@ -412,6 +423,35 @@ class StreamingSectionParser:
             notes=tuple(notes),
         )
 
+    def sections_set_out(self, fragment: str | etree._Element) -> tuple[str, ...]:
+        """The `@identifier` of each `<section>` a section's own text sets out,
+        outside quoted text, in document order (ADR-0137)."""
+        root = (
+            fragment
+            if isinstance(fragment, etree._Element)
+            else etree.fromstring(fragment.encode("utf-8"))
+        )
+        section_tag = self._q(self.elements.section)
+        quoted_tag = self._q(self.elements.quoted_content)
+        found: list[str] = []
+        for element in root.iter(section_tag):
+            identifier = element.get("identifier")
+            if element is root or not identifier:
+                continue
+            if any(a.tag == quoted_tag for a in element.iterancestors()):
+                continue
+            found.append(identifier)
+        return tuple(found)
+
+    @classmethod
+    def emptied_section(cls) -> str:
+        """What a stored fragment holds in place of a section it set out, when
+        the fragment was stored before ADR-0137: the element with nothing in
+        it. The loader then emitted such a section as a record of its own and
+        cleared it, with everything before it in its parent, before the
+        enclosing section was read."""
+        return f"<{cls.elements.section}/>"
+
     def labels(self, fragment: str | etree._Element) -> tuple[str | None, str | None]:
         """The designator and the heading of a stored section fragment, as
         `iter_sections` reports them in `num` and `heading` (ADR-0113)."""
@@ -542,10 +582,21 @@ class StreamingSectionParser:
     def _q(self, local_name: str, namespace: str | None = None) -> str:
         return f"{{{namespace or self.namespace}}}{local_name}"
 
-    def _is_real_section(self, element: etree._Element, quoted_tag: str) -> bool:
+    def _is_real_section(
+        self, element: etree._Element, quoted_tag: str, section_tag: str
+    ) -> bool:
+        """Whether a `<section>` is a section of the Code.
+
+        One inside `<quotedContent>` is text an amending act quotes (ADR-0005).
+        One inside another `<section>` is text that section sets out: 25 U.S.C.
+        5329(c) prints a model agreement whose "SECTION 1." the source marks up
+        as a `<section>` with the identifier `/us/usc/t25/s1` (ADR-0137).
+        Neither is stored or counted, and each stays in its enclosing
+        section's XML.
+        """
         if not element.get("identifier"):
             return False
-        return not any(a.tag == quoted_tag for a in element.iterancestors())
+        return not any(a.tag in (quoted_tag, section_tag) for a in element.iterancestors())
 
     def _build_record(
         self, element: etree._Element, seq: int, schema_version: str
@@ -743,15 +794,24 @@ class StreamingSectionParser:
     def _collect_guids(
         self, element: etree._Element, section_identifier: str
     ) -> tuple[GuidRef, ...]:
+        """Every `@id` in the section with the identifier it is found under.
+
+        An element inside a `<section>` the section sets out (ADR-0137) is
+        recorded under the provision that holds that section, and not under
+        its own `@identifier`: the source writes `/us/usc/t25/s1/a/1` on a
+        paragraph of 25 U.S.C. 5329, and that path leads to 25 U.S.C. 1.
+        """
+        section_tag = self._q(self.elements.section)
         refs: list[GuidRef] = []
-        stack: list[tuple[etree._Element, str]] = [(element, section_identifier)]
+        stack: list[tuple[etree._Element, str, bool]] = [(element, section_identifier, False)]
         while stack:
-            current, inherited = stack.pop()
-            identifier = current.get("identifier") or inherited
+            current, inherited, set_out = stack.pop()
+            set_out = set_out or (current is not element and current.tag == section_tag)
+            identifier = inherited if set_out else current.get("identifier") or inherited
             guid = current.get("id")
             if guid:
                 refs.append(GuidRef(guid=guid, identifier=identifier))
-            stack.extend((child, identifier) for child in reversed(current))
+            stack.extend((child, identifier, set_out) for child in reversed(current))
         return tuple(refs)
 
     def _collect_ancestors(self, element: etree._Element) -> tuple[tuple[str, str], ...]:

@@ -473,15 +473,15 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,424** Python tests; `make test-web` = **635** frontend tests; `make test-e2e` = **842**
-Playwright tests, 382 of which are the accessibility scan (**all three are required** — reader
+`make test` = **1,435** Python tests; `make test-web` = **637** frontend tests; `make test-e2e` = **852**
+Playwright tests, 383 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
 fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job can't go green having run
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(133 ADRs, numbered to 0136 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(134 ADRs, numbered to 0137 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -1155,6 +1155,28 @@ in the record's volume, nothing is read from the record: the law has one statute
 `/us/pl/85/177`, and the credits of 22 U.S.C. 2021 to 2026 cite Pub. L. 85–177 at 71 Stat. 453.
 A law named in a note alone, and a record without a citation, are read as before.
 
+**A section set out in another section's text is part of that section** (ADR-0137, amending
+ADR-0005). 25 U.S.C. 5329(c) prints a model agreement whose "SECTION 1." the source marks up as a
+`<section identifier="/us/usc/t25/s1">` inside section 5329, outside `<quotedContent>`: the one
+such element in the Code at 119-154. `_is_real_section` in `ingest/base.py` takes a `<section>`
+for a section of the Code only when no `<section>` and no `<quotedContent>` stands above it, and
+`_collect_guids` records a guid inside a nested section under the provision that holds the
+section. `sections_set_out(fragment)` lists the identifiers a section's text sets out. Before
+this the loader stored the agreement as a second text of 25 U.S.C. 1 and section 5329 as
+`<section …><section/><sourceCredit>…`, with no designator, heading or text, at every release
+point of Title 25. `python -m ingest nested-sections [--title N]… [--dry-run]`
+(`ingest/nested_sections.py`) reads the stored rows again: it finds the versions that hold an
+emptied `<section/>`, reads the title's zip under `data/releases` for each release point that
+maps one, stores and maps the file's text, writes each section's place in reading order and
+`sections_loaded` as the file gives them, deletes the versions no release point maps, and writes
+the sections' search documents and version-change rows. A release point with no file on disk, or
+assembled by `sections-update`, is left and the command exits 3. `deploy/deploy-on-box.sh` runs
+it once for Title 25 (`--title 25`), never fatal, under `timeout 1800`, and records it in
+`$DATA_ROOT/nested-sections.done`; it has not run on the box (`docs/deploy-status.md`). Whether
+another title held such a section before release point 119-99 is not measured. The reader is unchanged: `render()` writes
+the nested section as a provision and the text stream holds its words (21,147 code units for
+25 U.S.C. 5329). `tests/fixtures/usc25_slice.xml` is 25 U.S.C. 1 and 5329 at 119-102not101.
+
 **A section's amendments are counted from its source credit** (ADR-0125).
 `scripts/amendment_counts.py` reads title files through the parsers and `apparatus()` and calls
 no model. A credit's citations are the parts a semicolon separates. The section came from the
@@ -1168,7 +1190,7 @@ notes. A row has `citation`, `identifier`, `heading`, `status`, `enacted`, `amen
 (the sources of that layer's `amendment` spans). With no path it writes
 `docs/verification/amendment-counts.json` from the fixtures, which
 `tests/test_amendment_counts.py` holds current. `docs/verification/amendment-counts-119-154.json`
-is the Code at 119-154 from OLRC's `xml_uscAll@119-154.zip`: 60,493 sections, 51,019 with a
+is the Code at 119-154 from OLRC's `xml_uscAll@119-154.zip`: 60,492 sections, 51,019 with a
 credit, 25,679 with an amending Act, 93,348 amending Acts in all; 5 U.S.C. 5315 has 180, the
 most, and 29 U.S.C. 206 has 14. For 10,879 of the 10,881 sections whose version has a layer in
 `provenance/store`, the program's Acts are the layer's sources with `in_credit`.
@@ -1468,7 +1490,10 @@ A guid is never a cross-release identity — that is `@identifier`'s job, and on
 12. **`<section>` inside `<quotedContent>` is not a section** — it is statutory text quoted by an
     amending act, carries no `@identifier`/`@id`, and must never be stored or counted (ADR-0005).
     Counting `<section>` elements naively inflates Title 16 by 298. Related: skipping such an
-    element must not *remove* it — it is part of the enclosing section's verbatim XML.
+    element must not *remove* it — it is part of the enclosing section's verbatim XML. The same
+    holds for a `<section>` inside another `<section>`, which carries an `@identifier` and an
+    `@id`: the "SECTION 1." of the model agreement in 25 U.S.C. 5329 is `/us/usc/t25/s1` in the
+    source and is part of section 5329 (ADR-0137).
 13. **`@status` is not section-only and not a closed set.** Title 16's one `reserved` is on a
     `<subchapter>`; USLM 2.x Title 49 uses `renumbered`. Never model status as an enum.
 14. **USLM 1.0.15 emits no `@temporalId` at all** — zero in a 32 MB title. Display-only field;
@@ -1501,6 +1526,10 @@ A guid is never a cross-release identity — that is `@identifier`'s job, and on
 - `tests/fixtures/usc16_slice.xml` — 878 KB verbatim slice of usc16.xml (ch.1 subchapters I–VI
   through §45f, plus schXIII for quoted sections and schXCVII for `reserved`). Every unit test runs
   against this. Regenerate with `make fixtures` (`scripts/extract_fixture.py`).
+- `tests/fixtures/usc25_slice.xml` — 60 KB: 25 U.S.C. 1 and 5329 at 119-102not101, verbatim, with
+  the levels above them. Section 5329 sets out a `<section>` of its own (ADR-0137). Regenerate
+  with `uv run python scripts/extract_fixture.py --title25 PATH/usc25.xml`; the Title 25 file is
+  not in `samples/`.
 - Known-good assertion: `id0b32dff7-810c-11f1-b7ce-bdea3d14cbdd` ↔ `/us/usc/t16/s45f/c/5`.
 - Title 16 @ 119-102not101 — **two counts, don't conflate them (ADR-0005):**
   - raw `<section>` elements: **5,393**; 523 repealed / 102 omitted / 19 transferred.
@@ -1659,7 +1688,7 @@ docker compose up --build   # full containerized stack (db + api) instead of `ma
 ```
 
 The `python -m ingest …` CLI reference (inventory, fetch, backfill, mirror, load-all, load,
-reindex_search, verify, verify-downloads) and `scripts/vendor_apidocs.py` are in the **`ingest-cli`
+reindex_search, verify, verify-downloads, headings, nested-sections) and `scripts/vendor_apidocs.py` are in the **`ingest-cli`
 skill** (`.claude/skills/ingest-cli/SKILL.md`) — loaded on demand rather than every session.
 
 Stack: see `pyproject.toml`, `package.json` and `docker-compose.yml`. What they don't say: the `api`

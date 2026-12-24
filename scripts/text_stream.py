@@ -43,6 +43,7 @@ OUT = ROOT / "docs" / "verification" / "text-stream.json"
 #: every unit test's fixture; Title 1 is the small USLM 2.x sample.
 FIXTURES = [
     ("tests/fixtures/usc16_slice.xml", "uslm1"),
+    ("tests/fixtures/usc25_slice.xml", "uslm1"),
     ("samples/uslm2/USLM2/usc01.xml", "uslm2"),
 ]
 

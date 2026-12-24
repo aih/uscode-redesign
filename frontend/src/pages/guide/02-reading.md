@@ -5,7 +5,7 @@ order: 2
 summary: Going to a provision by its citation, moving around it and inside it from the keyboard, and reading what the badges and notes on it mean.
 covers:
   routes: ["/app/us/usc", "/us/usc"]
-  adrs: [9, 10, 21, 25, 40, 43, 50, 52, 54, 55, 56, 58, 59, 60, 61, 63, 64, 79, 80, 81, 113, 115, 128]
+  adrs: [9, 10, 21, 25, 40, 43, 50, 52, 54, 55, 56, 58, 59, 60, 61, 63, 64, 79, 80, 81, 113, 115, 128, 137]
 ---
 
 ## The address of a provision
@@ -573,6 +573,20 @@ steps:
 **Occurrence 1 of 2.** Occasionally the source publishes more than one element under a single
 identifier at a single release point. The site shows **every** occurrence, in the order they appear
 in the file, with a note saying how many there are.
+
+**A section printed inside another.** A section's text can set out the sections of another
+document. 25 U.S.C. 5329(c) prints a model agreement, and the agreement's "SECTION 1." is part of
+section 5329: it is in the text, and **In this section** lists it after subsection (c).
+
+```scenario
+id: section-set-out-in-another
+title: A model agreement's sections are part of the section that prints it
+data: corpus
+steps:
+  - goto: /app/us/usc/t25/s5329
+  - expect: { selector: "h1", contains: "Contract or grant specifications" }
+  - expect: { selector: "main", contains: "AGREEMENT BETWEEN THE SECRETARY AND THE" }
+```
 
 ## Notes on formatting
 

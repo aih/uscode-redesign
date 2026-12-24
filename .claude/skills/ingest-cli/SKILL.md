@@ -1,6 +1,6 @@
 ---
 name: ingest-cli
-description: The `python -m ingest` command-line reference for this project — inventory, fetch, backfill, mirror push/pull, load-all, load, reindex_search, verify, verify-downloads, classification, classification-check, version-changes, sections-update, headings, positive-law — plus scripts/vendor_apidocs.py. Use when running, resuming, or debugging any corpus download, load, search-index, classification-table, or verification job.
+description: The `python -m ingest` command-line reference for this project — inventory, fetch, backfill, mirror push/pull, load-all, load, reindex_search, verify, verify-downloads, classification, classification-check, version-changes, sections-update, headings, nested-sections, positive-law — plus scripts/vendor_apidocs.py. Use when running, resuming, or debugging any corpus download, load, search-index, classification-table, or verification job.
 ---
 
 # `python -m ingest` — command reference
@@ -151,6 +151,24 @@ The `make` targets stay in `CLAUDE.md`; this file covers the module CLI beneath 
   writes nothing. On Titles 16 and 27 (5,142 versions): 4 parsed, 4 changed, under a second.
   `deploy/deploy-on-box.sh` runs it once and records that in
   `$DATA_ROOT/headings-footnotes.done`.
+
+## python -m ingest nested-sections [--title N]... [--dry-run] [--quiet]
+  Reads again the stored sections that were cut at a section their text sets out (ADR-0137).
+  Before that decision the loader stored a `<section>` inside another section as a section of
+  its own and the enclosing section without the text before it: 25 U.S.C. 5329 without its
+  text, and its model agreement's "SECTION 1." as a second text of 25 U.S.C. 1. The pass finds
+  the cut versions by reading every stored fragment for an emptied `<section/>`, or with
+  `--title` the fragments of those titles alone. For each
+  release point that maps one, oldest first, it reads the title's file under `data/releases`,
+  stores and maps the file's text of the cut sections, unmaps the versions the file does not
+  have under those identifiers, and writes each section's place in reading order and
+  `sections_loaded` as the file gives them. It then deletes the versions no release point maps,
+  writes the sections' search documents and computes their version-change rows again. Commits a
+  release point at a time; a second run writes nothing. A release point with no file on disk,
+  or assembled by `sections-update`, is listed and left, and the command exits 3. `--dry-run`
+  lists the cut sections and the release points a run would read. On Title 25 at three release
+  points (7,200 mappings): 3 files read, under 6 seconds. `deploy/deploy-on-box.sh` runs it
+  once with `--title 25` and records a run that exits 0 in `$DATA_ROOT/nested-sections.done`.
 
 ## python -m ingest positive-law [--dry-run] [--quiet]
   Reads `<property role="is-positive-law">` from the `<meta>` of each title's newest loaded

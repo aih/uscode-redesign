@@ -18,7 +18,16 @@ Only two edits are made to the copied XML, both to keep the file small: `<toc>`
 bodies are truncated, and unselected siblings are dropped. Nothing is rewritten,
 so every retained element is byte-identical to OLRC's output.
 
-Usage: uv run python scripts/extract_fixture.py [--source PATH] [--out PATH]
+`tests/fixtures/usc25_slice.xml` is a second slice, of Title 25 at
+119-102not101: 25 U.S.C. 1 and 25 U.S.C. 5329, with the levels above them.
+Section 5329(c) sets out a model agreement whose "SECTION 1." the source marks
+up as a `<section>` with the identifier `/us/usc/t25/s1`, outside
+`<quotedContent>` (ADR-0137). OLRC's Title 25 is not among the committed
+samples, so this slice is rebuilt only when its source is named:
+
+    uv run python scripts/extract_fixture.py --title25 data/releases/119-102not101/usc25.xml
+
+Usage: uv run python scripts/extract_fixture.py [--source PATH] [--out PATH] [--title25 PATH]
 """
 
 from __future__ import annotations
@@ -43,6 +52,9 @@ EXTRA_SUBCHAPTERS = (
     "/us/usc/t16/ch1/schXCVII",  # status="reserved", on a subchapter
 )
 TOC_ITEMS_KEPT = 5
+
+TITLE25_OUT = REPO_ROOT / "tests" / "fixtures" / "usc25_slice.xml"
+TITLE25_SECTIONS = ("/us/usc/t25/s1", "/us/usc/t25/s5329")
 
 
 def q(local_name: str) -> str:
@@ -89,6 +101,35 @@ def build_slice(source: Path) -> etree._ElementTree:
     return tree
 
 
+def build_title25_slice(source: Path) -> etree._ElementTree:
+    """Title 25 cut down to `TITLE25_SECTIONS` and the levels above them."""
+    tree = etree.parse(str(source))
+    root = tree.getroot()
+    title = root.find(f"{q('main')}/{q('title')}")
+    kept = [title.find(f".//{q('section')}[@identifier='{i}']") for i in TITLE25_SECTIONS]
+    # Held in a list: lxml makes an element's Python object anew once nothing
+    # refers to it, so an `id()` taken from a finished loop names nothing.
+    above = [ancestor for section in kept for ancestor in section.iterancestors()]
+    labels = {q("num"), q("heading"), q("toc")}
+
+    def prune(node: etree._Element) -> None:
+        for child in list(node):
+            if any(child is section for section in kept):
+                continue
+            if any(child is ancestor for ancestor in above):
+                prune(child)
+            elif child.tag not in labels:
+                node.remove(child)
+
+    prune(title)
+    # This title's tables of contents hold their entries inside one <layout>.
+    for layout in root.iter(q("layout")):
+        if layout.getparent().tag == q("toc"):
+            for child in list(layout)[TOC_ITEMS_KEPT:]:
+                layout.remove(child)
+    return tree
+
+
 def summarize(tree: etree._ElementTree) -> dict[str, int]:
     root = tree.getroot()
     sections = root.findall(f".//{q('section')}")
@@ -97,8 +138,18 @@ def summarize(tree: etree._ElementTree) -> dict[str, int]:
         for section in sections
         if any(a.tag == q("quotedContent") for a in section.iterancestors())
     ]
-    real = [s for s in sections if s not in quoted and s.get("identifier")]
-    counts = {"section_elements": len(sections), "quoted": len(quoted), "real": len(real)}
+    set_out = [
+        section
+        for section in sections
+        if section not in quoted and any(a.tag == q("section") for a in section.iterancestors())
+    ]
+    real = [s for s in sections if s not in quoted and s not in set_out and s.get("identifier")]
+    counts = {
+        "section_elements": len(sections),
+        "quoted": len(quoted),
+        "set_out": len(set_out),
+        "real": len(real),
+    }
     for status in ("repealed", "omitted", "transferred", "reserved"):
         counts[status] = sum(1 for s in real if s.get("status") == status)
     counts["reserved_non_section"] = sum(
@@ -113,14 +164,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument(
+        "--title25",
+        type=Path,
+        default=None,
+        help="OLRC's usc25.xml: write tests/fixtures/usc25_slice.xml from it and nothing else",
+    )
     args = parser.parse_args()
 
-    tree = build_slice(args.source)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    tree.write(str(args.out), encoding="utf-8", xml_declaration=True)
+    if args.title25 is not None:
+        tree, out = build_title25_slice(args.title25), TITLE25_OUT
+    else:
+        tree, out = build_slice(args.source), args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tree.write(str(out), encoding="utf-8", xml_declaration=True)
 
     counts = summarize(tree)
-    print(f"wrote {args.out.relative_to(REPO_ROOT)} ({args.out.stat().st_size:,} bytes)")
+    shown = out.relative_to(REPO_ROOT) if out.is_relative_to(REPO_ROOT) else out
+    print(f"wrote {shown} ({out.stat().st_size:,} bytes)")
     for key, value in counts.items():
         print(f"  {key}: {value}")
 

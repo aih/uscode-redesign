@@ -740,6 +740,41 @@ docker compose -f docker-compose.prod.yml exec -T api uv run python -m ingest he
 
 Record here what it changed and how long it took.
 
+**The sections cut at a section they set out (ADR-0137).** The deploy that carries ADR-0137 runs
+`python -m ingest nested-sections --title 25` once, after the headings step. It reads every stored
+version of Title 25 for an emptied `<section/>`, and for each release point that maps one it reads
+the title's zip under `$DATA_ROOT/releases` again: 60 release points on this box, 25 U.S.C. 450l
+from 113-21 to 114-183 and 25 U.S.C. 5329 from 114-221. It is bounded at 30 minutes and never
+fails the deploy. It has not run on the box, and how long it takes there is not measured. On a
+development machine it read Title 25 at three release points in 5 seconds. After that deploy:
+
+```bash
+cat /var/lib/uscode/nested-sections.done           # the time it finished; absent if it did not
+cat /var/lib/uscode/logs/nested-sections.log       # the scan, each title, and what was left
+curl -s https://uscode.linkedlegislation.org/api/v1/us/usc/t25/s5329 | jq -r '.num, .heading, (.xml | length)'
+curl -s https://uscode.linkedlegislation.org/api/v1/us/usc/t25/s1 | jq '.duplicates | length'
+```
+
+The third should print `§ 5329.`, `Contract or grant specifications` and a length over 50,000,
+and the fourth `0`.
+Without the file the next deploy runs the pass again. A release point whose zip is not on disk, or
+whose load was assembled from the classification tables, is named in the log's `left as stored`
+line and the command exits 3: fetch the zip (`python -m ingest mirror pull`, or `fetch`) or let
+the title's file load, and run it again. By hand, with `--dry-run` first to list what it would
+read:
+
+```bash
+docker compose -f docker-compose.prod.yml exec -T api uv run python -m ingest nested-sections --title 25 --dry-run
+docker compose -f docker-compose.prod.yml exec -T api uv run python -m ingest nested-sections --title 25
+```
+
+Whether another title held such a section at a release point before 119-99 is not measured. A
+dry run with no `--title` reads every stored version and lists each cut section and the release
+points a run would read; a run with no `--title` reads them.
+
+25 U.S.C. 5329 has no sources layer until the pass has run and a layer is built on the text the
+site then serves. Record here what the pass changed and how long it took.
+
 **The layer store in S3 (ADR-0102, ADR-0103, ADR-0105).** The Sources view is live for the set
 the repository holds, `demo-hand` (16 U.S.C. 1241 and 20 U.S.C. 1681): a deploy syncs
 `provenance/store` to `$DATA_ROOT/layers` and reads no bucket. Nothing is under

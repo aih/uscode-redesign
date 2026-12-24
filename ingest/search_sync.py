@@ -479,6 +479,20 @@ def retire_versions(keys: Iterable[tuple[str, int]]):
             logger.warning(f"Failed to retire section versions: {e}")
 
 
+def delete_versions(keys: Iterable[tuple[str, int]]):
+    """Remove the documents of versions the database no longer holds
+    (ADR-0137). `keys` is (identifier, first_release_id) pairs; a document the
+    index does not hold is not an error."""
+    _update_labels(
+        {
+            "_op_type": "delete",
+            "_index": SECTIONS_INDEX,
+            "_id": doc_id(identifier, first_release_id),
+        }
+        for identifier, first_release_id in keys
+    )
+
+
 def update_section_labels(versions: Iterable[dict[str, Any]]):
     """Write a new `num` and `heading` on documents that exist (ADR-0113).
 
@@ -521,7 +535,7 @@ def _update_labels(actions: Iterable[dict[str, Any]]):
     try:
         helpers.bulk(client, actions, raise_on_error=False)
     except Exception as e:
-        logger.warning(f"Failed to update headings in the search index: {e}")
+        logger.warning(f"Failed to update documents in the search index: {e}")
 
 
 def sync_structure_nodes(nodes: list[dict[str, Any]], index: str | None = None):
