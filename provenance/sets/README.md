@@ -1409,6 +1409,64 @@ layer: 2,984. The layers have 57,148 spans: 30,439 `enacted`, 14,274
 the Foreign Service Act's retirement sections (22 U.S.C. 4045, 4047, 4048,
 4056, 4062 and 4066): the collector makes no source of an executive order.
 
+`t11.json` is the 278 sections in force of Title 11, Bankruptcy, from
+11 U.S.C. 101 to 1532, listed by identifier in the order of the title's table
+of contents. The Code site serves the title at release point 119-142. The set
+was built in a session on 2026-12-24 by `claude-opus-5-6` workers on
+`attribute-5` and `review-5`, with the collector of ADR-0138: 246 of its
+requests hold the text of the section as Pub. L. 95–598 or a later Act sets
+it out. 275 sections passed their first review and 3 their second: 278
+attributions, 3 returns and 281 reviews. The attribution requests are 578,667
+words. The 278 layers have 5,041 spans: 2,503 `amendment`, 2,195 `enacted`,
+342 `editorial` and 1 `open`.
+
+`t28-01.json` and `t28-02.json` are the 766 sections in force of Title 28,
+Judiciary and Judicial Procedure, from 28 U.S.C. 1 to 5001: 456 and 310
+sections. The Code site serves the title at release point 119-149. The two
+sets were built the same way on 2026-12-24: 766 attributions, 16 returns and
+782 reviews. 750 sections passed their first review and 16 their second. 558
+requests hold the text of the section as its own Act sets it out, 3 of them
+found by the section's heading under another number (28 U.S.C. 172, 1917 and
+1918). The attribution requests are 1,002,322 words. The 766 layers have
+9,965 spans: 4,456 `amendment`, 4,389 `enacted`, 869 `editorial` and 251
+`editorial-under-law`.
+
+`t18-01.json` to `t18-03.json` are the 1,321 sections in force of Title 18,
+Crimes and Criminal Procedure, from 18 U.S.C. 2 to 6005: 455, 452 and 414
+sections. The Code site serves the title at release point 119-121. The three
+sets were built the same way on 2026-12-24: 1,321 attributions, 27 returns
+and 1,348 reviews. 1,294 sections passed their first review and 24 their
+second, and 18 U.S.C. 112, 1116 and 2258A were held. 803 requests hold the
+text of the section as its own Act sets it out, 7 of them found by the
+section's heading under another number (18 U.S.C. 210, 211, 214, 215, 217,
+603 and 607). The attribution requests are 2,162,717 words.
+
+`held-29.json` is those 3 sections, each with a reader's findings and
+`"review": "informed"` (ADR-0121): the 3 passed the review of their return on
+the findings. With it every section in force of Title 18 has a layer: 1,321.
+The layers have 21,641 spans: 9,992 `amendment`, 9,950 `enacted`, 1,595
+`editorial`, 103 `editorial-under-law` and 1 `open`.
+
+`t8-long.json` is 8 U.S.C. 1101, 1153, 1182 and 1184, and `t50-long.json` is
+50 U.S.C. 4565, whose texts are over 12,000 words, asked at `"parts": 6000`
+in 3, 3, 5, 2 and 3 parts (ADR-0132). The two sets were built in the session
+of 2026-12-24: 16 attributions, 4 returns and 20 reviews. 12 parts passed
+their first review and 4 their second (8 U.S.C. 1101, part 3, 8 U.S.C. 1182,
+parts 1 and 3, and 50 U.S.C. 4565, part 2). The attribution requests are
+372,308 words.
+
+`t50-s3806.json` is 50 U.S.C. 3806, which `held-1` held on 2026-12-09. It was
+attributed again on `attribute-5` and passed its first review.
+`t25-s5329.json` is 25 U.S.C. 5329, whose text the Code site serves since the
+pass of ADR-0137 ran on the box on 2026-12-24. It passed its first review.
+`t5-s3108.json` and `t8-s1104.json` are 5 U.S.C. 3108 and 8 U.S.C. 1104,
+whose credits print a public law as words (ADR-0139). Each passed its first
+review, and `t8-s1104` sorts after `t8` and supplies the section. With these
+six sets every section in force of Title 5 (1,127), Title 8 (286) and Title
+50 (939) has a layer, and 1,183 of Title 25's 1,184: 25 U.S.C. 5807 has no
+source credit. Their 9 layers have 4,277 spans: 2,951 `amendment`, 735
+`editorial`, 588 `enacted` and 3 `editorial-under-law`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).
