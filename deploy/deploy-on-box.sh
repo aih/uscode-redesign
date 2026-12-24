@@ -186,6 +186,40 @@ else
     fi
 fi
 
+# The stored sections that were cut at a section their text sets out, read
+# again from each release point's file under $DATA_ROOT/releases (ADR-0137).
+# The loader took the "SECTION 1." of the model agreement in 25 U.S.C. 5329 for
+# 25 U.S.C. 1 and stored section 5329 as its source credit and notes; the
+# parser reads it whole from this release on, and no stored row moves until
+# this runs.
+#
+# Once. $DATA_ROOT/nested-sections.done records that it finished with nothing
+# left; without the file the next deploy runs it again, and a run over rows
+# already read again writes nothing. It exits 3 when a release point that maps
+# a cut version has no file on disk, and the file is then not written. After
+# the index step above, so the documents it writes are in the index the alias
+# points at.
+#
+# Never fatal and bounded: it reads every stored section version whole to find
+# the cut ones, then each title file that maps one (Title 25 at 60 release
+# points on this box), and a deploy does not wait on it past 30 minutes. A run
+# that is stopped has committed the release points it finished.
+NESTED_DONE="$DATA_ROOT/nested-sections.done"
+NESTED_LOG="$DATA_ROOT/logs/nested-sections.log"
+if [ -e "$NESTED_DONE" ]; then
+    echo "=== sections cut at a section they set out were read again on $(cat "$NESTED_DONE") ==="
+else
+    echo "=== reading again the sections cut at a section they set out ==="
+    if timeout 1800 docker compose -f docker-compose.prod.yml run --rm --no-deps api \
+            uv run python -m ingest nested-sections > "$NESTED_LOG" 2>&1; then
+        date -u +%FT%TZ > "$NESTED_DONE"
+        grep -E '^(scan:|title |read )' "$NESTED_LOG" || true
+    else
+        tail -n 20 "$NESTED_LOG" || true
+        echo "(the nested-sections pass did not finish; the next deploy runs it again)"
+    fi
+fi
+
 # Whether each title is enacted as positive law, read again from the <meta> of
 # its newest file under $DATA_ROOT/releases. The flag used to be written only
 # when a title's row was created. Every deploy, since a run reads 58 file
