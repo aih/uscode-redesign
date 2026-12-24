@@ -66,7 +66,7 @@ search box, and **More**.
 Titles opens a short list of titles and a link to all of them. More holds the rest of the site: four
 sub-menus, then Display (the reading-density and theme switches) and Accounts.
 
-- **Reference** — Release points, Classification tables, Downloads
+- **Reference** — Release points, Classification tables, Sources of the text, Downloads
 - **Help** — User guide, Search guide, Keyboard shortcuts
 - **Developers** — API documentation, Source XML (OLRC), Design system, Version-change data
 - **Site** — About, Accessibility
@@ -126,9 +126,9 @@ steps:
     caption: Esc closes the open menu.
 ```
 
-**The foot of the page** carries twelve links under four headings:
+**The foot of the page** carries thirteen links under four headings:
 
-- **Browse** — Titles, Release points, Classification tables
+- **Browse** — Titles, Release points, Classification tables, Sources of the text
 - **Learn** — User guide, Search guide, Keyboard shortcuts
 - **Developers** — API documentation, Source XML (OLRC), Design system, Version-change data
 - **Site** — About, Accessibility
@@ -144,11 +144,11 @@ id: footer-groups
 title: The site's own links are grouped at the foot of the page
 steps:
   - goto: /app/us/usc/t16/s45f
-    caption: Every page carries the same twelve links at its foot.
+    caption: Every page carries the same thirteen links at its foot.
   - expect: { selector: ".footnav__label", count: 4 }
     caption: Browse, Learn, Developers, Site.
-  - expect: { selector: ".footnav a", count: 12 }
-    caption: Twelve links across the four.
+  - expect: { selector: ".footnav a", count: 13 }
+    caption: Thirteen links across the four.
   - expect: { selector: '.footnav ul[aria-labelledby="footnav-developers"]', contains: "API documentation" }
     caption: The API reference is under Developers.
   - expect: { selector: ".doc-meta--byline", contains: "Ari Hershowitz" }

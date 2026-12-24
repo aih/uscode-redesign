@@ -9,6 +9,7 @@
 
 import { SOURCES_ENABLED } from "./features";
 import type { Section } from "./types";
+import { sourcesHref } from "./url";
 
 export interface ReaderLayer {
   /** The layer's name in the API. */
@@ -20,7 +21,7 @@ export interface ReaderLayer {
   failed: string;
   /** Said when the API answered 429. */
   busy: string;
-  /** The guide chapter on the view, under `/app`. */
+  /** Where the view's method is written, under `/app`. */
   guide: string;
   enabled: boolean;
 }
@@ -32,7 +33,7 @@ export const READER_LAYERS: ReaderLayer[] = [
     loading: "Loading sources…",
     failed: "Sources could not be loaded.",
     busy: "Too many requests just now, so the sources were not loaded. Wait a moment and try again.",
-    guide: "/app/guide/11-sources-of-the-text",
+    guide: `${sourcesHref()}#method`,
     enabled: SOURCES_ENABLED,
   },
 ];

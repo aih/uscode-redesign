@@ -22,7 +22,7 @@ from collections.abc import Sequence
 
 from lxml import etree
 from sqlalchemy import Select, and_, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from db.models import (
     CorpusState,
@@ -50,9 +50,11 @@ from storage.repository import (
     ReleaseRef,
     ResolvedRelease,
     SectionResult,
+    SectionText,
     SectionVersionInfo,
     SourceCheckInfo,
     TitleInfo,
+    TitleSections,
     TocEntry,
     TocResult,
     VersionChangePoints,
@@ -304,6 +306,75 @@ class PostgresRepository:
                 self._session.scalars(select(Title)), key=lambda t: title_sort_key(t.num)
             )
         ]
+
+    def title_sections(self, title_num: str) -> TitleSections | None:
+        title = self._title(title_num)
+        if title is None:
+            return None
+        newest = self._session.scalars(
+            select(ReleasePoint)
+            .join(TitleVersion, TitleVersion.release_id == ReleasePoint.id)
+            .where(TitleVersion.title_id == title.id, _load_finished())
+            .order_by(ReleasePoint.seq.desc())
+            .limit(1)
+        ).first()
+        if newest is None:
+            return None
+        # A section's `initial` change row is its earliest version group, and
+        # that row's window ends at the first release point mapped to the
+        # group (ADR-0074): the first release point the corpus holds the
+        # section at, without a pass over `section_release_map`.
+        first = aliased(ReleasePoint)
+        rows = self._session.execute(
+            select(
+                Section.identifier,
+                SectionVersion.num,
+                SectionVersion.heading,
+                SectionVersion.status,
+                SectionVersion.content_hash,
+                first.label,
+            )
+            .join(SectionVersion, SectionVersion.section_id == Section.id)
+            .join(
+                SectionReleaseMap,
+                SectionReleaseMap.section_version_id == SectionVersion.id,
+            )
+            .outerjoin(
+                SectionVersionChange,
+                and_(
+                    SectionVersionChange.section_id == Section.id,
+                    SectionVersionChange.change_kind == "initial",
+                ),
+            )
+            .outerjoin(first, first.id == SectionVersionChange.window_to_release_id)
+            .where(
+                SectionReleaseMap.release_id == newest.id,
+                Section.title_id == title.id,
+            )
+            # The order `_occurrences` reads a repeated identifier in, so the
+            # one kept below is the one a section answer carries (ADR-0021).
+            .order_by(SectionReleaseMap.seq_in_title, SectionVersion.id)
+        ).all()
+        sections: dict[str, SectionText] = {}
+        for identifier, num, heading, status, content_hash, first_label in rows:
+            sections.setdefault(
+                identifier,
+                SectionText(
+                    identifier=identifier,
+                    num=num,
+                    heading=heading,
+                    status=status,
+                    content_hash=content_hash.hex(),
+                    first_release=first_label,
+                ),
+            )
+        return TitleSections(
+            num=title.num,
+            name=title.name,
+            is_positive_law=title.is_positive_law,
+            release=self._ref(newest),
+            sections=tuple(sections.values()),
+        )
 
     # ------------------------------------------------------------------ sections
 

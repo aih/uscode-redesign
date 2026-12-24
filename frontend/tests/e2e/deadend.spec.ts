@@ -118,7 +118,7 @@ test.describe("an address that is not a page (ADR-0099)", () => {
 
   test("lists the sections of the site and renders no second search box", async ({ page }) => {
     await page.goto("/app/abuot");
-    await expect(page.locator("#notfound-pages + .notfound__list a")).toHaveCount(10);
+    await expect(page.locator("#notfound-pages + .notfound__list a")).toHaveCount(11);
     await expect(page.locator("#site-q")).toHaveCount(1);
     await expect(page.locator("main input[name='q']")).toHaveCount(0);
   });

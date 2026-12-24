@@ -44,6 +44,7 @@ export const STATIC_PAGES: readonly string[] = [
   "/app/search/syntax",
   "/app/settings",
   "/app/signup",
+  "/app/sources",
   "/app/us/usc",
 ];
 
@@ -56,6 +57,7 @@ export const SITE_SECTIONS: readonly { href: string; label: string }[] = [
   { href: `${APP}/us/usc`, label: "Titles of the U.S. Code" },
   { href: `${APP}/releases`, label: "Release points" },
   { href: `${APP}/classification`, label: "Classification tables" },
+  { href: `${APP}/sources`, label: "Sources of the text" },
   { href: `${APP}/data/version-changes`, label: "Version-change data" },
   { href: `${APP}/search/syntax`, label: "Search syntax" },
   { href: `${APP}/provisions`, label: "My Provisions" },

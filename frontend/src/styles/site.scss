@@ -6102,6 +6102,101 @@ dialog.palette {
   font-weight: 700;
 }
 
+/* ------------------------------------------------ the sources coverage pages
+ *
+ * `/app/sources` and `/app/sources/{title}` (ADR-0140): a table of counts by
+ * title, a table of a title's sections, and the method as prose. The tables
+ * are `.vdata` above.
+ */
+.srccov__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+}
+
+.srccov tbody th {
+  font-weight: 400;
+}
+
+/* Six columns inside the reading measure: the headings wrap, the counts do not. */
+.srccov thead th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+.srccov__release {
+  white-space: nowrap;
+}
+
+.srccov__num {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The source writes a title's name in capitals. */
+.srccov__name {
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
+.srccov--sections tbody th {
+  white-space: nowrap;
+}
+
+/* Below 40em the three columns share a phone's width, so the cells give up
+ * half their side padding and the state may wrap. */
+@media (max-width: 39.99em) {
+  .srccov {
+    font-size: 0.85rem;
+  }
+
+  .srccov th,
+  .srccov td {
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+}
+
+@media (min-width: 40em) {
+  .srccov__state {
+    white-space: nowrap;
+  }
+}
+
+.srccov--sections tbody tr[data-state="lapsed"] .srccov__state,
+.srccov--sections tbody tr[data-state="none"] .srccov__state {
+  color: var(--muted);
+}
+
+.srccov__back {
+  margin: 1.25rem 0 -0.75rem;
+}
+
+.srccov__titlename {
+  display: block;
+  font-family: var(--ui);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* The method is markdown, so its headings carry no class of their own. */
+.srcmethod h3 {
+  font-size: 1.05rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.srcmethod li {
+  margin-bottom: 0.4rem;
+}
+
+.srcmethod code {
+  overflow-wrap: anywhere;
+}
+
 /* --------------------------------------------------------- filter pills
  *
  * The filters in force, each with the same view minus itself. `.sortbar` beside

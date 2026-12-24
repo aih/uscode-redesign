@@ -39,7 +39,7 @@ export interface Mount {
   list: HTMLElement | null;
   /** The list's polite live region. */
   listStatus: HTMLElement | null;
-  /** The guide chapter on this view. */
+  /** The page that says how the sources are found. */
   guide: string | null;
   /** Open the control, for a step through passages from the list. */
   open(): void;

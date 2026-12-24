@@ -97,6 +97,71 @@ export interface LayerRef {
   href: string;
 }
 
+/** How many sections in force have a layer of one kind (`LayerCountsOut`).
+ *  `sections` is `current + lapsed + none`. */
+export interface LayerCounts {
+  sections: number;
+  /** The text at the newest release point has a layer. */
+  current: number;
+  /** A layer for another text, and none for the text at the newest release point. */
+  lapsed: number;
+  none: number;
+}
+
+/** One title's row of `GET /api/v1/layers/{name}/coverage`. */
+export interface LayerTitleCounts extends LayerCounts {
+  title: string;
+  name: string;
+  is_positive_law: boolean;
+  /** The newest release point the title is loaded at. */
+  release: string;
+  href: string;
+}
+
+/** `GET /api/v1/layers/{name}/coverage` (ADR-0140). */
+export interface LayerCoverage extends LayerCounts {
+  layer: string;
+  titles: LayerTitleCounts[];
+}
+
+export type LayerState = "current" | "lapsed" | "none";
+
+export interface EarlierLayer {
+  set: string;
+  /** The release point whose text the layer was built over. */
+  release: string;
+  content_hash: string;
+  version: string;
+  href: string;
+}
+
+export interface LayerCoverageRow {
+  identifier: string;
+  num: string | null;
+  heading: string | null;
+  content_hash: string;
+  first_release: string | null;
+  state: LayerState;
+  layer: LayerRef | null;
+  set: string | null;
+  earlier: EarlierLayer[];
+}
+
+/** `GET /api/v1/layers/{name}/coverage/{title}`: the counts are the title's,
+ *  whatever state the rows are filtered by. */
+export interface LayerTitleCoverage extends LayerCounts {
+  layer: string;
+  title: string;
+  name: string;
+  is_positive_law: boolean;
+  release: Release;
+  state: string | null;
+  total: number;
+  limit: number;
+  offset: number;
+  rows: LayerCoverageRow[];
+}
+
 export interface Section {
   identifier: string;
   title_num: string;

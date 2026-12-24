@@ -5,7 +5,8 @@
  */
 import Base from "../layouts/Base.astro";
 import { setPublicCache } from "../lib/cache";
-import { APP, syntaxHref, versionDataHref } from "../lib/url";
+import { APP, sourcesHref, syntaxHref, versionDataHref } from "../lib/url";
+import { SOURCES_ENABLED } from "../lib/features";
 
 setPublicCache(Astro.response.headers, null, false);
 ---
@@ -94,6 +95,18 @@ setPublicCache(Astro.response.headers, null, false);
         </span>
       </a>
     </li>
+    {
+      SOURCES_ENABLED && (
+        <li>
+          <a href={sourcesHref()}>
+            <span class="toc__heading">
+              Sources of the text — which titles and sections have their sources marked, and how
+              the sources are found
+            </span>
+          </a>
+        </li>
+      )
+    }
     <li>
       <a
         class="usa-link usa-link--external"

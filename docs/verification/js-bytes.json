@@ -18,7 +18,7 @@
     }
   },
   "validated_against": "The rendered page — see docs/adr/0046 for the comparison against a live /app/us/usc/… response.",
-  "total_bytes": 658453,
+  "total_bytes": 681747,
   "routes": [
     {
       "route": "/app/",
@@ -415,6 +415,23 @@
         "ThemeToggle.astro",
         "Base.astro",
         "signup.astro"
+      ]
+    },
+    {
+      "route": "/app/sources",
+      "page": "pages/sources/[title].astro",
+      "bytes": 23294,
+      "scripts": 11,
+      "components": [
+        "AuthNav.astro",
+        "CommandPalette.astro",
+        "CurrencyRefresh.astro",
+        "DensityToggle.astro",
+        "InstallApp.astro",
+        "KeyboardNav.astro",
+        "SiteHeader.astro",
+        "ThemeToggle.astro",
+        "Base.astro"
       ]
     },
     {

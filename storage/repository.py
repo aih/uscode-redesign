@@ -465,6 +465,31 @@ class TitleInfo:
     ingested_releases: tuple[str, ...] = field(default=())
 
 
+@dataclass(frozen=True, slots=True)
+class SectionText:
+    """One section of a title at a release point, and the hash of its text."""
+
+    identifier: str
+    num: str | None
+    heading: str | None
+    status: str | None
+    content_hash: str
+    first_release: str | None = None
+    """The label of the earliest release point this corpus holds the section
+    at. `None` on a corpus whose version changes are not computed (ADR-0074)."""
+
+
+@dataclass(frozen=True, slots=True)
+class TitleSections:
+    """A title's sections at the newest release point it is loaded at."""
+
+    num: str
+    name: str
+    is_positive_law: bool
+    release: ReleaseRef
+    sections: tuple[SectionText, ...]
+
+
 SOURCE_URL = "https://uscode.house.gov/priorreleasepoints.html"
 """The page this mirror polls, and the only thing `/api/v1/status` can say
 about the source when no check has ever run. Defined here rather than in
@@ -612,6 +637,17 @@ class Repository(Protocol):
         number is a *string* (`5a` is a title and so is `5`), so any
         implementation that sorts it as one produces `1, 10, 11, 11a, 12, … 2,
         20` — which is what this interface shipped until it said otherwise.
+        """
+        ...
+
+    def title_sections(self, title_num: str) -> TitleSections | None:
+        """Every section of a title at the newest release point the title is
+        completely loaded at, in reading order, each with the hash of its text.
+
+        Sections of every status are listed. An identifier the source publishes
+        more than once at that release point (ADR-0021) is listed once, as the
+        occurrence `get_section` answers with. `None` for a title this corpus
+        does not hold.
         """
         ...
 
