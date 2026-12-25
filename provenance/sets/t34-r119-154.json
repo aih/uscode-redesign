@@ -1,0 +1,54 @@
+{
+ "id": "t34-r119-154",
+ "title": "Title 34: the 30 sections whose version at 119-154 takes the layer of the version before",
+ "sections": [
+  "/us/usc/t34/s10449",
+  "/us/usc/t34/s10452",
+  "/us/usc/t34/s10453",
+  "/us/usc/t34/s20944",
+  "/us/usc/t34/s20985",
+  "/us/usc/t34/s20986",
+  "/us/usc/t34/s20988",
+  "/us/usc/t34/s20990",
+  "/us/usc/t34/s21301",
+  "/us/usc/t34/s21307",
+  "/us/usc/t34/s21501",
+  "/us/usc/t34/s21502",
+  "/us/usc/t34/s21503",
+  "/us/usc/t34/s21504",
+  "/us/usc/t34/s21506",
+  "/us/usc/t34/s21731",
+  "/us/usc/t34/s30103",
+  "/us/usc/t34/s30507",
+  "/us/usc/t34/s40102",
+  "/us/usc/t34/s40301",
+  "/us/usc/t34/s40314",
+  "/us/usc/t34/s40316",
+  "/us/usc/t34/s40504",
+  "/us/usc/t34/s40506",
+  "/us/usc/t34/s40917",
+  "/us/usc/t34/s41306",
+  "/us/usc/t34/s41307",
+  "/us/usc/t34/s41309",
+  "/us/usc/t34/s41505",
+  "/us/usc/t34/s50107"
+ ],
+ "refresh": {
+  "title": "34",
+  "release": "119-154",
+  "carried": true
+ },
+ "published": {
+  "manifest": "sets/t34-r119-154/manifest.json.gz",
+  "sha256": "113f98ad8fb199295d3c8b99609c68a74cc2433a8449d6bcd674871eefe93a68",
+  "sections": 30,
+  "bytes": 82622,
+  "built": [
+   {
+    "pipeline": "layers-1",
+    "prompt": "attribute-3+review-3",
+    "model": "claude-opus-5-5"
+   }
+  ]
+ }
+}
