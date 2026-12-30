@@ -1108,6 +1108,13 @@ and `review-5` (ADR-0133), with no bill (BUILDLOG 199). They are not on the site
 request that carries them is merged and deployed: `/api/v1/layers` then lists 298 sets. On
 2026-12-24 at 17:25 UTC it lists 285, the sets of pull request 166 among them.
 
+**Titles 23, 46 and 49.** `t23` (the 149 sections in force of Title 23), `t46-01` to `t46-03`
+(the 1,004 of Title 46) and `t49-01` to `t49-04` (the 1,311 of Title 49) are in
+`provenance/store` with `published` descriptors, built in a session by `claude-opus-5-6` workers
+on `attribute-5` and `review-5` (ADR-0133) with the collector of ADR-0142, with no bill
+(BUILDLOG 203). They are not on the site until the pull request that carries them is merged and
+deployed: `/api/v1/layers` then lists 306 sets. On 2026-12-30 at 05:59 UTC it lists 298.
+
 **Title 7.** `t7-01` to `t7-06`, `t7-long` and `held-27` (the 2,465 sections in force of Title 7)
 are in `provenance/store` with `published` descriptors, built in a session by `claude-opus-5-6`
 workers on `attribute-5` and `review-5` (ADR-0133), with no bill (BUILDLOG 196). They are not on
