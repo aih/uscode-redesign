@@ -99,6 +99,7 @@ const INFRASTRUCTURE_ADRS = new Set([
   136, // a record in another volume than the credit cites is another law's — the build's collector, no reader change
   138, // a section of an enacted title cited by a page is read at its own address — the build's collector, no reader change
   139, // a public law a credit prints as words is a source — the build's collector, no reader change
+  142, // a section of an enacted title is read where the enacting Act holds it — the build's collector, no reader change
 ]);
 
 const chapters = readChapters();
