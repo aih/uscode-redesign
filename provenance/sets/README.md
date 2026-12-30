@@ -1467,6 +1467,43 @@ six sets every section in force of Title 5 (1,127), Title 8 (286) and Title
 source credit. Their 9 layers have 4,277 spans: 2,951 `amendment`, 735
 `editorial`, 588 `enacted` and 3 `editorial-under-law`.
 
+`t23.json` is the 149 sections in force of Title 23, Highways, from
+23 U.S.C. 101 to 611, listed by identifier in the order of the title's table
+of contents. The Code site serves the title at release point 119-121. The set
+was built in a session on 2026-12-30 by `claude-opus-5-6` workers on
+`attribute-5` and `review-5`, with the collector of ADR-0142: 65 of its
+requests hold the text of the section as its own Act sets it out, 43 of them
+from Pub. L. 85–767. 147 sections passed their first review and 2 their
+second (23 U.S.C. 140 and 515): 149 attributions, 2 returns and 151 reviews.
+The attribution requests are 963,169 words. The 149 layers have 7,716 spans:
+4,986 `amendment`, 2,560 `enacted` and 170 `editorial`.
+
+`t46-01.json` to `t46-03.json` are the 1,004 sections in force of Title 46,
+Shipping, from 46 U.S.C. 101 to 80509: 421 (46 U.S.C. 101 to 15109), 472
+(30101 to 58109) and 111 (60101 to 80509). The Code site serves the title at
+release point 119-121. The three sets were built the same way on 2026-12-30:
+1,004 attributions, 7 returns and 1,011 reviews. 997 sections passed their
+first review and 7 their second (46 U.S.C. 2116, 2306, 3205, 3318, 13107,
+41104 and 53712). 821 requests hold the text of the section as its own Act
+sets it out, 241 of them from section 1 of Pub. L. 98–89, which holds
+subtitle II as quoted text. The attribution requests are 1,066,448 words.
+The 1,004 layers have 13,036 spans: 7,611 `enacted`, 4,355 `amendment`, 1,057
+`editorial`, 12 `editorial-under-law` and 1 `open`.
+
+`t49-01.json` to `t49-04.json` are the 1,311 sections in force of Title 49,
+Transportation, from 49 U.S.C. 101 to 80504: 399 (49 U.S.C. 101 to 16106), 376
+(20101 to 33118), 452 (40101 to 50105) and 84 (60101 to 80504). The Code site
+serves the title at release point 119-121. The four sets were built the same
+way on 2026-12-30: 1,318 attributions (the 1,311 sections, and 7 again after a
+change to the collector), 15 returns and 1,326 reviews. 1,296 sections passed
+their first review and 15 their second (49 U.S.C. 115, 302, 521, 5108, 5116,
+6304, 6305, 13102, 20133, 41743, 44501, 44904, 44939, 44942 and 48105). 990
+requests hold the text of the section as its own Act sets it out: 676 from
+Pub. L. 103–272 (587 under § 1(e) and 89 under § 1(d)), 185 from Pub. L.
+104–88 and 47 from Pub. L. 97–449. The attribution requests are 2,730,842
+words. The 1,311 layers have 27,742 spans: 15,304 `enacted`, 10,905
+`amendment`, 1,511 `editorial` and 22 `editorial-under-law`.
+
 `findings` in a descriptor maps a citation of the set to sentences that
 someone who read that section wrote about its attribution. A run returns the
 section once more with them and reviews what comes back (ADR-0106).
