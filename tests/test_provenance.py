@@ -1020,7 +1020,10 @@ def test_a_whole_section_that_sets_out_the_section_is_read_from_its_xml():
     assert site.asked[-1] == "/us/pl/98/549/s2?format=xml"
 
     # Where the provision sets out no section of that number, or two, it is the provision, cut.
-    for other in (xml.replace('"611"', '"613"'), xml.replace('"612"', '"611"')):
+    for other in (
+        xml.replace('"611"', '"613"').replace("Sec. 611.", "Sec. 613."),
+        xml.replace('"612"', '"611"').replace("Sec. 612.", "Sec. 611."),
+    ):
         (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), _Statutes(held, {"/us/pl/98/549/s2": other}), [])[1].texts
         # The law the credit says added the section is carried further than another law is.
         assert (text.label, len(text.text), text.truncated) == ("Pub. L. 98–549, § 2", 30_008, False)
@@ -1439,6 +1442,213 @@ def test_a_section_of_an_enacted_title_is_found_where_the_credit_cites_the_provi
     (text,) = _sources(Apparatus(credit=credit, credit_refs=refs, notes=()), site, [], number="40122", title="49")[0].texts
     assert (text.label, text.text) == ("Pub. L. 104–264, title II, § 253", adds)
     assert "/us/stat/110/3237" not in site.asked
+    # A provision of the law that names the section amends it and is the text: 49 U.S.C. 41107, whose credit cites
+    # `Pub. L. 103–272, §§ 1(e), 4(k)(1)` and whose cited page lists the section that subsection (e) sets out.
+    strikes = "(1) In sections 41107, 41901(b)(1), 41902(a), and 41903(a) and (b), strike “or between places in Alaska”."
+    alaska = "/us/pl/103/272/stVII/ptA/sptII/ch411/s41107"
+    amends = {
+        "/us/pl/103/272/s4/k/1": section("/us/pl/103/272/s4", "Sec. 4.", provision={"identifier": "/us/pl/103/272/s4/k/1", "found": True, "xml": f"<paragraph>{strikes}</paragraph>"}),
+        "/us/stat/108/1121": page(unit(alaska, "41107", "Transportation of mail")),
+        alaska: section(alaska, "§ 41107. Transportation of mail A certificate to provide foreign air transportation."),
+    }
+    text = read("41107", "Transportation of mail", "108 Stat. 1121", held=amends, provision="/us/pl/103/272/s4/k/1", said="Pub. L. 103–272, § 4(k)(1)")
+    assert (text.label, text.text, text.served) == ("Pub. L. 103–272, § 4(k)(1)", strikes, "/us/pl/103/272/s4/k/1")
+
+
+def test_a_section_the_site_holds_as_no_unit_is_read_from_the_words_of_the_cited_page():
+    # 49 U.S.C. 20114: the site's answer for 108 Stat. 870 lists sections 20113 and 20115 as Pub. L. 103–272 sets
+    # them out, and the page's words print section 20114 between the two.
+    law = {"identifier": "/us/pl/103/272", "enacted": "1994-07-05", "citation": "108 Stat. 745"}
+    chapter = "/us/pl/103/272/stV/ptA/ch201/schI"
+    first = "Section 1. (a) Certain general and permanent laws of the United States are revised, codified, and enacted."
+
+    def section(identifier, text, **more):
+        return _section(identifier, text, **more) | {"law": law, "provenance": {"text": "ocr"}}
+
+    def page(words, *numbers):
+        units = [{"identifier": f"{chapter}/s{n}", "num": n, "heading": None, "is_section": True} for n in numbers]
+        return {"documents": [{"identifier": "/us/pl/103/272", "text": words, "units": units}]}
+
+    judicial = "§ 20114. Judicial procedures (a) Criminal Contempt.— The defendant may demand a jury trial."
+    held = {
+        "/us/pl/103/272/s1/e": section("/us/pl/103/272/s1", first, resolution="prefix"),
+        "/us/stat/108/870": page(f"outside the State. {judicial} § 20115. User fees (a) Schedule of Fees.—", "20113", "20115"),
+        f"{chapter}/s20113": section(f"{chapter}/s20113", "§ 20113. Enforcement by the States outside the State."),
+        f"{chapter}/s20115": section(f"{chapter}/s20115", "§ 20115. User fees (a) Schedule of Fees.—"),
+    }
+
+    def read(number, cited="108 Stat. 870", *, title="49", held=held):
+        said = "Pub. L. 103–272, § 1(e)"
+        refs = (Reference("/us/pl/103/272/s1/e", said), Reference(f"/us/stat/{cited.replace(' Stat. ', '/')}", cited))
+        apparatus = Apparatus(credit=f"({said}, July 5, 1994, {cited}.)", credit_refs=refs, notes=())
+        (text,) = _sources(apparatus, _Statutes(held), [], number=number, title=title, heading="Judicial procedures")[0].texts
+        return text
+
+    text = read("20114")
+    assert text.label == "Pub. L. 103–272, § 1(e), the section it sets out as section 20114 (108 Stat. 870)"
+    assert (text.text, text.kind, text.served, text.truncated) == (judicial, "ocr", None, False)
+    # A section that runs on to the next page is read to the next section's mark there, or to a chapter's heading.
+    runs = held | {
+        "/us/stat/108/870": page(f"outside the State. {judicial}", "20113"),
+        "/us/stat/108/871": page("The defendant shall be tried by rule 42(b). § 20115. User fees", "20115"),
+    }
+    assert read("20114", held=runs).text == f"{judicial} The defendant shall be tried by rule 42(b)."
+    last = runs | {"/us/stat/108/871": page("The defendant shall be tried by rule 42(b). CHAPTER 203—SAFETY APPLIANCES Sec. 20301.")}
+    assert read("20114", held=last).text == f"{judicial} The defendant shall be tried by rule 42(b)."
+    # No mark after it, a mark printed twice, a mark in quoted text, and a title not enacted as positive law: no text.
+    assert read("20114", held=held | {"/us/stat/108/870": page(f"outside the State. {judicial}", "20113")}).kind == "none"
+    assert read("20114", held=held | {"/us/stat/108/870": page(f"{judicial} {judicial} § 20115. User fees", "20113")}).kind == "none"
+    quoted = "is amended to read: “§ 20114. Judicial procedures “(a) In general.— § 20115. User fees"
+    assert read("20114", held=held | {"/us/stat/108/870": page(quoted, "20113")}).kind == "none"
+    assert read(None, title=None).why == "not in this law as enacted"
+    # A section the page lists is read at its address, as before.
+    assert read("20115").served == f"{chapter}/s20115"
+
+
+def test_a_section_a_later_law_restated_is_read_on_the_page_the_credit_prints_for_that_law():
+    # 49 U.S.C. 31504: Pub. L. 97–449 enacted it as section 3104, and the credit goes on `renumbered § 31504 and
+    # amended Pub. L. 103–272, § 1(c), (e), July 5, 1994, 108 Stat. 745, 1030`. The reference is to subsection (c),
+    # one sentence, and page 1030 lists the section as subsection (e) restated it.
+    first = {"identifier": "/us/pl/97/449", "enacted": "1983-01-12", "citation": "96 Stat. 2413"}
+    later = {"identifier": "/us/pl/103/272", "enacted": "1994-07-05", "citation": "108 Stat. 745"}
+    enacted = "/us/pl/97/449/t49/stII/ch31/s3104"
+    restated = "/us/pl/103/272/stVI/ptB/ch315/s31504"
+    sentence = "(c) Chapter 31 of subtitle II is redesignated and restated as chapter 315 of subtitle VI of title 49."
+    plates = "§ 31504. Identification of motor vehicles (a) General Authority.— The Secretary of Transportation may—"
+
+    def section(identifier, text, law, **more):
+        return _section(identifier, text, **more) | {"law": law, "provenance": {"text": "ocr"}}
+
+    def page(law, *units, start=False):
+        listed = [{"identifier": i, "num": n, "heading": h, "is_section": True} for i, n, h in units]
+        return {"documents": [{"identifier": law, "text": "the page as printed", "units": listed}]}
+
+    held = {
+        "/us/pl/97/449": {"law": first, "level": "law", "children": []},
+        "/us/stat/96/2439": page("/us/pl/97/449", (enacted, "3104", "Identification of motor vehicles")),
+        enacted: section(enacted, "§ 3104. Identification of motor vehicles (a) The Secretary of Transportation may—", first),
+        "/us/pl/103/272/s1/c": section(
+            "/us/pl/103/272/s1", "Section 1.", later, provision={"identifier": "/us/pl/103/272/s1/c", "found": True, "xml": f"<subsection>{sentence}</subsection>"}
+        ),
+        "/us/pl/103/272/s1/e": section("/us/pl/103/272/s1", "Section 1.", later, resolution="prefix"),
+        "/us/stat/108/745": page("/us/pl/103/272", ("/us/pl/103/272/s1", "1", None)),
+        "/us/stat/108/1030": page("/us/pl/103/272", (restated, "31504", "Identification of motor vehicles")),
+        restated: section(restated, plates, later),
+    }
+    credit = (
+        "(Pub. L. 97–449, Jan. 12, 1983, 96 Stat. 2439, § 3104; renumbered § 31504 and amended "
+        "Pub. L. 103–272, § 1(c), (e), July 5, 1994, 108 Stat. 745, 1030.)"
+    )
+    refs = (
+        Reference("/us/pl/97/449", "Pub. L. 97–449"),
+        Reference("/us/stat/96/2439", "96 Stat. 2439"),
+        Reference("/us/pl/103/272/s1/c", "Pub. L. 103–272, § 1(c)"),
+        Reference("/us/stat/108/745", "108 Stat. 745"),
+    )
+
+    def read(held=held, credit=credit, title="49", number="31504"):
+        apparatus = Apparatus(credit=credit, credit_refs=refs, notes=())
+        return _sources(apparatus, _Statutes(held), [], number=number, title=title, heading="Identification of motor vehicles")
+
+    own, law = read()[:2]
+    assert own.texts[0].label == "Pub. L. 97–449, the section it sets out as section 3104"
+    said, set_out = law.texts
+    assert (said.label, said.text) == ("Pub. L. 103–272, § 1(c)", sentence)
+    assert (set_out.label, set_out.served) == ("Pub. L. 103–272, § 1(e), the section it sets out as section 31504", restated)
+    assert (set_out.text, set_out.kind) == (plates, "ocr")
+    # Where no page the credit prints for the law lists the section, the provision the site holds is the one text.
+    (text,) = read(held | {"/us/stat/108/1030": page("/us/pl/103/272")})[1].texts
+    assert (text.label, text.text) == ("Pub. L. 103–272, § 1(c)", sentence)
+    (text,) = read(credit=credit.replace(", 1030", ""))[1].texts
+    assert text.text == sentence
+    # Nor is a page read outside a title enacted as positive law.
+    (text,) = read(title=None, number=None)[1].texts
+    assert text.text == sentence
+
+
+def test_a_section_a_law_adds_is_read_beside_the_section_that_adds_it():
+    # 49 U.S.C. 41311: the site's section 205 of Pub. L. 103–305 ends at "the following:", and the section it adds
+    # is a section of its own beside it, `/us/pl/103/305/tII/s41311`, which the cited page lists.
+    law = {"identifier": "/us/pl/103/305", "enacted": "1994-08-23", "citation": "108 Stat. 1569"}
+    adds = "(1) Restrictions.— Chapter 413 of subtitle VII is amended by adding at the end the following:"
+    added = "“§41311. Gambling restrictions “(a) In General.— An air carrier may not install any gambling device.”."
+
+    def section(identifier, text, **more):
+        return _section(identifier, text, **more) | {"law": law, "provenance": {"text": "ocr"}}
+
+    def page(*units):
+        listed = [{"identifier": i, "num": n, "heading": h, "is_section": True} for i, n, h in units]
+        return {"documents": [{"identifier": "/us/pl/103/305", "text": "the page as printed", "units": listed}]}
+
+    own = ("/us/pl/103/305/tII/s205", "205", "GAMBLING ON COMMERCIAL AIRCRAFT.")
+    beside = ("/us/pl/103/305/tII/s41311", "41311", "Gambling restrictions")
+    held = {
+        "/us/pl/103/305/tII/s205/a/1": section(
+            own[0], f"SEC. 205. GAMBLING ON COMMERCIAL AIRCRAFT. (a) In General.— {adds}",
+            provision={"identifier": "/us/pl/103/305/tII/s205/a/1", "found": True, "xml": f"<paragraph>{adds}</paragraph>"},
+        ),
+        "/us/stat/108/1583": page(("/us/pl/103/305/tII/s204", "204", "PASSENGER FACILITY CHARGES."), own, beside),
+        beside[0]: section(beside[0], added),
+    }
+
+    def read(held=held, *, number="41311", title="49", heading="Gambling restrictions"):
+        said = "Pub. L. 103–305, title II, § 205(a)(1)"
+        refs = (Reference("/us/pl/103/305/tII/s205/a/1", said), Reference("/us/stat/108/1583", "108 Stat. 1583"))
+        apparatus = Apparatus(credit=f"(Added {said}, Aug. 23, 1994, 108 Stat. 1583.)", credit_refs=refs, notes=())
+        (text,) = _sources(apparatus, _Statutes(held), [], number=number, title=title, heading=heading)[0].texts
+        return text
+
+    text = read()
+    assert text.label == "Pub. L. 103–305, title II, § 205(a)(1), the section it sets out as section 41311"
+    assert (text.text, text.kind, text.served) == (added, "ocr", beside[0])
+    # A section beside it under another number is not taken, whatever its heading, nor is the law's own section.
+    other = ("/us/pl/103/305/tII/s41312", "41312", "Gambling restrictions")
+    assert read(held | {"/us/stat/108/1583": page(own, other)}).text == adds
+    named = ("/us/pl/103/305/tII/s205", "205", "Gambling restrictions")
+    assert read(held | {"/us/stat/108/1583": page(named)}).text == adds
+    # Nor is a section of that number under another part of the law.
+    apart = ("/us/pl/103/305/tIII/s41311", "41311", "Gambling restrictions")
+    assert read(held | {"/us/stat/108/1583": page(own, apart)}).text == adds
+    # Nor is a section whose text does not begin with the section's mark in quotation: a section of the law's own.
+    assert read(held | {beside[0]: section(beside[0], "SEC. 41311. GAMBLING RESTRICTIONS. An air carrier may not.")}).text == adds
+    # Outside a title enacted as positive law the provision is the text.
+    assert read(number=None, title=None).text == adds
+
+
+def test_a_section_set_out_under_a_provision_the_site_does_not_hold_is_read_from_the_words_of_the_section():
+    # 49 U.S.C. 41312: the site holds no (A) under paragraph (51) of section 6 of Pub. L. 103–429 and answers the
+    # reference with section 6, whose words print `(51) (A) Chapter 413 is amended … the following: “§41312. …”. (B)`.
+    law = {"identifier": "/us/pl/103/429", "enacted": "1994-10-31", "citation": "108 Stat. 4377"}
+    added = (
+        "(51) (A) Chapter 413 is amended by adding immediately after section 41311 the following: "
+        "“§41312. Ending or suspending foreign air transportation “(a) General.— An air carrier may end the transportation "
+        "to a “place”. “(b) Temporary Suspension.— The Secretary may authorize the temporary suspension.”."
+    )
+    before = "SEC. 6. TITLE 49, UNITED STATES CODE. Title 49 is amended as follows: (50) In section 41110(e), strike “(51)”."
+    after = "(B) The analysis of chapter 413 is amended. (52) The chapter heading is amended to read: “CHAPTER 417— OPERATIONS”."
+
+    def held(words):
+        answer = _section("/us/pl/103/429/s6", words, resolution="prefix") | {"law": law, "provenance": {"text": "ocr"}}
+        page = {"documents": [{"identifier": "/us/pl/103/429", "text": "the page as printed", "units": []}]}
+        return {"/us/pl/103/429/s6/51/A": answer, "/us/stat/108/4384": page}
+
+    def read(words=f"{before} {added} {after}", *, number="41312", title="49", credit="Added"):
+        said = "Pub. L. 103–429, § 6(51)(A)"
+        refs = (Reference("/us/pl/103/429/s6/51/A", said), Reference("/us/stat/108/4384", "108 Stat. 4384"))
+        apparatus = Apparatus(credit=f"({credit} {said}, Oct. 31, 1994, 108 Stat. 4384.)", credit_refs=refs, notes=())
+        (text,) = _sources(apparatus, _Statutes(held(words)), [], number=number, title=title)[0].texts
+        return text
+
+    text = read()
+    assert text.label == "Pub. L. 103–429, § 6(51)(A), the section it sets out as section 41312"
+    assert (text.text, text.kind, text.served, text.truncated) == (added, "ocr", "/us/pl/103/429/s6", False)
+    # The text begins at the section's mark where the words before it do not print the paragraph's designator,
+    # and a section that ends the Act's section is read to its end.
+    assert read(f"{before} {added}".replace("(51) (A) Chapter", "Chapter").replace("strike “(51)”", "strike “a”")).text == added.split(": ", 1)[1]
+    # A mark printed twice, a quotation nothing closes, and a section with no number in the Code: no text.
+    assert read(f"{before} {added} {added}").why == "not in this law as enacted"
+    assert read(f"{before} {added[:-2]}").why == "not in this law as enacted"
+    assert read(number=None, title=None).why == "not in this law as enacted"
 
 
 def test_a_section_of_an_enacted_title_is_found_in_the_section_of_the_law_that_sets_the_title_out():
@@ -1453,6 +1663,8 @@ def test_a_section_of_an_enacted_title_is_found_in_the_section_of_the_law_that_s
         '<section><num value="3301">§ 3301. </num><heading>Vessels subject to inspection</heading>\n'
         "<content>The following categories of vessels are subject to inspection under this part: (1) freight vessels.</content></section>"
         '<section><num value="3302">§ 3302. </num><heading>Exemptions</heading><content>(a) A vessel is not excluded.</content></section>'
+        '<section><num value="33304">§ 3304. </num><heading>Carrying individuals</heading>\n<content>A documented vessel may carry individuals.</content></section>'
+        '<section><num value="3304">§ 3305. </num><heading>Scope of inspection</heading>\n<content>The inspection process shall ensure.</content></section>'
         "</chapter></title></quotedContent></content></section>"
     )
     held = {
@@ -1474,6 +1686,12 @@ def test_a_section_of_an_enacted_title_is_found_in_the_section_of_the_law_that_s
         "§ 3301. Vessels subject to inspection The following categories of vessels are subject to inspection under this part: (1) freight vessels."
     )
     assert "/us/pl/98/89/s2?format=xml" not in site.asked
+    # A section is found by the number its text prints where the XML's `value` is another: the site's file of this
+    # law has `value="121302"` on § 12302 and `value="7304"` on § 7305.
+    for number, words in (("3304", "§ 3304. Carrying individuals A documented vessel"), ("3305", "§ 3305. Scope of inspection The inspection")):
+        text, _ = read(number)
+        assert text.label == f"Pub. L. 98–89, the section it sets out as section {number}"
+        assert words in text.text
     # A number no section of the law sets out, and a section outside a positive-law title: the page as printed.
     text, site = read("3303")
     assert text.label == "Pub. L. 98–89 (97 Stat. 510)"
@@ -1486,6 +1704,42 @@ def test_a_section_of_an_enacted_title_is_found_in_the_section_of_the_law_that_s
     assert read("3301", held=many)[0].label == "Pub. L. 98–89 (97 Stat. 510)"
     mixed = held | {"/us/pl/98/89": held["/us/pl/98/89"] | {"children": [*children[:1], {"identifier": "/us/pl/98/89/tI", "is_section": False}]}}
     assert read("3301", held=mixed)[0].label == "Pub. L. 98–89 (97 Stat. 510)"
+
+
+def test_a_provision_whose_text_ends_before_the_section_it_adds_is_read_from_the_whole_section():
+    # 46 U.S.C. 3507 and 3508: Pub. L. 111–207, § 3(a), adds both. GPO's file ends subsection (a) inside section
+    # 3507, and the site's text of the provision is those words alone; the Act's whole section has the rest.
+    opening = "(a) In General.—Chapter 35 of title 46, United States Code, is amended by adding at the end the following:"
+    cut = f"{opening}“§ 3507. Passenger vessel security“(a) Vessel Design.—Each vessel shall comply with the following:“(i) a guide;"
+    whole_text = (
+        f"SEC. 3. CRUISE VESSEL SECURITY. {cut}“(ii) a log book under section 3508.“(l) Definitions.—In this section:"
+        "“§ 3508. Crime scene preservation training“(a) In General.—The Secretary shall develop training standards.”."
+        " (b) Clerical Amendment.—The table of contents is amended."
+    )
+    provision = {"identifier": "/us/pl/111/207/s3/a", "found": True, "xml": f"<subsection {USLM}>{cut}</subsection>"}
+    held = {"/us/pl/111/207/s3/a": _section("/us/pl/111/207/s3", whole_text, provision=provision)}
+
+    def read(number, *, credit="(Added Pub. L. 111–207, § 3(a), July 27, 2010, 124 Stat. 2244.)", held=held):
+        refs = (Reference("/us/pl/111/207/s3/a", "Pub. L. 111–207, § 3(a)"),)
+        apparatus = Apparatus(credit=credit, credit_refs=refs, notes=())
+        (text,) = _sources(apparatus, _Statutes(held), [], number=number, title="46")[0].texts
+        return text
+
+    text = read("3507")
+    assert (text.label, text.served) == ("Pub. L. 111–207, § 3(a), the section it sets out as section 3507", "/us/pl/111/207/s3")
+    assert text.text == (
+        f"{opening} “§ 3507. Passenger vessel security“(a) Vessel Design.—Each vessel shall comply with the following:"
+        "“(i) a guide;“(ii) a log book under section 3508.“(l) Definitions.—In this section:"
+    )
+    text = read("3508")
+    assert text.label == "Pub. L. 111–207, § 3(a), the section it sets out as section 3508"
+    assert text.text.startswith(f"{opening} “§ 3508. Crime scene preservation training") and text.text.endswith("is amended.")
+    # A provision whose quotation is closed and prints the section is the provision.
+    closed = cut + "”."
+    whole = held | {"/us/pl/111/207/s3/a": _section("/us/pl/111/207/s3", whole_text, provision=provision | {"xml": f"<subsection {USLM}>{closed}</subsection>"})}
+    assert read("3507", held=whole).label == "Pub. L. 111–207, § 3(a)"
+    # A number the whole section does not mark as a quoted section: the provision.
+    assert read("3509").label == "Pub. L. 111–207, § 3(a)"
 
 
 def test_the_code_site_says_which_titles_are_enacted_as_positive_law():

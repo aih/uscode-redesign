@@ -92,7 +92,8 @@ for the sets built from December 23, 2026, and `claude-opus-5-5` for the sets bu
     section of that number. A section the source credit names in a list
     (`§§ 308(g)(8)(D), 384`) is read like the first. In a title enacted as positive law the
     section is read under its number in the Code, also where the Act sets the title out without
-    quotation marks.
+    quotation marks, and where the source credit cites the Act by a page or by the provision that
+    enacts the title.
 13. Where the Statutes at Large site holds no text of a public law and holds its Statute
     Compilation, the Act's words are read from the compilation, which prints the Act with its
     later amendments carried out. The source credit and the notes decide which Act supplied each
