@@ -152,3 +152,31 @@ LAYERS_WORK_DIR=/tmp/refresh env -u LAYERS_ANTHROPIC_API_KEY uv run python scrip
 
 reads the 142 sections at both release points, about 285 requests, and writes
 `docs/verification/layer-refresh.json`.
+
+## Addendum, 2026-12-31: the first runs
+
+The site served ADR-0140's routes from 2026-12-24, 23:41 UTC. `python -m provenance refresh`
+against it found 30 sections of Title 34 whose version at 119-154 had no layer: 34 U.S.C. 10449,
+10452, 10453, 20944, 20985, 20986, 20988, 20990, 21301, 21307, 21501, 21502, 21503, 21504, 21506,
+21731, 30103, 30507, 40102, 40301, 40314, 40316, 40504, 40506, 40917, 41306, 41307, 41309, 41505
+and 50107. The site's coverage counted the same 30 as `lapsed` and no other section of a title
+with layers. Each had a layer in `t34` for its version at 119-121, and its XML at 119-154 differs
+from that version's in the digits of a footnote's id (`fn002036` and `fn002037` in section 10449,
+in the reference and in the note), which `Reading.material()` leaves out. All 30 were carried.
+
+ADR-0122's list of Title 34's changes at 119-154 came from `/api/v1/search?q=title:34&sort=recent`
+and did not hold these 30. The version each takes at 119-154 is one the corpus stored at an
+earlier release point (116-282not260 for three, 118-65 for five and 118-44 for 22), and the
+search orders a section by the release point its version was first stored at.
+
+The workflow's first run was the scheduled one of 2026-12-25 (run 51769543581). It wrote
+`t34-r119-154` with those 30 sections, passed `tests/test_layers.py` and
+`tests/test_layer_refresh.py` (84 passed, 5 skipped) and `make ci-layers` (299 sets), pushed
+`layers-refresh`, and stopped at `gh pr create`: `GitHub Actions is not permitted to create or
+approve pull requests`. Pull request 172 was opened from the branch with a person's token, which
+started CI as a `pull_request` run, and was merged on 2026-12-31. The six scheduled runs between
+found the open pull request, read the store on its branch, carried 0 and wrote nothing.
+
+`scripts/layer_text.py t34-r119-154` over the branch: none of the 30 layers has another content
+hash than the site serves, and `tests/layertext.test.ts` over its output passes. No run has built
+a set, and no request has been sent to the model by this workflow.
