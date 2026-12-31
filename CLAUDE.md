@@ -717,7 +717,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds 306 sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds 307 sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -741,7 +741,8 @@ of Title 15's chapters 14A, 14B, 95 and 97 other than 636, 637 and 638, whose te
 12,000 words; 644, 648 and 662 are held), `held-1` (31 of the 33 sections those sets held on
 2026-12-09 other than 15 U.S.C. 644, ADR-0121; 42 U.S.C. 203 and 50 U.S.C. 3806 are held),
 `t34-2` (134 sections of `t34` on their versions of 119-154, ADR-0122), `t34-3` (the 8 other
-sections of Title 34 with a version of 119-154), `t6` (549 of Title 6's 552 in force),
+sections of Title 34 with a version of 119-154), `t34-r119-154` (30 more sections of Title 34
+on their versions of 119-154, carried from `t34`, ADR-0141), `t6` (549 of Title 6's 552 in force),
 `held-2` (the other 3: 6 U.S.C. 464c, 563 and 571, ADR-0121), `t1`, `t9` and `t4` (the 39,
 33 and 47 sections in force of Titles 1, 9 and 4, each enacted as positive law by an Act of
 July 30, 1947), `t35` (the 168 sections in force of Title 35, enacted as positive law by
@@ -935,9 +936,15 @@ with `run`'s steps and writes what passes under the store; it builds nothing whe
 given, and a section a build did not pass is held and listed in no further set for that version.
 `.github/workflows/refresh-layers.yml` runs both daily at 10:17 UTC, commits `provenance/sets`
 and `provenance/store` on the branch `layers-refresh` and opens a pull request, or comments on
-the open one. The workflow has not run: it needs ADR-0140's routes on the site and the
-repository setting that lets Actions create pull requests, and it builds only where the
-repository has the secret `LAYERS_ANTHROPIC_API_KEY`. `scripts/layer_refresh_check.py` replays
+the open one. It builds only where the repository has the secret `LAYERS_ANTHROPIC_API_KEY`.
+Its first run, on 2026-12-25, carried 30 sections of Title 34 at 119-154 as `t34-r119-154`,
+each with a version that differs from the one at 119-121 in a footnote's XML id alone
+(`fn002036` and `fn002037` in 34 U.S.C. 10449), and pushed the branch. `gh pr create` answered
+`GitHub Actions is not permitted to create or approve pull requests`, and the pull request was
+opened from the branch by hand: a run opens its own only with the repository setting "Allow
+GitHub Actions to create and approve pull requests". ADR-0122's search by `sort=recent` had not
+listed the 30: each took a version the corpus first stored at 116-282not260, 118-44 or 118-65.
+`scripts/layer_refresh_check.py` replays
 Title 34 from 119-121 to 119-154 (`docs/verification/layer-refresh.json`): 134 sections
 carried, each layer byte for byte `t34-2`'s file, and 7 not carried and 1 new, the members of
 `t34-3`.
