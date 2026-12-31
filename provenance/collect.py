@@ -48,6 +48,11 @@ SECTION_CHARS = 60_000
 #: the Code cites a section the law does not have as its own.
 SETTING_OUT = 3
 
+#: The most sections a law has for each to be read for a section of a title of
+#: the Code that the law enacted, where the credit cites the law by a page
+#: alone and the page lists no section of the title (ADR-0142).
+ENACTING = 6
+
 #: The element names of an Act's XML on the Statutes at Large site, which is
 #: USLM 2.x: the parser's vocabulary (architecture rule 2).
 ACT = Uslm2Parser.elements
@@ -572,6 +577,8 @@ def _sources(
         # The sections the credit prints as words, where no reference names them.
         referenced = {_section_tail(ref.href, law) for ref in cited[law]}
         listed = [ref for ref in credit.listed.get(law, ()) if _section_tail(ref.href, law) not in referenced]
+        # Every page the credit prints for the law, after any of its references.
+        law_pages = tuple(dict.fromkeys(page for ref in cited[law] for page in credit.pages.get(ref.href, ())))
         texts: list[StatuteText] = []
         record: dict[str, Any] = {}
         for chosen in (_narrowest([*cited[law], *listed]), _narrowest(cited[law])):
@@ -589,6 +596,7 @@ def _sources(
                     printed=_printed_for(ref, law, credit.pages),
                     title=title,
                     heading=heading,
+                    law_pages=law_pages,
                 )
                 record = record or law_record
                 if text.kind == "none" and any(ref is one for one in listed):
@@ -923,6 +931,7 @@ def _statute_text(
     printed: tuple[tuple[str, str], ...] = (),
     title: str | None = None,
     heading: str | None = None,
+    law_pages: tuple[tuple[str, str], ...] = (),
 ) -> tuple[StatuteText, dict[str, Any]]:
     """The text of one cited provision. `parts` are the divisions and titles of
     the law that the Code names, and `placed` is the one the source credit puts
@@ -949,7 +958,28 @@ def _statute_text(
     Where the credit cites the section's own law by a page alone, and `title`
     is the title of the Code the law enacted, the text is the section the law
     sets out under that title with the Code's `heading` or one of `numbers`,
-    found on the cited page (`_enacted_on_pages`)."""
+    found on the cited page (`_enacted_on_pages`). Where the page lists no
+    such section and the law has at most `ENACTING` sections and nothing
+    else, it is the section one of them sets out (`_enacted_in_sections`).
+
+    Where the credit cites a provision of the section's own law that enacts
+    the title and does not print the section (`Pub. L. 103–272, § 1(e)`, the
+    words "Title 49, United States Code, is amended by adding the following"),
+    or that the site does not hold, the section is looked for on the pages
+    the credit cites in the same way (ADR-0142). Where no cited page lists
+    it, it is read from the words of a cited page that prints its mark
+    (`_printed_on_pages`).
+
+    A later law that restated the section is cited the same way (`renumbered
+    § 31504 and amended Pub. L. 103–272, § 1(c), (e), July 5, 1994, 108 Stat.
+    745, 1030`). Where the site does not hold the provision, the text is the
+    section the law sets out on one of `law_pages`, the pages the credit
+    prints for the law.
+
+    Where the site holds no provision at the address the Code cites and
+    answers with the section of the Act above it, and that section's words
+    set the section out in quoted text, the section is read from those words
+    (`_quoted_under`)."""
     address = _enacted_at(ref)
     answer = fetcher.get(quote(STATUTES_API, address))
     body = answer.body if isinstance(answer.body, dict) else {}
@@ -959,6 +989,32 @@ def _statute_text(
         if answer.status == 404:
             compiled = _compiled(ref, law, fetcher, parts, placed, numbers=numbers, whole=whole, positive=positive)
         return compiled or (_none(ref, f"the Statutes at Large site answered {answer.status}"), record)
+
+    # A law of 1901 to 1957 is listed under its law number, with the chapter
+    # form the Code cites among its aliases.
+    names = {law, record.get("identifier"), *(record.get("aliases") or [])}
+
+    def enacted_there() -> StatuteText | None:
+        """The section as the law that enacted its title sets it out, on a
+        page the credit cites for the law."""
+        if not (whole and positive and numbers and title):
+            return None
+        return _enacted_on_pages(ref, _expand(pages), names, numbers, title, heading, fetcher)
+
+    def printed_there(kind: str) -> StatuteText | None:
+        """The section as a cited page prints it, where the site holds it as
+        no section of its own."""
+        if not (whole and positive and numbers and title):
+            return None
+        return _printed_on_pages(ref, _expand(pages), names, numbers, kind, fetcher)
+
+    def restated_there() -> StatuteText | None:
+        """The section as a later law restated it, on a page the credit prints
+        for the law."""
+        if whole or not (positive and numbers and title and law_pages):
+            return None
+        on = [f"/us/stat/{volume}/{label.lower()}" for volume, label in law_pages]
+        return _enacted_on_pages(ref, on, names, numbers, title, heading, fetcher)
 
     tail = address[len(law) :]
     section = _SECTION.search(tail)
@@ -987,6 +1043,20 @@ def _statute_text(
                     served, text = set_out
                     label = f"{ref.text}, as section {served.rsplit('/s', 1)[-1]} of the Act sets it out"
                     return _cut(ref.href, served, label, _text_kind(again or body), text, SECTION_CHARS), record
+                enacted = enacted_there() or printed_there(_text_kind(again or body)) or restated_there()
+                if enacted:
+                    return enacted, record
+                # The section of the Act the site served holds the provision
+                # in its words and as no unit: the section is read there.
+                held = again or body
+                served = str(held.get("served_identifier") or "")
+                if whole and numbers and held.get("level") == "section" and address.startswith(served + "/"):
+                    under = _quoted_under(
+                        squeeze(held.get("text") or ""), address[len(served) + 1 :].split("/"), numbers
+                    )
+                    if under:
+                        label = f"{ref.text}, the section it sets out as section {under[0]}"
+                        return _cut(ref.href, served, label, _text_kind(held), under[1], SECTION_CHARS), record
                 return _none(ref, "not in this law as enacted"), record
             body = again
         divisions = list(dict.fromkeys(d for d in map(_division, named) if d))
@@ -1019,16 +1089,33 @@ def _statute_text(
                 if set_out:
                     label = f"{ref.text}, the section it sets out as section {set_out[0]}"
                     return _cut(ref.href, served, label, kind, set_out[1], SECTION_CHARS), record
+            # A provision that enacts the title and prints none of its
+            # sections: the section is on the page the credit cites. A
+            # provision that names the section amends it, and is the text.
+            if not _prints_section(text, numbers) and not _names_section(text, numbers):
+                enacted = enacted_there() or printed_there(kind)
+                if enacted:
+                    return enacted, record
+            # A provision of the section's own law whose text, as the site
+            # cuts it, ends before the section it sets out does: the section
+            # is read from the text of the Act's whole section.
+            if whole and numbers and xml and _left_open(text):
+                beyond = _quoted_in_text(squeeze(body.get("text") or ""), text, numbers)
+                if beyond:
+                    label = f"{ref.text}, the section it sets out as section {beyond[0]}"
+                    return _cut(ref.href, body.get("served_identifier"), label, kind, beyond[1], SECTION_CHARS), record
             return _cut(ref.href, served, ref.text, kind, text, SECTION_CHARS if whole else STATUTE_CHARS), record
 
     # A whole law, or a title of one: the pages the credit cites, as printed.
-    # A law of 1901 to 1957 is listed under its law number, with the chapter
-    # form the Code cites among its aliases.
-    names = {law, record.get("identifier"), *(record.get("aliases") or [])}
     if whole and positive and numbers and title:
-        enacted = _enacted_on_pages(ref, _expand(pages), names, numbers, title, heading, fetcher)
+        enacted = enacted_there()
         if enacted:
             return enacted, record
+        within = _enacted_in_sections(body, numbers, fetcher)
+        if within:
+            served, number, text = within
+            label = f"{ref.text}, the section it sets out as section {number}"
+            return _cut(ref.href, served, label, kind, text, SECTION_CHARS), record
     collected: list[str] = []
     for page in _expand(pages):
         page_answer = fetcher.get(quote(STATUTES_API, page))
@@ -1063,6 +1150,21 @@ def _enacted_on_pages(
     section of the same number on the page (`/us/pl/95/598/tI/s101` beside
     11 U.S.C. 101) stands under no such title and is not taken.
 
+    Pub. L. 103–272 sets out subtitles of title 49, and the site holds them
+    beside the law's own sections with no level for the title
+    (`/us/pl/103/272/stV/ptA/ch201/schI/s20101`). Where a page lists no
+    section under the title, its sections that stand under a chapter and
+    under no section of the law are taken in their place (ADR-0142).
+
+    A law that adds a section to the title can end its provision at "the
+    following:" on the site, with the section it adds as a section of its
+    own beside the one that holds the provision: `/us/pl/103/305/tII/s41311`
+    beside `/us/pl/103/305/tII/s205`, whose paragraph (a)(1) adds 49 U.S.C.
+    41311. Where a page lists no section of the two kinds above, its sections
+    that stand beside the cited provision's section under one of `numbers`
+    are taken (`_beside_its_provision`), and one is read where its text
+    begins with the section's mark in quotation (`“§41311.`).
+
     The section is the one on the page with the Code's `heading`, whatever
     number the text gives it: the scanned text of the Act of June 25, 1948,
     ch. 646, prints section 1917 of title 28 as `§ 1916`. Where no section or
@@ -1075,13 +1177,19 @@ def _enacted_on_pages(
     for page in pages:
         answer = fetcher.get(quote(STATUTES_API, page))
         documents = answer.body.get("documents", []) if answer.status == 200 and isinstance(answer.body, dict) else []
-        units = [
-            unit
+        listed = [
+            (unit, str(document.get("identifier") or ""))
             for document in documents
             if document.get("identifier") in names
             for unit in document.get("units") or []
-            if unit.get("is_section") and under in str(unit.get("identifier") or "").lower().split("/")
+            if unit.get("is_section")
         ]
+        units = [unit for unit, _ in listed if under in str(unit.get("identifier") or "").lower().split("/")]
+        if not units:
+            units = [unit for unit, law in listed if _under_a_chapter(str(unit.get("identifier") or ""), law)]
+        added = not units
+        if added:
+            units = [unit for unit, _ in listed if _beside_its_provision(unit, ref, wanted)]
         headed = [unit for unit in units if sought and _letters(unit.get("heading")) == sought]
         numbered = [unit for unit in units if str(unit.get("num") or "").lower() in wanted]
         if len(headed) == 1:
@@ -1095,6 +1203,9 @@ def _enacted_on_pages(
         if body.get("level") != "section" or int(body.get("occurrences") or 1) > 1 or not text:
             continue
         number = str(found.get("num") or "")
+        if added and not re.match(rf"{_QUOTED_MARK}{re.escape(number)}\.", text, re.IGNORECASE):
+            # A section of the law's own beside the cited one, not one it adds.
+            continue
         label = f"{ref.text}, the section it sets out as section {number}"
         if number.lower() not in wanted:
             label = f"{ref.text}, the section it sets out under this section's heading, numbered {number} in this text"
@@ -1102,9 +1213,197 @@ def _enacted_on_pages(
     return None
 
 
+_TITLE_MARK = r"(?<![“\"‘(])§ ?%s\.(?![0-9])"
+_NEXT_TITLE_MARK = re.compile(r"(?<![“\"‘(])§ ?(\d+[A-Za-z]*(?:[–-]\d+[A-Za-z]*)*)\.|\b(?:SUB)?CHAPTER [0-9IVXLC]+[A-Z]?—")
+
+
+def _printed_on_pages(
+    ref: Reference,
+    pages: list[str],
+    names: set[str | None],
+    numbers: tuple[str, ...],
+    kind: str,
+    fetcher: Fetcher,
+) -> StatuteText | None:
+    """A section of a title of the Code that the law enacting the title
+    prints on a cited page and the Statutes at Large site holds as no section
+    of its own. The site's answer for 108 Stat. 870 lists sections 20113 and
+    20115 of title 49 as Pub. L. 103–272 sets them out, and the page's words
+    print `§ 20114. Judicial procedures` between the two.
+
+    The text is read from the page's words: from the section's mark, which
+    the page prints once outside quotation, to the next section's mark or the
+    next chapter's heading, on that page or on at most `PAGES_READ` pages
+    after it. `numbers` are tried in order on each page. Nothing where no
+    cited page prints a mark once, or no later mark ends the section."""
+    for page in pages:
+        match = _PAGE.match(page)
+        if not match:
+            continue
+        volume, label = match.groups()
+        document = _page_document(fetcher, volume, label, names)
+        words = squeeze((document or {}).get("text") or "")
+        for number in numbers:
+            marks = list(re.finditer(_TITLE_MARK % re.escape(number), words))
+            if len(marks) != 1:
+                continue
+            body, opening, following = words[marks[0].start() :], marks[0].end() - marks[0].start(), label
+            for _ in range(PAGES_READ):
+                ends = next(
+                    (m for m in _NEXT_TITLE_MARK.finditer(body, opening) if (m.group(1) or "").lower() != number.lower()),
+                    None,
+                )
+                if ends:
+                    said = f"{ref.text}, the section it sets out as section {number} ({volume} Stat. {label})"
+                    return _cut(ref.href, None, said, kind, body[: ends.start()].strip(), SECTION_CHARS)
+                following = _page_beside(following, 1) or ""
+                after = _page_document(fetcher, volume, following, names) if following else None
+                if not after or len(body) > SECTION_CHARS:
+                    break
+                body = f"{body} {squeeze(after.get('text') or '')}"
+    return None
+
+
 def _letters(heading: str | None) -> str:
     """A heading's letters and digits, for comparing two prints of it."""
     return re.sub(r"[^a-z0-9]+", "", (heading or "").casefold())
+
+
+_CHAPTER_LEVEL = re.compile(r"ch\d+[a-z]*", re.IGNORECASE)
+_SECTION_LEVEL = re.compile(r"s\d.*", re.IGNORECASE)
+
+
+def _under_a_chapter(identifier: str, law: str) -> bool:
+    """Whether a section of `law` on the site stands under a chapter and under
+    no section of the law: `/us/pl/103/272/stV/ptA/ch201/schI/s20101`, a
+    section of title 49 as Pub. L. 103–272 sets it out, and not
+    `/us/pl/103/272/s4`, a section of the law's own."""
+    if not identifier.startswith(law + "/"):
+        return False
+    above = identifier[len(law) + 1 :].split("/")[:-1]
+    return any(_CHAPTER_LEVEL.fullmatch(level) for level in above) and not any(
+        _SECTION_LEVEL.fullmatch(level) for level in above
+    )
+
+
+_OWN_SECTION = re.compile(r"/s\d[^/]*")
+
+
+def _beside_its_provision(unit: dict[str, Any], ref: Reference, wanted: set[str]) -> bool:
+    """Whether a section on a page stands beside the section of the law that
+    holds the provision `ref` cites, under one of the numbers `wanted`:
+    `/us/pl/103/305/tII/s41311`, numbered 41311, beside `/us/pl/103/305/tII/s205`
+    for the reference `Pub. L. 103–305, title II, § 205(a)(1)`. The section
+    that holds the provision is not such a section."""
+    holder = _OWN_SECTION.search(_enacted_at(ref), len("/us/"))
+    if not holder:
+        return False
+    own = _enacted_at(ref)[: holder.end()]
+    identifier = str(unit.get("identifier") or "")
+    return (
+        identifier != own
+        and identifier.rsplit("/", 1)[0] == own.rsplit("/", 1)[0]
+        and str(unit.get("num") or "").lower() in wanted
+    )
+
+
+_QUOTATION_ENDS = re.compile(r"”\.?(?=\s*(?:\(|SEC\.|$))")
+
+
+def _quoted_under(section: str, below: list[str], numbers: tuple[str, ...]) -> tuple[str, str] | None:
+    """A section set out in quoted text, read from the words of a section of
+    an Act where the site holds no provision at the address the Code cites:
+    `Pub. L. 103–429, § 6(51)(A)`, where the site's section 6 prints `(51) (A)
+    Chapter 413 is amended by adding immediately after section 41311 the
+    following: “§41312. …”. (B) …` and holds no (A) under (51).
+
+    The text runs from the last print before the mark of the first designator
+    in `below` (`(51)`), or from the mark, to the quotation mark that closes
+    the section: the first one followed by a designator outside quotation, by
+    `SEC.` or by the end of the text. The number and the text. `numbers` are
+    tried in order, and a number the text marks twice gives nothing, as does
+    a quotation nothing closes."""
+    for number in numbers:
+        marks = list(re.finditer(rf"{_QUOTED_MARK}{re.escape(number)}\.(?![0-9])", section, re.IGNORECASE))
+        if not marks:
+            continue
+        if len(marks) > 1:
+            return None
+        closes = _QUOTATION_ENDS.search(section, marks[0].end())
+        if not closes:
+            return None
+        start = marks[0].start()
+        if below:
+            opens = section.rfind(f"({below[0]})", 0, start)
+            if opens >= 0:
+                start = opens
+        return number, squeeze(section[start : closes.end()])
+    return None
+
+
+def _prints_section(text: str, numbers: tuple[str, ...]) -> bool:
+    """Whether a provision's words print a section under one of `numbers`:
+    `§ 40122.` or `Sec. 40122.` in the text."""
+    return any(
+        re.search(rf"(?:§|\bsec(?:tion|\.))\s*{re.escape(number)}(?![0-9A-Za-z–-])", text, re.IGNORECASE)
+        for number in numbers
+    )
+
+
+def _names_section(text: str, numbers: tuple[str, ...]) -> bool:
+    """Whether a provision's words give one of `numbers` anywhere: `41107` in
+    `In sections 41107, 41901(b)(1), 41902(a), and 41903(a) and (b), strike`,
+    the words of Pub. L. 103–272, § 4(k)(1), which amends the sections that
+    section 1(e) of the law sets out."""
+    return any(re.search(rf"(?<![0-9A-Za-z]){re.escape(number)}(?![0-9A-Za-z–-])", text) for number in numbers)
+
+
+def _left_open(text: str) -> bool:
+    """Whether a provision's text opens a quotation and never closes one: the
+    site's text of Pub. L. 111–207, § 3(a), ends inside the section 3507 it
+    adds, where GPO's file ends the subsection."""
+    return "“" in text and "”" not in text
+
+
+_QUOTED_MARK = r"“\s*(?:§|sec(?:tion|\.))\s*"
+
+
+def _quoted_in_text(section: str, provision: str, numbers: tuple[str, ...]) -> tuple[str, str] | None:
+    """A section set out in quoted text, read from the words of the Act's
+    whole section: the number, and the provision's words before its quotation
+    followed by the text from “§ 3508. to the next quoted section's mark, or
+    to the end of the Act's section. `numbers` are tried in order, and a
+    number the text marks twice gives nothing."""
+    lead = provision.split("“", 1)[0].strip()
+    for number in numbers:
+        marks = list(re.finditer(rf"{_QUOTED_MARK}{re.escape(number)}\.(?![0-9])", section, re.IGNORECASE))
+        if not marks:
+            continue
+        if len(marks) > 1:
+            return None
+        start = marks[0].start()
+        following = re.search(rf"{_QUOTED_MARK}\d", section[marks[0].end() :], re.IGNORECASE)
+        end = marks[0].end() + following.start() if following else len(section)
+        return number, squeeze(f"{lead} {section[start:end]}")
+    return None
+
+
+def _enacted_in_sections(body: dict[str, Any], numbers: tuple[str, ...], fetcher: Fetcher) -> tuple[str, str, str] | None:
+    """A section of a title of the Code as one of the sections of the law
+    that enacted the title sets it out: Pub. L. 98–89 has four sections, and
+    its section 1 enacts subtitle II of title 46 as quoted text. `body` is
+    the site's answer for the law, whose sections are read in order where it
+    has at most `ENACTING` and nothing else. The identifier of the section of
+    the law, the number as the law prints it, and the text."""
+    children = body.get("children") or []
+    if not 0 < len(children) <= ENACTING or not all(child.get("is_section") for child in children):
+        return None
+    for child in children:
+        identifier = child.get("identifier") or ""
+        set_out = _set_out_in(_section_xml(fetcher, identifier), numbers, unquoted=True)
+        if set_out:
+            return identifier, set_out[0], set_out[1]
+    return None
 
 
 def _compiled(
@@ -1622,7 +1921,8 @@ def _set_out_in(xml: str | None, numbers: tuple[str, ...], *, unquoted: bool = F
     one is also set out below the provision under the title, chapters and
     other levels the provision enacts (`_levels_above`). `numbers` are tried
     in order, and a number the provision sets out two sections under gives
-    nothing."""
+    nothing. A section is found by the number its `<num>` prints
+    (`_printed_number`) and otherwise by that element's `value`."""
     if not xml:
         return None
     try:
@@ -1630,17 +1930,23 @@ def _set_out_in(xml: str | None, numbers: tuple[str, ...], *, unquoted: bool = F
     except etree.XMLSyntaxError:
         return None
     quoted: dict[str, list[tuple[etree._Element, etree._Element, str]]] = {}
+    printed: dict[str, list[tuple[etree._Element, etree._Element, str]]] = {}
     for section in root.iter(f"{{*}}{ACT.section}"):
         if section is root:
             continue
         within = next((a for a in section.iterancestors() if _local(a) == ACT.quoted_content), None)
         if within is None and unquoted:
             within = _levels_above(section, root)
+        if within is None:
+            continue
         number = _quoted_number(section)
-        if within is not None and number:
+        if number:
             quoted.setdefault(number.lower(), []).append((section, within, number))
+        said = _printed_number(section)
+        if said:
+            printed.setdefault(_plain_dashes(said.lower()), []).append((section, within, said))
     for wanted in numbers:
-        held = quoted.get(wanted.lower())
+        held = printed.get(_plain_dashes(wanted.lower())) or quoted.get(wanted.lower())
         if not held:
             continue
         if len(held) > 1:
@@ -1716,6 +2022,24 @@ def _quoted_number(section: etree._Element) -> str:
         return value
     said = re.search(r"\d+[A-Za-z]*", "".join(num.itertext()))
     return said.group(0) if said else ""
+
+
+_PRINTED_NUMBER = re.compile(r"(?:§|\bsec(?:tion|\.)?)\s*(\d+[A-Za-z]*(?:[–—-]\d+[A-Za-z]*)*)", re.IGNORECASE)
+
+
+def _printed_number(section: etree._Element) -> str:
+    """The number a quoted section's `<num>` prints after `§` or `Sec.`:
+    `12302` from `<num value="121302">§ 12302. </num>`, where the value the
+    site's XML gives is not the number on the page."""
+    num = section.find(f"{{*}}{ACT.num}")
+    if num is None:
+        return ""
+    said = _PRINTED_NUMBER.search("".join(num.itertext()))
+    return said.group(1) if said else ""
+
+
+def _plain_dashes(number: str) -> str:
+    return number.replace("–", "-").replace("—", "-")
 
 
 def _drop_from(element: etree._Element, root: etree._Element) -> None:

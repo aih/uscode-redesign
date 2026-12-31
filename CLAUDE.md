@@ -473,7 +473,7 @@ results in two queries, and a row reads *text unchanged since 115-442 · XML/met
 mapped release, so it no longer repeats the index's `first_release_label`, which ADR-0066 showed
 can be later than the text's arrival.
 
-`make test` = **1,482** Python tests; `make test-web` = **653** frontend tests; `make test-e2e` = **868**
+`make test` = **1,494** Python tests; `make test-web` = **653** frontend tests; `make test-e2e` = **868**
 Playwright tests, 397 of which are the accessibility scan (**all three are required** — reader
 coverage lives in Vitest since Jinja retired), and
 **CI runs all three on every push** (`.github/workflows/ci.yml`, Postgres service container, offline
@@ -481,7 +481,7 @@ fixtures via `make ci-data`, `USC_REQUIRE_INTEGRATION=1` so a misconfigured job 
 nothing).
 
 **Session history lives in [BUILDLOG.md](BUILDLOG.md)** — one entry per session, and in `docs/adr/`
-(138 ADRs, numbered to 0141 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
+(139 ADRs, numbered to 0142 — there is no ADR-0048, and 0077 and 0127 are claimed on open branches). Read the entry you need rather than assuming; this file deliberately no longer restates them.
 
 **Deployed** to one EC2 box at `uscode.linkedlegislation.org` (ADR-0020 + ADR-0035): images built by
 Actions on arm64 and pushed to ECR, deploys by SSM, corpus seeded by `pg_restore` from the mirror.
@@ -717,7 +717,7 @@ exits 75 while an answer is missing; it sends nothing and reads no key. `python 
 check-answer CITATION FILE` checks an attribution answer (`--review REQUEST FILE` a review). The
 report has `priced_as: "session"` and `answers`, the answers each step read. A descriptor's
 `findings` (citation → sentences) returns a section once more after the review's own return, and a
-section the next review disputes is held. `provenance/store` holds 298 sets: `demo-hand`,
+section the next review disputes is held. `provenance/store` holds 306 sets: `demo-hand`,
 `t20-ch38` (9 sections), `demo-sections` (21), `t27` (20 of Title 27's 22 in force),
 `t27-s203-s207` (the other 2, ADR-0108), `t18a` (Title 18 Appendix, 26), `t24` (Title 24's 59
 in force, ADR-0110), `t52` (168 of Title 52's 170 in force other than 10301; 20301 and 30111
@@ -838,6 +838,11 @@ parts on 2026-12-24, `t50-s3806` is 50 U.S.C. 3806 attributed again on the fifth
 `t25-s5329` is 25 U.S.C. 5329 on the text the site serves since ADR-0137's pass, and `t5-s3108`
 and `t8-s1104` are 5 U.S.C. 3108 and 8 U.S.C. 1104 (ADR-0139). With them every section in force
 of Titles 5 (1,127), 8 (286) and 50 (939) has a layer.
+`t23` is the 149 sections in force of Title 23, `t46-01` to `t46-03` the 1,004 of Title 46 and
+`t49-01` to `t49-04` the 1,311 of Title 49, built the same way on 2026-12-30 with the collector
+of ADR-0142: 147, 997 and 1,296 passed their first review and 2, 7 and 15 their second, and no
+section was held. 65, 821 and 990 of their requests hold the section as its own Act sets it out
+(`scripts/layer_audit.py`).
 The
 nineteen from `t20-ch38` to `t19` were built from 2026-12-06 to 2026-12-09 by `claude-opus-5-5`
 workers of a Claude Code session, whose briefs are in `provenance/session/`, and `t1`, `t9`,
@@ -1218,6 +1223,35 @@ with no reference: the two such credits among the 51,006 of the Code at 119-154.
 `_with_laws_in_words` in `provenance/collect.py` adds a reference to `/us/pl/{congress}/{number}`
 for a public law the credit prints outside its references, with the words as printed as its
 text, in the place the credit prints it, and `_sources` reads the credit from those references.
+The prompts are unchanged.
+
+**A section of an enacted title is read where the enacting Act holds it** (ADR-0142, amending
+ADR-0123 and ADR-0138). The credits of Title 49 cite the provision that enacts a subtitle with a
+page (`Pub. L. 103–272, § 1(e), July 5, 1994, 108 Stat. 863`; `Pub. L. 97–449, § 1(b)`), and the
+Statutes at Large site holds that provision as one sentence or not at all. For the section's own
+law in a title enacted as positive law, `_statute_text` in `provenance/collect.py` looks for the
+section on the pages the credit cites (`_enacted_on_pages`) where the site answers the provision
+by prefix, or holds it and its words print no section of that number (`_prints_section`). Where a
+page lists no section under the title, the sections on it that stand under a chapter of the law
+and under no section of it are the candidates (`_under_a_chapter`:
+`/us/pl/103/272/stV/ptA/ch201/schI/s20101`). The credits of Title 46, subtitle II, cite Pub. L.
+98–89 by a page whose answer lists no unit: where the law has at most `ENACTING` (6) sections and
+nothing else, `_enacted_in_sections` reads the section from the one that sets it out (section 1,
+which holds the subtitle as quoted text). `_set_out_in` finds a quoted section by the number its
+`<num>` prints (`_printed_number`) and otherwise by that element's `value`: the site's XML of
+Pub. L. 98–89, § 1, has another `value` than the printed number on 9 of 277 sections. Where the
+site's text of a cited provision opens a quotation and does not close it (`_left_open`), the
+section is read from the whole section of the Act that holds the provision (`_quoted_in_text`:
+Pub. L. 111–207, § 3(a), for 46 U.S.C. 3507 and 3508). A section no cited page lists is read
+from the words of a cited page, from its mark (`§ 20114.`) to the next section's mark or
+chapter heading (`_printed_on_pages`: 49 U.S.C. 20114 on 108 Stat. 870). A later law that
+restated the section and that the credit cites by a provision the site does not hold is read
+on the pages the credit prints for that law (`law_pages`: Pub. L. 103–272, § 1(c), (e), for
+49 U.S.C. 31501 to 31504). A section a law adds that the site holds beside the section that
+adds it is read there (`_beside_its_provision`: `/us/pl/103/305/tII/s41311` beside `s205`), and
+a section set out under a provision the site does not hold is read from the words of the Act's
+section the site served (`_quoted_under`: Pub. L. 103–429, § 6(51)(A), for 49 U.S.C. 41312). A
+provision the site holds whose words give the section's number is the text (`_names_section`).
 The prompts are unchanged.
 
 **A page says which sections have sources and how they are found** (ADR-0140, amending ADR-0102
@@ -1727,6 +1761,12 @@ uv run python scripts/layer_text.py SET… [--store DIR] [--offline] [--out FILE
                 # and the layer's content hash against the site's; exits 1 when one differs.
                 # The reader's check of the text over that file:
                 # cd frontend && LAYER_TEXT=FILE npx vitest run tests/layertext.test.ts
+uv run python scripts/layer_audit.py SET… [--online] [--out DIR]
+                # the Act text each packet of the sets holds for the section's own law, read
+                # before a set is attributed: OK where a text is the section the law sets out
+                # or a provision that prints the section's number, and otherwise NONE, PAGE,
+                # PLAIN, CUT or OPEN. Reads the collector's cache under LAYERS_WORK_DIR;
+                # exits 1 when a section is not OK. No model, no key.
 LAYERS_API_TOKENS='{"statutes.linkedlegislation.org": {"token": "…", "delay": 0.1}}'
                 # in the environment of a collector run: the token and the pause for a host
                 # that knows the caller (ADR-0131).

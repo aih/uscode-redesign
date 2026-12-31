@@ -28,3 +28,7 @@ faults that remain, what looks wrong in a packet, the model. A reviewer replies 
 three: the counts of entries confirmed, disputed and missed, the citations of the sections
 with a dispute or a missed change, the model. The check line of both briefs unsets
 `LAYERS_ANTHROPIC_API_KEY`.
+
+In the build of Titles 23, 46 and 49 (2026-12-30) each set was audited with
+`scripts/layer_audit.py` after it was collected, and its requests went to workers once each flag
+had been read (ADR-0142, BUILDLOG 203).
